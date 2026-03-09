@@ -1,6 +1,5 @@
 ---
 project: GOTM
-project_url: https://gotm.net
 project_github: https://github.com/gotm-model/code
 summary: General Ocean Turbulence Model — source code documentation
 author: Karsten Bolding, Hans Burchard, Lars Umlauf, Jorn Bruggeman
@@ -11,10 +10,8 @@ page_dir: ./ford/pages
 include: ./include
 extensions: F90
 fpp_extensions: F90
-fpp_name: cpp
 macro: FORTRAN95
          LARGEPHYSICS
-extra_filetypes: sh
 display: public
          protected
          private
