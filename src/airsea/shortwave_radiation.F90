@@ -24,10 +24,10 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: zenith_angle
-   integer, intent(in)                 :: yday
-   REALTYPE, intent(in)                :: dlon,dlat
-   REALTYPE, intent(in)                :: cloud
+   REALTYPE, intent(in)                :: zenith_angle  !! Solar zenith angle (degrees)
+   integer, intent(in)                 :: yday  !! Year day (1–365/366)
+   REALTYPE, intent(in)                :: dlon,dlat  !! `dlon`; `dlat`
+   REALTYPE, intent(in)                :: cloud  !! Cloud cover fraction (0–1)
    REALTYPE, parameter       :: pi=3.14159265358979323846
    REALTYPE, parameter       :: deg2rad=pi/180.
    REALTYPE, parameter       :: rad2deg=180./pi

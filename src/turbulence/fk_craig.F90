@@ -15,8 +15,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: u_tau
-   REALTYPE, intent(in)                :: eta
+   REALTYPE, intent(in)                :: u_tau  !! Input argument `u_tau`
+   REALTYPE, intent(in)                :: eta  !! Input argument `eta`
    fk_craig = eta*u_tau**3.
 
    end function fk_craig

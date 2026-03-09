@@ -82,8 +82,8 @@
    end subroutine
 
    subroutine fabm_input_create(self, pair)
-      class (type_fabm_input_populator), intent(inout) :: self
-      type (type_key_value_pair),        intent(inout) :: pair
+      class (type_fabm_input_populator), intent(inout) :: self  !! Object instance (type_fabm_input_populator)
+      type (type_key_value_pair),        intent(inout) :: pair  !! Input/output argument `pair`
 
       type (type_input_variable), pointer :: input_variable
       class (type_gotm_settings), pointer :: branch
@@ -135,8 +135,8 @@
    !!
    !! Initialize files with observations on FABM variables.
    use settings
-   integer,          intent(in) :: nlev
-   REALTYPE,         intent(in) :: h(1:nlev)
+   integer,          intent(in) :: nlev  !! Number of vertical layers
+   REALTYPE,         intent(in) :: h(1:nlev)  !! Layer thickness (m)
 !
    type (type_input_variable), pointer :: curvariable
    integer                             :: k

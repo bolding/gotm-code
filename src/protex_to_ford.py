@@ -222,8 +222,13 @@ def collect_bop_block(lines, start_i):
         elif current_section == 'revision':
             txt = get_comment_text(line)
             if txt is not None and txt.strip():
+                # Skip lines that look like commented-out code or section labels
+                if ('::' in txt
+                        or re.match(r'\s*(integer|real|logical|character|type)\b', txt, re.IGNORECASE)
+                        or re.match(r'\s*local\s+variables?\s*$', txt, re.IGNORECASE)):
+                    pass
                 # Detect continuation lines (highly indented = continuation of prev entry)
-                if data['revision'] and txt.startswith('  '):
+                elif data['revision'] and txt.startswith('  '):
                     # Join with previous revision line
                     data['revision'][-1] = data['revision'][-1].rstrip() + ' ' + txt.strip()
                 else:
@@ -233,7 +238,12 @@ def collect_bop_block(lines, start_i):
             if stripped.startswith('!'):
                 txt = get_comment_text(line)
                 if txt is not None:
-                    current_param_comments.append(txt)
+                    # Skip commented-out Fortran declarations (e.g. "!  REALTYPE :: foo")
+                    if re.match(r'\s*(REALTYPE|integer|real|character|logical|complex|type\s*\()',
+                                txt, re.IGNORECASE):
+                        pass  # ignore commented-out code
+                    else:
+                        current_param_comments.append(txt)
             elif stripped:
                 # Declaration line
                 if data['param_sections']:

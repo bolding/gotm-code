@@ -108,7 +108,7 @@
    !! - Adapted for CVMix: Qing Li
    use yaml_settings
    IMPLICIT NONE
-   class (type_settings), intent(inout) :: branch
+   class (type_settings), intent(inout) :: branch  !! Settings branch object
    class (type_settings), pointer      :: twig, leaf
    integer, parameter                  :: rk = kind(_ONE_)
    integer                             :: rc
@@ -278,7 +278,7 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
    REALTYPE, intent(in)                :: h0 !! bathymetry (m)
    REALTYPE, intent(in)                :: g !! acceleration of gravity (m/s^2)
    REALTYPE, intent(in)                :: rho0 !! reference density (kg/m^3)

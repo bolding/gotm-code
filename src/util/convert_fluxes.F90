@@ -29,16 +29,16 @@
    use density,        only: get_alpha,get_beta
    use density,        only: alpha,beta          
    IMPLICIT NONE
-  integer,  intent(in)                :: nlev
-  REALTYPE, intent(in)                :: gravity
-  REALTYPE, intent(in)                :: swf,shf,ssf
-  REALTYPE, intent(in)                :: Tsrf
-  REALTYPE, intent(in)                :: Ssrf
-  REALTYPE, intent(in)                :: rad(0:nlev)
-  REALTYPE, intent(out)               :: tFlux,sFlux
-  REALTYPE, intent(out)               :: btFlux,bsFlux
-  REALTYPE, intent(out)               :: tRad(0:nlev)
-  REALTYPE, intent(out)               :: bRad(0:nlev)
+  integer,  intent(in)                :: nlev  !! Number of vertical layers
+  REALTYPE, intent(in)                :: gravity  !! Gravitational acceleration (m/s^2)
+  REALTYPE, intent(in)                :: swf,shf,ssf  !! Input argument: `swf`, `shf`, `ssf`
+  REALTYPE, intent(in)                :: Tsrf  !! Input argument `Tsrf`
+  REALTYPE, intent(in)                :: Ssrf  !! Input argument `Ssrf`
+  REALTYPE, intent(in)                :: rad(0:nlev)  !! Penetrating short-wave radiation profile (W/m^2)
+  REALTYPE, intent(out)               :: tFlux,sFlux  !! `tFlux`; `sFlux`
+  REALTYPE, intent(out)               :: btFlux,bsFlux  !! `btFlux`; `bsFlux`
+  REALTYPE, intent(out)               :: tRad(0:nlev)  !! Output argument `tRad`
+  REALTYPE, intent(out)               :: bRad(0:nlev)  !! Output argument `bRad`
 !
    integer                   :: i
    REALTYPE                  :: alpha0,beta0

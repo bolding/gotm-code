@@ -99,7 +99,7 @@
    !! ### Authors
    !! - Original author(s): Qing Li
    IMPLICIT NONE
-   integer, intent(in)                      :: nlev
+   integer, intent(in)                      :: nlev  !! Number of vertical layers
    LEVEL1 'post_init_stokes_drift'
 
    LEVEL2 'allocation stokes_drift memory..'
@@ -160,13 +160,13 @@
 
    IMPLICIT NONE
    ! number of grid
-   integer, intent(in)                 :: nlev
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
    ! depth at the grid center and interface
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
+   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)  !! `z`: Height of layer centres above bottom (m); `zi`: Height of layer interfaces above bottom (m)
    ! gravity (m/s^2)
-   REALTYPE, intent(in)                :: gravity
+   REALTYPE, intent(in)                :: gravity  !! Gravitational acceleration (m/s^2)
    ! 10-meter wind (m/s)
-   REALTYPE, intent(in)                :: u10, v10
+   REALTYPE, intent(in)                :: u10, v10  !! `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s)
    integer                   :: k
    REALTYPE                  :: ustran
 
@@ -215,17 +215,17 @@
    !! - Original author(s): Qing Li
    IMPLICIT NONE
    ! number of grid
-   integer, intent(in)                 :: nlev
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
    ! depth at the grid interface
-   REALTYPE, intent(in)                :: zi(0:nlev)
+   REALTYPE, intent(in)                :: zi(0:nlev)  !! Height of layer interfaces above bottom (m)
    ! significant wave height (m)
-   REALTYPE, intent(in)                :: hsw
+   REALTYPE, intent(in)                :: hsw  !! Input argument `hsw`
    ! friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus
+   REALTYPE, intent(in)                :: u_taus  !! Surface friction velocity (m/s)
    ! boundary layer depth (m)
-   REALTYPE, intent(in)                :: hbl
+   REALTYPE, intent(in)                :: hbl  !! Input argument `hbl`
    ! 10-meter wind (m/s)
-   REALTYPE, intent(in)                :: u10, v10
+   REALTYPE, intent(in)                :: u10, v10  !! `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s)
    REALTYPE, parameter                 :: kappa = 0.4
    integer                             :: k, ksl, kbl
    REALTYPE                            :: ussl, vssl, us_srf

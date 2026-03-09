@@ -219,9 +219,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    IMPLICIT NONE
-   integer,          intent(in)        :: namlst
-   character(len=*), intent(in)        :: fn
-   integer, optional,intent(in)        :: nlev
+   integer,          intent(in)        :: namlst  !! Namelist file unit number
+   character(len=*), intent(in)        :: fn  !! File name
+   integer, optional,intent(in)        :: nlev  !! Number of vertical layers
    integer                            :: rc
    namelist /turbulence/    turb_method,tke_method,            &
                             len_scale_method,stab_method
@@ -457,7 +457,7 @@
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    use yaml_settings
    IMPLICIT NONE
-   class (type_settings), intent(inout) :: branch
+   class (type_settings), intent(inout) :: branch  !! Settings branch object
    class (type_settings), pointer :: twig
    integer, parameter :: rk = kind(_ONE_)
    integer                            :: rc
@@ -685,7 +685,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    IMPLICIT NONE
-   integer,          intent(in)        :: nlev
+   integer,          intent(in)        :: nlev  !! Number of vertical layers
    integer                            :: rc
    REALTYPE                           :: L_min
    LEVEL1 'post_init_turbulence'
@@ -956,7 +956,7 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: scnd_coeff
+   integer, intent(in)                 :: scnd_coeff  !! Input argument `scnd_coeff`
    REALTYPE,  parameter                :: cc1GL78     =  3.6000
    REALTYPE,  parameter                :: cc2GL78     =  0.8000
    REALTYPE,  parameter                :: cc3GL78     =  1.2000
@@ -2267,20 +2267,20 @@
 
    interface
       subroutine production(nlev,NN,SS,xP, SSCSTK, SSSTK)
-        integer,  intent(in)                :: nlev
-        REALTYPE, intent(in)                :: NN(0:nlev)
-        REALTYPE, intent(in)                :: SS(0:nlev)
-        REALTYPE, intent(in), optional      :: xP(0:nlev)
-        REALTYPE, intent(in), optional      :: SSCSTK(0:nlev)
-        REALTYPE, intent(in), optional      :: SSSTK (0:nlev)
+        integer,  intent(in)                :: nlev  !! Number of vertical layers
+        REALTYPE, intent(in)                :: NN(0:nlev)  !! Buoyancy frequency squared (1/s^2)
+        REALTYPE, intent(in)                :: SS(0:nlev)  !! Shear frequency squared (1/s^2)
+        REALTYPE, intent(in), optional      :: xP(0:nlev)  !! Extra production of TKE (m^2/s^3)
+        REALTYPE, intent(in), optional      :: SSCSTK(0:nlev)  !! Stokes-Eulerian cross-shear squared (1/s^2)
+        REALTYPE, intent(in), optional      :: SSSTK (0:nlev)  !! Stokes shear squared (1/s^2)
       end subroutine production
 
       subroutine alpha_mnb(nlev,NN,SS, SSCSTK, SSSTK)
-        integer,  intent(in)                :: nlev
-        REALTYPE, intent(in)                :: NN(0:nlev)
-        REALTYPE, intent(in)                :: SS(0:nlev)
-        REALTYPE, intent(in), optional      :: SSCSTK(0:nlev)
-        REALTYPE, intent(in), optional      :: SSSTK (0:nlev)
+        integer,  intent(in)                :: nlev  !! Number of vertical layers
+        REALTYPE, intent(in)                :: NN(0:nlev)  !! Buoyancy frequency squared (1/s^2)
+        REALTYPE, intent(in)                :: SS(0:nlev)  !! Shear frequency squared (1/s^2)
+        REALTYPE, intent(in), optional      :: SSCSTK(0:nlev)  !! Stokes-Eulerian cross-shear squared (1/s^2)
+        REALTYPE, intent(in), optional      :: SSSTK (0:nlev)  !! Stokes shear squared (1/s^2)
       end subroutine alpha_mnb
    end interface
 
@@ -2416,10 +2416,10 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b
-   REALTYPE, intent(in)                :: h(0:nlev)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b  !! `dt`: Time step (s); `u_taus`: Surface friction velocity (m/s); `u_taub`: Bottom friction velocity (m/s); `z0s`: Surface roughness length (m); `z0b`: Bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev)  !! Layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
    select case (tke_method)
       case(tke_local_eq)
          ! use algebraic length scale equation
@@ -2449,10 +2449,10 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b
-   REALTYPE, intent(in)                :: h(0:nlev)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b  !! `dt`: Time step (s); `u_taus`: Surface friction velocity (m/s); `u_taub`: Bottom friction velocity (m/s); `z0s`: Surface roughness length (m); `z0b`: Bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev)  !! Layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
    select case (kb_method)
       case(kb_algebraic)
          call kbalgebraic(nlev)
@@ -2494,10 +2494,10 @@
  !! ### Authors
  !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt,depth,u_taus,u_taub,z0s,z0b
-   REALTYPE, intent(in)                :: h(0:nlev)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt,depth,u_taus,u_taub,z0s,z0b  !! `dt`: Time step (s); `depth`; `u_taus`: Surface friction velocity (m/s); `u_taub`: Bottom friction velocity (m/s); `z0s`: Surface roughness length (m); `z0b`: Bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev)  !! Layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
    select case(len_scale_method)
       case(diss_eq)
          call dissipationeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
@@ -2529,10 +2529,10 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b
-   REALTYPE, intent(in)                :: h(0:nlev)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt,u_taus,u_taub,z0s,z0b  !! `dt`: Time step (s); `u_taus`: Surface friction velocity (m/s); `u_taub`: Bottom friction velocity (m/s); `z0s`: Surface roughness length (m); `z0b`: Bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev)  !! Layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
    select case (epsb_method)
       case(epsb_algebraic)
 
@@ -2576,7 +2576,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)       :: nlev
+   integer, intent(in)       :: nlev  !! Number of vertical layers
 !
    integer                   :: i
    REALTYPE                  :: x
@@ -2616,7 +2616,7 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bollding, Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
 !
 
    select case(stab_method)
@@ -2705,9 +2705,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: turb_method
-   integer, intent(in)                 :: stab_method
-   integer, intent(in)                 :: scnd_method
+   integer, intent(in)                 :: turb_method  !! Method selector for turb
+   integer, intent(in)                 :: stab_method  !! Method selector for stab
+   integer, intent(in)                 :: scnd_method  !! Method selector for scnd
 !
      REALTYPE                :: a1,a3,N
 
@@ -2767,9 +2767,9 @@
    !! ### Authors
    !! - Original author(s): Qing Li
    IMPLICIT NONE
-   integer,  intent(in)                 :: nlev
-   REALTYPE, intent(in)                 :: depth
-   REALTYPE, intent(in)                 :: h(0:nlev)
+   integer,  intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                 :: depth  !! Input argument `depth`
+   REALTYPE, intent(in)                 :: h(0:nlev)  !! Layer thickness (m)
 !
    integer                  :: i
    REALTYPE                 :: lS, znrm, dz
@@ -2883,8 +2883,8 @@
  !! ### Authors
  !! - Original author(s): Lars Umlauf
      IMPLICIT NONE
-   integer, intent(in)                 :: bc,type
-   REALTYPE, intent(in)                :: zi,z0,u_tau
+   integer, intent(in)                 :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+   REALTYPE, intent(in)                :: zi,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `z0`; `u_tau`
 !
    REALTYPE                  :: K
    REALTYPE                  :: f_k
@@ -3007,8 +3007,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
      IMPLICIT NONE
-  integer, intent(in)                  :: bc,type
-  REALTYPE, intent(in)                 :: zi,z0,u_tau
+  integer, intent(in)                  :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+  REALTYPE, intent(in)                 :: zi,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `z0`; `u_tau`
 !
       REALTYPE               :: K
       REALTYPE               :: f_k
@@ -3055,8 +3055,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: bc,type
-   REALTYPE, intent(in)                :: zi,ki,z0,u_tau
+   integer, intent(in)                 :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+   REALTYPE, intent(in)                :: zi,ki,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `ki`; `z0`; `u_tau`
 !
      REALTYPE                :: K
      REALTYPE                :: f_k
@@ -3099,8 +3099,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: bc,type
-   REALTYPE, intent(in)                :: zi,ki,z0,u_tau
+   integer, intent(in)                 :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+   REALTYPE, intent(in)                :: zi,ki,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `ki`; `z0`; `u_tau`
 !
      REALTYPE                :: K
      REALTYPE                :: f_k
@@ -3143,8 +3143,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: bc,type
-   REALTYPE, intent(in)                :: zi,ki,z0,u_tau
+   integer, intent(in)                 :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+   REALTYPE, intent(in)                :: zi,ki,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `ki`; `z0`; `u_tau`
 !
      REALTYPE                            :: K
      REALTYPE                            :: f_k
@@ -3262,8 +3262,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   integer, intent(in)                 :: bc,type
-   REALTYPE, intent(in)                :: zi,ki,z0,u_tau
+   integer, intent(in)                 :: bc,type  !! `bc`: Boundary condition type; `type`: Type selector
+   REALTYPE, intent(in)                :: zi,ki,z0,u_tau  !! `zi`: Height of layer interfaces above bottom (m); `ki`; `z0`; `u_tau`
 !
      REALTYPE                            :: K
      REALTYPE                            :: f_k

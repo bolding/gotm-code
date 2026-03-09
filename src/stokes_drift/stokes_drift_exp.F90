@@ -12,8 +12,8 @@
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)  !! `z`: Height of layer centres above bottom (m); `zi`: Height of layer interfaces above bottom (m)
    integer                             :: k
    REALTYPE                            :: tmp
    REALTYPE                            :: kdz, dz

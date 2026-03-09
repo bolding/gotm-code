@@ -19,7 +19,7 @@
    use turbulence, only:           Munk_Anderson
    use turbulence, only:           Schumann_Gerz
    IMPLICIT NONE
-   REALTYPE, intent(in)           :: c1,c2,c3
+   REALTYPE, intent(in)           :: c1,c2,c3  !! Input argument: `c1`, `c2`, `c3`
      integer                      :: i,j
      integer,parameter            :: imax=100
      REALTYPE                     :: cc3,fc,fp,step,ann

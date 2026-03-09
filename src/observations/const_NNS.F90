@@ -9,11 +9,11 @@
    !! - Original author(s): Lars Umlauf
    use density, only: get_beta
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev)
-   REALTYPE, intent(in)                :: zi(0:nlev)
-   REALTYPE, intent(in)                :: S_top,T_const,NN
-   REALTYPE, intent(in)                :: gravity
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(0:nlev)  !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in)                :: zi(0:nlev)  !! Height of layer interfaces above bottom (m)
+   REALTYPE, intent(in)                :: S_top,T_const,NN  !! `S_top`; `T_const`; `NN`: Buoyancy frequency squared (1/s^2)
+   REALTYPE, intent(in)                :: gravity  !! Gravitational acceleration (m/s^2)
    REALTYPE, intent(inout)             :: S(0:nlev) !! !INOUT PARAMETERS:
    integer                               :: i
     REALTYPE                             :: lbeta   

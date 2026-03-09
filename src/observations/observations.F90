@@ -308,10 +308,10 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: depth
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev),zi(0:nlev),h(0:nlev)
-   REALTYPE, intent(in)                :: gravity
+   REALTYPE, intent(in)                :: depth  !! Input argument `depth`
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(0:nlev),zi(0:nlev),h(0:nlev)  !! `z`: Height of layer centres above bottom (m); `zi`: Height of layer interfaces above bottom (m); `h`: Layer thickness (m)
+   REALTYPE, intent(in)                :: gravity  !! Gravitational acceleration (m/s^2)
    integer                   :: rc,i
    REALTYPE                  :: ds,db
    LEVEL1 'post_init_observations'
@@ -492,9 +492,9 @@
    use time, only: fsecs
 
    IMPLICIT NONE
-   integer, intent(in)                 :: julday,secs
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(:)
+   integer, intent(in)                 :: julday,secs  !! `julday`: Julian day number; `secs`: Seconds of day
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(:)  !! Height of layer centres above bottom (m)
    if (dpdx_input%method==ANALYTICAL) then
 !     Analytical prescription of tides
       dpdx_input%value = AmpMu*sin(2*pi*(fsecs-PhaseMu)/PeriodM)    &

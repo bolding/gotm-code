@@ -16,10 +16,10 @@
    integer,  intent(in)                :: Bcdw !! type of lower BC
    REALTYPE, intent(in)                :: Yup !! value of upper BC
    REALTYPE, intent(in)                :: Ydw !! value of lower BC
-   REALTYPE                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y  REALTYPE, intent(in)                :: nuY(0:N)
+   REALTYPE                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y
    REALTYPE, intent(in)                :: Lsour(0:N) !! linear source term (treated implicitly)
    REALTYPE, intent(in)                :: Qsour(0:N) !! constant source term (treated explicitly)
-   REALTYPE, intent(inout)             :: Y(0:N)
+   REALTYPE, intent(inout)             :: Y(0:N)  !! Physical quantity Y
 !
    integer                   :: i
    REALTYPE                  :: a,c,l

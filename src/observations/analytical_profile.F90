@@ -11,10 +11,10 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev)
-   REALTYPE, intent(in)                :: z1,v1,z2,v2
-   REALTYPE, intent(out)               :: prof(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(0:nlev)  !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in)                :: z1,v1,z2,v2  !! Input argument: `z1`, `v1`, `z2`, `v2`
+   REALTYPE, intent(out)               :: prof(0:nlev)  !! Output argument `prof`
 !
    integer                   :: i
    REALTYPE                  :: alpha

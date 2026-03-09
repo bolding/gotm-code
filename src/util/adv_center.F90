@@ -17,7 +17,7 @@
    REALTYPE, intent(in)                :: Ydw !! value of lower BC
    integer,  intent(in)                :: method !! type of advection scheme
    integer,  intent(in)                :: mode !! advection mode (0: non-conservative, 1: conservative)
-   REALTYPE, intent(inout)             :: Y(0:N)
+   REALTYPE, intent(inout)             :: Y(0:N)  !! Physical quantity Y
    REALTYPE,     parameter             :: one6th=1.0d0/6.0d0
    integer,      parameter             :: itmax=100
 !
@@ -168,8 +168,8 @@
    !! ### Authors
    !! - Original author(s): Knut Klingbeil
    IMPLICIT NONE
-   integer,intent(in)  :: scheme
-   REALTYPE,intent(in) :: cfl,fuu,fu,fd
+   integer,intent(in)  :: scheme  !! Input argument `scheme`
+   REALTYPE,intent(in) :: cfl,fuu,fu,fd  !! Input argument: `cfl`, `fuu`, `fu`, `fd`
 #define _TWO_ 2.0d0
    REALTYPE,parameter :: one3rd=_ONE_/3
    REALTYPE,parameter :: one6th=_ONE_/6

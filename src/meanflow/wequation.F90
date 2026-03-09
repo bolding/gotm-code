@@ -16,8 +16,8 @@
    use meanflow    , only: zi,w
    use observations, only: w_adv_input,w_height_input
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: dt
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt  !! Time step (s)
 !
    integer                   :: i
    REALTYPE                  :: z_crit

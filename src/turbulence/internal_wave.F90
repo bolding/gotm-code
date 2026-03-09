@@ -42,8 +42,8 @@
    use turbulence,    only:            numiw,nuhiw,numshear
    use turbulence,    only:            tke,num,nuh
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
    REALTYPE              :: rich(0:nlev)
    REALTYPE              :: rich2,pot,x
    integer               :: i

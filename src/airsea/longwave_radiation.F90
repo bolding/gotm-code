@@ -19,9 +19,9 @@
    use airsea_variables, only: ea,qa
    use airsea_variables, only: CLARK, HASTENRATH_LAMB, BIGNAMI, BERLIAND_BERLIAND, JOSEY1, JOSEY2
    IMPLICIT NONE
-   integer, intent(in)                 :: method
-   REALTYPE, intent(in)                :: dlat,tw,ta,cloud
-   REALTYPE, intent(inout)               :: ql
+   integer, intent(in)                 :: method  !! Method selector (integer code)
+   REALTYPE, intent(in)                :: dlat,tw,ta,cloud  !! `dlat`; `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K); `cloud`: Cloud cover fraction (0–1)
+   REALTYPE, intent(inout)               :: ql  !! Input/output argument `ql`
    REALTYPE, parameter, dimension(91)  :: cloud_correction_factor = (/ &
      0.497202,     0.501885,     0.506568,     0.511250,     0.515933, &
      0.520616,     0.525299,     0.529982,     0.534665,     0.539348, &

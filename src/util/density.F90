@@ -60,7 +60,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Jorn Bruggeman
    IMPLICIT NONE
-   integer, intent(in) :: nlev
+   integer, intent(in) :: nlev  !! Number of vertical layers
 
    integer :: rc
    select case (density_method)
@@ -112,15 +112,15 @@
    subroutine do_density(nlev,S,T,p,pi)
 
 !  Subroutine arguments
-   integer, intent(in) :: nlev
+   integer, intent(in) :: nlev  !! Number of vertical layers
       !! number of layers []
-   REALTYPE, intent(in), dimension(0:nlev) :: S
+   REALTYPE, intent(in), dimension(0:nlev) :: S  !! Absolute salinity (g/kg)
       !! absolute salinity [g/kg]
-   REALTYPE, intent(in), dimension(0:nlev) :: T
+   REALTYPE, intent(in), dimension(0:nlev) :: T  !! Conservative temperature (°C)
       !! conservative temperature [C]
-   REALTYPE, intent(in), dimension(0:nlev) :: p
+   REALTYPE, intent(in), dimension(0:nlev) :: p  !! Shear production of TKE (m^2/s^3)
       !! pressure at cell centers [dbar]
-   REALTYPE, intent(in), dimension(0:nlev) :: pi
+   REALTYPE, intent(in), dimension(0:nlev) :: pi  !! Input argument `pi`
       !! pressure at cell interfaces [dbar]
 
 
@@ -173,8 +173,8 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   REALTYPE,intent(in)                 :: S,T
-   REALTYPE,intent(in), optional       :: p
+   REALTYPE,intent(in)                 :: S,T  !! `S`: Absolute salinity (g/kg); `T`: Conservative temperature (°C)
+   REALTYPE,intent(in), optional       :: p  !! Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)
          if (present(p)) then
@@ -197,7 +197,7 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   REALTYPE,intent(in)                 :: S,T,p
+   REALTYPE,intent(in)                 :: S,T,p  !! `S`: Absolute salinity (g/kg); `T`: Conservative temperature (°C); `p`: Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)
          get_alpha = gsw_alpha(S,T,p)
@@ -215,7 +215,7 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    IMPLICIT NONE
-   REALTYPE,intent(in)                 :: S,T,p
+   REALTYPE,intent(in)                 :: S,T,p  !! `S`: Absolute salinity (g/kg); `T`: Conservative temperature (°C); `p`: Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)
          get_beta = gsw_beta(S,T,p)

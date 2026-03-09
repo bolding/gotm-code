@@ -65,7 +65,7 @@
    REALTYPE, intent(in)                :: Qsour(0:N) !! constant source term (treated explicitly)
    REALTYPE, intent(in)                :: Taur(0:N) !! relaxation time (s)
    REALTYPE, intent(in)                :: Yobs(0:N) !! observed value of Y
-   REALTYPE, intent(inout)             :: Y(0:N)
+   REALTYPE, intent(inout)             :: Y(0:N)  !! Physical quantity Y
 !
    integer                   :: i
    REALTYPE                  :: a,c,l

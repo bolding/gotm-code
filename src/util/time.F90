@@ -49,7 +49,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer(kind=timestepkind), intent(inout)    :: MinN,MaxN
+   integer(kind=timestepkind), intent(inout)    :: MinN,MaxN  !! `MinN`: Input/output argument `MinN`; `MaxN`: Input/output argument `MaxN`
 !
    integer(kind=timestepkind) :: nsecs
    integer                    :: ndays
@@ -187,7 +187,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer(kind=timestepkind), intent(in) :: n
+   integer(kind=timestepkind), intent(in) :: n  !! Size or count
 !
    integer(kind=timestepkind) :: nsecs
    integer                    :: yyyy,mm,dd,jd_firstjan
@@ -214,7 +214,7 @@
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
    character(len=19)                   :: timestr
-   integer, intent(out)                :: jul,secs
+   integer, intent(out)                :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
 !
    character                 :: c1,c2,c3,c4
    integer                   :: yy,mm,dd,hh,min,ss
@@ -235,7 +235,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer, intent(in)                 :: jul,secs
+   integer, intent(in)                 :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
    character(len=19)                   :: timestr
 !
    integer                   :: ss,min,hh,dd,mm,yy
@@ -261,7 +261,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer, intent(in)                 :: jul1,secs1,jul2,secs2
+   integer, intent(in)                 :: jul1,secs1,jul2,secs2  !! `jul1`: Julian day number (start); `secs1`: Seconds of day (start); `jul2`: Julian day number (end); `secs2`: Seconds of day (end)
    time_diff = 86400.0d0 *(jul1-jul2) + _ONE_*(secs1-secs2)
 
    return
@@ -277,8 +277,8 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: latitude,declination
-   REALTYPE, intent(out)               :: sunrise,sunset
+   REALTYPE, intent(in)                :: latitude,declination  !! `latitude`; `declination`
+   REALTYPE, intent(out)               :: sunrise,sunset  !! `sunrise`; `sunset`
    REALTYPE                  :: omega,hour
    omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
    hour  = omega*180/3.141516/15.
@@ -292,7 +292,7 @@
    !!
    !! ### Authors
    !! - 22Nov Author name Initial code
-   integer, intent(in)                 :: j1,s1,j,s,j2,s2
+   integer, intent(in)                 :: j1,s1,j,s,j2,s2  !! `j1`: Julian day (start); `s1`: Seconds (start); `j`: Julian day; `s`: Absolute salinity (g/kg); `j2`: Julian day (end); `s2`: Seconds (end)
    logical         :: before,after
 
    before = (j .lt. j1) .or. ( j .eq. j1 .and. (s .lt. s1) )

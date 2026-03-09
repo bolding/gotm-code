@@ -131,8 +131,8 @@
    !! - Original author(s): Karsten Bolding & Hans Burchard
    !! - See log for the meanflow module
    IMPLICIT NONE
-   integer, intent(in)                      :: nlev
-   REALTYPE, intent(in)                     :: latitude
+   integer, intent(in)                      :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                     :: latitude  !! Input argument `latitude`
    REALTYPE, parameter       :: pi=3.141592654
    integer                   :: rc
    LEVEL1 'post_init_meanflow'

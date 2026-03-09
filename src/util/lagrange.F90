@@ -25,15 +25,15 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: dt
-   REALTYPE, intent(in)                :: zlev(0:nlev)
-   REALTYPE, intent(in)                :: nuh(0:nlev)
-   REALTYPE, intent(in)                :: w
-   integer, intent(in)                 :: npar
-   logical, intent(in)                 :: active(npar)
-   integer, intent(inout)              :: zi(npar)
-   REALTYPE, intent(inout)             :: zp(npar)
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   REALTYPE, intent(in)                :: zlev(0:nlev)  !! Input argument `zlev`
+   REALTYPE, intent(in)                :: nuh(0:nlev)  !! Turbulent diffusivity of heat (m^2/s)
+   REALTYPE, intent(in)                :: w  !! Wind speed magnitude (m/s)
+   integer, intent(in)                 :: npar  !! Input argument `npar`
+   logical, intent(in)                 :: active(npar)  !! Flag: active
+   integer, intent(inout)              :: zi(npar)  !! Height of layer interfaces above bottom (m)
+   REALTYPE, intent(inout)             :: zp(npar)  !! Input/output argument `zp`
    integer            :: i,n
    REALTYPE           :: rnd(npar),rnd_var_inv
    REALTYPE,parameter :: visc_back=0.e-6,rnd_var=0.333333333

@@ -12,9 +12,9 @@
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
-   REALTYPE, intent(in)                :: u10, v10, gravity
+   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)  !! `z`: Height of layer centres above bottom (m); `zi`: Height of layer interfaces above bottom (m)
+   REALTYPE, intent(in)                :: u10, v10, gravity  !! `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s); `gravity`: Gravitational acceleration (m/s^2)
 !
    ! ratio of surface Stokes drift to U10
    REALTYPE, parameter :: us0_to_u10 = 0.0162
@@ -73,7 +73,7 @@
    REALTYPE, intent(in)                 :: z_srf !! depth of  the layer for averaging (m)
    REALTYPE, intent(in)                 :: gravity !! gravity
    REALTYPE, intent(in)                 :: us0_to_u10 !! ratio of surface Stokes drift to U10
-   REALTYPE, intent(out)                :: stokes_srf
+   REALTYPE, intent(out)                :: stokes_srf  !! Output argument `stokes_srf`
    REALTYPE, parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
    u19p5_to_u10 = 1.075, &

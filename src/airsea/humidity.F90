@@ -13,8 +13,8 @@
    use airsea_variables, only: kelvin,const06,rgas
    use airsea_variables, only: es,ea,qs,qa,rhoa
    IMPLICIT NONE
-   integer, intent(in)                 :: hum_method
-   REALTYPE, intent(in)                :: hum,airp,tw,ta
+   integer, intent(in)                 :: hum_method  !! Humidity calculation method selector
+   REALTYPE, intent(in)                :: hum,airp,tw,ta  !! `hum`; `airp`: Atmospheric pressure (Pa); `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K)
    REALTYPE, parameter       :: a1=6.107799961 !! Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
    REALTYPE, parameter       :: a2=4.436518521e-1
    REALTYPE, parameter       :: a3=1.428945805e-2

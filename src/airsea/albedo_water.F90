@@ -14,9 +14,9 @@
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use airsea_variables, only: CONST, PAYNE, COGLEY
    IMPLICIT NONE
-   integer, intent(in)                 :: method
-   REALTYPE, intent(in)                :: zenith_angle
-   integer, intent(in)                 :: yday
+   integer, intent(in)                 :: method  !! Method selector (integer code)
+   REALTYPE, intent(in)                :: zenith_angle  !! Solar zenith angle (degrees)
+   integer, intent(in)                 :: yday  !! Year day (1–365/366)
    REALTYPE                  :: albedo_payne,albedo_cogley
    select case (method)
       case (CONST)
@@ -45,7 +45,7 @@
    !! Linear interpolation is done in latitude - time variation is included
    !! via the solar zenith angle.
    IMPLICIT NONE
-   REALTYPE, intent(in)      :: zen
+   REALTYPE, intent(in)      :: zen  !! Solar zenith angle (degrees)
    REALTYPE, parameter       :: alb1(20) = & !! albedo values for 0.7 transmittance
                  (/.719,.656,.603,.480,.385,.300,.250,.193,.164,.131, &
                    .103,.084,.071,.061,.054,.043,.039,.036,.034,.034 /)
@@ -82,8 +82,8 @@
    !! different tables icould be optimized. This is a reference implementation
    !! based on code provided by Adolf Stips, JRC.
    IMPLICIT NONE
-   REALTYPE, intent(in)      :: zen
-   integer, intent(in)       :: yd
+   REALTYPE, intent(in)      :: zen  !! Solar zenith angle (degrees)
+   integer, intent(in)       :: yd  !! Input argument `yd`
    REALTYPE, parameter       :: a1(12,10) = reshape( &
       (/1.   ,1.   ,0.301,0.293,0.171,0.148,0.160,0.246,0.342,1.   ,1.   ,1.   ,  & !! Maybe 0.293 should be changed to 0.239 to give a smooth curve - KB 2015-05-06 From Table 5 in Cogley 1979
         1.   ,0.301,0.319,0.225,0.16 ,0.131,0.145,0.206,0.294,0.305,1.   ,1.   ,  &

@@ -57,8 +57,8 @@
    use meanflow,      only: charnock,charnock_val,z0s_min
    IMPLICIT NONE
    integer, intent(in)                 :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: kappa,avmolu,tx,ty
-   integer, intent(in)                 :: plume_type
+   REALTYPE, intent(in)                :: kappa,avmolu,tx,ty  !! `kappa`; `avmolu`: Molecular viscosity of water (m^2/s); `tx`: x-component of surface wind stress divided by rho_0 (m^2/s^2); `ty`: y-component of surface wind stress divided by rho_0 (m^2/s^2)
+   integer, intent(in)                 :: plume_type  !! Type selector for plume
 !
    integer                             :: i
    REALTYPE                            :: rr_s,rr_b
