@@ -1,90 +1,77 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: General ODE solver \label{sec:ode-solver}
-!
-! !INTERFACE:
    subroutine ode_solver(solver,numc,nlev,dt,cc,right_hand_side_rhs,right_hand_side_ppdd)
-!
-! !DESCRIPTION:
-! Here, 10 different numerical solvers for the right hand sides of the
-! biogeochemical models are implemented for computing the ordinary
-! differential equations (ODEs) which are calculated as the second
-! step of the operational split method for the complete biogeochemical
-! models. The remaining ODE is
-! \begin{equation}\label{ODESystem}
-!   \partial_t c_i
-! =   P_i(\vec{c}) -D_i(\vec{c}), \;\; i = 1,\ldots,I,
-! \end{equation}
-! with $c_i$ denoting the concentrations of state variables.
-! The right hand side denotes the reaction terms,
-! which are composed of contributions
-! $d_{i,j}(\vec{c})$, which represent reactive fluxes from
-! $c_i$ to $c_j$, and in turn, $p_{i,j}(\vec{c})$ are reactive fluxes from
-! $c_j$ received by $c_i$, see \cite{Burchardetal2003b}.
-!
-! These methods are:
-!
-! \begin{enumerate}
-! \item First-order explicit (not unconditionally positive)
-! \item Second order explicit Runge-Kutta (not unconditionally positive)
-! \item Fourth-order explicit Runge-Kutta (not unconditionally positive)
-! \item First-order Patankar (not conservative)
-! \item Second-order Patankar-Runge-Kutta (not conservative)
-! \item Fourth-order Patankar-Runge-Kutta (does not work, not conservative)
-! \item First-order Modified Patankar (conservative and positive)
-! \item Second-order Modified Patankar-Runge-Kutta (conservative and positive)
-! \item Fourth-order Modified Patankar-Runge-Kutta
-!       (does not work, conservative and positive)
-! \item First-order Extended Modified Patankar
-!       (stoichiometrically conservative and positive)
-! \item Second-order Extended Modified Patankar-Runge-Kutta
-!       (stoichiometrically conservative and positive)
-! \end{enumerate}
-!
-! The schemes 1 - 5 and 7 - 8 have been described in detail by
-! \cite{Burchardetal2003b}. Later, \cite{Bruggemanetal2005} could
-! show that the Modified Patankar schemes 7 - 8 are only conservative
-! for one limiting nutrient and therefore they developed the
-! Extended Modified Patankar (EMP) schemes 10 and 11 which are also
-! stoichiometrically conservative. Patankar and Modified Patankar
-! schemes of fourth order have not yet been developed, such that
-! choices 6 and 9 do not work yet.
-!
-! The call to {\tt ode\_solver()} requires a little explanation. The
-! first argument {\tt solver} is an integer and specifies which solver
-! to use. The arguments {\tt numc} and {\tt nlev} gives the dimensions
-! of the data structure {\tt cc} i.e. {\tt cc(1:numc,0:nlev)}.
-! {\tt dt} is simply the time step. The last argument is the most
-! complicated. {\tt right\_hand\_side} is a subroutine with a fixed
-! argument list. The subroutine evaluates the right hand side of the ODE
-! and may be called more than once during one time-step - for higher order
-! schemes. For an example of a correct {\tt right\_hand\_side} have a look
-! at e.g. {\tt do\_bio\_npzd()}
-!
-!
-! !USES:
+   !! General ODE solver
+   !!
+   !! Here, 10 different numerical solvers for the right hand sides of the
+   !! biogeochemical models are implemented for computing the ordinary
+   !! differential equations (ODEs) which are calculated as the second
+   !! step of the operational split method for the complete biogeochemical
+   !! models. The remaining ODE is
+   !! \begin{equation}
+   !! \partial_t c_i
+   !! =   P_i(\vec{c}) -D_i(\vec{c}), \;\; i = 1,...,I,
+   !! \end{equation}
+   !! with $c_i$ denoting the concentrations of state variables.
+   !! The right hand side denotes the reaction terms,
+   !! which are composed of contributions
+   !! $d_{i,j}(\vec{c})$, which represent reactive fluxes from
+   !! $c_i$ to $c_j$, and in turn, $p_{i,j}(\vec{c})$ are reactive fluxes from
+   !! $c_j$ received by $c_i$, see [@Burchardetal2003b].
+   !!
+   !! These methods are:
+   !!
+   !! \begin{enumerate}
+   !! \item First-order explicit (not unconditionally positive)
+   !! \item Second order explicit Runge-Kutta (not unconditionally positive)
+   !! \item Fourth-order explicit Runge-Kutta (not unconditionally positive)
+   !! \item First-order Patankar (not conservative)
+   !! \item Second-order Patankar-Runge-Kutta (not conservative)
+   !! \item Fourth-order Patankar-Runge-Kutta (does not work, not conservative)
+   !! \item First-order Modified Patankar (conservative and positive)
+   !! \item Second-order Modified Patankar-Runge-Kutta (conservative and positive)
+   !! \item Fourth-order Modified Patankar-Runge-Kutta
+   !! (does not work, conservative and positive)
+   !! \item First-order Extended Modified Patankar
+   !! (stoichiometrically conservative and positive)
+   !! \item Second-order Extended Modified Patankar-Runge-Kutta
+   !! (stoichiometrically conservative and positive)
+   !! \end{enumerate}
+   !!
+   !! The schemes 1 - 5 and 7 - 8 have been described in detail by
+   !! [@Burchardetal2003b]. Later, [@Bruggemanetal2005] could
+   !! show that the Modified Patankar schemes 7 - 8 are only conservative
+   !! for one limiting nutrient and therefore they developed the
+   !! Extended Modified Patankar (EMP) schemes 10 and 11 which are also
+   !! stoichiometrically conservative. Patankar and Modified Patankar
+   !! schemes of fourth order have not yet been developed, such that
+   !! choices 6 and 9 do not work yet.
+   !!
+   !! The call to `ode_solver()` requires a little explanation. The
+   !! first argument `solver` is an integer and specifies which solver
+   !! to use. The arguments `numc` and `nlev` gives the dimensions
+   !! of the data structure `cc` i.e. `cc(1:numc,0:nlev)`.
+   !! `dt` is simply the time step. The last argument is the most
+   !! complicated. `right_hand_side` is a subroutine with a fixed
+   !! argument list. The subroutine evaluates the right hand side of the ODE
+   !! and may be called more than once during one time-step - for higher order
+   !! schemes. For an example of a correct `right_hand_side` have a look
+   !! at e.g. `do_bio_npzd()`
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: solver,nlev,numc
    REALTYPE, intent(in)                :: dt
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
          integer, intent(in)                  :: numc,nlev
          REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)
-
          REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-
    interface
       subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -93,14 +80,6 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    select case (solver)
       case (1)
          call euler_forward(dt,numc,nlev,cc,right_hand_side_rhs)
@@ -130,38 +109,27 @@
 
    return
    end subroutine ode_solver
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: First-order Euler-forward scheme
-!
-! !INTERFACE:
    subroutine euler_forward(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the first-order Euler-forward (E1) scheme is coded, with one
-! evaluation of the right-hand sides per time step:
-! \begin{equation}\label{eq:am:euler}
-! \begin{array}{rcl}
-! c_i^{n+1} &=&
-! \displaystyle
-!  c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
-! - D_i\left(\underline{c}^n\right) \right\}.
-! \end{array}
-! \end{equation}
-!
-! !USES:
+   !! First-order Euler-forward scheme
+   !!
+   !! Here, the first-order Euler-forward (E1) scheme is coded, with one
+   !! evaluation of the right-hand sides per time step:
+   !! \begin{equation}
+   !! \begin{array}{rcl}
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
+   !! - D_i\left(\underline{c}^n\right) \right\}.
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: numc,nlev
    REALTYPE, intent(in)                :: dt
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -170,17 +138,9 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: rhs(1:numc,0:nlev)
   integer  :: i,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    first=.true.
 !   STDERR 'euler_forward ',first
    call right_hand_side(first,numc,nlev,cc,rhs)
@@ -195,46 +155,35 @@
 
    return
    end subroutine euler_forward
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Second-order Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine runge_kutta_2(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the second-order Runge-Kutta (RK2) scheme is coded, with two
-! evaluations of the right hand side per time step:
-! \begin{equation}\label{eq:am:RK}
-! \left.
-! \begin{array}{rcl}
-! c_i^{(1)} &=&
-! \displaystyle
-! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
-! - D_i\left(\underline{c}^n\right) \right), \\ \\
-!  c_i^{n+1} &=&
-! \displaystyle
-!  c_i^n  + \dfrac{\Delta t}{2}
-! \left\{P_i\left(\underline{c}^n\right) + P_i\left(\underline{c}^{(1)}\right)
-!  - D_i\left(\underline{c}^n\right) - D_i\left(\underline{c}^{(1)}\right)
-! \right\}.
-! \end{array}
-! \right\}
-! \end{equation}
-!
-! !USES:
+   !! Second-order Runge-Kutta scheme
+   !!
+   !! Here, the second-order Runge-Kutta (RK2) scheme is coded, with two
+   !! evaluations of the right hand side per time step:
+   !! \begin{equation}
+   !! \left.
+   !! \begin{array}{rcl}
+   !! c_i^{(1)} &=&
+   !! \displaystyle
+   !! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
+   !! - D_i\left(\underline{c}^n\right) \right), \ \\
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n  + \dfrac{\Delta t}{2}
+   !! \left\{P_i\left(\underline{c}^n\right) + P_i\left(\underline{c}^{(1)}\right)
+   !! - D_i\left(\underline{c}^n\right) - D_i\left(\underline{c}^{(1)}\right)
+   !! \right\}.
+   !! \end{array}
+   !! \right\}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -243,18 +192,10 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
    first=.false.
@@ -275,58 +216,47 @@
 
    return
    end subroutine runge_kutta_2
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Fourth-order Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine runge_kutta_4(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the fourth-order Runge-Kutta (RK4) scheme is coded,
-! with four evaluations
-! of the right hand sides per time step:
-! \begin{equation}\label{eq2}
-! \left.
-! \begin{array}{rcl}
-! c_i^{(1)} &=&
-! \displaystyle
-! c_i^n+\Delta t \left\{P_i\left(\underline c^n\right)
-! -D_i\left(\underline c^n\right)\right\} \\ \\
-! c_i^{(2)} &=&
-! \displaystyle
-! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
-! c^{(1)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
-! c^{(1)}\right)\right)\right\} \\ \\
-! c_i^{(3)} &=&
-! \displaystyle
-! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
-! c^{(2)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
-! c^{(2)}\right)\right)\right\} \\ \\
-! c_i^{(4)} &=&
-! \displaystyle
-! c_i^n+\Delta t \left\{P_i\left(\underline c^{(3)}\right)-D_i\left(\underline
-! c^{(3)}\right)\right\} \\ \\
-! c_i^{n+1} &=&
-! \displaystyle
-!  \frac16 \left\{c_i^{(1)}+2c_i^{(2)}+2c_i^{(3)}+c_i^{(4)}   \right\}.
-! \end{array}
-! \right\}
-! \end{equation}
-!
-! !USES:
+   !! Fourth-order Runge-Kutta scheme
+   !!
+   !! Here, the fourth-order Runge-Kutta (RK4) scheme is coded,
+   !! with four evaluations
+   !! of the right hand sides per time step:
+   !! \begin{equation}
+   !! \left.
+   !! \begin{array}{rcl}
+   !! c_i^{(1)} &=&
+   !! \displaystyle
+   !! c_i^n+\Delta t \left\{P_i\left(\underline c^n\right)
+   !! -D_i\left(\underline c^n\right)\right\} \ \\
+   !! c_i^{(2)} &=&
+   !! \displaystyle
+   !! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
+   !! c^{(1)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
+   !! c^{(1)}\right)\right)\right\} \ \\
+   !! c_i^{(3)} &=&
+   !! \displaystyle
+   !! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
+   !! c^{(2)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
+   !! c^{(2)}\right)\right)\right\} \ \\
+   !! c_i^{(4)} &=&
+   !! \displaystyle
+   !! c_i^n+\Delta t \left\{P_i\left(\underline c^{(3)}\right)-D_i\left(\underline
+   !! c^{(3)}\right)\right\} \ \\
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! \frac16 \left\{c_i^{(1)}+2c_i^{(2)}+2c_i^{(3)}+c_i^{(4)}   \right\}.
+   !! \end{array}
+   !! \right\}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -335,19 +265,11 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
   REALTYPE :: rhs2(1:numc,0:nlev),rhs3(1:numc,0:nlev)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
    first=.false.
@@ -384,39 +306,28 @@
 
    return
    end subroutine runge_kutta_4
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: First-order Patankar scheme
-!
-! !INTERFACE:
    subroutine patankar(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the first-order Patankar-Euler scheme (PE1) scheme is coded,
-! with one evaluation of the right hand sides per time step:
-! \begin{equation}\label{eq:am:patankar}
-! \begin{array}{rcl}
-!   c_i^{n+1} &=&
-! \displaystyle
-!  c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
-!                                       - D_i\left(\underline{c}^n\right)
-!                                         \frac{c_i^{n+1}}{c_i^n} \right\}.
-! \end{array}
-! \end{equation}
-!
-! !USES:
+   !! First-order Patankar scheme
+   !!
+   !! Here, the first-order Patankar-Euler scheme (PE1) scheme is coded,
+   !! with one evaluation of the right hand sides per time step:
+   !! \begin{equation}
+   !! \begin{array}{rcl}
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
+   !! - D_i\left(\underline{c}^n\right)
+   !! \frac{c_i^{n+1}}{c_i^n} \right\}.
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -426,18 +337,10 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: ppsum,ddsum
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_
    dd=_ZERO_
@@ -460,53 +363,42 @@
 
    return
    end subroutine patankar
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Second-order Patankar-Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine patankar_runge_kutta_2(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the second-order Patankar-Runge-Kutta (PRK2) scheme is coded,
-! with two evaluations of the right hand sides per time step:
-!
-! \begin{equation}\label{eq:am:PRK}
-!   \left.
-!   \begin{array}{rcl}
-!     c_i^{(1)} &=&
-! \displaystyle
-!  c_i^n  + \Delta t
-!                   \left\{P_i\left(\underline{c}^n\right)
-!                       - D_i\left(\underline{c}^n\right)
-!                         \dfrac{c_i^{(1)}}{c_i^n}\right\},
-!                   \\ \\
-!     c_i^{n+1} &=&
-! \displaystyle
-!  c_i^n  + \dfrac{\Delta t}{2}
-!                   \left\{P_i\left(\underline{c}^n\right)
-!                         + P_i\left(\underline{c}^{(1)}\right)
-!                         - \left( D_i\left(\underline{c}^n\right)
-!                         + D_i\left(\underline{c}^{(1)}\right)\right)
-!                         \dfrac{c_i^{n+1}}{c_i^{(1)}}
-!                   \right\}.
-!   \end{array}
-!   \right\}
-! \end{equation}
-!
-! !USES:
+   !! Second-order Patankar-Runge-Kutta scheme
+   !!
+   !! Here, the second-order Patankar-Runge-Kutta (PRK2) scheme is coded,
+   !! with two evaluations of the right hand sides per time step:
+   !!
+   !! \begin{equation}
+   !! \left.
+   !! \begin{array}{rcl}
+   !! c_i^{(1)} &=&
+   !! \displaystyle
+   !! c_i^n  + \Delta t
+   !! \left\{P_i\left(\underline{c}^n\right)
+   !! - D_i\left(\underline{c}^n\right)
+   !! \dfrac{c_i^{(1)}}{c_i^n}\right\},
+   !! \ \\
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n  + \dfrac{\Delta t}{2}
+   !! \left\{P_i\left(\underline{c}^n\right)
+   !! + P_i\left(\underline{c}^{(1)}\right)
+   !! - \left( D_i\left(\underline{c}^n\right)
+   !! + D_i\left(\underline{c}^{(1)}\right)\right)
+   !! \dfrac{c_i^{n+1}}{c_i^{(1)}}
+   !! \right\}.
+   !! \end{array}
+   !! \right\}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -516,19 +408,11 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_
    dd=_ZERO_
@@ -563,30 +447,19 @@
 
    return
    end subroutine patankar_runge_kutta_2
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Fourth-order Patankar-Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine patankar_runge_kutta_4(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! This subroutine should become the fourth-order Patankar Runge-Kutta
-! scheme, but it does not yet work.
-!
-! !USES:
+   !! Fourth-order Patankar-Runge-Kutta scheme
+   !!
+   !! This subroutine should become the fourth-order Patankar Runge-Kutta
+   !! scheme, but it does not yet work.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -596,11 +469,6 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
   REALTYPE :: ppsum1(1:numc,0:nlev),ddsum1(1:numc,0:nlev)
@@ -609,9 +477,6 @@
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_
    dd=_ZERO_
@@ -678,43 +543,31 @@
 
    return
    end subroutine patankar_runge_kutta_4
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: First-order Modified Patankar scheme
-!
-! !INTERFACE:
    subroutine modified_patankar(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the first-order Modified Patankar-Euler scheme (MPE1) scheme is coded,
-! with one evaluation of the right hand side per time step:
-! \begin{equation}\label{eq:am:MP}
-! \begin{array}{rcl}
-!   c_i^{n+1} &=&
-! \displaystyle
-!  c_i^n
-!               + \Delta t \left\{ \sum\limits_{\stackrel{j=1}{j \not= i}}^I
-!                p_{i,j}\left(\underline{c}^n\right) \dfrac{c_j^{n+1}}{c_j^n}
-!                                         + p_{i,i}\left(\underline{c}^n\right)
-!                           - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
-!                                         \dfrac{c_i^{n+1}}{c_i^n} \right\}.
-! \end{array}
-! \end{equation}
-!
-!
-! !USES:
+   !! First-order Modified Patankar scheme
+   !!
+   !! Here, the first-order Modified Patankar-Euler scheme (MPE1) scheme is coded,
+   !! with one evaluation of the right hand side per time step:
+   !! \begin{equation}
+   !! \begin{array}{rcl}
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n
+   !! + \Delta t \left\{ \sum\limits_{\stackrel{j=1}{j \not= i}}^I
+   !! p_{i,j}\left(\underline{c}^n\right) \dfrac{c_j^{n+1}}{c_j^n}
+   !! + p_{i,i}\left(\underline{c}^n\right)
+   !! - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
+   !! \dfrac{c_i^{n+1}}{c_i^n} \right\}.
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -724,18 +577,10 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   REALTYPE :: a(1:numc,1:numc),r(1:numc)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_
    dd=_ZERO_
@@ -760,66 +605,55 @@
 
    return
    end subroutine modified_patankar
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Second-order Modified Patankar-Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine modified_patankar_2(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the second-order Modified Patankar-Runge-Kutta (MPRK2) scheme is coded,
-! with two evaluations of the right hand sides per time step:
-!
-! \begin{equation}\label{eq:am:MPRK}
-!   \left. \begin{array}{rcl}
-!     c_i^{(1)} &=&
-! \displaystyle
-! c_i^n  + \Delta t
-! \left\{
-! \sum\limits_{\stackrel{j=1}{j \not= i}}^I p_{i,j}\left(\underline{c}^n\right)
-! \dfrac{c_j^{(1)}}{c_j^n}
-! + p_{i,i}\left(\underline{c}^n\right)
-! - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
-! \dfrac{c_i^{(1)}}{c_i^n}
-! \right\},
-! \\ \\
-! c_i^{n+1} &=&
-! \displaystyle
-! c_i^n  + \dfrac{\Delta t}{2}
-!                   \left\{
-!                     \sum\limits_{\stackrel{j=1}{j \not= i}}^I
-!                       \left(p_{i,j}\left(\underline{c}^n\right)
-!                           + p_{i,j}\left(\underline{c}^{(1)}\right)
-!                       \right) \dfrac{c_j^{n+1}}{c_j^{(1)}}
-!                       + p_{i,i}\left(\underline{c}^n\right)
-!                       + p_{i,i}\left(\underline{c}^{(1)}\right)
-! \right.\\ \\
-!               & &
-! \displaystyle
-! \left.\phantom{c_i^n  + \dfrac{\Delta t}{2} }
-!                   - \sum_{j=1}^I
-!                       \left(d_{i,j}\left(\underline{c}^n\right)
-!                           + d_{i,j}\left(\underline{c}^{(1)}\right)
-!                       \right) \dfrac{c_i^{n+1}}{c_i^{(1)}}
-!                   \right\}.
-!   \end{array}
-!   \right\}
-! \end{equation}
-!
-! !USES:
+   !! Second-order Modified Patankar-Runge-Kutta scheme
+   !!
+   !! Here, the second-order Modified Patankar-Runge-Kutta (MPRK2) scheme is coded,
+   !! with two evaluations of the right hand sides per time step:
+   !!
+   !! \begin{equation}
+   !! \left. \begin{array}{rcl}
+   !! c_i^{(1)} &=&
+   !! \displaystyle
+   !! c_i^n  + \Delta t
+   !! \left\{
+   !! \sum\limits_{\stackrel{j=1}{j \not= i}}^I p_{i,j}\left(\underline{c}^n\right)
+   !! \dfrac{c_j^{(1)}}{c_j^n}
+   !! + p_{i,i}\left(\underline{c}^n\right)
+   !! - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
+   !! \dfrac{c_i^{(1)}}{c_i^n}
+   !! \right\},
+   !! \ \\
+   !! c_i^{n+1} &=&
+   !! \displaystyle
+   !! c_i^n  + \dfrac{\Delta t}{2}
+   !! \left\{
+   !! \sum\limits_{\stackrel{j=1}{j \not= i}}^I
+   !! \left(p_{i,j}\left(\underline{c}^n\right)
+   !! + p_{i,j}\left(\underline{c}^{(1)}\right)
+   !! \right) \dfrac{c_j^{n+1}}{c_j^{(1)}}
+   !! + p_{i,i}\left(\underline{c}^n\right)
+   !! + p_{i,i}\left(\underline{c}^{(1)}\right)
+   !! \right.\ \\
+   !! & &
+   !! \displaystyle
+   !! \left.\phantom{c_i^n  + \dfrac{\Delta t}{2} }
+   !! - \sum_{j=1}^I
+   !! \left(d_{i,j}\left(\underline{c}^n\right)
+   !! + d_{i,j}\left(\underline{c}^{(1)}\right)
+   !! \right) \dfrac{c_i^{n+1}}{c_i^{(1)}}
+   !! \right\}.
+   !! \end{array}
+   !! \right\}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -829,20 +663,12 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   REALTYPE :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
   REALTYPE :: a(1:numc,1:numc),r(1:numc)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_ ; pp1=_ZERO_
    dd=_ZERO_ ; dd1=_ZERO_
@@ -886,30 +712,19 @@
 
    return
    end subroutine modified_patankar_2
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Fourth-order Modified Patankar-Runge-Kutta scheme
-!
-! !INTERFACE:
    subroutine modified_patankar_4(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! This subroutine should become the fourth-order Modified Patankar Runge-Kutta
-! scheme, but it does not yet work.
-!
-! !USES:
+   !! Fourth-order Modified Patankar-Runge-Kutta scheme
+   !!
+   !! This subroutine should become the fourth-order Modified Patankar Runge-Kutta
+   !! scheme, but it does not yet work.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          logical, intent(in)                  :: first
@@ -919,11 +734,6 @@
          REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   REALTYPE :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
@@ -932,9 +742,6 @@
   REALTYPE :: a(1:numc,1:numc),r(1:numc)
   REALTYPE :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  absolutely essential since not all elements are calculated
    pp=_ZERO_ ; pp1=_ZERO_ ; pp2=_ZERO_ ; pp3=_ZERO_
    dd=_ZERO_ ; dd1=_ZERO_ ; dd2=_ZERO_ ; dd3=_ZERO_
@@ -1010,41 +817,30 @@
 
    return
    end subroutine modified_patankar_4
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: First-order Extended Modified Patankar scheme
-!
-! !INTERFACE:
    subroutine emp_1(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the first-order Extended Modified Patankar scheme for
-! biogeochemical models is coded, with one evaluation of the right-hand
-! side per time step:
-!
-! \begin{eqnarray}
-!    \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\
-!    & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
-! \end{eqnarray}
-!
-! This system of non-linear implicit equations is solved in auxiliary subroutine
-! findp\_bisection, using the fact this system can be reduced to a polynomial in one
-! unknown, and additionally using the restrictions imposed by the requirement of positivity.
-! For more details, see \cite{Bruggemanetal2005}.
-!
-! !USES:
+   !! First-order Extended Modified Patankar scheme
+   !!
+   !! Here, the first-order Extended Modified Patankar scheme for
+   !! biogeochemical models is coded, with one evaluation of the right-hand
+   !! side per time step:
+   !!
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\
+   !! & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
+   !! \end{eqnarray}
+   !!
+   !! This system of non-linear implicit equations is solved in auxiliary subroutine
+   !! findp_bisection, using the fact this system can be reduced to a polynomial in one
+   !! unknown, and additionally using the restrictions imposed by the requirement of positivity.
+   !! For more details, see [@Bruggemanetal2005].
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -1053,18 +849,10 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
   logical  :: first
   REALTYPE :: derivative(1:numc,0:nlev)
   integer  :: ci
   REALTYPE :: pi
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    first=.true.
    call right_hand_side(first,numc,nlev,cc,derivative)
    first=.false.
@@ -1076,58 +864,47 @@
 
    return
    end subroutine emp_1
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Second-order Extended Modified Patankar scheme
-!
-! !INTERFACE:
    subroutine emp_2(dt,numc,nlev,cc,right_hand_side)
-!
-! !DESCRIPTION:
-! Here, the second-order Extended Modified Patankar scheme for
-! biogeochemical models is coded, with two evaluations of the right-hand
-! side per time step:
-!
-! \begin{eqnarray}
-!   \vec{c}^{(1)} & = & \vec{c}^n  + \Delta t \: \vec{f}(t^n ,\vec{c}^n )\prod\limits_{j \in J^n } {\frac{{c_j^{(1)} }}{{c_j^n }}} \nonumber \\
-!   \vec{c}^{n + 1} & = & \vec{c}^n  + \frac{{\Delta t}}{2}\left( {\vec{f}(t^n ,\vec{c}^n ) + \vec{f}(t^{n + 1} ,\vec{c}^{(1)} )} \right)\prod\limits_{k \in K^n } {\frac{{c_k^{n + 1} }}{{c_k^{(1)} }}}
-! \end{eqnarray}
-!
-! where
-!
-! \begin{eqnarray}
-!   J^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) < 0, i \in \{ 1,...,I\} } \right\} \nonumber \\
-!   K^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) + f_i (t^{n+1} ,\vec{c}^{(1)} ) < 0, i \in \{ 1,...,I\} } \right\}.
-! \end{eqnarray}
-!
-! The first step is identical to a step with the first-order EMP scheme. The second step mathmatically identical to
-! a step with the first-order scheme if we rewrite it as
-!
-! \begin{eqnarray}
-!   \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})\prod\limits_{k \in
-!     K^n} {\frac{c_k^{n + 1} }{c_k^n }}} \nonumber \\
-!   & & \mbox{with }\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)}) = \frac{1}{2}\left( {\vec{f}(t^n,\vec{c}^n) + \vec{f}(t^{n + 1},\vec{c}^{(1)})} \right)\prod\limits_{k \in K^n} {\frac{c_k^n }{c_k^{(1)} }}.
-! \end{eqnarray}
-!
-! Therefore, this scheme can be implemented as two consecutive steps with the first-order scheme, the second using
-! $\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})$. The non-linear problem of each consecutive step is solved
-! in auxiliary subroutine findp\_bisection.
-!
-! For more details, see \cite{Bruggemanetal2005}.
-!
-! !USES:
+   !! Second-order Extended Modified Patankar scheme
+   !!
+   !! Here, the second-order Extended Modified Patankar scheme for
+   !! biogeochemical models is coded, with two evaluations of the right-hand
+   !! side per time step:
+   !!
+   !! \begin{eqnarray}
+   !! \vec{c}^{(1)} & = & \vec{c}^n  + \Delta t \: \vec{f}(t^n ,\vec{c}^n )\prod\limits_{j \in J^n } {\frac{{c_j^{(1)} }}{{c_j^n }}} \nonumber \\
+   !! \vec{c}^{n + 1} & = & \vec{c}^n  + \frac{{\Delta t}}{2}\left( {\vec{f}(t^n ,\vec{c}^n ) + \vec{f}(t^{n + 1} ,\vec{c}^{(1)} )} \right)\prod\limits_{k \in K^n } {\frac{{c_k^{n + 1} }}{{c_k^{(1)} }}}
+   !! \end{eqnarray}
+   !!
+   !! where
+   !!
+   !! \begin{eqnarray}
+   !! J^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) < 0, i \in \{ 1,...,I\} } \right\} \nonumber \\
+   !! K^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) + f_i (t^{n+1} ,\vec{c}^{(1)} ) < 0, i \in \{ 1,...,I\} } \right\}.
+   !! \end{eqnarray}
+   !!
+   !! The first step is identical to a step with the first-order EMP scheme. The second step mathmatically identical to
+   !! a step with the first-order scheme if we rewrite it as
+   !!
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})\prod\limits_{k \in
+   !! K^n} {\frac{c_k^{n + 1} }{c_k^n }}} \nonumber \\
+   !! & & \mbox{with }\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)}) = \frac{1}{2}\left( {\vec{f}(t^n,\vec{c}^n) + \vec{f}(t^{n + 1},\vec{c}^{(1)})} \right)\prod\limits_{k \in K^n} {\frac{c_k^n }{c_k^{(1)} }}.
+   !! \end{eqnarray}
+   !!
+   !! Therefore, this scheme can be implemented as two consecutive steps with the first-order scheme, the second using
+   !! $\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})$. The non-linear problem of each consecutive step is solved
+   !! in auxiliary subroutine findp_bisection.
+   !!
+   !! For more details, see [@Bruggemanetal2005].
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: dt
    integer, intent(in)                 :: numc,nlev
-!
-! !INPUT/OUTPUT PARAMETER:
-   REALTYPE, intent(inout)              :: cc(1:numc,0:nlev)
-
+   REALTYPE, intent(inout)              :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          logical, intent(in)                  :: first
@@ -1136,17 +913,9 @@
          REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)
       end subroutine
    end interface
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
   logical  :: first
   integer  :: i,ci
   REALTYPE :: pi, rhs(1:numc,0:nlev), cc_med(1:numc,0:nlev), rhs_med(1:numc,0:nlev)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
    first=.false.
@@ -1173,74 +942,55 @@
 
    return
    end subroutine emp_2
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Calculation of the EMP product term 'p'
-!
-! !INTERFACE:
    subroutine findp_bisection(numc, cc, derivative, dt, accuracy, pi)
-!
-! !DESCRIPTION:
-! Auxiliary subroutine for finding the Extended Modified Patankar
-! product term $p$ with the bisection technique.
-!
-! This subroutine solves the non-linear problem
-!
-! \begin{eqnarray}
-!    \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\
-!    & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
-! \end{eqnarray}
-!
-! using the fact that it can be reduced to the problem of finding the root of a polynomial
-! in one unknown $p: = \prod\limits_{j \in J^n}{{c_j^{n + 1}}/{c_j^n}}$:
-!
-! \begin{equation}
-!   g(p) = \prod\limits_{j \in J^n} {\left( {1 + \frac{\Delta t \: f_j(t^n,\vec{c}^n)}{c_j^n }p} \right)} - p = 0,
-! \end{equation}
-!
-! with
-!
-! \begin{equation}
-!   J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\},
-! \end{equation}
-!
-! Additionally, it makes use of the the positivity requirement $\vec{c}^{n+1}_i>0\ \forall\ i$, which
-! imposes restriction
-!
-! \begin{equation}
-!   p \in \left( 0, \min \left( {1,\mathop {\min }\limits_{j \in J^n} \left( { -
-!                   \frac{c_j^n }{\Delta t \: f_j (t^n,\vec{c}^n)}} \right)} \right) \right).
-! \end{equation}
-!
-! It has been proved that there exists exactly one $p$ for which the above is
-! true, see \cite{Bruggemanetal2005}.
-! The resulting problem is solved using the bisection scheme, which is guaranteed to converge.
-!
-!
-! !USES:
+   !! Calculation of the EMP product term 'p'
+   !!
+   !! Auxiliary subroutine for finding the Extended Modified Patankar
+   !! product term $p$ with the bisection technique.
+   !!
+   !! This subroutine solves the non-linear problem
+   !!
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\
+   !! & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
+   !! \end{eqnarray}
+   !!
+   !! using the fact that it can be reduced to the problem of finding the root of a polynomial
+   !! in one unknown $p: = \prod\limits_{j \in J^n}{{c_j^{n + 1}}/{c_j^n}}$:
+   !!
+   !! \begin{equation}
+   !! g(p) = \prod\limits_{j \in J^n} {\left( {1 + \frac{\Delta t \: f_j(t^n,\vec{c}^n)}{c_j^n }p} \right)} - p = 0,
+   !! \end{equation}
+   !!
+   !! with
+   !!
+   !! \begin{equation}
+   !! J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\},
+   !! \end{equation}
+   !!
+   !! Additionally, it makes use of the the positivity requirement $\vec{c}^{n+1}_i>0 \forall i$, which
+   !! imposes restriction
+   !!
+   !! \begin{equation}
+   !! p \in \left( 0, \min \left( {1,\mathop {\min }\limits_{j \in J^n} \left( { -
+   !! \frac{c_j^n }{\Delta t \: f_j (t^n,\vec{c}^n)}} \right)} \right) \right).
+   !! \end{equation}
+   !!
+   !! It has been proved that there exists exactly one $p$ for which the above is
+   !! true, see [@Bruggemanetal2005].
+   !! The resulting problem is solved using the bisection scheme, which is guaranteed to converge.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    implicit none
-!
-! !INPUT PARAMETERS:
    integer, intent(in)   :: numc
    REALTYPE, intent(in)  :: cc(1:numc), derivative(1:numc)
    REALTYPE, intent(in)  :: dt, accuracy
-!
-! !OUTPUT PARAMETER:
-   REALTYPE, intent(out) :: pi
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
+   REALTYPE, intent(out) :: pi !! !OUTPUT PARAMETER:
    REALTYPE :: pileft, piright, fnow
    REALTYPE :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 ! Sort the supplied derivatives (find out which are negative).
    potnegcount = 0
    piright = 1.
@@ -1310,39 +1060,19 @@
    return
 
    end subroutine findp_bisection
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Matrix solver
-!
-! !INTERFACE:
    subroutine matrix(n,a,r,c)
-!
-! !DESCRIPTION:
-! This is a Gaussian solver for multi-dimensional linear equations.
-!
-! !USES:
+   !! Matrix solver
+   !!
+   !! This is a Gaussian solver for multi-dimensional linear equations.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: n
-!
-! INPUT/OUTPUT PARAMETERS:
-  REALTYPE                             :: a(1:n,1:n),r(1:n)
-!
-! OUTPUT PARAMETERS:
-  REALTYPE, intent(out)                :: c(1:n)
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Karsten Bolding
-!
-! !LOCAL VARIABLES:
+  REALTYPE                             :: a(1:n,1:n),r(1:n) !! INPUT/OUTPUT PARAMETERS:
+  REALTYPE, intent(out)                :: c(1:n) !! OUTPUT PARAMETERS:
   integer  :: i,j,k
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    do i=1,n
       r(i)=r(i)/a(i,i)
       do j=n,i,-1
@@ -1365,8 +1095,5 @@
 
    return
    end subroutine matrix
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,66 +1,49 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Heat and momemtum fluxes according to Kondo \label{sec:kondo}
-!
-! !INTERFACE:
    subroutine kondo(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-!
-! !DESCRIPTION:
-!  Based on the model sea surface temperature, the wind vector
-!  at 10 m height, the air pressure at 2 m, the dry air
-!  temperature and the air pressure at 2 m, and the relative
-!  humidity (either directly given or recalculated from the
-!  wet bulb or the dew point temperature),
-!  this routine first computes the transfer coefficients for the surface
-!  momentum flux vector, $(\tau_x^s,\tau_y^s)$ ($c_{dd}$),
-!  the latent heat flux, $Q_e$, ($c_{ed}$)
-!  and the sensible heat flux, $Q_h$,
-!  ($c_{hd}$) heat flux according to the \cite{Kondo75}
-!  bulk formulae. Afterwards, these fluxes are calculated according
-!  to the following formulae:
-!
-!  \begin{equation}
-!  \begin{array}{rcl}
-!  \tau_x^s &=& c_{dd} \rho_a W_x W \\ \\
-!  \tau_y^s &=& c_{dd} \rho_a W_y W \\ \\
-!  Q_e &=& c_{ed} L \rho_a W (q_s-q_a) \\ \\
-!  Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
-!  \end{array}
-!  \end{equation}
-!
-!  with the air density $\rho_a$, the wind speed at 10 m, $W$,
-!  the $x$- and the $y$-component of the wind velocity vector,
-!  $W_x$ and $W_y$, respectively, the specific evaporation heat of sea water,
-!  $L$, the specific saturation humidity, $q_s$, the actual
-!  specific humidity $q_a$, the specific heat capacity of air at constant
-!  pressure, $C_{pa}$, the sea surface temperature, $T_w$ and the
-!  dry air temperature, $T_a$.
-!
-! !USES:
+   !! Heat and momemtum fluxes according to Kondo
+   !!
+   !! Based on the model sea surface temperature, the wind vector
+   !! at 10 m height, the air pressure at 2 m, the dry air
+   !! temperature and the air pressure at 2 m, and the relative
+   !! humidity (either directly given or recalculated from the
+   !! wet bulb or the dew point temperature),
+   !! this routine first computes the transfer coefficients for the surface
+   !! momentum flux vector, $(\tau_x^s,\tau_y^s)$ ($c_{dd}$),
+   !! the latent heat flux, $Q_e$, ($c_{ed}$)
+   !! and the sensible heat flux, $Q_h$,
+   !! ($c_{hd}$) heat flux according to the [@Kondo75]
+   !! bulk formulae. Afterwards, these fluxes are calculated according
+   !! to the following formulae:
+   !!
+   !! \begin{equation}
+   !! \begin{array}{rcl}
+   !! \tau_x^s &=& c_{dd} \rho_a W_x W \ \\
+   !! \tau_y^s &=& c_{dd} \rho_a W_y W \ \\
+   !! Q_e &=& c_{ed} L \rho_a W (q_s-q_a) \ \\
+   !! Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! with the air density $\rho_a$, the wind speed at 10 m, $W$,
+   !! the $x$- and the $y$-component of the wind velocity vector,
+   !! $W_x$ and $W_y$, respectively, the specific evaporation heat of sea water,
+   !! $L$, the specific saturation humidity, $q_s$, the actual
+   !! specific humidity $q_a$, the specific heat capacity of air at constant
+   !! pressure, $C_{pa}$, the sea surface temperature, $T_w$ and the
+   !! dry air temperature, $T_a$.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard and Karsten Bolding
    use airsea_variables, only: kelvin,const06,rgas,rho_0
    use airsea_variables, only: qs,qa,rhoa
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: sst,airt,u10,v10,precip
-!
-! !INPUT/OUTPUT PARAMETERS:
    REALTYPE, intent(inout)             :: evap
-!
-! !OUTPUT PARAMETERS:
    REALTYPE, intent(out)               :: taux,tauy,qe,qh
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard and Karsten Bolding
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: w,L
    REALTYPE                  :: s,s0
-!#define OLD_KONDO
 #ifdef OLD_KONDO
    REALTYPE                  :: ae_d,be_d,pe_d
    REALTYPE                  :: ae_h,be_h,ce_h,pe_h
@@ -70,14 +53,11 @@
    REALTYPE, parameter, dimension(5) :: ae_d=(/ 0., 0.771, 0.867, 1.2  , 0.    /)
    REALTYPE, parameter, dimension(5) :: ae_h=(/ 0., 0.927, 1.15 , 1.17 , 1.652 /)
    REALTYPE, parameter, dimension(5) :: ae_e=(/ 0., 0.969, 1.18 , 1.196, 1.68  /)
-
    REALTYPE, parameter, dimension(5) :: be_d=(/ 1.08 , 0.0858, 0.0667, 0.025 ,  0.073 /)
    REALTYPE, parameter, dimension(5) :: be_h=(/ 1.185, 0.0546, 0.01  , 0.0075, -0.017 /)
    REALTYPE, parameter, dimension(5) :: be_e=(/ 1.23 , 0.0521, 0.01  , 0.008 , -0.016 /)
-
    REALTYPE, parameter, dimension(5) :: ce_h=(/ 0., 0., 0., -0.00045, 0. /)
    REALTYPE, parameter, dimension(5) :: ce_e=(/ 0., 0., 0., -0.0004 , 0. /)
-
    REALTYPE, parameter, dimension(5) :: pe_d=(/ -0.15 , 1., 1., 1., 1. /)
    REALTYPE, parameter, dimension(5) :: pe_h=(/ -0.157, 1., 1., 1., 1. /)
    REALTYPE, parameter, dimension(5) :: pe_e=(/ -0.16 , 1., 1., 1., 1. /)
@@ -87,9 +67,6 @@
    REALTYPE                  :: cdd,chd,ced
    REALTYPE                  :: tmp,rainfall,cd_rain
    REALTYPE, parameter       :: eps=1.0e-12
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    w = sqrt(u10*u10+v10*v10)
    L = (2.5-0.00234*sst)*1.e6
 
@@ -223,8 +200,5 @@
 
    return
    end subroutine kondo
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

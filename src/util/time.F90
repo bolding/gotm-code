@@ -1,27 +1,18 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE:  time --- keep control of time \label{sec:time}
-!
-! !INTERFACE:
    MODULE time
-!
-! !DESCRIPTION:
-!  This module provides a number of routines/functions and variables
-!  related to the mode time in GOTM.
-!  The basic concept used in this module is that time is expressed
-!  as two integers --- one is the true Julian day and the other is
-!  seconds since midnight. All calculations with time then become
-!  very simple operations on integers.
-!
-! !USES:
+   !! time --- keep control of time
+   !!
+   !! This module provides a number of routines/functions and variables
+   !! related to the mode time in GOTM.
+   !! The basic concept used in this module is that time is expressed
+   !! as two integers --- one is the true Julian day and the other is
+   !! seconds since midnight. All calculations with time then become
+   !! very simple operations on integers.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public                              :: init_time, calendar_date
    public                              :: julian_day, update_time
    public                              :: read_time_string
@@ -32,8 +23,6 @@
 #ifdef _PRINTSTATE_
    public                              :: print_state_time
 #endif
-!
-! !PUBLIC DATA MEMBERS:
    character(len=19), public           :: timestr
    character(len=19), public           :: start
    character(len=19), public           :: stop
@@ -47,52 +36,26 @@
    integer, public                     :: jul1,secs1
    integer, public                     :: jul2,secs2
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
 ! !PRIVATE DATA MEMBERS:
    logical                   :: HasRealTime
    integer                   :: jul0,secs0
 !
-!-----------------------------------------------------------------------
 !
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the time system
-!
-! !INTERFACE:
    subroutine init_time(MinN,MaxN)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Initialise the time system
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT/OUTPUT PARAMETERS:
    integer(kind=timestepkind), intent(inout)    :: MinN,MaxN
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer(kind=timestepkind) :: nsecs
    integer                    :: ndays
-!
-!-------------------------------------------------------------------------
-!BOC
 !  Read time specific things from the gotm.yaml
-!
    LEVEL1 'init_time'
-!
 !  Calculate MaxN -> MinN is 1 if not changed by HotStart
-!
    MinN = 1
    LEVEL2 'Time step:      ',timestep,' seconds'
    LEVEL2 'Time format:    ',timefmt
@@ -144,41 +107,22 @@
 
    return
    end subroutine init_time
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Convert true Julian day to calendar date
-!
-! !INTERFACE:
    subroutine calendar_date(julian,yyyy,mm,dd)
-!
-! !DESCRIPTION:
-!  Converts a Julian day to a calendar date --- year, month and day.
-!  Based on a similar routine in \emph{Numerical Recipes}.
-!
-! !USES:
+   !! Convert true Julian day to calendar date
+   !!
+   !! Converts a Julian day to a calendar date --- year, month and day.
+   !! Based on a similar routine in \emph{Numerical Recipes}.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer                             :: julian
-!
-! !OUTPUT PARAMETERS:
    integer                             :: yyyy,mm,dd
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer, parameter        :: IGREG=2299161
    integer                   :: ja,jb,jc,jd,je
    REAL                      :: x
-!
-!-----------------------------------------------------------------------
-!BOC
    if(julian .ge. IGREG ) then
       x = ((julian-1867216)-0.25)/36524.25
       ja = julian+1+int(x)-int(0.25*x)
@@ -200,40 +144,21 @@
 
    return
    end subroutine calendar_date
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Convert a calendar date to true Julian day
-!
-! !INTERFACE:
    subroutine julian_day(yyyy,mm,dd,julian)
-!
-! !DESCRIPTION:
-!  Converts a calendar date to a Julian day.
-!  Based on a similar routine in \emph{Numerical Recipes}.
-!
-! !USES:
+   !! Convert a calendar date to true Julian day
+   !!
+   !! Converts a calendar date to a Julian day.
+   !! Based on a similar routine in \emph{Numerical Recipes}.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer                             :: yyyy,mm,dd
-!
-! !OUTPUT PARAMETERS:
    integer                             :: julian
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer, PARAMETER        :: IGREG=15+31*(10+12*1582)
    integer                   :: ja,jy,jm
-!
-!-----------------------------------------------------------------------
-!BOC
    jy = yyyy
    if(jy .lt. 0) jy = jy+1
    if (mm .gt. 2) then
@@ -250,39 +175,22 @@
 
    return
    end subroutine julian_day
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Keep track of time (Julian days and seconds)
-!
-! !INTERFACE:
    subroutine update_time(n)
-!
-! !DESCRIPTION:
-!  Based on a starting time this routine calculates the actual time
-!  in a model integration using the number of time steps, {\tt n},
-!  and the size of the time step, {\tt timestep}. More public variables
-!  can be updated here if necessary.
-!
-! !USES:
+   !! Keep track of time (Julian days and seconds)
+   !!
+   !! Based on a starting time this routine calculates the actual time
+   !! in a model integration using the number of time steps, `n`,
+   !! and the size of the time step, `timestep`. More public variables
+   !! can be updated here if necessary.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer(kind=timestepkind), intent(in) :: n
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer(kind=timestepkind) :: nsecs
    integer                    :: yyyy,mm,dd,jd_firstjan
-!
-!-----------------------------------------------------------------------
-!BOC
    nsecs = nint(n*timestep,kind=timestepkind) + secs0
    fsecs = n*timestep + secs0
    julianday    = jul0 + nsecs/86400
@@ -295,40 +203,21 @@
 
    return
    end subroutine update_time
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Convert a time string to Julian day and seconds
-!
-! !INTERFACE:
    subroutine read_time_string(timestr,jul,secs)
-!
-! !DESCRIPTION:
-!  Converts a time string to the true Julian day and seconds of that day.
-!  The format of the time string must be: {\tt yyyy-mm-dd hh:hh:ss }.
-!
-! !USES:
+   !! Convert a time string to Julian day and seconds
+   !!
+   !! Converts a time string to the true Julian day and seconds of that day.
+   !! The format of the time string must be: `yyyy-mm-dd hh:hh:ss `.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    character(len=19)                   :: timestr
-!
-! !OUTPUT PARAMETERS:
    integer, intent(out)                :: jul,secs
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    character                 :: c1,c2,c3,c4
    integer                   :: yy,mm,dd,hh,min,ss
-!
-!-----------------------------------------------------------------------
-!BOC
    read(timestr,'(i4,a1,i2,a1,i2,1x,i2,a1,i2,a1,i2)')  &
                           yy,c1,mm,c2,dd,hh,c3,min,c4,ss
    call julian_day(yy,mm,dd,jul)
@@ -336,39 +225,20 @@
 
    return
    end subroutine read_time_string
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Convert Julian day and seconds into a time string
-!
-! !INTERFACE:
    subroutine write_time_string(jul,secs,timestr)
-!
-! !DESCRIPTION:
-!  Formats Julian day and seconds of that day to a nice looking
-!  character string.
-!
-! !USES:
+   !! Convert Julian day and seconds into a time string
+   !!
+   !! Formats Julian day and seconds of that day to a nice looking
+   !! character string.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: jul,secs
-!
-! !OUTPUT PARAMETERS:
    character(len=19)                   :: timestr
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: ss,min,hh,dd,mm,yy
-!
-!-----------------------------------------------------------------------
-!BOC
    hh   = secs/3600
    min  = (secs-hh*3600)/60
    ss   = secs - 3600*hh - 60*min
@@ -380,100 +250,50 @@
 
    return
    end subroutine write_time_string
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Return the time difference in seconds
-!
-! !INTERFACE:
    REALTYPE FUNCTION time_diff(jul1,secs1,jul2,secs2)
-!
-! !DESCRIPTION:
-! This functions returns the time difference between two
-! dates in seconds. The dates are given as Julian day and seconds
-! of that day.
-!
-! !USES:
+   !! Return the time difference in seconds
+   !!
+   !! This functions returns the time difference between two
+   !! dates in seconds. The dates are given as Julian day and seconds
+   !! of that day.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: jul1,secs1,jul2,secs2
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    time_diff = 86400.0d0 *(jul1-jul2) + _ONE_*(secs1-secs2)
 
    return
    end function  time_diff
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  Return the times of sunrise and sunset
-!
-! !INTERFACE:
    subroutine sunrise_sunset(latitude,declination,sunrise,sunset)
-!
-! !DESCRIPTION:
-! This functions returns the time difference between two
-! dates in seconds. The dates are given as Julian day and seconds
-! of that day.
-!
-! !USES:
+   !! Return the times of sunrise and sunset
+   !!
+   !! This functions returns the time difference between two
+   !! dates in seconds. The dates are given as Julian day and seconds
+   !! of that day.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: latitude,declination
-!
-! !OUTPUT PARAMETERS:
    REALTYPE, intent(out)               :: sunrise,sunset
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: omega,hour
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
    hour  = omega*180/3.141516/15.
    sunrise = 12. - hour
    sunset  = 12. + hour
    return
    end subroutine  sunrise_sunset
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE:  in_interval() -
-!
-! !INTERFACE:
    logical function in_time_interval(j1,s1,j,s,j2,s2)
-!
-! !DESCRIPTION:
-!
-! !USES:
-!
-! !INPUT PARAMETERS:
+   !! in_interval()
+   !!
+   !! ### Authors
+   !! - 22Nov Author name Initial code
    integer, intent(in)                 :: j1,s1,j,s,j2,s2
-!
-! !REVISION HISTORY:
-!  22Nov Author name Initial code
-!
-! !LOCAL VARIABLES:
    logical         :: before,after
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 
    before = (j .lt. j1) .or. ( j .eq. j1 .and. (s .lt. s1) )
    after  = (j .gt. j2) .or. ( j .eq. j2 .and. (s .gt. s2) )
@@ -481,30 +301,17 @@
    in_time_interval = ( .not. before ) .and. ( .not. after )
    return
    end function in_time_interval
-!EOC
 
 
 #ifdef _PRINTSTATE_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Print the current state of the time module.
-!
-! !INTERFACE:
    subroutine print_state_time()
-!
-! !DESCRIPTION:
-!  This routine writes the value of all module-level variables to screen.
-!
-! !USES:
+   !! Print the current state of the time module.
+   !!
+   !! This routine writes the value of all module-level variables to screen.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'State of time module:'
    LEVEL2 'timestr',timestr
    LEVEL2 'start',start
@@ -519,13 +326,9 @@
    LEVEL2 'jul0,secs0',jul0,secs0
 
    end subroutine print_state_time
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
 
    end module time
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

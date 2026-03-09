@@ -1,89 +1,83 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The non-local, exact weak-equilibrium stability function \label{sec:cmueA}
-!
-! !INTERFACE:
    subroutine cmue_a(nlev)
 
-! !DESCRIPTION:
-!
-!  The solution of \eq{bijVertical} and \eq{giVertical} has the shape indicated
-!  by \eq{b13}. This subroutine is used to update the quantities
-!  $c_\mu$, $c'_\mu$ and $\Gamma$, defined in \eq{b13}, from which all turbulent
-!  fluxes can be computed. The non-linear terms ${\cal N}$ and ${\cal N}_b$ are updated
-!  by evaluating the right hand side of \eq{NandNb} at the old time step.
-!
-!  The numerators and the denominator appearing in \eq{cm}
-!  are polynomials of the form
-!  \begin{equation}
-!   \label{vdng}
-!    \begin{array}{rcl}
-!    D         &=& d_0
-!               +  d_1 \overline{N}^2  + d_2 \overline{S}^2
-!               +  d_3 \overline{N}^2 \overline{S}^2
-!               + d_4 \overline{N}^4   + d_5 \overline{S}^4      \comma \\[3mm]
-!    N_n        &=& n_0
-!               +  n_1 \overline{N}^2  + n_2 \overline{S}^2
-!               +  n_3 \overline{T}                              \comma \\[3mm]
-!    N_b       &=& n_{b0}
-!               +  n_{b1} \overline{N}^2 + n_{b2} \overline{S}^2 \comma \\[3mm]
-!    N_\Gamma  &=& ( g_0
-!               +  g_1 \overline{N}^2  + g_2 \overline{S}^2 ) \overline{T}
-!   \point
-!   \end{array}
-!  \end{equation}
-!
-!  The coefficients of $D$ are given by
-!  \begin{equation}
-!   \label{vdi}
-!   \begin{array}{rcl}
-!     d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                           \comma \\[3mm]
-!     d_1 &=& 84 a_5 a_{b3} {\cal N}^2 {\cal N}_b                  \comma \\[3mm]
-!     d_2 &=&  9 (a_{b2}^2 - a_{b1}^2) {\cal N}^3
-!           + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2        \comma \\[3mm]
-!     d_3 &=& 12 (a_2 a_{b1} - 3 a_3 a_{b2} ) a_5 a_{b3} {\cal N}
-!           + 12 ( a_3^2 - a_2^2)  a_5 a_{b3} {\cal N}_b           \comma \\[3mm]
-!     d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N}                           \comma \\[3mm]
-!     d_5 &=&  3 ( 3 a_3^2 - a_2^2)(a_{b2}^2 - a_{b1}^2) {\cal N}
-!     \point
-!   \end{array}
-!  \end{equation}
-!  The coefficients of the numerators $N_n$ and $N_b$ can be expressed as
-!  \begin{equation}
-!   \label{vni}
-!   \begin{array}{rcl}
-!     n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                       \comma \\[3mm]
-!     n_1 &=&-12 a_5 a_{b3} (a_{b1}+a_{b2}) {\cal N}^2
-!           -  8 a_5 a_{b3} (-6 a_1+a_2+3 a_3) {\cal N} {\cal N}_b \comma \\[3mm]
-!     n_2 &=& 9 a_1 (a_{b2}^2 - a_{b1}^2){\cal N}^2                \comma \\[3mm]
-!     n_3 &=& 36 a_5 a_{b4} (a_{b1}+a_{b2}) {\cal N}^2
-!           + 24 a_5 a_{b4} (a_2+3 a_3) {\cal N} {\cal N}_b        \comma
-!   \end{array}
-!  \end{equation}
-!  \begin{equation}
-!   \label{vnbi}
-!   \begin{array}{rcl}
-!     n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                   \comma \\[3mm]
-!     n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                        \comma \\[3mm]
-!     n_{b2} &=&  9 a_1 a_{b3} (a_{b1}-a_{b2}) {\cal N}^2
-!              +    a_{b3} (6 a_1 (a_2-3 a_3)
-!              -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b        \comma
-!   \end{array}
-!  \end{equation}
-!  and the numerator of the term $\Gamma$ is
-!  \begin{equation}
-!   \label{vgi}
-!   \begin{array}{rcl}
-!     g_0 &=& 36 a_{b4} {\cal N}^3 {\cal N}_b                      \comma \\[3mm]
-!     g_1 &=& 36 a_5 a_{b3}  a_{b4} {\cal N}^2                     \comma \\[3mm]
-!     g_2 &=& 12 a_{b4} ( 3 a_3^2 - a_2^2) {\cal N}  {\cal N}_b    \point
-!   \end{array}
-!  \end{equation}
-
-!
-! !USES:
+   !! The non-local, exact weak-equilibrium stability function
+   !!
+   !! The solution of Eq. (bijVertical) and Eq. (giVertical) has the shape indicated
+   !! by Eq. (b13). This subroutine is used to update the quantities
+   !! $c_\mu$, $c'_\mu$ and $\Gamma$, defined in Eq. (b13), from which all turbulent
+   !! fluxes can be computed. The non-linear terms ${\cal N}$ and ${\cal N}_b$ are updated
+   !! by evaluating the right hand side of Eq. (NandNb) at the old time step.
+   !!
+   !! The numerators and the denominator appearing in Eq. (cm)
+   !! are polynomials of the form
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! D         &=& d_0
+   !! +  d_1 \overline{N}^2  + d_2 \overline{S}^2
+   !! +  d_3 \overline{N}^2 \overline{S}^2
+   !! + d_4 \overline{N}^4   + d_5 \overline{S}^4      , \\[3mm]
+   !! N_n        &=& n_0
+   !! +  n_1 \overline{N}^2  + n_2 \overline{S}^2
+   !! +  n_3 \overline{T}                              , \\[3mm]
+   !! N_b       &=& n_{b0}
+   !! +  n_{b1} \overline{N}^2 + n_{b2} \overline{S}^2 , \\[3mm]
+   !! N_\Gamma  &=& ( g_0
+   !! +  g_1 \overline{N}^2  + g_2 \overline{S}^2 ) \overline{T}
+   !! .
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! The coefficients of $D$ are given by
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                           , \\[3mm]
+   !! d_1 &=& 84 a_5 a_{b3} {\cal N}^2 {\cal N}_b                  , \\[3mm]
+   !! d_2 &=&  9 (a_{b2}^2 - a_{b1}^2) {\cal N}^3
+   !! + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2        , \\[3mm]
+   !! d_3 &=& 12 (a_2 a_{b1} - 3 a_3 a_{b2} ) a_5 a_{b3} {\cal N}
+   !! + 12 ( a_3^2 - a_2^2)  a_5 a_{b3} {\cal N}_b           , \\[3mm]
+   !! d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N}                           , \\[3mm]
+   !! d_5 &=&  3 ( 3 a_3^2 - a_2^2)(a_{b2}^2 - a_{b1}^2) {\cal N}
+   !! .
+   !! \end{array}
+   !! \end{equation}
+   !! The coefficients of the numerators $N_n$ and $N_b$ can be expressed as
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                       , \\[3mm]
+   !! n_1 &=&-12 a_5 a_{b3} (a_{b1}+a_{b2})ï¿½{\cal N}^2
+   !! -  8 a_5 a_{b3} (-6 a_1+a_2+3 a_3) {\cal N} {\cal N}_b , \\[3mm]
+   !! n_2 &=& 9 a_1 (a_{b2}^2 - a_{b1}^2){\cal N}^2                , \\[3mm]
+   !! n_3 &=& 36 a_5 a_{b4} (a_{b1}+a_{b2})ï¿½{\cal N}^2
+   !! + 24 a_5 a_{b4} (a_2+3 a_3) {\cal N} {\cal N}_b        ,
+   !! \end{array}
+   !! \end{equation}
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                   , \\[3mm]
+   !! n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                        , \\[3mm]
+   !! n_{b2} &=&  9 a_1 a_{b3} (a_{b1}-a_{b2})ï¿½{\cal N}^2
+   !! +    a_{b3} (6 a_1 (a_2-3 a_3)
+   !! -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b        ,
+   !! \end{array}
+   !! \end{equation}
+   !! and the numerator of the term $\Gamma$ is
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! g_0 &=& 36 a_{b4} {\cal N}^3 {\cal N}_b                      , \\[3mm]
+   !! g_1 &=& 36 a_5 a_{b3}  a_{b4} {\cal N}^2                     , \\[3mm]
+   !! g_2 &=& 12 a_{b4} ( 3 a_3^2 - a_2^2) {\cal N}  {\cal N}_b    .
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use turbulence, only: eps
    use turbulence, only: P,B,Px,Pb,epsb
    use turbulence, only: an,as,at,r
@@ -95,21 +89,8 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-!  number of vertical layers
-   integer, intent(in)       :: nlev
-!
-! !BUGS:
-! Test stage. Do not yet use.
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
+   integer, intent(in)       :: nlev !! number of vertical layers
 !-----------------------------------------------------------------------!
-! !LOCAL VARIABLES:
      integer                 ::   i
      REALTYPE                ::   N,Nt,Pe,Pbeb
      REALTYPE                ::   xd0,xd1,xd2,xd3,xd4,xd5,xd6,xd7
@@ -121,9 +102,6 @@
      REALTYPE                ::   gam0,gam1,gam2
      REALTYPE                ::   nGam,dCm,nCm,nCmp
      REALTYPE                ::   cm3_inv,r_i
-!
-!-----------------------------------------------------------------------
-!BOC
 
 
 
@@ -206,8 +184,5 @@
      end subroutine cmue_a
 
 
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,18 +1,19 @@
 #include "cppdefs.h"
 #include "fabm_version.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: gotm_fabm --- Interface to Framework for Aquatic Biogeochemical Models (FABM)
-!
-! !INTERFACE:
    module gotm_fabm
-!
-! !DESCRIPTION:
-!  This module provides the link between the General Ocean Turbulence Model and
-!  the Framework for Aquatic Biogeochemical Models.
-!
-! !USES:
+   subroutine configure_gotm_fabm(cfg)
+   !! Initialise the FABM driver
+   !!
+   !! This module provides the link between the General Ocean Turbulence Model and
+   !! the Framework for Aquatic Biogeochemical Models.
+   !!
+   !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+   !! - local variables
+   !! - KB   integer :: i, output_level
+   !! - KB   logical :: file_exists, in_output
    use fabm
    use fabm_types
    use fabm_expressions
@@ -25,11 +26,9 @@
    use field_manager
 
    implicit none
-!
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
+   use yaml_settings
+   use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
    public configure_gotm_fabm, gotm_fabm_create_model, init_gotm_fabm, init_gotm_fabm_state, start_gotm_fabm
    public set_env_gotm_fabm,do_gotm_fabm
    public clean_gotm_fabm
@@ -51,146 +50,83 @@
    public fabm_airp          ! air pressure in Pa
    public fabm_julianday     ! Julian day
    public fabm_calendar_date ! Subroutine that computes y/m/d from Julian day
-!
-! !PUBLIC DATA MEMBERS:
-!  The one and only model
-   class (type_model), pointer, save, public :: model => null()
-
+   class (type_model), pointer, save, public :: model => null() !! The one and only model
    type,extends(type_base_driver) :: type_gotm_driver
    contains
       procedure :: fatal_error => gotm_driver_fatal_error
       procedure :: log_message => gotm_driver_log_message
    end type
-
-!  Arrays for state and diagnostic variables
-   REALTYPE,allocatable,dimension(:,:),public,target :: cc
+   REALTYPE,allocatable,dimension(:,:),public,target :: cc !! Arrays for state and diagnostic variables
    REALTYPE,allocatable,dimension(:,:),public        :: cc_diag
    REALTYPE,allocatable,dimension(:),  public        :: cc_diag_hz
-
-!  Arrays for observations, relaxation times and FABM variable identifiers associated with the observations.
-   type type_1d_state_info
+   type type_1d_state_info !! Arrays for observations, relaxation times and FABM variable identifiers associated with the observations.
       REALTYPE, pointer, dimension(:) :: obs       => null()
       REALTYPE, pointer, dimension(:) :: relax_tau => null()
       REALTYPE, allocatable, dimension(:) :: diff_flux
    end type
-
    type type_0d_state_info
       REALTYPE, pointer :: obs       => null()
       REALTYPE, pointer :: relax_tau => null()
    end type
-
    REALTYPE,allocatable,dimension(:),target :: horizontal_expression_data
-
-!  Observation indices (from obs_0d, obs_1d) for pelagic and benthic state variables.
-   type (type_1d_state_info), allocatable :: cc_info(:)
+   type (type_1d_state_info), allocatable :: cc_info(:) !! Observation indices (from obs_0d, obs_1d) for pelagic and benthic state variables.
    type (type_0d_state_info), allocatable :: cc_ben_info(:)
-
    interface register_observation
       module procedure register_bulk_observation
       module procedure register_horizontal_observation
       module procedure register_scalar_observation
    end interface
-
    type (type_bulk_variable_id),      save :: temp_id,salt_id,rho_id,h_id,swr_id,par_id,pres_id,nuh_id
    type (type_horizontal_variable_id),save :: lon_id,lat_id,windspeed_id,par_sf_id,cloud_id,taub_id,swr_sf_id
-
-!  Variables to hold time spent on advection, diffusion, sink/source terms.
-   integer(8) :: clock_adv,clock_diff,clock_source
-!
-! !PRIVATE DATA MEMBERS:
-   REALTYPE                  :: cnpar
+   integer(8) :: clock_adv,clock_diff,clock_source !! Variables to hold time spent on advection, diffusion, sink/source terms.
+   REALTYPE                  :: cnpar !! !PRIVATE DATA MEMBERS:
    integer                   :: w_adv_method,w_adv_discr,ode_method,split_factor,configuration_method
    logical                   :: fabm_calc,repair_state, &
                                 bioshade_feedback,bioalbedo_feedback,biodrag_feedback, &
                                 freshwater_impact,salinity_relaxation_to_freshwater_flux, &
                                 save_inputs, no_surface
-
    ! Arrays for work, vertical movement, and cross-boundary fluxes
    REALTYPE,allocatable,dimension(:,:) :: ws
    REALTYPE,allocatable,dimension(:)   :: sfl,bfl,Qsour,Lsour,DefaultRelaxTau,cc_old,curh,curnuh,iweights
    logical,allocatable, dimension(:)   :: cc_transport
    integer,allocatable, dimension(:)   :: posconc
-
    ! Arrays for environmental variables not supplied externally.
    REALTYPE,allocatable,dimension(:),target :: par,pres,swr,k_par,z,nuh_ct
-
    ! External variables
    REALTYPE, target :: dt,dt_eff   ! External and internal time steps
    integer  :: w_adv_ctr   ! Scheme for vertical advection (0 if not used)
    REALTYPE,pointer,dimension(:) :: nuh,h,bioshade,w,rho
    REALTYPE,pointer,dimension(:) :: SRelaxTau,sProf,salt
    REALTYPE,pointer              :: precip,evap,bio_drag_scale,bio_albedo
-
    REALTYPE,pointer :: I_0,A,g1,g2
    integer,pointer  :: yearday,secondsofday
    REALTYPE, target :: decimal_yearday
    REALTYPE, target :: decimal_year
    logical          :: fabm_ready
-
    REALTYPE,pointer :: fabm_airp
    integer, pointer :: fabm_julianday
-
    logical              :: check_conservation
    REALTYPE,allocatable :: local(:,:)
    REALTYPE,allocatable :: total0(:)
    REALTYPE,allocatable :: change_in_total(:)
-
    integer :: repair_interior_count
    integer :: repair_surface_count
    integer :: repair_bottom_count
-
    logical, save :: save_diag = .true.
    logical, save :: compute_light = .false.
-
    integer, parameter :: gotmrk = kind(_ONE_)
-
    interface 
       subroutine calendar_date_interface(julian,yyyy,mm,dd)
          integer :: julian
          integer :: yyyy,mm,dd
       end subroutine
    end interface   
-
    procedure(calendar_date_interface), pointer :: fabm_calendar_date
-
    character(len=256), public :: yaml_file = 'fabm.yaml'
-
-!-----------------------------------------------------------------------
-
-   contains
-
-!-----------------------------------------------------------------------
-
-#include "../src/util/ode_solvers_template.F90"
-
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
-   subroutine configure_gotm_fabm(cfg)
-!
-! !DESCRIPTION:
-! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
-
-! !USES:
-   use yaml_settings
-   use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
-!
-! !INPUT PARAMETERS:
+   contains !! -----------------------------------------------------------------------
+#include "../src/util/ode_solvers_template.F90" !! -----------------------------------------------------------------------
    class (type_settings), intent(inout) :: cfg
    type (type_settings), pointer :: branch
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!  local variables
-!KB   integer :: i, output_level
-!KB   logical :: file_exists, in_output
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_gotm_fabm_yaml'
 
    ! Initialize all configuration variables
@@ -245,23 +181,11 @@
    LEVEL2 'done.'
 
    end subroutine configure_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine gotm_fabm_create_model(namlst)
-!
-! !INPUT PARAMETERS:
+   !! Initialise the FABM driver
    integer, intent(in) :: namlst
-
    logical :: file_exists
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    ! Provide FABM with an object for communication with host
    allocate(type_gotm_driver::driver)
 
@@ -294,32 +218,17 @@
 
    end subroutine
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine init_gotm_fabm(nlev,dt,field_manager)
-!
-! !DESCRIPTION:
-! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
-!
-! !INPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+   !! - local variables
    integer,                   intent(in)              :: nlev
-!   character(len=*),         intent(in)              :: fname
-   REALTYPE,optional,         intent(in)              :: dt
+   REALTYPE,optional,         intent(in)              :: dt !! character(len=*),         intent(in)              :: fname
    class (type_field_manager),intent(inout), optional :: field_manager
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!  local variables
-   integer :: i
-   logical :: in_output
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'post_init_gotm_fabm'
 
    if (fabm_calc) then
@@ -482,30 +391,16 @@
    LEVEL2 'done.'
 
    end subroutine init_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise FABM variables
-!
-! !INTERFACE:
    subroutine init_var_gotm_fabm(nlev)
-!
-! !DESCRIPTION:
-! This routine allocates memory for all FABM variables.
-!
-! !INPUT PARAMETERS:
+   !! Initialise FABM variables
+   !!
+   !! This routine allocates memory for all FABM variables.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer, intent(in) :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i,rc,output_level
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    ! Allocate state variable array for pelagic, bototm and surface combined and provide initial values.
    ! In terms of memory use, it is a waste to allocate storage for bottom-bound and surface-bound variables across
    ! the entire column. However, it is important that all values at a given point in time are integrated simultaneously
@@ -670,21 +565,14 @@
    end do
 
    end subroutine init_var_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine register_field(field_manager,variable,prefix,dimensions,data0d,data1d,part_of_state,used)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT/OUTPUT PARAMETERS:
-
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    class (type_field_manager),     intent(inout) :: field_manager
    class (type_external_variable), intent(in)    :: variable
    character(len=*),optional,      intent(in)    :: prefix
@@ -692,16 +580,8 @@
    REALTYPE,target, optional                     :: data0d, data1d(:)
    logical,         optional,      intent(in)    :: part_of_state
    logical,         optional,      intent(out)   :: used
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: output_level
    character(len=8) :: prefix_
-!EOP
-!-----------------------------------------------------------------------
-!EOC
    output_level = output_level_default
    prefix_ = ''
    if (variable%output==output_none) output_level = output_level_debug
@@ -711,57 +591,30 @@
       dimensions=dimensions, data0d=data0d, data1d=data1d, category='fabm'//variable%target%owner%get_path(), &
       output_level=output_level, part_of_state=part_of_state, used=used)
    end subroutine register_field
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine register_scalar_observation(scalar_id,data)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT/OUTPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    type(type_scalar_variable_id),intent(inout) :: scalar_id
    REALTYPE,target                    :: data
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine register_bulk_observation(id,data,relax_tau)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT/OUTPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    type(type_bulk_variable_id),intent(inout) :: id
    REALTYPE,target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer                         :: i
    character(len=attribute_length) :: varname
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    varname = fabm_get_variable_name(model,id)
    do i=1,size(model%state_variables)
       if (varname==model%state_variables(i)%name) then
@@ -773,34 +626,19 @@
    end do
    call model%link_interior_data(id,data(1:))
    end subroutine register_bulk_observation
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine register_horizontal_observation(horizontal_id,data,relax_tau)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    REALTYPE, target                 :: data,relax_tau
-!
-! !INPUT/OUTPUT PARAMETERS:
    type(type_horizontal_variable_id),intent(inout) :: horizontal_id
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer                         :: i
    character(len=attribute_length) :: varname
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    varname = fabm_get_variable_name(model,horizontal_id)
    do i=1,size(model%bottom_state_variables)
       if (varname==model%bottom_state_variables(i)%name) then
@@ -812,31 +650,17 @@
    end do
    call model%link_horizontal_data(horizontal_id,data)
    end subroutine register_horizontal_observation
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine init_gotm_fabm_state(nlev)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer,intent(in) :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i
-!EOP
 
-!-----------------------------------------------------------------------
-!BOC
 
    if ( model%variable_needs_values( standard_variables%calendar_year ) ) then
       if ( associated(fabm_calendar_date) .and. associated(fabm_julianday) ) then
@@ -862,32 +686,19 @@
 
    end subroutine init_gotm_fabm_state
    
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Accept current biogeochemical state and compute derived diagnostics
-!
-! !INTERFACE:
    subroutine start_gotm_fabm(nlev, field_manager)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT PARAMETERS:
+   !! Accept current biogeochemical state and compute derived diagnostics
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer,                    intent(in)              :: nlev
    class (type_field_manager), intent(inout), optional :: field_manager
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i
    REALTYPE :: rhs(1:nlev,1:size(model%state_variables)),bottom_flux(size(model%bottom_state_variables)),surface_flux(size(model%surface_state_variables))
    REALTYPE :: total(size(model%conserved_quantities))
-!EOP
 
-!-----------------------------------------------------------------------
-!BOC
    if (.not. fabm_calc) return
 
    ! At this stage, FABM has been provided with arrays for all state variables, any variables
@@ -953,23 +764,17 @@
    end do
 
    end subroutine start_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Set environment for FABM
-!
-! !INTERFACE:
    subroutine set_env_gotm_fabm(latitude,longitude,dt_,w_adv_method_,w_adv_ctr_,temp,salt_,rho_,nuh_,h_,w_, &
                                 bioshade_,I_0_,cloud,taub,wnd,precip_,evap_,z_,A_,g1_,g2_, &
                                 yearday_,secondsofday_,SRelaxTau_,sProf_,bio_albedo_,bio_drag_scale_)
-!
-! !DESCRIPTION:
-! This routine is called once from GOTM to provide pointers to the arrays that describe
-! the physical environment relevant for biogeochemical processes (temprature, salinity, etc.)
-!
-! !INPUT PARAMETERS:
+   !! Set environment for FABM
+   !!
+   !! This routine is called once from GOTM to provide pointers to the arrays that describe
+   !! the physical environment relevant for biogeochemical processes (temprature, salinity, etc.)
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    REALTYPE, intent(in),target :: latitude,longitude
    REALTYPE, intent(in) :: dt_
    integer,  intent(in) :: w_adv_method_,w_adv_ctr_
@@ -979,13 +784,7 @@
    integer,  intent(in),target :: yearday_,secondsofday_
    REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
    REALTYPE, intent(in),optional,target :: bio_albedo_,bio_drag_scale_
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    if (.not. fabm_calc) return
 
    ! Provide pointers to arrays with environmental variables to FABM.
@@ -1051,32 +850,18 @@
    secondsofday => secondsofday_
 
    end subroutine set_env_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine calculate_derived_input(nlev)
-!
-! !DESCRIPTION:
-!  TODO
-!
-   integer, intent(in)          :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer :: i
    REALTYPE,parameter :: gravity = 9.81_gotmrk
    REALTYPE :: p0
-!
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    ! Update contiguous arrays with layer heights and diffusivity, needed in calls to adv_center and diff_center.
    curh   = h
    curnuh = nuh
@@ -1115,29 +900,17 @@
    decimal_yearday = yearday - 1 + real(secondsofday, gotmrk) / 86400
 
    end subroutine calculate_derived_input
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Update the FABM model
-!
-! !INTERFACE:
    subroutine do_gotm_fabm(nlev,itime)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !USES:
+   !! Update the FABM model
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    use util,only: flux,Neumann
-!
    integer, intent(in)          :: nlev
    REALTYPE,intent(in),optional :: itime
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer, parameter        :: adv_mode_0=0
    integer, parameter        :: adv_mode_1=1
    REALTYPE,dimension(0:nlev):: ws1d
@@ -1149,9 +922,6 @@
    REALTYPE                  :: localexts(1:nlev)
    logical                   :: has_date
    integer                   :: yyyy, mm, dd
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    if (.not. fabm_calc) return
 
    call calculate_derived_input(nlev)
@@ -1289,33 +1059,19 @@
 #endif
 
    end subroutine do_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Check the current values of all state variables
-!
-! !INTERFACE:
    subroutine do_repair_state(nlev,location)
-!
-! !DESCRIPTION:
-! Checks the current values of all state variables and repairs these
-! if allowed and possible. If the state is invalid and repair is not
-! allowed, the model is brought down.
-!
-! !INPUT PARAMETERS:
+   !! Check the current values of all state variables
+   !!
+   !! Checks the current values of all state variables and repairs these
+   !! if allowed and possible. If the state is invalid and repair is not
+   !! allowed, the model is brought down.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer,         intent(in) :: nlev
    character(len=*),intent(in) :: location
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    logical :: valid,tmpvalid
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    call fabm_check_state(model,1,nlev,repair_state,valid)
    if (repair_state.and..not.valid) repair_interior_count = repair_interior_count + 1
    if (valid .or. repair_state) then
@@ -1337,36 +1093,20 @@
    end if
 
    end subroutine do_repair_state
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Calculate sink/source terms as temporal derivative vector
-!
-! !INTERFACE:
    subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
-!
-! !DESCRIPTION:
-! Calculates the sink/source terms of the FABM variables and returns
-! these as a vector with temporal derivatives.
-!
-! !INPUT PARAMETERS:
+   !! Calculate sink/source terms as temporal derivative vector
+   !!
+   !! Calculates the sink/source terms of the FABM variables and returns
+   !! these as a vector with temporal derivatives.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    logical, intent(in)                  :: first
    integer, intent(in)                  :: numc,nlev
    REALTYPE, intent(in)                 :: cc(0:nlev,1:numc)
-!
-! !OUTPUT PARAMETERS:
    REALTYPE, intent(out)                :: rhs(0:nlev,1:numc)
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i,n
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
 
@@ -1410,36 +1150,20 @@
    if (first .and. save_diag) call save_diagnostics()
 
    end subroutine right_hand_side_rhs
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Calculate sink/source terms as production/destruction matrices
-!
-! !INTERFACE:
    subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
-!
-! !DESCRIPTION:
-! Calculates the sink/source terms of the FABM variables and returns
-! these as production and destruction matrices \cite{Burchardetal2003b}.
-!
-! !INPUT PARAMETERS:
+   !! Calculate sink/source terms as production/destruction matrices
+   !!
+   !! Calculates the sink/source terms of the FABM variables and returns
+   !! these as production and destruction matrices [@Burchardetal2003b].
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    logical,  intent(in)                 :: first
    integer,  intent(in)                 :: numc,nlev
    REALTYPE, intent(in)                 :: cc(0:nlev,1:numc)
-!
-! !OUTPUT PARAMETERS:
    REALTYPE, intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i,n
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
 
@@ -1470,34 +1194,20 @@
    if (first .and. save_diag) call save_diagnostics()
 
    end subroutine right_hand_side_ppdd
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Calculate light over entire column
-!
-! !INTERFACE:
    subroutine light(nlev)
-!
-! !DESCRIPTION:
-! Calculate photosynthetically active radiation (PAR) and short wave
-! radiation (SWR) over entire column, using surface short wave radiation,
-! and background and biotic extinction.
-!
-! !INPUT PARAMETERS:
+   !! Calculate light over entire column
+   !!
+   !! Calculate photosynthetically active radiation (PAR) and short wave
+   !! radiation (SWR) over entire column, using surface short wave radiation,
+   !! and background and biotic extinction.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer, intent(in) :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
    integer :: i
    REALTYPE :: bioext
    REALTYPE :: localexts(1:nlev)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    bioext = 0
 
    call fabm_get_light_extinction(model,1,nlev,localexts(1:nlev))
@@ -1515,28 +1225,16 @@
       bioext = bioext+localexts(i)*curh(i)/2
    end do
    end subroutine light
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine save_diagnostics()
-!
-! !DESCRIPTION:
-! TODO
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer :: i
-!
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    ! Time-integrate diagnostic variables defined on horizontal slices, where needed.
    do i=1,size(model%horizontal_diagnostic_variables)
       if (model%horizontal_diagnostic_variables(i)%output==output_instantaneous) then
@@ -1561,28 +1259,16 @@
       end if
    end do
    end subroutine save_diagnostics
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Finish biogeochemical model
-!
-! !INTERFACE:
    subroutine clean_gotm_fabm
-!
-! !DESCRIPTION:
-!  Report timing results and deallocate memory.
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
+   !! Finish biogeochemical model
+   !!
+   !! Report timing results and deallocate memory.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    integer(8) :: clock,ticks_per_sec
    REALTYPE :: tick_rate
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    if (.not. fabm_calc) return
 
    LEVEL1 'clean_gotm_fabm'
@@ -1661,60 +1347,34 @@
    LEVEL1 'done.'
 
    end subroutine clean_gotm_fabm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine gotm_driver_fatal_error(self,location,message)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT/OUTPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    class (type_gotm_driver), intent(inout) :: self
    character(len=*),  intent(in)    :: location,message
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    FATAL trim(location)//': '//trim(message)
    stop 1
    end subroutine gotm_driver_fatal_error
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the FABM driver
-!
-! !INTERFACE:
    subroutine gotm_driver_log_message(self,message)
-!
-! !DESCRIPTION:
-! TODO
-!
-! !INPUT/OUTPUT PARAMETERS:
+   !! Initialise the FABM driver
+   !!
+   !! TODO
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    class (type_gotm_driver), intent(inout) :: self
    character(len=*),  intent(in)    :: message
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
 !-----------------------------------------------------------------------!
-!BOC
    STDOUT trim(message)
    end subroutine gotm_driver_log_message
-!EOC
 
-!-----------------------------------------------------------------------
    subroutine calculate_conserved_quantities(nlev,total)
       integer, intent(in)  :: nlev
       REALTYPE,intent(out) :: total(:)
@@ -1734,6 +1394,4 @@
 
    end module gotm_fabm
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!----------------------------------------------------------------------

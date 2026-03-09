@@ -1,36 +1,28 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: observations --- the 'real' world \label{sec:observations}
-!
-! !INTERFACE:
    module observations
-!
-! !DESCRIPTION:
-!  This module provides the necessary subroutines for communicating
-!  `observations' to GOTM.
-!  The module operates according to the general philosophy used in GOTM,
-!  i.e.\ it provides {\tt init\_observ\-ations()} to be called in the overall
-!  initialisation routine and {\tt get\_all\_obs()} to be called in the time
-!  loop to actually obtain the `observations'.
-!  In addition to these subroutines the module also provides two routines
-!  for reading scalar-type observations and profile-type observations.
-!  Each observation has a date stamp with the format {\tt yyyy-mm-dd hh:dd:mm}.
-!  The module uses the {\tt time} module (see \sect{sec:time})
-!  to convert the time string to the
-!  internal time representation of GOTM.
-!  Profiles are interpolated to the actual GOTM model grid.
-!  Free format is used for reading-in the actual data.
-!
-! !USES:
+   !! observations --- the 'real' world
+   !!
+   !! This module provides the necessary subroutines for communicating
+   !! "observations" to GOTM.
+   !! The module operates according to the general philosophy used in GOTM,
+   !! i.e. it provides `init_observ\-ations()` to be called in the overall
+   !! initialisation routine and `get_all_obs()` to be called in the time
+   !! loop to actually obtain the "observations".
+   !! In addition to these subroutines the module also provides two routines
+   !! for reading scalar-type observations and profile-type observations.
+   !! Each observation has a date stamp with the format `yyyy-mm-dd hh:dd:mm`.
+   !! The module uses the `time` module (see Sec. sec:time)
+   !! to convert the time string to the
+   !! internal time representation of GOTM.
+   !! Profiles are interpolated to the actual GOTM model grid.
+   !! Free format is used for reading-in the actual data.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    use input
    use settings
    IMPLICIT NONE
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public init_observations, post_init_observations, get_all_obs, clean_observations
 #ifdef _PRINTSTATE_
    public print_state_observations
@@ -39,75 +31,36 @@
    interface init_observations
       module procedure init_observations_yaml
    end interface
-!
-! !PUBLIC DATA MEMBERS:
-!
-!  'observed' salinity profile
-   integer, public :: initial_salinity_type
+   integer, public :: initial_salinity_type !! 'observed' salinity profile
    type (type_profile_input), public, target :: sprof_input
-
-!  'observed' temperature profile
-   integer, public :: initial_temperature_type
+   integer, public :: initial_temperature_type !! 'observed' temperature profile
    type (type_profile_input), public, target :: tprof_input
-
-!  'observed' oxygen profile
-   type (type_profile_input), public, target :: o2_prof_input
-
-!  'observed' horizontal salinity gradients
-   type (type_profile_input), public, target :: dsdx_input,dsdy_input
-
-!  'observed' horizontal temperature gradients
-   type (type_profile_input), public, target :: dtdx_input,dtdy_input
-
-!  internal horizontal pressure gradients
-   REALTYPE, public, dimension(:), allocatable :: idpdx,idpdy
-
-!  horizontal velocity profiles
-   type (type_profile_input), public, target :: uprof_input,vprof_input
-
-!  observed profile of turbulent dissipation rates
-   type (type_profile_input), public, target :: epsprof_input
-
-!  relaxation times for salinity and temperature
-   REALTYPE, public, dimension(:), allocatable, target :: SRelaxTau
+   type (type_profile_input), public, target :: o2_prof_input !! 'observed' oxygen profile
+   type (type_profile_input), public, target :: dsdx_input,dsdy_input !! 'observed' horizontal salinity gradients
+   type (type_profile_input), public, target :: dtdx_input,dtdy_input !! 'observed' horizontal temperature gradients
+   REALTYPE, public, dimension(:), allocatable :: idpdx,idpdy !! internal horizontal pressure gradients
+   type (type_profile_input), public, target :: uprof_input,vprof_input !! horizontal velocity profiles
+   type (type_profile_input), public, target :: epsprof_input !! observed profile of turbulent dissipation rates
+   REALTYPE, public, dimension(:), allocatable, target :: SRelaxTau !! relaxation times for salinity and temperature
    REALTYPE, public, dimension(:), allocatable         :: TRelaxTau
-
-!  sea surface elevation, sea surface gradients and height of velocity obs.
-   type (type_scalar_input), public, target :: zeta_input,dpdx_input,dpdy_input,h_press_input
-
-!  vertical advection velocity
-   type (type_scalar_input), public, target :: w_adv_input,w_height_input
-
-!  Parameters for water classification - default Jerlov type I
-   type (type_scalar_input), public, target :: A_input, g1_input, g2_input
-
-!------------------------------------------------------------------------------
-!
-! the following data are not all public,
-! but have been included for clarity here
-!
-!------------------------------------------------------------------------------
-
-!  Salinity profile(s)
-   REALTYPE                  :: z_s1,s_1,z_s2,s_2
+   type (type_scalar_input), public, target :: zeta_input,dpdx_input,dpdy_input,h_press_input !! sea surface elevation, sea surface gradients and height of velocity obs.
+   type (type_scalar_input), public, target :: w_adv_input,w_height_input !! vertical advection velocity
+   type (type_scalar_input), public, target :: A_input, g1_input, g2_input !! Parameters for water classification - default Jerlov type I
+   REALTYPE                  :: z_s1,s_1,z_s2,s_2 !! ------------------------------------------------------------------------------ the following data are not all public, but have been included for clarity here ------------------------------------------------------------------------------ Salinity profile(s)
    REALTYPE                  :: s_obs_NN
    REALTYPE                  :: SRelaxTauM
    REALTYPE                  :: SRelaxTauS
    REALTYPE                  :: SRelaxTauB
    REALTYPE                  :: SRelaxSurf
    REALTYPE                  :: SRelaxBott
-
-!  Temperature profile(s)
-   REALTYPE                  :: z_t1,t_1,z_t2,t_2
+   REALTYPE                  :: z_t1,t_1,z_t2,t_2 !! Temperature profile(s)
    REALTYPE                  :: t_obs_NN
    REALTYPE                  :: TRelaxTauM
    REALTYPE                  :: TRelaxTauS
    REALTYPE                  :: TRelaxTauB
    REALTYPE                  :: TRelaxSurf
    REALTYPE                  :: TRelaxBott
-
-!  External pressure
-   integer, public           :: ext_press_mode
+   integer, public           :: ext_press_mode !! External pressure
    REALTYPE, public          :: PeriodM
    REALTYPE, public          :: AmpMu
    REALTYPE, public          :: AmpMv
@@ -118,57 +71,34 @@
    REALTYPE, public          :: AmpSv
    REALTYPE, public          :: PhaseSu
    REALTYPE, public          :: PhaseSv
-
-!  Internal pressure
-   integer, public           :: int_press_type
+   integer, public           :: int_press_type !! Internal pressure
    logical, public           :: s_adv
    logical, public           :: t_adv
-
-!  Plume
-   integer, public           :: plume_type
+   integer, public           :: plume_type !! Plume
    REALTYPE, public          :: plume_slope_x
    REALTYPE, public          :: plume_slope_y
-
-!  Light extinction
-   integer                   :: extinct_method
-
-!  Vertical advection velocity
-   integer, public           :: w_adv_discr
-
-!  Sea surface elevations
-   REALTYPE, public          :: period_1
+   integer                   :: extinct_method !! Light extinction
+   integer, public           :: w_adv_discr !! Vertical advection velocity
+   REALTYPE, public          :: period_1 !! Sea surface elevations
    REALTYPE, public          :: amp_1
    REALTYPE, public          :: phase_1
    REALTYPE, public          :: period_2
    REALTYPE, public          :: amp_2
    REALTYPE, public          :: phase_2
-
-!  Wind waves - 'wave_nml'
-   type (type_scalar_input), public :: Hs_input
+   type (type_scalar_input), public :: Hs_input !! Wind waves - 'wave_nml'
    type (type_scalar_input), public :: Tz_input
    type (type_scalar_input), public :: phiw_input
-
-!  Observed velocity profile profiles - typically from ADCP
-   integer                   :: vel_prof_method
+   integer                   :: vel_prof_method !! Observed velocity profile profiles - typically from ADCP
    CHARACTER(LEN=PATH_MAX)   :: vel_prof_file
    REALTYPE, public          :: vel_relax_tau
    REALTYPE, public          :: vel_relax_ramp
-
-!  Observed dissipation profiles
-   integer                   :: e_prof_method
+   integer                   :: e_prof_method !! Observed dissipation profiles
    REALTYPE                  :: e_obs_const
    CHARACTER(LEN=PATH_MAX)   :: e_prof_file
-
-!  Buoyancy
-   REALTYPE, public          :: b_obs_surf,b_obs_NN
+   REALTYPE, public          :: b_obs_surf,b_obs_NN !! Buoyancy
    REALTYPE, public          :: b_obs_sbf
-
    REALTYPE,public, parameter:: pi=3.141592654d0
-
-! !DEFINED PARAMETERS:
-
-!  pre-defined parameters
-   integer, parameter        :: NOTHING=0
+   integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: ANALYTICAL=1
    integer, parameter        :: CONSTANT=1
    integer, parameter        :: FROMFILE=2
@@ -177,48 +107,25 @@
    integer, parameter        :: CONST_NN=3
    integer, parameter        :: ANALYTICAL_OFFSET=10
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    character(len=128)         :: cbuf
-!
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the observation module
-!
-! !INTERFACE:
    subroutine init_observations_yaml()
-!
-! !DESCRIPTION:
-!  The {\tt init\_observations()} subroutine basically reads the observation 
-!  section in {\tt gotm.yaml}
-!  In this routine also memory is allocated to hold the 'observations'.
-!  Finally, all variables are initialised to sane values, either by
-!  reading from files, by prescribing constant values, or by using analytical
-!  expressions.
-!
-! !USES:
+   !! Initialise the observation module
+   !!
+   !! The `init_observations()` subroutine basically reads the observation
+   !! section in `gotm.yaml`
+   !! In this routine also memory is allocated to hold the 'observations'.
+   !! Finally, all variables are initialised to sane values, either by
+   !! reading from files, by prescribing constant values, or by using analytical
+   !! expressions.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    class (type_gotm_settings), pointer :: branch, twig, leaf, leaf2
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_observations_yaml'
 
    call settings_store%get(tprof_input, 'temperature', 'temperature profile used for initialization and optionally relaxation', 'Celsius', &
@@ -394,37 +301,19 @@
    return
 
    end subroutine init_observations_yaml
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the observation module
-!
-! !INTERFACE:
    subroutine post_init_observations(depth,nlev,z,zi,h,gravity)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Initialise the observation module
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    REALTYPE, intent(in)                :: depth
    integer, intent(in)                 :: nlev
    REALTYPE, intent(in)                :: z(0:nlev),zi(0:nlev),h(0:nlev)
    REALTYPE, intent(in)                :: gravity
-!
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    integer                   :: rc,i
    REALTYPE                  :: ds,db
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'post_init_observations'
 
    LEVEL2 'allocation observation memory..'
@@ -587,40 +476,25 @@
    return
 
    end subroutine post_init_observations
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: get_all_obs
-!
-! !INTERFACE:
    subroutine get_all_obs(julday,secs,nlev,z)
-!
-! !DESCRIPTION:
-!  During the time integration this subroutine is called each time step
-!  to update all 'observation'. The routine is basically a wrapper
-!  routine which calls the variable specific routines.
-!  The only input to this routine is the time (in internal GOTM
-!  representation) and the vertical grid. It is up to each of the individual
-!  routines to use this information and to provide updated 'observations'.
-!
-! !USES:
+   !! get_all_obs
+   !!
+   !! During the time integration this subroutine is called each time step
+   !! to update all 'observation'. The routine is basically a wrapper
+   !! routine which calls the variable specific routines.
+   !! The only input to this routine is the time (in internal GOTM
+   !! representation) and the vertical grid. It is up to each of the individual
+   !! routines to use this information and to provide updated 'observations'.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    use time, only: fsecs
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: julday,secs
    integer, intent(in)                 :: nlev
    REALTYPE, intent(in)                :: z(:)
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    if (dpdx_input%method==ANALYTICAL) then
 !     Analytical prescription of tides
       dpdx_input%value = AmpMu*sin(2*pi*(fsecs-PhaseMu)/PeriodM)    &
@@ -643,28 +517,15 @@
    end if
 
    end subroutine get_all_obs
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Clean up the observation module
-!
-! !INTERFACE:
    subroutine clean_observations()
-!
-! !DESCRIPTION:
-!  De-allocates memory allocated in init\_observations().
-!
-! !USES:
+   !! Clean up the observation module
+   !!
+   !! De-allocates memory allocated in init_observations().
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'clean_observations'
 
    LEVEL2 'de-allocate observation memory ...'
@@ -675,29 +536,16 @@
    LEVEL2 'done.'
 
    end subroutine clean_observations
-!EOC
 
 #ifdef _PRINTSTATE_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Print the current state of the observations module.
-!
-! !INTERFACE:
    subroutine print_state_observations()
-!
-! !DESCRIPTION:
-!  This routine writes the value of all module-level variables to screen.
-!
-! !USES:
+   !! Print the current state of the observations module.
+   !!
+   !! This routine writes the value of all module-level variables to screen.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'State of observations module:'
    if (allocated(sprof  )) LEVEL2 'sprof',sprof
    if (allocated(tprof  )) LEVEL2 'tprof',tprof
@@ -765,13 +613,9 @@
    LEVEL2 'bprofile configuration',b_obs_surf,b_obs_NN,b_obs_sbf
 
    end subroutine print_state_observations
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
 
    end module observations
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

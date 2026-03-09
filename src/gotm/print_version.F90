@@ -1,17 +1,9 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: print_version() - prints GOTM and optional FABM versions
-!
-! !INTERFACE:
    subroutine print_version()
-!
-! !DESCRIPTION:
-!  Use git to obtain latest git hashes for GOTM and FABM.
-!  Also print compiler information from GOTM.
-!
-! !USES:
+   !! print_version() - prints GOTM and optional FABM versions
+   !!
+   !! Use git to obtain latest git hashes for GOTM and FABM.
+   !! Also print compiler information from GOTM.
    use gotm_version, only: gotm_commit_id=>git_commit_id, &
                            gotm_branch_name=>git_branch_name
    use gotm_compilation
@@ -38,10 +30,6 @@
 #ifdef _FABM_
    type (type_version),pointer :: version
 #endif
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL0 LINE
    LEVEL0 'GOTM:    ',gotm_commit_id,' (',gotm_branch_name,' branch)'
    LEVEL0 'Config:  ',_CFG_VERSION_
@@ -73,9 +61,6 @@
    LEVEL0 'Compiler: ',compiler_id,' ',compiler_version
    return
    end subroutine print_version
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright (C) 2016 - Karsten Bolding (BB)                            !
-!-----------------------------------------------------------------------
 

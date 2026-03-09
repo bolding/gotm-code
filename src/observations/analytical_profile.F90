@@ -1,41 +1,23 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: analytical_profile
-!
-! !INTERFACE:
    subroutine analytical_profile(nlev,z,z1,v1,z2,v2,prof)
-!
-! !DESCRIPTION:
-! This routine creates a vertical profile {\tt prof} with value
-! {\tt v1} in a surface layer down to depth {\tt z1} and a bottom
-! layer of value {\tt v2} reaching from depth {\tt z2} down to the bottom.
-! Both layers are connected by an intermediate layer reaching from {\tt z1}
-! to {\tt z2} with values linearly varying from {\tt v1} to {\tt v2}.
-!
-! !USES:
+   !! analytical_profile
+   !!
+   !! This routine creates a vertical profile `prof` with value
+   !! `v1` in a surface layer down to depth `z1` and a bottom
+   !! layer of value `v2` reaching from depth `z2` down to the bottom.
+   !! Both layers are connected by an intermediate layer reaching from `z1`
+   !! to `z2` with values linearly varying from `v1` to `v2`.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer,  intent(in)                :: nlev
    REALTYPE, intent(in)                :: z(0:nlev)
    REALTYPE, intent(in)                :: z1,v1,z2,v2
-!
-! !OUTPUT PARAMETERS:
    REALTYPE, intent(out)               :: prof(0:nlev)
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
    REALTYPE                  :: alpha
-!
-!-----------------------------------------------------------------------
-!BOC
    if (z2-z1 .gt. -1.e-15) then
          alpha = (v2-v1)/(z2-z1+2.e-15)
    else
@@ -63,8 +45,5 @@
 
    return
    end subroutine analytical_profile
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

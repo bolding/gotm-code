@@ -1,50 +1,28 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Calculate the humidity \label{sec:humidity}
-!
-! !INTERFACE:
    subroutine humidity(hum_method,hum,airp,tw,ta)
-!
-! !DESCRIPTION:
-!
-! This routine calculated the saturation vapour pressure at SST and at
-! air temperature, as well as the saturation specific humidty and the
-! specific humidity. For the latter, four methods are implemented,
-! and the method has to be chosen in the {\tt gotm.yaml}
-! as parameter {\tt hum\_method}, see \sect{sec:init-air-sea} for details.
-!
-!
-! !USES:
+   !! Calculate the humidity
+   !!
+   !! This routine calculated the saturation vapour pressure at SST and at
+   !! air temperature, as well as the saturation specific humidty and the
+   !! specific humidity. For the latter, four methods are implemented,
+   !! and the method has to be chosen in the `gotm.yaml`
+   !! as parameter `hum_method`, see Sec. sec:init-air-sea for details.
+   !!
+   !! ### Authors
+   !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
    use airsea_variables, only: kelvin,const06,rgas
    use airsea_variables, only: es,ea,qs,qa,rhoa
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: hum_method
    REALTYPE, intent(in)                :: hum,airp,tw,ta
-!
-! !OUTPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
-!
-! !DEFINED PARAMETERS:
-!  Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
-   REALTYPE, parameter       :: a1=6.107799961
+   REALTYPE, parameter       :: a1=6.107799961 !! Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
    REALTYPE, parameter       :: a2=4.436518521e-1
    REALTYPE, parameter       :: a3=1.428945805e-2
    REALTYPE, parameter       :: a4=2.650648471e-4
    REALTYPE, parameter       :: a5=3.031240396e-6
    REALTYPE, parameter       :: a6=2.034080948e-8
    REALTYPE, parameter       :: a7=6.136820929e-11
-!
-! !LOCAL VARIABLES:
    REALTYPE        :: rh,twet,twet_k,dew,dew_k
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  saturation vapor pressure - using SST
    es = a1 +tw*(a2+tw*(a3+tw*(a4+tw*(a5+tw*(a6+tw*a7)))))
    es = es * 100.0 ! Conversion millibar --> Pascal
@@ -110,8 +88,5 @@
 
    return
    end subroutine humidity
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

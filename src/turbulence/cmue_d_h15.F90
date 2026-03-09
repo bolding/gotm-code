@@ -1,42 +1,48 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
 !
-! !ROUTINE: The Langmuir turbulence quasi-equilibrium stability functions  after Harcourt (2015)\label{sec:cmueDH15}
-!
-! !INTERFACE:
    subroutine cmue_d_h15(nlev)
-!
-! !DESCRIPTION:
-!
-!  Old Description from GTOM: This subroutine updates the explicit solution of
-!  \eq{bijVertical} and \eq{giVertical} under the same assumptions
-!  as those discussed in \sect{sec:cmueC}. Now, however, an additional
-!  equilibrium assumption is invoked. With the help of \eq{PeVertical},
-!  one can write the equilibrium condition for the TKE as
-! \begin{equation}
-!  \label{quasiEquilibrium}
-!     \dfrac{P+G}{\epsilon} =
-!    \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
-!    - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
-!   \comma
-! \end{equation}
-! where \eq{alphaIdentities} has been used. This is an implicit relation
-! to determine $\alpha_M$ as a function of $\alpha_N$.
-! With the definitions given in \sect{sec:cmueC}, it turns out that
-! $\alpha_M(\alpha_N)$ is a quadratic polynomial that is easily solved.
-! The resulting value for $\alpha_M$ is substituted into the stability
-! functions described in \sect{sec:cmueC}. For negative $\alpha_N$
-! (convection) the shear number $\alpha_M$ computed in this way may
-! become negative. The value of $\alpha_N$ is limited such that this
-! does not happen, see \cite{UmlaufBurchard2005a}.
-! This Langmuir turbulence version includes the CL Vortex force in
-! the algebraic models as well as in the vortex production of TKE and L or epsilon
-!
-! !USES:
+   !! The Langmuir turbulence quasi-equilibrium stability functions  after Harcourt (2015)
+   !!
+   !! Old Description from GTOM: This subroutine updates the explicit solution of
+   !! Eq. (bijVertical) and Eq. (giVertical) under the same assumptions
+   !! as those discussed in Sec. sec:cmueC. Now, however, an additional
+   !! equilibrium assumption is invoked. With the help of Eq. (PeVertical),
+   !! one can write the equilibrium condition for the TKE as
+   !! \begin{equation}
+   !!
+   !! \dfrac{P+G}{\epsilon} =
+   !! \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
+   !! - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
+   !! ,
+   !! \end{equation}
+   !! where Eq. (alphaIdentities) has been used. This is an implicit relation
+   !! to determine $\alpha_M$ as a function of $\alpha_N$.
+   !! With the definitions given in Sec. sec:cmueC, it turns out that
+   !! $\alpha_M(\alpha_N)$ is a quadratic polynomial that is easily solved.
+   !! The resulting value for $\alpha_M$ is substituted into the stability
+   !! functions described in Sec. sec:cmueC. For negative $\alpha_N$
+   !! (convection) the shear number $\alpha_M$ computed in this way may
+   !! become negative. The value of $\alpha_N$ is limited such that this
+   !! does not happen, see [@UmlaufBurchard2005a].
+   !! This Langmuir turbulence version includes the CL Vortex force in
+   !! the algebraic models as well as in the vortex production of TKE and L or epsilon
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
+   !! - Converted by Ramsey Harcourt, last updated 31 July 2018.  This version uses the Harcourt(2015)
+   !! - stability functions from the quasi-equilibrium Second Moment closure (SMC) with Craik-Leibovich
+   !! - terms, but it has been further modified by replacing the crude limiters applied
+   !! - individually to Gh, Gv and Gs in Harcourt(2015) under unstable/positive production conditions
+   !! - with a combinations of limitations on (L/q)^2 applied consistently across Gm, Gs, Gh, Gv,
+   !! - as a function of Gh and Gv input to the ARSM. This ARSM also applies the Galperin limit to
+   !! - L going into the ARSM (algebraic) diagnosis of Sm, Sh, Ss, regardless of whether it/s
+   !! - being enforced within the dyanamic model.
+   !! - Recomend running with e3=5 & length.lim=false, but e3=1.2 & length.lim=true is similar
+   !! - When length.lim=false, length scale or at least L/q is still limited within the ARSM for
+   !! - Stability fcns cmue1,cmue2,cmue3. length.lim=false allows the elevated length scale within
+   !! - the mixed layer to impact the transition zone, while restraining the Stability functions
+   !! - to the stability-limited length scale regime.
    use turbulence, only: an,as,at
-! nondimensional forcing functions for Eulerian shear dot Stokes shear, and Stokes shear squared:
-! Also, surface proximity function SPF=(1-fzs), goes to zero at surface as tanh(0.25*z/l_S) where l_S
-! the vortex-production-weighted dissipation length scale
    use turbulence, only: av, aw, SPF
    use turbulence, only: tke, L
    use turbulence, only: cmue1,cmue2
@@ -45,37 +51,8 @@
    use turbulence, only: length_lim
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer, intent(in)       :: nlev
-
-! !DEFINED PARAMETERS:
+   integer, intent(in)       :: nlev !! number of vertical layers
    REALTYPE, parameter       :: small       = 1.0D-8
-
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!  Converted by Ramsey Harcourt, last updated 31 July 2018.  This version uses the Harcourt(2015)
-!  stability functions from the quasi-equilibrium Second Moment closure (SMC) with Craik-Leibovich
-!  terms, but it has been further modified by replacing the crude limiters applied
-!  individually to Gh, Gv and Gs in Harcourt(2015) under unstable/positive production conditions
-!  with a combinations of limitations on (L/q)^2 applied consistently across Gm, Gs, Gh, Gv,
-!  as a function of Gh and Gv input to the ARSM. This ARSM also applies the Galperin limit to
-!  L going into the ARSM (algebraic) diagnosis of Sm, Sh, Ss, regardless of whether it/s
-!  being enforced within the dyanamic model.
-!
-!  Recomend running with e3=5 & length.lim=false, but e3=1.2 & length.lim=true is similar
-!  When length.lim=false, length scale or at least L/q is still limited within the ARSM for
-!  Stability fcns cmue1,cmue2,cmue3. length.lim=false allows the elevated length scale within
-!  the mixed layer to impact the transition zone, while restraining the Stability functions
-!  to the stability-limited length scale regime.
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
-!
    integer, parameter :: rk = kind(_ONE_)
      integer                 ::   i
      REALTYPE            ::   Gv, Gs, Gh, Gm
@@ -103,7 +80,6 @@
      REALTYPE :: tmp0,tmp1,tmp2,tmp3,tmp4
      REALTYPE :: Ghcrit, Gvcrit
 
-!-----------------------------------------------------------------------
 ! These constants  above & below could all be set or computed elsewhere in advance,
 ! subject to adjustments in A's, B's & C's. Just sticking them all in here for now.
 
@@ -158,7 +134,6 @@
 ! Limitation on the unstable side
 ! Before SPF: Limit to less than l/q corresponding to equilibrium
 ! tke eqn soln for (l/q) in limit of gs=gm=0
-!
 
 ! Find ratio to rescale to critical Sh & l/q with offset of -Gvoff and -Ghoff from critical to equilibrium curve for Gm=Gs=0
 ! Substituting Gh=R*Gh+Ghoff, Gv=R*Gv+Gvoff to find R such that R*Gh, R*Gv are offset by [-Ghoff, -Gvoff] from critical [Gh, Gv]
@@ -309,4 +284,3 @@
    end subroutine cmue_d_h15
 
 
-!-----------------------------------------------------------------------

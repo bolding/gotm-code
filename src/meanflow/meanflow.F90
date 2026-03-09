@@ -1,22 +1,14 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: Mean Flow
-!
-! !INTERFACE:
    module meanflow
-!
-! !DESCRIPTION:
-!  This module provides all variables necessary for the meanflow
-!  calculation and also makes the proper initialisations.
-!
-! !USES:
+   !! Mean Flow
+   !!
+   !! This module provides all variables necessary for the meanflow
+   !! calculation and also makes the proper initialisations.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!  Default all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public init_meanflow, post_init_meanflow, clean_meanflow
 #ifdef _PRINTSTATE_
    public print_state_meanflow
@@ -25,71 +17,29 @@
    interface init_meanflow
       module procedure init_meanflow_yaml
    end interface
-!
-! !PUBLIC DATA MEMBERS:
    logical, public                              :: grid_ready
-
-!  coordinate z, layer thicknesses
-   REALTYPE, public, dimension(:), allocatable, target  :: ga,z,zi,h,ho
-
-!  the sea surface elevation
-   REALTYPE, public, target  :: zeta=_ZERO_
-
-!  the velocity components
-   REALTYPE, public, dimension(:), allocatable, target  :: u,v,w
-
-!  velocity at old time step
-   REALTYPE, public, dimension(:), allocatable  :: uo,vo
-
-!  potential temperature, salinity
-!  T -> Tc - conservative temperature, S -> Sa - absolute salinity
-   REALTYPE, public, dimension(:), allocatable, target  :: T,S
-!  Tp - potential temperature, Sp - practical salinity
-   REALTYPE, public, dimension(:), allocatable, target  :: Tp,Sp
-!  Ti - in-situ temperature
-   REALTYPE, public, dimension(:), allocatable, target  :: Ti
-!  Tobs, Sobs - observed profiles as conservative and absolute values
-   REALTYPE, public, dimension(:), allocatable, target  :: Tobs, Sobs
-
-!  boyancy frequency squared
-!  (total, from temperature only, from salinity only)
-   REALTYPE, public, dimension(:), allocatable  :: NN,NNT,NNS
-
-!  shear-frequency squared
-!  (total, from u only, from v only)
-   REALTYPE, public, dimension(:), allocatable  :: SS,SSU,SSV
-
-!  Stokes-Eulerian cross-shear and Stokes shear squared
-   REALTYPE, public, dimension(:), allocatable  :: SSCSTK, SSSTK
-
-!  buoyancy, short-wave radiation,
-!  extra production of tke by see-grass etc
-   REALTYPE, public, dimension(:), allocatable  :: buoy,rad,xP
-
-!  a dummy array
-!  (most often used for diffusivities)
-   REALTYPE, public, dimension(:), allocatable  :: avh
-
-!  extra friction terms due to e.g. seagrass
-   REALTYPE, public, dimension(:), allocatable  :: fric,drag
-
-!  shading in the water column
-   REALTYPE, public, dimension(:), allocatable, target  :: bioshade
-
+   REALTYPE, public, dimension(:), allocatable, target  :: ga,z,zi,h,ho !! coordinate z, layer thicknesses
+   REALTYPE, public, target  :: zeta=_ZERO_ !! the sea surface elevation
+   REALTYPE, public, dimension(:), allocatable, target  :: u,v,w !! the velocity components
+   REALTYPE, public, dimension(:), allocatable  :: uo,vo !! velocity at old time step
+   REALTYPE, public, dimension(:), allocatable, target  :: T,S !! potential temperature, salinity T -> Tc - conservative temperature, S -> Sa - absolute salinity
+   REALTYPE, public, dimension(:), allocatable, target  :: Tp,Sp !! Tp - potential temperature, Sp - practical salinity
+   REALTYPE, public, dimension(:), allocatable, target  :: Ti !! Ti - in-situ temperature
+   REALTYPE, public, dimension(:), allocatable, target  :: Tobs, Sobs !! Tobs, Sobs - observed profiles as conservative and absolute values
+   REALTYPE, public, dimension(:), allocatable  :: NN,NNT,NNS !! boyancy frequency squared (total, from temperature only, from salinity only)
+   REALTYPE, public, dimension(:), allocatable  :: SS,SSU,SSV !! shear-frequency squared (total, from u only, from v only)
+   REALTYPE, public, dimension(:), allocatable  :: SSCSTK, SSSTK !! Stokes-Eulerian cross-shear and Stokes shear squared
+   REALTYPE, public, dimension(:), allocatable  :: buoy,rad,xP !! buoyancy, short-wave radiation, extra production of tke by see-grass etc
+   REALTYPE, public, dimension(:), allocatable  :: avh !! a dummy array (most often used for diffusivities)
+   REALTYPE, public, dimension(:), allocatable  :: fric,drag !! extra friction terms due to e.g. seagrass
+   REALTYPE, public, dimension(:), allocatable, target  :: bioshade !! shading in the water column
 #ifndef _ICE_
-!  fake ice thickness - switch between 0 and 1 - see temperature.F90
-   REALTYPE, public  :: Hice
+   REALTYPE, public  :: Hice !! fake ice thickness - switch between 0 and 1 - see temperature.F90
 #endif
-
 # ifdef EXTRA_OUTPUT
-
-!  dummies for testing
-   REALTYPE, public, dimension(:), allocatable   :: mean1,mean2,mean3,mean4,mean5
-
+   REALTYPE, public, dimension(:), allocatable   :: mean1,mean2,mean3,mean4,mean5 !! dummies for testing
 # endif
-
-!  the 'meanflow' configuration
-   REALTYPE, public                    :: h0b
+   REALTYPE, public                    :: h0b !! the 'meanflow' configuration
    logical,  public                    :: calc_bottom_stress
    REALTYPE, public                    :: z0s_min
    logical,  public                    :: charnock
@@ -114,58 +64,28 @@
    REALTYPE, public                    :: avmolS
    integer,  public                    :: MaxItz0b
    logical,  public                    :: no_shear
-
-!  the roughness lengths
-   REALTYPE, public                    :: z0b,z0s,za
-
-!  the coriolis parameter
-   REALTYPE, public                    :: cori
-
-!  the friction velocities
-   REALTYPE, public                    :: u_taub,u_taubo,u_taus
-
-!  bottom stress
-   REALTYPE, public, target            :: taub
-
-!  other stuff
-   REALTYPE, public, target            :: depth0
+   REALTYPE, public                    :: z0b,z0s,za !! the roughness lengths
+   REALTYPE, public                    :: cori !! the coriolis parameter
+   REALTYPE, public                    :: u_taub,u_taubo,u_taus !! the friction velocities
+   REALTYPE, public, target            :: taub !! bottom stress
+   REALTYPE, public, target            :: depth0 !! other stuff
    REALTYPE, public, target            :: depth
    REALTYPE, public                    :: runtimeu, runtimev
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialisation of the mean flow variables
-!
-! !INTERFACE:
    subroutine init_meanflow_yaml()
-!
-! !DESCRIPTION:
-!  Allocates memory and initialises everything related
-!  to the `meanflow' component of GOTM.
-!
-! !USES:
+   !! Initialisation of the mean flow variables
+   !!
+   !! Allocates memory and initialises everything related
+   !! to the "meanflow" component of GOTM.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+   !! - See log for the meanflow module
    use settings
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!  See log for the meanflow module
-!
-! !LOCAL VARIABLES:
    type (type_gotm_settings), pointer :: branch
    integer                   :: rc
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_meanflow_yaml'
 
    branch => settings_store%get_typed_child('bottom')
@@ -200,40 +120,21 @@
    LEVEL2 'done'
 
    end subroutine init_meanflow_yaml
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialisation of the mean flow variables
-!
-! !INTERFACE:
    subroutine post_init_meanflow(nlev,latitude)
-!
-! !DESCRIPTION:
-!  Allocates memory and initialises everything related
-!  to the `meanflow' component of GOTM.
-!
-! !USES:
+   !! Initialisation of the mean flow variables
+   !!
+   !! Allocates memory and initialises everything related
+   !! to the "meanflow" component of GOTM.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+   !! - See log for the meanflow module
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                      :: nlev
    REALTYPE, intent(in)                     :: latitude
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!  See log for the meanflow module
-!
-! !DEFINED PARAMETERS:
    REALTYPE, parameter       :: pi=3.141592654
-!
-! !LOCAL VARIABLES:
    integer                   :: rc
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'post_init_meanflow'
 
 !  Important: we do not initialize "depth" here, because it has already been initialized by gotm.F90.
@@ -421,32 +322,16 @@
    LEVEL2 'done.'
    return
    end subroutine post_init_meanflow
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Cleaning up the mean flow variables
-!
-! !INTERFACE:
    subroutine clean_meanflow()
-!
-! !DESCRIPTION:
-!  De-allocates all memory allocated via init\_meanflow()
-!
-! !USES:
+   !! Cleaning up the mean flow variables
+   !!
+   !! De-allocates all memory allocated via init_meanflow()
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+   !! - See log for the meanflow module
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!  See log for the meanflow module
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'clean_meanflow'
 
    LEVEL2 'de-allocation meanflow memory ...'
@@ -491,29 +376,16 @@
 
    return
    end subroutine clean_meanflow
-!EOC
 
 #ifdef _PRINTSTATE_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Print the current state of the meanflow module.
-!
-! !INTERFACE:
    subroutine print_state_meanflow()
-!
-! !DESCRIPTION:
-!  This routine writes the value of all module-level variables to screen.
-!
-! !USES:
+   !! Print the current state of the meanflow module.
+   !!
+   !! This routine writes the value of all module-level variables to screen.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'State of meanflow module:'
    LEVEL2 'grid_ready',grid_ready
    if (allocated(ga))  LEVEL2 'ga',ga
@@ -564,13 +436,9 @@
    LEVEL2 'runtimeu, runtimev',runtimeu, runtimev
 
    end subroutine print_state_meanflow
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
 
    end module meanflow
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

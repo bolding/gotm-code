@@ -1,39 +1,23 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Calculate the solar zenith angle \label{sec:swr}
-!
-! !INTERFACE:
    REALTYPE function solar_zenith_angle(yday,hh,dlon,dlat)
-!
-! !DESCRIPTION:
-!  This subroutine calculates the solar zenith angle as being used both
-!  in albedo_water() and shortwave_radiation(). The result is in degrees.
-!
-! !USES:
+   !! Calculate the solar zenith angle
+   !!
+   !! This subroutine calculates the solar zenith angle as being used both
+   !! in albedo_water() and shortwave_radiation(). The result is in degrees.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: yday
    REALTYPE, intent(in)                :: hh
    REALTYPE, intent(in)                :: dlon,dlat
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding
-!
-! !LOCAL VARIABLES:
    REALTYPE, parameter       :: pi=3.14159265358979323846
    REALTYPE, parameter       :: deg2rad=pi/180.
    REALTYPE, parameter       :: rad2deg=180./pi
-
    REALTYPE                  :: rlon,rlat
    REALTYPE                  :: yrdays
    REALTYPE                  :: th0,th02,th03,sundec
    REALTYPE                  :: thsun,coszen
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  from now on everything in radians
    rlon = deg2rad*dlon
    rlat = deg2rad*dlat
@@ -58,8 +42,5 @@
 
    return
    end function solar_zenith_angle
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

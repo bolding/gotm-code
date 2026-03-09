@@ -1,47 +1,42 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The V-momentum equation\label{sec:vequation}
-!
-! !INTERFACE:
    subroutine vequation(nlev,dt,cnpar,ty,num, nucl, gamv,ext_method)
-!
-! !DESCRIPTION:
-!  This subroutine computes the transport of momentum in
-!  $y$-direction according to
-!  \begin{equation}
-!   \label{vEq}
-!    \dot{V}
-!    = {\cal D}_V
-!    - g \partder{\zeta}{y} + \int_z^{\zeta} \partder{B}{y} \,dz'
-!    - \frac{1}{\tau^V_R}(V-V_{obs})-C_f V \sqrt{U^2+V^2}
-!    \comma
-!  \end{equation}
-!  where $\dot{V}$ denotes the material derivative of $V$, $\zeta$
-!  the free surface elevation and $B$ the mean buoyancy defined
-!  in  \eq{DefBuoyancy}. ${\cal D}_V$ is the sum of the turbulent
-!  and viscous transport terms modelled according to
-!  \begin{equation}
-!   \label{Dv}
-!    {\cal D}_V
-!    = \frstder{z}
-!     \left(
-!        \left( \nu_t + \nu \right) \partder{V}{z}
-!               - \tilde{\Gamma}_V
-!      \right)
-!    \point
-!  \end{equation}
-!  In this equation, $\nu_t$ and $\nu$ are the turbulent and
-!  molecular diffusivities of momentum, respectively, and
-!  $\tilde{\Gamma}_V$ denotes the non-local flux of momentum,
-!  see \sect{sec:turbulenceIntro}.
-!
-!  Coriolis rotation is accounted for as described in
-!  \sect{sec:coriolis}. All other terms are completely analogous
-!  to those described in \sect{sec:uequation}.
-!
-! !USES:
+   !! The V-momentum equation
+   !!
+   !! This subroutine computes the transport of momentum in
+   !! $y$-direction according to
+   !! \begin{equation}
+   !!
+   !! \dot{V}
+   !! = {\cal D}_V
+   !! - g d\zeta/dy + \int_z^{\zeta} dB/dy \,dz'
+   !! - \frac{1}{\tau^V_R}(V-V_{obs})-C_f V \sqrt{U^2+V^2}
+   !! ,
+   !! \end{equation}
+   !! where $\dot{V}$ denotes the material derivative of $V$, $\zeta$
+   !! the free surface elevation and $B$ the mean buoyancy defined
+   !! in  Eq. (DefBuoyancy). ${\cal D}_V$ is the sum of the turbulent
+   !! and viscous transport terms modelled according to
+   !! \begin{equation}
+   !!
+   !! {\cal D}_V
+   !! = d/dz
+   !! \left(
+   !! \left( \nu_t + \nu \right) dV/dz
+   !! - \tilde{\Gamma}_V
+   !! \right)
+   !! .
+   !! \end{equation}
+   !! In this equation, $\nu_t$ and $\nu$ are the turbulent and
+   !! molecular diffusivities of momentum, respectively, and
+   !! $\tilde{\Gamma}_V$ denotes the non-local flux of momentum,
+   !! see Sec. sec:turbulenceIntro.
+   !!
+   !! Coriolis rotation is accounted for as described in
+   !! Sec. sec:coriolis. All other terms are completely analogous
+   !! to those described in Sec. sec:uequation.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
    use meanflow,     only: gravity,avmolu
    use meanflow,     only: h,v,vo,u,w,avh
    use meanflow,     only: drag,SS,runtimev
@@ -55,45 +50,16 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer, intent(in)                 :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  numerical "implicitness" parameter
-   REALTYPE, intent(in)                :: cnpar
-
-!  wind stress in y-direction
-!  divided by rho_0 (m^2/s^2)
-   REALTYPE, intent(in)                :: ty
-
-!  diffusivity of momentum (m^2/s)
-   REALTYPE, intent(in)                :: num(0:nlev)
-
-!  eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
-   REALTYPE, intent(in)                :: nucl(0:nlev)
-
-!  non-local flux of momentum (m^2/s^2)
-   REALTYPE, intent(in)                :: gamv(0:nlev)
-
-!  method to compute external
-!  pressure gradient
-   integer, intent(in)                 :: ext_method
-!
-! !DEFINED PARAMETERS:
+   integer, intent(in)                 :: nlev !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: cnpar !! numerical "implicitness" parameter
+   REALTYPE, intent(in)                :: ty !! wind stress in y-direction divided by rho_0 (m^2/s^2)
+   REALTYPE, intent(in)                :: num(0:nlev) !! diffusivity of momentum (m^2/s)
+   REALTYPE, intent(in)                :: nucl(0:nlev) !! eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
+   REALTYPE, intent(in)                :: gamv(0:nlev) !! non-local flux of momentum (m^2/s^2)
+   integer, intent(in)                 :: ext_method !! method to compute external pressure gradient
    REALTYPE, parameter                 :: long=1.0D15
-
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!                      (re-write after first version of
-!                       Hans Burchard and Karsten Bolding)
-!EOP
 !
-! !LOCAL VARIABLES:
    integer                   :: adv_mode=0
    integer                   :: posconc=0
    integer                   :: i
@@ -105,9 +71,6 @@
    REALTYPE                  :: Lsour(0:nlev)
    REALTYPE                  :: Qsour(0:nlev)
    REALTYPE                  :: VRelaxTau(0:nlev)
-!
-!-----------------------------------------------------------------------
-!BOC
 !  save old value
    vo = v
 
@@ -184,8 +147,5 @@
 
    return
    end subroutine vequation
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

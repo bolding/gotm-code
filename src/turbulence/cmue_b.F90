@@ -1,28 +1,22 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The non-local, approximate weak-equilibrium stability function\label{sec:cmueB}
-!
-! !INTERFACE:
    subroutine cmue_b(nlev)
-!
-! !DESCRIPTION:
-!  This subroutine is used to update the quantities
-!  $c_\mu$, $c'_\mu$ and $\Gamma$, defined in \eq{b13}, from which all turbulent
-!  fluxes can be computed. This done exactly as described in \sect{sec:cmueA}, with
-!  the exception that equilibrium $P+G=\epsilon$ and $P_b = \epsilon_b$ is assumed
-!  in computing the non-linear terms in \eq{NandNb}, leading to the particularly
-!  simple expressions
-!  \begin{equation}
-!    \label{NandNbEq}
-!      {\cal N} = \dfrac{c_1}{2} \comma
-!      {\cal N}_b =  c_{b1}
-!      \point
-!  \end{equation}
-
-
-! !USES:
+   !! The non-local, approximate weak-equilibrium stability function
+   !!
+   !! This subroutine is used to update the quantities
+   !! $c_\mu$, $c'_\mu$ and $\Gamma$, defined in Eq. (b13), from which all turbulent
+   !! fluxes can be computed. This done exactly as described in Sec. sec:cmueA, with
+   !! the exception that equilibrium $P+G=\epsilon$ and $P_b = \epsilon_b$ is assumed
+   !! in computing the non-linear terms in Eq. (NandNb), leading to the particularly
+   !! simple expressions
+   !! \begin{equation}
+   !!
+   !! {\cal N} = \dfrac{c_1}{2} ,
+   !! {\cal N}_b =  c_{b1}
+   !! .
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use turbulence, only: an,as,at
    use turbulence, only: cmue1,cmue2,gam
    use turbulence, only: cm0
@@ -32,21 +26,7 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-!  number of vertical layers
-   integer, intent(in)       :: nlev
-!
-! !BUGS:
-! Test stage. Do not yet use.
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
+   integer, intent(in)       :: nlev !! number of vertical layers
 
      integer                 ::   i
      REALTYPE                ::   N,Nt
@@ -55,8 +35,6 @@
      REALTYPE                ::   gam0,gam1,gam2
      REALTYPE                ::   dCm,nCm,nCmp,nGam,cm3_inv
 
-!-----------------------------------------------------------------------
-!BOC
 
      N     =   0.5*cc1
      Nt    =   ct1
@@ -102,8 +80,5 @@
 
      return
      end subroutine cmue_b
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

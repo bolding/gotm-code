@@ -1,22 +1,9 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Command line parsing
-!
-! !INTERFACE:
    module cmdline
-!
-! !DESCRIPTION:
-!
-   use gotm
-
-   IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
+   !! Command line parsing
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
 !
 
    public parse_cmdline
@@ -25,25 +12,12 @@
 
 contains
 
-!EOC
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Parse the command line
-!
-! !INTERFACE:
    subroutine parse_cmdline(exe)
       character(len=*), intent(in) :: exe
-!
-! !DESCRIPTION:
-!
-! !LOCAL VARIABLES:
+   !! Parse the command line
    character(len=1024) :: arg
    integer :: n, i, ios
    logical :: file_exists
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    n = command_argument_count()
    i = 1
    do while (i <= n)
@@ -136,6 +110,4 @@ contains
 
 end module
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

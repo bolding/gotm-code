@@ -1,70 +1,64 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The temperature equation \label{sec:temperature}
-!
-! !INTERFACE:
    subroutine temperature(nlev,dt,cnpar,I_0,wflux,hflux,nuh,gamh,rad)
-!
-! !DESCRIPTION:
-! This subroutine computes the balance of heat in the form
-!  \begin{equation}
-!   \label{TEq}
-!    \dot{\Theta}
-!    = {\cal D}_\Theta
-!    - \frac{1}{\tau^\Theta_R}(\Theta-\Theta_{obs})
-!    + \frac{1}{C_p \rho_0} \partder{I}{z}
-!    \comma
-!  \end{equation}
-!  where $\dot{\Theta}$ denotes the material derivative of the mean  potential
-!  temperature $\Theta$, and
-!  ${\cal D}_\Theta$ is the sum of the turbulent and viscous transport
-!  terms modelled according to
-!  \begin{equation}
-!   \label{DT}
-!    {\cal D}_\Theta
-!    = \frstder{z}
-!     \left(
-!        \left( \nu^\Theta_t + \nu^\Theta \right) \partder{\Theta}{z}
-!               - \tilde{\Gamma}_\Theta
-!        \right)
-!    \point
-!  \end{equation}
-!  In this equation, $\nu^\Theta_t$ and $\nu^\Theta$ are the turbulent and
-!  molecular diffusivities of heat, respectively, and $\tilde{\Gamma}_\Theta$
-!  denotes the non-local flux of heat, see \sect{sec:turbulenceIntro}.
-!
-!  Horizontal advection is optionally
-!  included  (see {\tt gotm.yaml}) by means of prescribed
-!  horizontal gradients $\partial_x\Theta$ and $\partial_y\Theta$ and
-!  calculated horizontal mean velocities $U$ and $V$.
-!  Relaxation with the time scale $\tau^\Theta_R$
-!  towards a precribed profile $\Theta_{obs}$, changing in time, is possible.
-!
-!  The sum of latent, sensible, and longwave radiation is treated
-!  as a boundary condition. Solar radiation is treated as an inner
-!  source, $I(z)$. It is computed according the
-!  exponential law (see \cite{PaulsonSimpson77})
-!  \begin{equation}
-!    \label{Iz}
-!    I(z) = I_0 \bigg(Ae^{z/\eta_1}+(1-A)e^{z/\eta_2}\bigg)B(z).
-!  \end{equation}
-!  The absorbtion coefficients $\eta_1$ and $\eta_2$ depend on the water type
-!  and have to be prescribed either by means of choosing a \cite{Jerlov68} class
-!  (see \cite{PaulsonSimpson77}) or by reading in a file through the namelist
-!  {\tt extinct} in {\tt gotm.yaml}. The damping term due to bioturbidity,
-!  $B(z)$ is calculated in the biogeochemical routines, see section
-!  \ref{sec:bio-intro}.
-
-!  Diffusion is numerically treated implicitly, see equations (\ref{sigmafirst})-
-!  (\ref{sigmalast}).
-!  The tri-diagonal matrix is solved then by a simplified Gauss elimination.
-!  Vertical advection is included, and it must be non-conservative,
-!  which is ensured by setting the local variable {\tt adv\_mode=0},
-!  see section \ref{sec:advectionMean} on page \pageref{sec:advectionMean}.
-!
-! !USES:
+   !! The temperature equation
+   !!
+   !! This subroutine computes the balance of heat in the form
+   !! \begin{equation}
+   !!
+   !! \dot{\Theta}
+   !! = {\cal D}_\Theta
+   !! - \frac{1}{\tau^\Theta_R}(\Theta-\Theta_{obs})
+   !! + \frac{1}{C_p \rho_0} dI/dz
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\Theta}$ denotes the material derivative of the mean  potential
+   !! temperature $\Theta$, and
+   !! ${\cal D}_\Theta$ is the sum of the turbulent and viscous transport
+   !! terms modelled according to
+   !! \begin{equation}
+   !!
+   !! {\cal D}_\Theta
+   !! = d/dz
+   !! \left(
+   !! \left( \nu^\Theta_t + \nu^\Theta \right) d\Theta/dz
+   !! - \tilde{\Gamma}_\Theta
+   !! \right)
+   !! .
+   !! \end{equation}
+   !! In this equation, $\nu^\Theta_t$ and $\nu^\Theta$ are the turbulent and
+   !! molecular diffusivities of heat, respectively, and $\tilde{\Gamma}_\Theta$
+   !! denotes the non-local flux of heat, see Sec. sec:turbulenceIntro.
+   !!
+   !! Horizontal advection is optionally
+   !! included  (see `gotm.yaml`) by means of prescribed
+   !! horizontal gradients $\partial_x\Theta$ and $\partial_y\Theta$ and
+   !! calculated horizontal mean velocities $U$ and $V$.
+   !! Relaxation with the time scale $\tau^\Theta_R$
+   !! towards a precribed profile $\Theta_{obs}$, changing in time, is possible.
+   !!
+   !! The sum of latent, sensible, and longwave radiation is treated
+   !! as a boundary condition. Solar radiation is treated as an inner
+   !! source, $I(z)$. It is computed according the
+   !! exponential law (see [@PaulsonSimpson77])
+   !! \begin{equation}
+   !!
+   !! I(z) = I_0 \bigg(Ae^{z/\eta_1}+(1-A)e^{z/\eta_2}\bigg)B(z).
+   !! \end{equation}
+   !! The absorbtion coefficients $\eta_1$ and $\eta_2$ depend on the water type
+   !! and have to be prescribed either by means of choosing a [@Jerlov68] class
+   !! (see [@PaulsonSimpson77]) or by reading in a file through the namelist
+   !! `extinct` in `gotm.yaml`. The damping term due to bioturbidity,
+   !! $B(z)$ is calculated in the biogeochemical routines, see section
+   !! sec:bio-intro.
+   !! Diffusion is numerically treated implicitly, see equations (sigmafirst)-
+   !! (sigmalast).
+   !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
+   !! Vertical advection is included, and it must be non-conservative,
+   !! which is ensured by setting the local variable `adv_mode=0`,
+   !! see section sec:advectionMean on page .
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
    use density,      only: rho0,cp
    use meanflow,     only: avmolt
    use meanflow,     only: h,u,v,w,T,S,avh
@@ -82,44 +76,16 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
+   integer, intent(in)                 :: nlev !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: cnpar !! numerical "implicitness" parameter
+   REALTYPE, intent(in)                :: I_0 !! surface short waves radiation  (W/m^2)
+   REALTYPE, intent(in)                :: wflux !! surface water flux (m/s) - e.g. precip-evap or melt rate under ice
+   REALTYPE, intent(in)                :: hflux !! surface heat flux (W/m^2) (negative for heat loss)
+   REALTYPE, intent(in)                :: nuh(0:nlev) !! diffusivity of heat (m^2/s)
+   REALTYPE, intent(in)                :: gamh(0:nlev) !! non-local heat flux (Km/s)
+   REALTYPE                            :: rad(0:nlev) !! shortwave radiation profile (W/m^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer, intent(in)                 :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  numerical "implicitness" parameter
-   REALTYPE, intent(in)                :: cnpar
-
-!  surface short waves radiation  (W/m^2)
-   REALTYPE, intent(in)                :: I_0
-
-!  surface water flux (m/s) - e.g. precip-evap or melt rate under ice
-   REALTYPE, intent(in)                :: wflux
-
-!  surface heat flux (W/m^2)
-!  (negative for heat loss)
-   REALTYPE, intent(in)                :: hflux
-
-!  diffusivity of heat (m^2/s)
-   REALTYPE, intent(in)                :: nuh(0:nlev)
-
-!  non-local heat flux (Km/s)
-   REALTYPE, intent(in)                :: gamh(0:nlev)
-
-! !OUTPUT PARAMETERS:
-!  shortwave radiation profile (W/m^2)
-   REALTYPE                            :: rad(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: adv_mode=0
    integer                   :: posconc=0
    integer                   :: i
@@ -130,9 +96,6 @@
    REALTYPE                  :: Lsour(0:nlev)
    REALTYPE                  :: Qsour(0:nlev)
    REALTYPE                  :: z
-!-----------------------------------------------------------------------
-!BOC
-!
 !  set boundary conditions
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
@@ -202,8 +165,5 @@
    call diff_center(nlev,dt,cnpar,posconc,h,DiffBcup,DiffBcdw,          &
                     DiffTup,DiffTdw,avh,Lsour,Qsour,TRelaxTau,Tobs,T)
    end subroutine temperature
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

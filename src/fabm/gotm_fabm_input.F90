@@ -3,20 +3,15 @@
 #include "cppdefs.h"
 #include "fabm_version.h"
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: gotm_fabm_input
-!
-! !INTERFACE:
    module gotm_fabm_input
-!
-! !DESCRIPTION:
-!  This module contains routines for initializing and reading one or more
-!  data files containing observed profiles for (a subset of) FABM state
-!  variables.
-!
-! !USES:
+   !! gotm_fabm_input
+   !!
+   !! This module contains routines for initializing and reading one or more
+   !! data files containing observed profiles for (a subset of) FABM state
+   !! variables.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
    use fabm
    use fabm_types, only: attribute_length
 #if _FABM_API_VERSION_ > 0
@@ -29,18 +24,9 @@
 
    implicit none
 
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public configure_gotm_fabm_input, init_gotm_fabm_input
    public type_input_variable,first_input_variable
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
 !
 !  PRIVATE TYPES
 
@@ -77,19 +63,12 @@
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize input
-!
-! !INTERFACE:
    subroutine configure_gotm_fabm_input()
 
       class (type_settings), pointer :: cfg
 
       cfg => settings_store%get_child('fabm/input', populator=fabm_input_populator)
    end subroutine configure_gotm_fabm_input
-!EOC
 
    subroutine append_input(input_variable)
       type (type_input_variable), target :: input_variable
@@ -113,7 +92,6 @@
 
       allocate(input_variable)
 
-!     First search in interior variables
       input_variable%interior_id = model%get_bulk_variable_id(pair%name)
 
       if (fabm_is_variable_used(input_variable%interior_id)) then
@@ -130,7 +108,6 @@
             end if
          end do
       else
-!        Variable was not found among interior variables. Try variables defined on horizontal slice of model domain (e.g., benthos)
          input_variable%horizontal_id = model%get_horizontal_variable_id(pair%name)
          if (fabm_is_variable_used(input_variable%horizontal_id)) then
             fabm_name = fabm_get_variable_name(model, input_variable%horizontal_id)
@@ -142,7 +119,6 @@
                end if
             end do
          else
-!           Variable was not found among interior or horizontal variables. Try global scalars.
             input_variable%scalar_id = model%get_scalar_variable_id(pair%name)
             if (.not. fabm_is_variable_used(input_variable%scalar_id)) then
                FATAL 'Variable '//pair%name//', referenced among FABM inputs was not found in model.'
@@ -154,33 +130,17 @@
       call append_input(input_variable)
    end subroutine fabm_input_create
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize input
-!
-! !INTERFACE:
    subroutine init_gotm_fabm_input(nlev,h)
-!
-! !DESCRIPTION:
-!  Initialize files with observations on FABM variables.
-!
-! !USES:
+   !! Initialize input
+   !!
+   !! Initialize files with observations on FABM variables.
    use settings
-!
-! !INPUT PARAMETERS:
    integer,          intent(in) :: nlev
    REALTYPE,         intent(in) :: h(1:nlev)
 !
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_input_variable), pointer :: curvariable
    integer                             :: k
    REALTYPE                            :: db,ds,depth
-!
-!-----------------------------------------------------------------------
-!BOC
 !  Calculate depth (used to determine whether in surface/bottom/bulk for relaxation times)
    depth = sum(h)
 
@@ -220,15 +180,11 @@
    end do
 
    end subroutine init_gotm_fabm_input
-!EOC
 
-!-----------------------------------------------------------------------
 
    end module gotm_fabm_input
 
 #endif
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!----------------------------------------------------------------------
 

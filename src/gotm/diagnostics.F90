@@ -1,27 +1,19 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: diagnostics --- additional diagnostics
-!
-! !INTERFACE:
    module diagnostics
-!
-! !DESCRIPTION:
-!  This module calculates different diagnostics. It is very easy to extend
-!  the number of diagnostics calculated - and have those newly defined
-!  values saved in a file. In addition to adding the variable as a public
-!  variable in this module - like e.g. ekin - add an appropriate line in
-!  register_all_variables.F90 - use agin ekin as example.
-!
-! !USES:
+   !! diagnostics --- additional diagnostics
+   !!
+   !! This module calculates different diagnostics. It is very easy to extend
+   !! the number of diagnostics calculated - and have those newly defined
+   !! values saved in a file. In addition to adding the variable as a public
+   !! variable in this module - like e.g. ekin - add an appropriate line in
+   !! register_all_variables.F90 - use agin ekin as example.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding, Jorn Bruggeman and Hans Burchard
+   !! - !PRIVATE DATA MEMBERS:
    IMPLICIT NONE
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public init_diagnostics, do_diagnostics, clean_diagnostics
-!
-! !PUBLIC DATA MEMBERS:
    REALTYPE, public                    :: ekin,epot,eturb
    REALTYPE                            :: epot0
    REALTYPE, public, allocatable       :: taux(:),tauy(:)
@@ -29,40 +21,18 @@
    REALTYPE, public                    :: mld_surf,mld_bott
    REALTYPE                            :: diff_k = 1e-05
    REALTYPE                            :: Ri_crit = 0.5
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding, Jorn Bruggeman and Hans Burchard
-!
-! !PRIVATE DATA MEMBERS:
-!EOP
-!-----------------------------------------------------------------------
 
    contains
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize various diagnostic/integrated variables
-!
-! !INTERFACE:
    subroutine init_diagnostics(nlev)
-!
-! !DESCRIPTION:
-!  This subroutine initializes the following diagnostic/integrated variables.
-!
-! !USES:
+   !! Initialize various diagnostic/integrated variables
+   !!
+   !! This subroutine initializes the following diagnostic/integrated variables.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                    :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    integer                   :: rc
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    epot0=epot
 
    allocate(taux(0:nlev),stat=rc)
@@ -74,20 +44,14 @@
 
    return
    end subroutine init_diagnostics
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Compute various diagnostic/integrated variables
-!
-! !INTERFACE:
    subroutine do_diagnostics(nlev)
-!
-! !DESCRIPTION:
-!  This subroutine calculates the following diagnostic/integrated variables.
-!
-! !USES:
+   !! Compute various diagnostic/integrated variables
+   !!
+   !! This subroutine calculates the following diagnostic/integrated variables.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    use airsea_driver,only: sst,tx,ty
    use density,      only: rho0,cp
    use meanflow,     only: gravity,drag
@@ -100,20 +64,10 @@
    use turbulence,   only: Rig   
    use observations, only: tprof_input,b_obs_sbf
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                    :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: z
    integer                   :: i
    integer                   :: j(1)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 
 !  gradient Richardson number
    Rig  = NN/(SS  + 1.E-10)
@@ -178,42 +132,22 @@
 
    return
    end subroutine do_diagnostics
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Clean various diagnostic/integrated variables
-!
-! !INTERFACE:
    subroutine clean_diagnostics
-!
-! !DESCRIPTION:
-!  This subroutine initializes the following diagnostic/integrated variables.
-!
-! !USES:
+   !! Clean various diagnostic/integrated variables
+   !!
+   !! This subroutine initializes the following diagnostic/integrated variables.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    if (allocated(taux)) deallocate(taux)
    if (allocated(tauy)) deallocate(tauy)
 
    return
    end subroutine clean_diagnostics
-!EOC
 
-!-----------------------------------------------------------------------
 
    end module diagnostics
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

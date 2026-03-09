@@ -1,123 +1,74 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Diffusion schemes --- grid centers\label{sec:diffusionMean}
-!
-! !INTERFACE:
    subroutine diff_center(N,dt,cnpar,posconc,h,Bcup,Bcdw, &
                           Yup,Ydw,nuY,Lsour,Qsour,Taur,Yobs,Y)
-!
-! !DESCRIPTION:
-! This subroutine solves the one-dimensional diffusion equation
-! including source terms,
-!  \begin{equation}
-!   \label{YdiffCenter}
-!    \partder{Y}{t}
-!    = \partder{}{z} \left( \nu_Y \partder{Y}{z} \right)
-!    - \frac{1}{\tau_R}(Y-Y_{obs})
-!    + Y L_{\text{sour}} + Q_{\text{sour}}
-!    \comma
-!  \end{equation}
-! for al variables defined at the centers of the grid cells, and
-! a diffusion coefficient $\nu_Y$ defined at the faces.
-! Relaxation with time scale $\tau_R$ towards observed values
-! $Y_{\text{obs}}$ is possible. $L_{\text{sour}}$ specifies a
-! linear source term, and $Q_{\text{sour}}$ a constant source term.
-! Central differences are used to discretize the problem
-! as discussed in \sect{SectionNumericsMean}. The diffusion term,
-! the linear source term, and the linear part arising from the
-! relaxation term are treated
-! with an implicit method, whereas the constant source term is treated
-! fully explicit.
-!
-! The input parameters {\tt Bcup} and {\tt Bcdw} specify the type
-! of the upper and lower boundary conditions, which can be either
-! Dirichlet or Neumann-type. {\tt Bcup} and {\tt Bcdw} must have integer
-! values corresponding to the parameters {\tt Dirichlet} and {\tt Neumann}
-! defined in the module {\tt util}, see \sect{sec:utils}.
-! {\tt Yup} and {\tt Ydw} are the values of the boundary conditions at
-! the surface and the bottom. Depending on the values of {\tt Bcup} and
-! {\tt Bcdw}, they represent either fluxes or prescribed values.
-! The integer {\tt posconc} indicates if a quantity is
-! non-negative by definition ({\tt posconc}=1, such as for concentrations)
-! or not ({\tt posconc}=0). For {\tt posconc}=1 and negative
-! boundary fluxes, the source term linearisation according to
-! \cite{Patankar80} is applied.
-!
-! Note that fluxes \emph{entering} a boundary cell are counted positive
-! by convention. The lower and upper position for prescribing these fluxes
-! are located at the lowest und uppermost grid faces with index "0" and
-! index "N", respectively. If values are prescribed, they are located at
-! the centers with index "1" and index "N", respectively.
-!
-! !USES:
+   !! Diffusion schemes --- grid centers
+   !!
+   !! This subroutine solves the one-dimensional diffusion equation
+   !! including source terms,
+   !! \begin{equation}
+   !!
+   !! dY/dt
+   !! = d/dz \left( \nu_Y dY/dz \right)
+   !! - \frac{1}{\tau_R}(Y-Y_{obs})
+   !! + Y L_{\text{sour}} + Q_{\text{sour}}
+   !! ,
+   !! \end{equation}
+   !! for al variables defined at the centers of the grid cells, and
+   !! a diffusion coefficient $\nu_Y$ defined at the faces.
+   !! Relaxation with time scale $\tau_R$ towards observed values
+   !! $Y_{\text{obs}}$ is possible. $L_{\text{sour}}$ specifies a
+   !! linear source term, and $Q_{\text{sour}}$ a constant source term.
+   !! Central differences are used to discretize the problem
+   !! as discussed in Sec. SectionNumericsMean. The diffusion term,
+   !! the linear source term, and the linear part arising from the
+   !! relaxation term are treated
+   !! with an implicit method, whereas the constant source term is treated
+   !! fully explicit.
+   !!
+   !! The input parameters `Bcup` and `Bcdw` specify the type
+   !! of the upper and lower boundary conditions, which can be either
+   !! Dirichlet or Neumann-type. `Bcup` and `Bcdw` must have integer
+   !! values corresponding to the parameters `Dirichlet` and `Neumann`
+   !! defined in the module `util`, see Sec. sec:utils.
+   !! `Yup` and `Ydw` are the values of the boundary conditions at
+   !! the surface and the bottom. Depending on the values of `Bcup` and
+   !! `Bcdw`, they represent either fluxes or prescribed values.
+   !! The integer `posconc` indicates if a quantity is
+   !! non-negative by definition (`posconc`=1, such as for concentrations)
+   !! or not (`posconc`=0). For `posconc`=1 and negative
+   !! boundary fluxes, the source term linearisation according to
+   !! [@Patankar80] is applied.
+   !!
+   !! Note that fluxes \emph{entering} a boundary cell are counted positive
+   !! by convention. The lower and upper position for prescribing these fluxes
+   !! are located at the lowest und uppermost grid faces with index "0" and
+   !! index "N", respectively. If values are prescribed, they are located at
+   !! the centers with index "1" and index "N", respectively.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: N
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  "implicitness" parameter
-   REALTYPE, intent(in)                :: cnpar
-
-!  1: non-negative concentration, 0: else
-   integer, intent(in)                 :: posconc
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:N)
-
-!  type of upper BC
-   integer,  intent(in)                :: Bcup
-
-!  type of lower BC
-   integer,  intent(in)                :: Bcdw
-
-!  value of upper BC
-   REALTYPE, intent(in)                :: Yup
-
-!  value of lower BC
-   REALTYPE, intent(in)                :: Ydw
-
-!  diffusivity of Y
-   REALTYPE, intent(in)                :: nuY(0:N)
-
-!  linear source term
-!  (treated implicitly)
-   REALTYPE, intent(in)                :: Lsour(0:N)
-
-!  constant source term
-!  (treated explicitly)
-   REALTYPE, intent(in)                :: Qsour(0:N)
-
-!  relaxation time (s)
-   REALTYPE, intent(in)                :: Taur(0:N)
-
-!  observed value of Y
-   REALTYPE, intent(in)                :: Yobs(0:N)
-!
-! !INPUT/OUTPUT PARAMETERS:
+   integer,  intent(in)                :: N !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: cnpar !! "implicitness" parameter
+   integer, intent(in)                 :: posconc !! 1: non-negative concentration, 0: else
+   REALTYPE, intent(in)                :: h(0:N) !! layer thickness (m)
+   integer,  intent(in)                :: Bcup !! type of upper BC
+   integer,  intent(in)                :: Bcdw !! type of lower BC
+   REALTYPE, intent(in)                :: Yup !! value of upper BC
+   REALTYPE, intent(in)                :: Ydw !! value of lower BC
+   REALTYPE, intent(in)                :: nuY(0:N) !! diffusivity of Y
+   REALTYPE, intent(in)                :: Lsour(0:N) !! linear source term (treated implicitly)
+   REALTYPE, intent(in)                :: Qsour(0:N) !! constant source term (treated explicitly)
+   REALTYPE, intent(in)                :: Taur(0:N) !! relaxation time (s)
+   REALTYPE, intent(in)                :: Yobs(0:N) !! observed value of Y
    REALTYPE, intent(inout)             :: Y(0:N)
 !
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
    REALTYPE                  :: a,c,l
-!
-!-----------------------------------------------------------------------
-!BOC
-!
 !  set up matrix
    do i=2,N-1
       c     = 2.0d0*dt*nuY(i)  /(h(i)+h(i+1))/h(i)
@@ -194,8 +145,5 @@
 
    return
    end subroutine diff_center
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

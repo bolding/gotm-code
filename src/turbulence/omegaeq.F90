@@ -1,66 +1,62 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic epsilon-equation \label{sec:dissipationeq}
-!
-! !INTERFACE:
    subroutine omegaeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! The $k$-$\omega$ model described by \cite{UmlaufEtAl3003} solves
-! a transport equation for the inverse turbulence time scale,
-! $ \omega = (c_\mu^0)^4 \varepsilon /k$, of the following form:     
-! \begin{equation}
-!   \label{omega}
-!   \dot{\omega}
-!   =
-!   {\cal D}_\omega
-!   + \frac{\omega}{k} ( c_{\omega 1} P + c_{\omega 3} G
-!                        + c_{\omega x} P_x
-!                        + c_{\omega 4} P_s
-!                        - c_{\omega 2} \varepsilon )
-!   \comma
-! \end{equation}
-! where $\dot{\omega}$ denotes the material derivative of $\omega$.
-! The production terms $P$ and $G$ follow from \eq{PandG}.
-! $P_s$ is Stokes shear production defined in \eq{computePs}
-! and $P_x$ accounts for extra turbulence production.
-! ${\cal D}_\omega$ represents the sum of the viscous and turbulent
-! transport terms.
-!
-! For horizontally homogeneous flows, the transport term ${\cal D}_\omega$
-! appearing in \eq{dissipation} is presently expressed by a simple
-! gradient formulation,
-! \begin{equation}
-!   \label{diffusionOmega}
-!   {\cal D}_\omega = \frstder{z}
-!    \left( \dfrac{\nu_t}{\sigma_\omega} \partder{\omega}{z} \right)
-!  \comma
-! \end{equation}
-! where $\sigma_\omega$ is the constant Schmidt-number for $\omega$.
-!
-! Model constants are summarized in \tab{tab:KW_constants}. Similar
-! to the two-equations models, the model parameter $c_{omega 3}$
-! determines the value of the stationory Richardson number. It is
-! computed numerically by solving \eq{Ri_st}.
-! \begin{table}[ht]
-!   \begin{center}
-! \begin{tabular}{cccccc}
-!     & $c_\mu^0$ & $\sigma_k$  & $\sigma_\omega$
-!     & $c_{\omega 1}$ & $c_{\omega 2}$  \\[1mm] \hline
-!     \cite{Rodi87} & $0.55$ & $2.0$ &  $2.0$ & $0.56$ & $0.83$ \\
-!   \end{tabular}
-!   \caption{\label{tab:KW_constants} Constants appearing in
-!    \eq{omega} and \eq{diffusionOmega}.}
-!   \end{center}
-! \end{table}
-!
-! At the end of this routine the length-scale can be constrained according to a
-! suggestion of \cite{Galperinetal88}. This feature is optional and can be activated
-! by setting {\tt length\_lim = .true.} in {\tt gotm.yaml}.     
-!
-! !USES:
+   !! The dynamic epsilon-equation
+   !!
+   !! The $k$-$\omega$ model described by [@UmlaufEtAl3003] solves
+   !! a transport equation for the inverse turbulence time scale,
+   !! $ \omega = (c_\mu^0)^4 \varepsilon /k$, of the following form:
+   !! \begin{equation}
+   !!
+   !! \dot{\omega}
+   !! =
+   !! {\cal D}_\omega
+   !! + \frac{\omega}{k} ( c_{\omega 1} P + c_{\omega 3} G
+   !! + c_{\omega x} P_x
+   !! + c_{\omega 4} P_s
+   !! - c_{\omega 2} \varepsilon )
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\omega}$ denotes the material derivative of $\omega$.
+   !! The production terms $P$ and $G$ follow from Eq. (PandG).
+   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
+   !! and $P_x$ accounts for extra turbulence production.
+   !! ${\cal D}_\omega$ represents the sum of the viscous and turbulent
+   !! transport terms.
+   !!
+   !! For horizontally homogeneous flows, the transport term ${\cal D}_\omega$
+   !! appearing in Eq. (dissipation) is presently expressed by a simple
+   !! gradient formulation,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_\omega = d/dz
+   !! \left( \dfrac{\nu_t}{\sigma_\omega} d\omega/dz \right)
+   !! ,
+   !! \end{equation}
+   !! where $\sigma_\omega$ is the constant Schmidt-number for $\omega$.
+   !!
+   !! Model constants are summarized in \tab{tab:KW_constants}. Similar
+   !! to the two-equations models, the model parameter $c_{omega 3}$
+   !! determines the value of the stationory Richardson number. It is
+   !! computed numerically by solving Eq. (Ri_st).
+   !! \begin{table}[ht]
+   !! \begin{center}
+   !! \begin{tabular}{cccccc}
+   !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\omega$
+   !! & $c_{\omega 1}$ & $c_{\omega 2}$  \\[1mm] \hline
+   !! [@Rodi87] & $0.55$ & $2.0$ &  $2.0$ & $0.56$ & $0.83$ \\
+   !! \end{tabular}
+   !! \caption{ Constants appearing in
+   !! Eq. (omega) and Eq. (diffusionOmega).}
+   !! \end{center}
+   !! \end{table}
+   !!
+   !! At the end of this routine the length-scale can be constrained according to a
+   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! by setting `length_lim = .true.` in `gotm.yaml`.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: cw1,cw2,cw3plus,cw3minus,cwx,cw4
@@ -70,36 +66,13 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+   integer,  intent(in)                :: nlev !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: u_taus,u_taub !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in)                :: z0s,z0b !! surface and bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev) !! layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev) !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffOmgUp,DiffOmgDw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -111,10 +84,6 @@
    REALTYPE                  :: cw3
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
-!
 !  re-construct omega at "old" timestep
    do i=0,nlev
       omega(i) = 1./cm0 * tkeo(i)**0.5 / L(i)
@@ -229,8 +198,5 @@
 
    return
    end subroutine omegaeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

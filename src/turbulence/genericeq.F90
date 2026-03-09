@@ -1,127 +1,123 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic psi-equation  \label{sec:genericeq}
-!
-! !INTERFACE:
    subroutine genericeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! This model has been formulated by \cite{UmlaufBurchard2003},
-! who introduced a `generic' variable,
-! \begin{equation}
-!   \label{psi_l}
-!   \psi = (c_\mu^0)^p k^m l^n
-!   \comma
-! \end{equation}
-! where $k$ is the turbulent kinetic energy computed from \eq{tkeA} and
-! $l$ is the dissipative length-scale defined in \eq{epsilon}.
-! For appropriate choices of the exponents $p$, $m$, and $n$, the variable
-! $\psi$ can be directly identified with the classic length-scale determining
-! variables like the rate of dissipation, $\epsilon$, or the product
-! $kl$ used by \cite{MellorYamada82} (see \sect{sec:lengthscaleeq}
-! and \sect{sec:dissipationeq}).
-!  Some examples are compiled in \tab{tab:psi}.
-! \begin{table}[ht]
-!   \begin{center}
-!     \begin{tabular}{clccc}
-!       $\psi$     & two-equation model by:      &  $p$   & $m$           & $n$    \\[2mm]  \hline
-!       $\omega$   & \cite{Wilcox88}             &  $-1$ & $\frac{1}{2}$  & $-1$   \\[1mm]
-!       $k l$      & \cite{MellorYamada82}       &  $0$  & $1$            & $1$    \\[1mm]
-!       $\epsilon$ & \cite{Rodi87}               &  $3$  & $\frac{3}{2}$  & $-1$   \\[1mm]
-!       $k \tau$   & \cite{ZeiermanWolfshtein86} &  $-3$ & $\frac{1}{2}$  & $1$    \\
-!     \end{tabular}
-!    \caption{\label{tab:psi}Exponents $p$, $n$, $m$ defined in  \eq{psi_l}, and
-!     their relation to the variable of the second equation in some well-known
-!     two-equation models.}
-!  \end{center}
-!\end{table}
-!
-! The transport equation for $\psi$ can written as
-! \begin{equation}
-!   \label{generic}
-!   \dot{\psi} = {\cal D}_\psi
-!   + \frac{\psi}{k} (  c_{\psi_1} P + c_{\psi_3} G
-!                     + c_{\psi x} P_x
-!                     + c_{\psi 4} P_s
-!    - c_{\psi 2} \epsilon )
-!   \comma
-! \end{equation}
-! where $\dot{\psi}$ denotes the material derivative of $\psi$,
-! see \cite{UmlaufBurchard2003}.
-! The production terms $P$ and $G$ follow from \eq{PandG}.
-! $P_s$ is Stokes shear production defined in \eq{computePs}
-! and $P_x$ accounts for extra turbulence production.
-! ${\cal D}_\psi$ represents the sum of the viscous and turbulent
-! transport terms. The rate of dissipation can computed by solving
-! \eq{psi_l} for $l$ and inserting the result into \eq{epsilon}.
-!
-! For horizontally homogeneous flows, the transport terms ${\cal D}_\psi$
-! appearing in \eq{generic} are expressed by a simple
-! gradient formulation,
-! \begin{equation}
-!   \label{diffusionGeneric}
-!   {\cal D}_\psi = \frstder{z}
-!   \left( \dfrac{\nu_t}{\sigma_\psi} \partder{\psi}{z} \right)
-!  \point
-! \end{equation}
-!
-! For appropriate choices of the parameters, most of the classic transport
-! equations can be directly recovered from the generic equation \eq{generic}.
-! An example is the transport equation for the inverse turbulent time scale,
-! $\omega \propto \epsilon / k$, which has been formulated by \cite{Wilcox88}
-! and extended to buoyancy affected flows by \cite{Umlaufetal2003}. The precise
-! definition of $\omega$ follows from \tab{tab:psi}, and its transport
-! equation can be written as
-! \begin{equation}
-!   \label{KW}
-!   \dot{\omega}
-!   =
-!   {\cal D}_\omega
-!   + \frac{\omega}{k} (  c_{\omega_1} P + c_{\omega_3} G
-!   - c_{\omega 2} \epsilon )
-!   \comma
-! \end{equation}
-! which is clearly a special case of \eq{generic}. Model constants for this
-! and other traditional models are given in \tab{tab:constants}.
-! \begin{table}[ht]
-!   \begin{center}
-!     \begin{tabular}{lccccccc}
-!       & $c_\mu^0$
-!       & $\sigma_k^\psi$
-!       & $\sigma_\psi$
-!       & $c_{\psi 1}$
-!       & $c_{\psi 2}$
-!       & $c_{\psi 3}$  \\[2mm] \hline
-!       $k$-$\epsilon$,  \cite{Rodi87}             :
-!       & $0.5477$ & $1.0$  &  $1.3$  & $1.44$  & $1.92$  & (see eq.\ (\ref{Ri_st})) \\[1mm]
-!       $k$-$kl$,       \cite{MellorYamada82}      :
-!       & $0.5544$ & $1.96$ &  $1.96$ & $0.9$   & $0.5$   & $0.9$ &    \\[1mm]
-!       $k$-$\omega$,   \cite{Wilcox88}            :
-!       & $0.5477$ & $2$    &  $2$    & $0.555$ & $0.833$ & (see eq.\ (\ref{Ri_st})) \\[1mm]
-!       $k$-$\tau$     \cite{ZeiermanWolfshtein86}:
-!        & $0.5477$ & $1.46$ &  $10.8$ & $0.173$ & $0.225$ & (---)      \\
-!     \end{tabular}
-!     \caption{\label{tab:constants} Model constants of some standard models,
-! converted to the notation used here. The Schmidt-numbers for the model of
-!    \cite{MellorYamada82} are valid only in the logarithmic boundary-layer,
-!    because the diffusion models \eq{diffusionMYTKE} and \eq{diffusionMYlength}
-!    are slightly different from \eq{diffusionTKE} and \eq{diffusionGeneric}.
-!    There is no indication that one class of  diffusion models is superior.}
-!   \end{center}
-! \end{table}
-! Apart from having to code only one equation to recover all of the
-! traditional models, the main advantage of the generic equation is its
-! flexibility. After choosing meaningful values for physically relevant
-! parameters like  the von K{\'a}rm{\'a}n constant, $\kappa$, the temporal
-! decay rate for homogeneous turbulence, $d$, some parameters related to
-! breaking surface waves, etc, a two-equation model can be generated,
-! which has exactly the required properties. This is discussed in
-! great detail in  \cite{UmlaufBurchard2003}. All algorithms have been
-! implemented in GOTM and are described in \sect{sec:generate}.
-!
-! !USES:
+   !! The dynamic psi-equation
+   !!
+   !! This model has been formulated by [@UmlaufBurchard2003],
+   !! who introduced a "generic" variable,
+   !! \begin{equation}
+   !!
+   !! \psi = (c_\mu^0)^p k^m l^n
+   !! ,
+   !! \end{equation}
+   !! where $k$ is the turbulent kinetic energy computed from Eq. (tkeA) and
+   !! $l$ is the dissipative length-scale defined in Eq. (epsilon).
+   !! For appropriate choices of the exponents $p$, $m$, and $n$, the variable
+   !! $\psi$ can be directly identified with the classic length-scale determining
+   !! variables like the rate of dissipation, $\epsilon$, or the product
+   !! $kl$ used by [@MellorYamada82] (see Sec. sec:lengthscaleeq
+   !! and Sec. sec:dissipationeq).
+   !! Some examples are compiled in \tab{tab:psi}.
+   !! \begin{table}[ht]
+   !! \begin{center}
+   !! \begin{tabular}{clccc}
+   !! $\psi$     & two-equation model by:      &  $p$   & $m$           & $n$    \\[2mm]  \hline
+   !! $\omega$   & [@Wilcox88]             &  $-1$ & $\frac{1}{2}$  & $-1$   \\[1mm]
+   !! $k l$      & [@MellorYamada82]       &  $0$  & $1$            & $1$    \\[1mm]
+   !! $\epsilon$ & [@Rodi87]               &  $3$  & $\frac{3}{2}$  & $-1$   \\[1mm]
+   !! $k \tau$   & [@ZeiermanWolfshtein86] &  $-3$ & $\frac{1}{2}$  & $1$    \\
+   !! \end{tabular}
+   !! \caption{Exponents $p$, $n$, $m$ defined in  Eq. (psi_l), and
+   !! their relation to the variable of the second equation in some well-known
+   !! two-equation models.}
+   !! \end{center}
+   !! \end{table}
+   !!
+   !! The transport equation for $\psi$ can written as
+   !! \begin{equation}
+   !!
+   !! \dot{\psi} = {\cal D}_\psi
+   !! + \frac{\psi}{k} (  c_{\psi_1} P + c_{\psi_3} G
+   !! + c_{\psi x} P_x
+   !! + c_{\psi 4} P_s
+   !! - c_{\psi 2} \epsilon )
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\psi}$ denotes the material derivative of $\psi$,
+   !! see [@UmlaufBurchard2003].
+   !! The production terms $P$ and $G$ follow from Eq. (PandG).
+   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
+   !! and $P_x$ accounts for extra turbulence production.
+   !! ${\cal D}_\psi$ represents the sum of the viscous and turbulent
+   !! transport terms. The rate of dissipation can computed by solving
+   !! Eq. (psi_l) for $l$ and inserting the result into Eq. (epsilon).
+   !!
+   !! For horizontally homogeneous flows, the transport terms ${\cal D}_\psi$
+   !! appearing in Eq. (generic) are expressed by a simple
+   !! gradient formulation,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_\psi = d/dz
+   !! \left( \dfrac{\nu_t}{\sigma_\psi} d\psi/dz \right)
+   !! .
+   !! \end{equation}
+   !!
+   !! For appropriate choices of the parameters, most of the classic transport
+   !! equations can be directly recovered from the generic equation Eq. (generic).
+   !! An example is the transport equation for the inverse turbulent time scale,
+   !! $\omega \propto \epsilon / k$, which has been formulated by [@Wilcox88]
+   !! and extended to buoyancy affected flows by [@Umlaufetal2003]. The precise
+   !! definition of $\omega$ follows from \tab{tab:psi}, and its transport
+   !! equation can be written as
+   !! \begin{equation}
+   !!
+   !! \dot{\omega}
+   !! =
+   !! {\cal D}_\omega
+   !! + \frac{\omega}{k} (  c_{\omega_1} P + c_{\omega_3} G
+   !! - c_{\omega 2} \epsilon )
+   !! ,
+   !! \end{equation}
+   !! which is clearly a special case of Eq. (generic). Model constants for this
+   !! and other traditional models are given in \tab{tab:constants}.
+   !! \begin{table}[ht]
+   !! \begin{center}
+   !! \begin{tabular}{lccccccc}
+   !! & $c_\mu^0$
+   !! & $\sigma_k^\psi$
+   !! & $\sigma_\psi$
+   !! & $c_{\psi 1}$
+   !! & $c_{\psi 2}$
+   !! & $c_{\psi 3}$  \\[2mm] \hline
+   !! $k$-$\epsilon$,  [@Rodi87]             :
+   !! & $0.5477$ & $1.0$  &  $1.3$  & $1.44$  & $1.92$  & (see eq. (Ri_st)) \\[1mm]
+   !! $k$-$kl$,       [@MellorYamada82]      :
+   !! & $0.5544$ & $1.96$ &  $1.96$ & $0.9$   & $0.5$   & $0.9$ &    \\[1mm]
+   !! $k$-$\omega$,   [@Wilcox88]            :
+   !! & $0.5477$ & $2$    &  $2$    & $0.555$ & $0.833$ & (see eq. (Ri_st)) \\[1mm]
+   !! $k$-$\tau$     [@ZeiermanWolfshtein86]:
+   !! & $0.5477$ & $1.46$ &  $10.8$ & $0.173$ & $0.225$ & (---)      \\
+   !! \end{tabular}
+   !! \caption{ Model constants of some standard models,
+   !! converted to the notation used here. The Schmidt-numbers for the model of
+   !! [@MellorYamada82] are valid only in the logarithmic boundary-layer,
+   !! because the diffusion models Eq. (diffusionMYTKE) and Eq. (diffusionMYlength)
+   !! are slightly different from Eq. (diffusionTKE) and Eq. (diffusionGeneric).
+   !! There is no indication that one class of  diffusion models is superior.}
+   !! \end{center}
+   !! \end{table}
+   !! Apart from having to code only one equation to recover all of the
+   !! traditional models, the main advantage of the generic equation is its
+   !! flexibility. After choosing meaningful values for physically relevant
+   !! parameters like  the von K{\'a}rm{\'a}n constant, $\kappa$, the temporal
+   !! decay rate for homogeneous turbulence, $d$, some parameters related to
+   !! breaking surface waves, etc, a two-equation model can be generated,
+   !! which has exactly the required properties. This is discussed in
+   !! great detail in  [@UmlaufBurchard2003]. All algorithms have been
+   !! implemented in GOTM and are described in Sec. sec:generate.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf and Hans Burchard
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: cpsi1,cpsi2,cpsi3plus,cpsi3minus,cpsix,cpsi4,sig_psi
@@ -132,36 +128,13 @@
 
    IMPLICIT NONE
 
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
+   integer,  intent(in)                :: nlev !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: u_taus,u_taub !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in)                :: z0s,z0b !! surface and bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev) !! layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev) !! square of shear and buoyancy frequency (1/s^2)
 !
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf and Hans Burchard
-!
-!EOP
-!------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffPsiup,DiffPsidw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -174,9 +147,6 @@
    REALTYPE                  :: cpsi3
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
 
 !  compute some parameters
    exp1 = 3.0 + gen_p/gen_n
@@ -298,8 +268,5 @@
 
    return
    end subroutine genericeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

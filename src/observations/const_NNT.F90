@@ -1,40 +1,22 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: const_NNT
-!
-! !INTERFACE:
    subroutine const_NNT(nlev,z,zi,T_top,S_const,NN,gravity,T)
-!
-! !DESCRIPTION:
-! This routine creates a vertical profile {\tt prof} with value
-! {\tt v1}
-!
-! !USES:
+   !! const_NNT
+   !!
+   !! This routine creates a vertical profile `prof` with value
+   !! `v1`
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use density, only: get_alpha
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer,  intent(in)                :: nlev
    REALTYPE, intent(in)                :: z(0:nlev)
    REALTYPE, intent(in)                :: zi(0:nlev)
    REALTYPE, intent(in)                :: T_top,S_const,NN
    REALTYPE, intent(in)                :: gravity
-!
-! !INOUT PARAMETERS:
-   REALTYPE, intent(inout)             :: T(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-! !LOCAL VARIABLES:
+   REALTYPE, intent(inout)             :: T(0:nlev) !! !INOUT PARAMETERS:
    integer                             :: i
    REALTYPE                           :: lalpha
-   
-!EOP
-!-----------------------------------------------------------------------
-!BOC
     T(nlev) = T_top ! must be done here
 
     do i=nlev-1,1,-1
@@ -52,8 +34,5 @@
    end do
 
    end subroutine const_NNT
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

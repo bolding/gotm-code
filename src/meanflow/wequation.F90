@@ -1,41 +1,26 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: wequation
-!
-! !INTERFACE:
    subroutine wequation(nlev,dt)
-!
-! !DESCRIPTION:
-!  This subroutine calculates vertical velocity profiles, if
-!  {\tt w\_adv\_method} is 1 or 2, which has to be chosen in the
-!  {\tt w\_advspec} in {\tt gotm.yaml}. The profiles of vertical
-!  velocity are determined by two values,
-!  the height of maximum absolute value of vertical velocity, {\tt w\_height},
-!  and the vertical velocity at this height, {\tt w\_adv}. From {\tt w\_height},
-!  the vertical velocity is linearly decreasing towards the surface and
-!  the bottom, where its value is zero.
-!
-! !USES:
+   !! wequation
+   !!
+   !! This subroutine calculates vertical velocity profiles, if
+   !! `w_adv_method` is 1 or 2, which has to be chosen in the
+   !! `w_advspec` in `gotm.yaml`. The profiles of vertical
+   !! velocity are determined by two values,
+   !! the height of maximum absolute value of vertical velocity, `w_height`,
+   !! and the vertical velocity at this height, `w_adv`. From `w_height`,
+   !! the vertical velocity is linearly decreasing towards the surface and
+   !! the bottom, where its value is zero.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
    use meanflow    , only: zi,w
    use observations, only: w_adv_input,w_height_input
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
    integer, intent(in)                 :: nlev
    REALTYPE, intent(in)                :: dt
 !
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
    REALTYPE                  :: z_crit
-!-----------------------------------------------------------------------
-!BOC
 
 !  Vertical velocity calculation:
 
@@ -63,8 +48,5 @@
    return
 
    end subroutine wequation
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

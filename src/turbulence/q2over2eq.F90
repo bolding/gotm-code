@@ -1,49 +1,45 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic q2/2-equation \label{sec:q2over2eq}
-!
-! !INTERFACE:
    subroutine q2over2eq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! The transport equation for the TKE $q^2/2=k$ can be written as
-! \begin{equation}
-!   \label{tkeB}
-!   \dot{\overline{q^2/2}}
-!   =
-!   {\cal D}_q +  P + G + P_x + P_s - \epsilon
-!   \comma
-! \end{equation}
-! where $\dot{\overline{q^2/2}}$ denotes the material derivative of $q^2/2$.
-! With $P$ and $G$ following from \eq{PandG}, evidently, this equation is
-! formally identical to \eq{tkeA}. The only reason why it is discretized
-! seperately here, is the slightly different down-gradient model for the
-! transport term,
-! \begin{equation}
-!   \label{diffusionMYTKE}
-!   {\cal D}_q = \frstder{z} \left( q l S_q \partder{q^2/2}{z} \right)
-!  \comma
-! \end{equation}
-! where $S_q$ is a model constant. The notation has been chosen according
-! to that introduced by \cite{MellorYamada82}. Using their notation,
-! also \eq{epsilon} can be expressed in mathematically identical form
-! as
-! \begin{equation}
-!   \label{epsilonMY}
-!   \epsilon = \frac{q^3}{B_1 l}
-!   \comma
-! \end{equation}
-! where $B_1$ is a constant of the model. Note, that the equivalence of
-! \eq{epsilon} and \eq{epsilonMY} requires that
-! \begin{equation}
-!   \label{B1}
-!   (c_\mu^0)^{-2} = \frac{1}{2} B_1^\frac{2}{3}
-!   \point
-! \end{equation}
-!
-! !USES:
+   !! The dynamic q2/2-equation
+   !!
+   !! The transport equation for the TKE $q^2/2=k$ can be written as
+   !! \begin{equation}
+   !!
+   !! \dot{\overline{q^2/2}}
+   !! =
+   !! {\cal D}_q +  P + G + P_x + P_s - \epsilon
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\overline{q^2/2}}$ denotes the material derivative of $q^2/2$.
+   !! With $P$ and $G$ following from Eq. (PandG), evidently, this equation is
+   !! formally identical to Eq. (tkeA). The only reason why it is discretized
+   !! seperately here, is the slightly different down-gradient model for the
+   !! transport term,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_q = d/dz \left( q l S_q dq^2/2/dz \right)
+   !! ,
+   !! \end{equation}
+   !! where $S_q$ is a model constant. The notation has been chosen according
+   !! to that introduced by [@MellorYamada82]. Using their notation,
+   !! also Eq. (epsilon) can be expressed in mathematically identical form
+   !! as
+   !! \begin{equation}
+   !!
+   !! \epsilon = \frac{q^3}{B_1 l}
+   !! ,
+   !! \end{equation}
+   !! where $B_1$ is a constant of the model. Note, that the equivalence of
+   !! Eq. (epsilon) and Eq. (epsilonMY) requires that
+   !! \begin{equation}
+   !!
+   !! (c_\mu^0)^{-2} = \frac{1}{2} B_1^\frac{2}{3}
+   !! .
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
    use turbulence,   only: P,B,Px,PSTK
    use turbulence,   only: tke,tkeo,k_min,eps,L
    use turbulence,   only: q2over2_bc, k_ubc, k_lbc, ubc_type, lbc_type
@@ -51,38 +47,13 @@
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+   integer,  intent(in)                :: nlev !! number of vertical layers
+   REALTYPE, intent(in)                :: dt !! time step (s)
+   REALTYPE, intent(in)                :: u_taus,u_taub !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in)                :: z0s,z0b !! surface and bottom roughness length (m)
+   REALTYPE, intent(in)                :: h(0:nlev) !! layer thickness (m)
+   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev) !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffKup,DiffKdw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -90,10 +61,6 @@
    REALTYPE                  :: avh(0:nlev)
    REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
-!
 
    tkeo=tke
 
@@ -162,8 +129,5 @@
 
    return
    end subroutine q2over2eq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------
