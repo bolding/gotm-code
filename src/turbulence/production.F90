@@ -62,12 +62,19 @@
    use turbulence, only: num,nuh, nucl
    use turbulence, only: alpha,iw_model
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: NN(0:nlev) !! boyancy frequency squared (1/s^2)
-   REALTYPE, intent(in)                :: SS(0:nlev) !! shear-frequency squared (1/s^2)
-   REALTYPE, intent(in), optional      :: xP(0:nlev) !! TKE production due to seagrass friction (m^2/s^3)
-   REALTYPE, intent(in), optional      :: SSCSTK(0:nlev) !! Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional      :: SSSTK (0:nlev) !! Stokes shear squared (1/s^2)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! boyancy frequency squared (1/s^2)
+   REALTYPE, intent(in) :: SS(0:nlev)
+      !! shear-frequency squared (1/s^2)
+   REALTYPE, intent(in), optional :: xP(0:nlev)
+      !! TKE production due to seagrass friction (m^2/s^3)
+   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+      !! Stokes-Eulerian cross-shear (1/s^2)
+   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+      !! Stokes shear squared (1/s^2)
    REALTYPE                      :: alpha_eff
    integer                       :: i
    alpha_eff=_ZERO_

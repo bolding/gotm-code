@@ -28,16 +28,23 @@ module settings
 contains
 
    function create_child(self) result(child)
-      class (type_gotm_settings), intent(in) :: self  !! Object instance (type_gotm_settings)
+      ! Arguments
+      class (type_gotm_settings), intent(in) :: self
+         !! Object instance (type_gotm_settings)
       class (type_settings),  pointer   :: child
       allocate(type_gotm_settings::child)
    end function create_child
 
    function get_typed_child(self, name, long_name, display) result(child)
-      class (type_gotm_settings), intent(inout) :: self  !! Object instance (type_gotm_settings)
-      character(len=*),           intent(in)    :: name  !! Name string
-      character(len=*), optional, intent(in)    :: long_name  !! Long descriptive name of the variable
-      integer,          optional, intent(in)    :: display  !! Input argument `display`
+      ! Arguments
+      class (type_gotm_settings), intent(inout) :: self
+         !! Object instance (type_gotm_settings)
+      character(len=*),           intent(in) :: name
+         !! Name string
+      character(len=*), optional, intent(in) :: long_name
+         !! Long descriptive name of the variable
+      integer,          optional, intent(in) :: display
+         !! Input argument `display`
       class (type_gotm_settings),  pointer      :: child
 
       class (type_settings),  pointer :: generic_child
@@ -51,22 +58,37 @@ contains
    end function get_typed_child
 
    subroutine get_input2(self, target, name, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, treat_as_path, display, default_method, order)
-      class (type_gotm_settings), intent(inout) :: self  !! Object instance (type_gotm_settings)
+      ! Arguments
+      class (type_gotm_settings), intent(inout) :: self
+         !! Object instance (type_gotm_settings)
       class (type_input), target                :: target
-      character(len=*),           intent(in)    :: name  !! Name string
-      character(len=*),           intent(in)    :: long_name  !! Long descriptive name of the variable
-      character(len=*),           intent(in)    :: units  !! Physical units string
-      real(rk),          optional,intent(in)    :: default  !! Input argument `default`
-      real(rk),          optional,intent(in)    :: minimum  !! Input argument `minimum`
-      real(rk),          optional,intent(in)    :: maximum  !! Input argument `maximum`
-      character(len=*),  optional,intent(in)    :: description  !! Descriptive text
-      type (type_option),optional,intent(in)    :: extra_options(:)  !! Input argument `extra_options`
-      integer,           optional,intent(in)    :: method_off, method_constant, method_file  !! `method_off`; `method_constant`; `method_file`: File object (method_file)
+      character(len=*),           intent(in) :: name
+         !! Name string
+      character(len=*),           intent(in) :: long_name
+         !! Long descriptive name of the variable
+      character(len=*),           intent(in) :: units
+         !! Physical units string
+      real(rk),          optional,intent(in) :: default
+         !! Input argument `default`
+      real(rk),          optional,intent(in) :: minimum
+         !! Input argument `minimum`
+      real(rk),          optional,intent(in) :: maximum
+         !! Input argument `maximum`
+      character(len=*),  optional,intent(in) :: description
+         !! Descriptive text
+      type (type_option),optional,intent(in) :: extra_options(:)
+         !! Input argument `extra_options`
+      integer,           optional,intent(in) :: method_off, method_constant, method_file
+         !! `method_off`; `method_constant`; `method_file`: File object (method_file)
       class (type_gotm_settings), optional, pointer :: pchild
-      logical,           optional,intent(in)    :: treat_as_path  !! Flag: treat as path
-      integer,           optional,intent(in)    :: display  !! Input argument `display`
-      integer,           optional,intent(in)    :: default_method  !! Method selector for default
-      integer,           optional,intent(in)    :: order  !! Input argument `order`
+      logical,           optional,intent(in) :: treat_as_path
+         !! Flag: treat as path
+      integer,           optional,intent(in) :: display
+         !! Input argument `display`
+      integer,           optional,intent(in) :: default_method
+         !! Method selector for default
+      integer,           optional,intent(in) :: order
+         !! Input argument `order`
 
       class (type_settings_node), pointer :: node
 
@@ -75,19 +97,31 @@ contains
    end subroutine
 
    subroutine type_input_create(node, target, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, display, default_method)
-      class (type_settings_node), intent(inout) :: node  !! Settings node object
+      ! Arguments
+      class (type_settings_node), intent(inout) :: node
+         !! Settings node object
       class (type_input), target                :: target
-      character(len=*),           intent(in)    :: long_name  !! Long descriptive name of the variable
-      character(len=*),           intent(in)    :: units  !! Physical units string
-      real(rk),          optional,intent(in)    :: default  !! Input argument `default`
-      real(rk),          optional,intent(in)    :: minimum  !! Input argument `minimum`
-      real(rk),          optional,intent(in)    :: maximum  !! Input argument `maximum`
-      character(len=*),  optional,intent(in)    :: description  !! Descriptive text
-      type (type_option),optional,intent(in)    :: extra_options(:)  !! Input argument `extra_options`
-      integer,           optional,intent(in)    :: method_off, method_constant, method_file  !! `method_off`; `method_constant`; `method_file`: File object (method_file)
+      character(len=*),           intent(in) :: long_name
+         !! Long descriptive name of the variable
+      character(len=*),           intent(in) :: units
+         !! Physical units string
+      real(rk),          optional,intent(in) :: default
+         !! Input argument `default`
+      real(rk),          optional,intent(in) :: minimum
+         !! Input argument `minimum`
+      real(rk),          optional,intent(in) :: maximum
+         !! Input argument `maximum`
+      character(len=*),  optional,intent(in) :: description
+         !! Descriptive text
+      type (type_option),optional,intent(in) :: extra_options(:)
+         !! Input argument `extra_options`
+      integer,           optional,intent(in) :: method_off, method_constant, method_file
+         !! `method_off`; `method_constant`; `method_file`: File object (method_file)
       class (type_gotm_settings), optional, pointer :: pchild
-      integer,           optional,intent(in)    :: display  !! Input argument `display`
-      integer,           optional,intent(in)    :: default_method  !! Method selector for default
+      integer,           optional,intent(in) :: display
+         !! Input argument `display`
+      integer,           optional,intent(in) :: default_method
+         !! Method selector for default
 
       integer :: default_method_
       integer :: noptions

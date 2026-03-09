@@ -11,10 +11,29 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: method  !! Method selector (integer code)
-   REALTYPE, intent(in)                :: sst,airt,u10,v10,precip  !! `sst`: Sea surface temperature (°C); `airt`: Air temperature (°C); `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s); `precip`: Precipitation rate (m/s)
-   REALTYPE, intent(inout)             :: evap  !! Evaporation rate (m/s)
-   REALTYPE, intent(out)               :: taux,tauy,qe,qh  !! `taux`: x-component of surface wind stress (N/m^2); `tauy`: y-component of surface wind stress (N/m^2); `qe`: Latent heat flux (W/m^2); `qh`: Sensible heat flux (W/m^2)
+   ! Arguments
+   integer, intent(in) :: method
+      !! Method selector (integer code)
+   REALTYPE, intent(in) :: sst
+      !! Sea surface temperature (°C)
+   REALTYPE, intent(in) :: airt
+      !! Air temperature (°C)
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: precip
+      !! Precipitation rate (m/s)
+   REALTYPE, intent(inout) :: evap
+      !! Evaporation rate (m/s)
+   REALTYPE, intent(out) :: taux
+      !! x-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: tauy
+      !! y-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: qe
+      !! Latent heat flux (W/m^2)
+   REALTYPE, intent(out) :: qh
+      !! Sensible heat flux (W/m^2)
    select case (method)
       case (1) ! Kondo
          call kondo(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)

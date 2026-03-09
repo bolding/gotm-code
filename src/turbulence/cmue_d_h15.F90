@@ -51,7 +51,9 @@
    use turbulence, only: length_lim
 
    IMPLICIT NONE
-   integer, intent(in)       :: nlev !! number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
    REALTYPE, parameter       :: small       = 1.0D-8
    integer, parameter :: rk = kind(_ONE_)
      integer                 ::   i

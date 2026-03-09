@@ -122,7 +122,8 @@
    character(len=256), public :: yaml_file = 'fabm.yaml'
    contains !! -----------------------------------------------------------------------
 #include "../src/util/ode_solvers_template.F90" !! -----------------------------------------------------------------------
-   class (type_settings), intent(inout) :: cfg  !! Configuration settings object
+   class (type_settings), intent(inout) :: cfg
+      !! Configuration settings object
    type (type_settings), pointer :: branch
    LEVEL1 'init_gotm_fabm_yaml'
 
@@ -181,7 +182,9 @@
 
    subroutine gotm_fabm_create_model(namlst)
    !! Initialise the FABM driver
-   integer, intent(in) :: namlst  !! Namelist file unit number
+   ! Arguments
+   integer, intent(in) :: namlst
+      !! Namelist file unit number
    logical :: file_exists
    ! Provide FABM with an object for communication with host
    allocate(type_gotm_driver::driver)
@@ -222,9 +225,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,                   intent(in)              :: nlev  !! Number of vertical layers
-   REALTYPE,optional,         intent(in)              :: dt  !! Time step (s)
-   class (type_field_manager),intent(inout), optional :: field_manager  !! Manager object (field_manager)
+   ! Arguments
+   integer,                   intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,optional,         intent(in) :: dt
+      !! Time step (s)
+   class (type_field_manager),intent(inout), optional :: field_manager
+      !! Manager object (field_manager)
    LEVEL1 'post_init_gotm_fabm'
 
    if (fabm_calc) then
@@ -395,7 +402,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer, intent(in) :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    integer :: i,rc,output_level
    ! Allocate state variable array for pelagic, bototm and surface combined and provide initial values.
    ! In terms of memory use, it is a waste to allocate storage for bottom-bound and surface-bound variables across
@@ -569,13 +578,20 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   class (type_field_manager),     intent(inout) :: field_manager  !! Manager object (field_manager)
-   class (type_external_variable), intent(in)    :: variable  !! Input argument `variable`
-   character(len=*),optional,      intent(in)    :: prefix  !! Name prefix string
-   integer,         optional,      intent(in)    :: dimensions(:)  !! Input argument `dimensions`
+   ! Arguments
+   class (type_field_manager),     intent(inout) :: field_manager
+      !! Manager object (field_manager)
+   class (type_external_variable), intent(in) :: variable
+      !! Input argument `variable`
+   character(len=*),optional,      intent(in) :: prefix
+      !! Name prefix string
+   integer,         optional,      intent(in) :: dimensions(:)
+      !! Input argument `dimensions`
    REALTYPE,target, optional                     :: data0d, data1d(:)
-   logical,         optional,      intent(in)    :: part_of_state  !! Flag: part of state
-   logical,         optional,      intent(out)   :: used  !! Stokes drift component (used)
+   logical,         optional,      intent(in) :: part_of_state
+      !! Flag: part of state
+   logical,         optional,      intent(out) :: used
+      !! Stokes drift component (used)
    integer :: output_level
    character(len=8) :: prefix_
    output_level = output_level_default
@@ -595,7 +611,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   type(type_scalar_variable_id),intent(inout) :: scalar_id  !! Input/output argument `scalar_id`
+   ! Arguments
+   type(type_scalar_variable_id),intent(inout) :: scalar_id
+      !! Input/output argument `scalar_id`
    REALTYPE,target                    :: data
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
@@ -607,7 +625,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   type(type_bulk_variable_id),intent(inout) :: id  !! Input/output argument `id`
+   ! Arguments
+   type(type_bulk_variable_id),intent(inout) :: id
+      !! Input/output argument `id`
    REALTYPE,target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
    integer                         :: i
    character(len=attribute_length) :: varname
@@ -631,7 +651,9 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    REALTYPE, target                 :: data,relax_tau
-   type(type_horizontal_variable_id),intent(inout) :: horizontal_id  !! Input/output argument `horizontal_id`
+   ! Arguments
+   type(type_horizontal_variable_id),intent(inout) :: horizontal_id
+      !! Input/output argument `horizontal_id`
    integer                         :: i
    character(len=attribute_length) :: varname
 !-----------------------------------------------------------------------!
@@ -654,7 +676,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,intent(in) :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer,intent(in) :: nlev
+      !! Number of vertical layers
    integer :: i
 
 
@@ -689,8 +713,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,                    intent(in)              :: nlev  !! Number of vertical layers
-   class (type_field_manager), intent(inout), optional :: field_manager  !! Manager object (field_manager)
+   ! Arguments
+   integer,                    intent(in) :: nlev
+      !! Number of vertical layers
+   class (type_field_manager), intent(inout), optional :: field_manager
+      !! Manager object (field_manager)
    integer :: i
    REALTYPE :: rhs(1:nlev,1:size(model%state_variables)),bottom_flux(size(model%bottom_state_variables)),surface_flux(size(model%surface_state_variables))
    REALTYPE :: total(size(model%conserved_quantities))
@@ -771,15 +798,39 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   REALTYPE, intent(in),target :: latitude,longitude  !! `latitude`; `longitude`
-   REALTYPE, intent(in) :: dt_  !! Input argument `dt_`
-   integer,  intent(in) :: w_adv_method_,w_adv_ctr_  !! `w_adv_method_`; `w_adv_ctr_`
-   REALTYPE, intent(in),target,dimension(:) _CONTIGUOUS_ :: temp,salt_,rho_,nuh_,h_,w_,bioshade_,z_  !! Input argument: `temp`, `salt_`, `rho_`, `nuh_`, `h_`, `w_`, `bioshade_`, `z_`
-   REALTYPE, intent(in),target :: I_0_,cloud,wnd,precip_,evap_,taub  !! `I_0_`: Physical quantity I_0_; `cloud`: Cloud cover fraction (0–1); `wnd`; `precip_`; `evap_`; `taub`
-   REALTYPE, intent(in),target :: A_,g1_,g2_  !! `A_`: Physical quantity A_; `g1_`; `g2_`
-   integer,  intent(in),target :: yearday_,secondsofday_  !! `yearday_`; `secondsofday_`
-   REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_  !! `SRelaxTau_`; `sProf_`
-   REALTYPE, intent(in),optional,target :: bio_albedo_,bio_drag_scale_  !! `bio_albedo_`; `bio_drag_scale_`
+   ! Arguments
+   REALTYPE, intent(in),target :: latitude,longitude
+      !! `latitude`; `longitude`
+   REALTYPE, intent(in) :: dt_
+      !! Input argument `dt_`
+   integer,  intent(in) :: w_adv_method_,w_adv_ctr_
+      !! `w_adv_method_`; `w_adv_ctr_`
+   REALTYPE, intent(in),target,dimension(:) _CONTIGUOUS_ :: temp,salt_,rho_,nuh_,h_,w_,bioshade_,z_
+      !! Input argument: `temp`, `salt_`, `rho_`, `nuh_`, `h_`, `w_`, `bioshade_`, `z_`
+   REALTYPE, intent(in),target :: I_0_
+      !! Physical quantity I_0_
+   REALTYPE, intent(in),target :: cloud
+      !! Cloud cover fraction (0–1)
+   REALTYPE, intent(in),target :: wnd
+      !! TODO: describe `wnd`
+   REALTYPE, intent(in),target :: precip_
+      !! TODO: describe `precip_`
+   REALTYPE, intent(in),target :: evap_
+      !! TODO: describe `evap_`
+   REALTYPE, intent(in),target :: taub
+      !! TODO: describe `taub`
+   REALTYPE, intent(in),target :: A_
+      !! Physical quantity A_
+   REALTYPE, intent(in),target :: g1_
+      !! TODO: describe `g1_`
+   REALTYPE, intent(in),target :: g2_
+      !! TODO: describe `g2_`
+   integer,  intent(in),target :: yearday_,secondsofday_
+      !! `yearday_`; `secondsofday_`
+   REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
+      !! `SRelaxTau_`; `sProf_`
+   REALTYPE, intent(in),optional,target :: bio_albedo_,bio_drag_scale_
+      !! `bio_albedo_`; `bio_drag_scale_`
 !-----------------------------------------------------------------------!
    if (.not. fabm_calc) return
 
@@ -905,8 +956,11 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    use util,only: flux,Neumann
-   integer, intent(in)          :: nlev  !! Number of vertical layers
-   REALTYPE,intent(in),optional :: itime  !! Input argument `itime`
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,intent(in),optional :: itime
+      !! Input argument `itime`
    integer, parameter        :: adv_mode_0=0
    integer, parameter        :: adv_mode_1=1
    REALTYPE,dimension(0:nlev):: ws1d
@@ -1065,8 +1119,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,         intent(in) :: nlev  !! Number of vertical layers
-   character(len=*),intent(in) :: location  !! Source code location identifier
+   ! Arguments
+   integer,         intent(in) :: nlev
+      !! Number of vertical layers
+   character(len=*),intent(in) :: location
+      !! Source code location identifier
    logical :: valid,tmpvalid
    call fabm_check_state(model,1,nlev,repair_state,valid)
    if (repair_state.and..not.valid) repair_interior_count = repair_interior_count + 1
@@ -1098,10 +1155,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   logical, intent(in)                  :: first  !! Flag: first
-   integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(in)                 :: cc(0:nlev,1:numc)  !! Input argument `cc`
-   REALTYPE, intent(out)                :: rhs(0:nlev,1:numc)  !! Output argument `rhs`
+   ! Arguments
+   logical, intent(in) :: first
+      !! Flag: first
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: cc(0:nlev,1:numc)
+      !! Input argument `cc`
+   REALTYPE, intent(out) :: rhs(0:nlev,1:numc)
+      !! Output argument `rhs`
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
@@ -1155,10 +1219,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   logical,  intent(in)                 :: first  !! Flag: first
-   integer,  intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(in)                 :: cc(0:nlev,1:numc)  !! Input argument `cc`
-   REALTYPE, intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd  !! `pp`; `dd`: Day of month (1–31)
+   ! Arguments
+   logical,  intent(in) :: first
+      !! Flag: first
+   integer,  intent(in) :: numc
+      !! Number of components
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: cc(0:nlev,1:numc)
+      !! Input argument `cc`
+   REALTYPE, intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd
+      !! `pp`; `dd`: Day of month (1–31)
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
@@ -1200,7 +1271,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer, intent(in) :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    integer :: i
    REALTYPE :: bioext
    REALTYPE :: localexts(1:nlev)
@@ -1351,8 +1424,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   class (type_gotm_driver), intent(inout) :: self  !! Object instance (type_gotm_driver)
-   character(len=*),  intent(in)    :: location,message  !! `location`: Source code location identifier; `message`: Status or error message
+   ! Arguments
+   class (type_gotm_driver), intent(inout) :: self
+      !! Object instance (type_gotm_driver)
+   character(len=*),  intent(in) :: location
+      !! Source code location identifier
+   character(len=*),  intent(in) :: message
+      !! Status or error message
 !-----------------------------------------------------------------------!
    FATAL trim(location)//': '//trim(message)
    stop 1
@@ -1365,15 +1443,21 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   class (type_gotm_driver), intent(inout) :: self  !! Object instance (type_gotm_driver)
-   character(len=*),  intent(in)    :: message  !! Status or error message
+   ! Arguments
+   class (type_gotm_driver), intent(inout) :: self
+      !! Object instance (type_gotm_driver)
+   character(len=*),  intent(in) :: message
+      !! Status or error message
 !-----------------------------------------------------------------------!
    STDOUT trim(message)
    end subroutine gotm_driver_log_message
 
    subroutine calculate_conserved_quantities(nlev,total)
-      integer, intent(in)  :: nlev  !! Number of vertical layers
-      REALTYPE,intent(out) :: total(:)  !! Output argument `total`
+      ! Arguments
+      integer, intent(in) :: nlev
+         !! Number of vertical layers
+      REALTYPE,intent(out) :: total(:)
+         !! Output argument `total`
 
       integer :: n
 

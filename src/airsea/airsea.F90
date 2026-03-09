@@ -313,7 +313,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: lat,lon  !! `lat`; `lon`
+   ! Arguments
+   REALTYPE, intent(in) :: lat,lon
+      !! `lat`; `lon`
    LEVEL1 'post_init_airsea'
 
 #ifndef INTERPOLATE_METEO
@@ -464,8 +466,11 @@
    subroutine surface_fluxes(surface_temp,sensible,latent,longwave_radiation)
    !! surface_fluxes
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: surface_temp  !! Input argument `surface_temp`
-   REALTYPE, intent(out)               :: sensible,latent,longwave_radiation  !! Output argument: `sensible`, `latent`, `longwave_radiation`
+   ! Arguments
+   REALTYPE, intent(in) :: surface_temp
+      !! Input argument `surface_temp`
+   REALTYPE, intent(out) :: sensible,latent,longwave_radiation
+      !! Output argument: `sensible`, `latent`, `longwave_radiation`
    call set_sst(surface_temp)
    call flux_from_meteo(mjul,msecs)
    sensible = qh
@@ -493,7 +498,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
+   ! Arguments
+   integer, intent(in) :: jul
+      !! Julian day
+   integer, intent(in) :: secs
+      !! Seconds of day
    REALTYPE        :: hh
    REALTYPE        :: solar_zenith_angle
    REALTYPE        :: shortwave_radiation
@@ -577,7 +586,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
+   ! Arguments
+   integer, intent(in) :: jul
+      !! Julian day
+   integer, intent(in) :: secs
+      !! Seconds of day
 !
 #ifndef INTERPOLATE_METEO
    integer                   :: yy,mm,dd,hh,min,ss
@@ -742,7 +755,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    int_precip= int_precip + dt*precip_input%value
    int_evap  = int_evap   + dt*evap
    int_fwf   = int_precip + int_evap
@@ -762,7 +777,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: temp  !! Input argument `temp`
+   ! Arguments
+   REALTYPE, intent(in) :: temp
+      !! Input argument `temp`
    sst = temp
    return
    end subroutine set_sst
@@ -777,7 +794,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: uvel,vvel  !! `uvel`; `vvel`
+   ! Arguments
+   REALTYPE, intent(in) :: uvel,vvel
+      !! `uvel`; `vvel`
    if (ssuv_method.ne.0) then
       ssu = uvel
       ssv = vvel

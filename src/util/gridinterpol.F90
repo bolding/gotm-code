@@ -9,11 +9,19 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer,  intent(in)                :: N,cols  !! `N`: Size or count; `cols`: Number of columns
-   REALTYPE, intent(in)                :: obs_z(0:N),obs_prof(0:N,cols)  !! `obs_z`; `obs_prof`
-   integer,  intent(in)                :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: model_z(0:nlev)  !! Input argument `model_z`
-   REALTYPE, intent(out)               :: model_prof(0:nlev,cols)  !! Output argument `model_prof`
+   ! Arguments
+   integer,  intent(in) :: N
+      !! Size or count
+   integer,  intent(in) :: cols
+      !! Number of columns
+   REALTYPE, intent(in) :: obs_z(0:N),obs_prof(0:N,cols)
+      !! `obs_z`; `obs_prof`
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: model_z(0:nlev)
+      !! Input argument `model_z`
+   REALTYPE, intent(out) :: model_prof(0:nlev,cols)
+      !! Output argument `model_prof`
 !
    integer                   :: i,j,ii
    REALTYPE                  :: rat

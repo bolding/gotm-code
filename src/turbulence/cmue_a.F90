@@ -89,7 +89,9 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
-   integer, intent(in)       :: nlev !! number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
 !-----------------------------------------------------------------------!
      integer                 ::   i
      REALTYPE                ::   N,Nt,Pe,Pbeb

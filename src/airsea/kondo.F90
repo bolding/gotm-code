@@ -39,9 +39,27 @@
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: sst,airt,u10,v10,precip  !! `sst`: Sea surface temperature (°C); `airt`: Air temperature (°C); `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s); `precip`: Precipitation rate (m/s)
-   REALTYPE, intent(inout)             :: evap  !! Evaporation rate (m/s)
-   REALTYPE, intent(out)               :: taux,tauy,qe,qh  !! `taux`: x-component of surface wind stress (N/m^2); `tauy`: y-component of surface wind stress (N/m^2); `qe`: Latent heat flux (W/m^2); `qh`: Sensible heat flux (W/m^2)
+   ! Arguments
+   REALTYPE, intent(in) :: sst
+      !! Sea surface temperature (°C)
+   REALTYPE, intent(in) :: airt
+      !! Air temperature (°C)
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: precip
+      !! Precipitation rate (m/s)
+   REALTYPE, intent(inout) :: evap
+      !! Evaporation rate (m/s)
+   REALTYPE, intent(out) :: taux
+      !! x-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: tauy
+      !! y-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: qe
+      !! Latent heat flux (W/m^2)
+   REALTYPE, intent(out) :: qh
+      !! Sensible heat flux (W/m^2)
    REALTYPE                  :: w,L
    REALTYPE                  :: s,s0
 #ifdef OLD_KONDO

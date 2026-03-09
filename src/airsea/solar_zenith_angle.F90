@@ -8,9 +8,12 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: yday  !! Year day (1–365/366)
-   REALTYPE, intent(in)                :: hh  !! Hour (0–23)
-   REALTYPE, intent(in)                :: dlon,dlat  !! `dlon`; `dlat`
+   integer, intent(in) :: yday
+      !! Year day (1–365/366)
+   REALTYPE, intent(in) :: hh
+      !! Hour (0–23)
+   REALTYPE, intent(in) :: dlon,dlat
+      !! `dlon`; `dlat`
    REALTYPE, parameter       :: pi=3.14159265358979323846
    REALTYPE, parameter       :: deg2rad=pi/180.
    REALTYPE, parameter       :: rad2deg=180./pi

@@ -25,7 +25,9 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: N  !! Size or count
+   ! Arguments
+   integer, intent(in) :: N
+      !! Size or count
 !
    integer                   :: rc
    LEVEL1 'init_tridiagonal'
@@ -68,7 +70,13 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: N,fi,lt  !! `N`: Size or count; `fi`: Number of first interior layer; `lt`: Number of last interior layer
+   ! Arguments
+   integer, intent(in) :: N
+      !! Size or count
+   integer, intent(in) :: fi
+      !! Number of first interior layer
+   integer, intent(in) :: lt
+      !! Number of last interior layer
    REALTYPE                            :: value(0:N)
 !
    integer                   :: i

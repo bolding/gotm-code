@@ -8,7 +8,9 @@
       !! - Original author(s): Karsten Bolding & Hans Burchard
    use gotm_version
    IMPLICIT NONE
-   integer, intent(in)                 :: unit  !! Input argument `unit`
+   ! Arguments
+   integer, intent(in) :: unit
+      !! Input argument `unit`
    write(unit,*) 'GOTM library version: ',git_commit_id
 
    return

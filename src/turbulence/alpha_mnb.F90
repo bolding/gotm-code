@@ -18,10 +18,17 @@
   use turbulence,  only:     as,an,at
   use turbulence,  only:     av, aw
   IMPLICIT NONE
-  integer,  intent(in)      :: nlev  !! Number of vertical layers
-  REALTYPE, intent(in)      :: NN(0:nlev),SS(0:nlev)  !! `NN`: Buoyancy frequency squared (1/s^2); `SS`: Shear frequency squared (1/s^2)
-   REALTYPE, intent(in), optional      :: SSCSTK(0:nlev) !! Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional      :: SSSTK (0:nlev) !! Stokes shear squared (1/s^2)
+  ! Arguments
+  integer,  intent(in) :: nlev
+     !! Number of vertical layers
+  REALTYPE, intent(in) :: NN(0:nlev)
+     !! Buoyancy frequency squared (1/s^2)
+  REALTYPE, intent(in) :: SS(0:nlev)
+     !! Shear frequency squared (1/s^2)
+   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+      !! Stokes-Eulerian cross-shear (1/s^2)
+   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+      !! Stokes shear squared (1/s^2)
   integer              :: i
   REALTYPE             :: tau2(0:nlev)
 

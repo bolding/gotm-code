@@ -68,7 +68,9 @@
    use meanflow,   only: NN,NNT,NNS
    use meanflow,   only: gravity
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev !! number of vertical layers
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
 !
    REALTYPE :: idz(0:nlev)
    REALTYPE :: dT(0:nlev)

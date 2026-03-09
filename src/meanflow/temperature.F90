@@ -76,14 +76,23 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: dt !! time step (s)
-   REALTYPE, intent(in)                :: cnpar !! numerical "implicitness" parameter
-   REALTYPE, intent(in)                :: I_0 !! surface short waves radiation  (W/m^2)
-   REALTYPE, intent(in)                :: wflux !! surface water flux (m/s) - e.g. precip-evap or melt rate under ice
-   REALTYPE, intent(in)                :: hflux !! surface heat flux (W/m^2) (negative for heat loss)
-   REALTYPE, intent(in)                :: nuh(0:nlev) !! diffusivity of heat (m^2/s)
-   REALTYPE, intent(in)                :: gamh(0:nlev) !! non-local heat flux (Km/s)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: cnpar
+      !! numerical "implicitness" parameter
+   REALTYPE, intent(in) :: I_0
+      !! surface short waves radiation  (W/m^2)
+   REALTYPE, intent(in) :: wflux
+      !! surface water flux (m/s) - e.g. precip-evap or melt rate under ice
+   REALTYPE, intent(in) :: hflux
+      !! surface heat flux (W/m^2) (negative for heat loss)
+   REALTYPE, intent(in) :: nuh(0:nlev)
+      !! diffusivity of heat (m^2/s)
+   REALTYPE, intent(in) :: gamh(0:nlev)
+      !! non-local heat flux (Km/s)
    REALTYPE                            :: rad(0:nlev) !! shortwave radiation profile (W/m^2)
 !
    integer                   :: adv_mode=0

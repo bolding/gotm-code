@@ -60,24 +60,43 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: solver,nlev,numc  !! `solver`; `nlev`: Number of vertical layers; `numc`: Number of components
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   integer, intent(in) :: solver,nlev,numc
+      !! `solver`; `nlev`: Number of vertical layers; `numc`: Number of components
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
    interface
       subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
    select case (solver)
@@ -127,15 +146,28 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
   logical  :: first
@@ -181,15 +213,28 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
   logical  :: first
@@ -254,15 +299,28 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
   logical  :: first
@@ -325,16 +383,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -396,16 +468,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -457,16 +543,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -565,16 +665,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -651,16 +765,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -722,16 +850,30 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: pp(1:numc,1:numc,0:nlev)  !! Output argument `pp`
-         REALTYPE, intent(out)                :: dd(1:numc,1:numc,0:nlev)  !! Day of month (1–31)
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+            !! Output argument `pp`
+         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+            !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
@@ -838,15 +980,28 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)             :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
   logical  :: first
@@ -902,15 +1057,28 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
-   integer, intent(in)                 :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-   REALTYPE, intent(inout)              :: cc(1:numc,0:nlev) !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   integer, intent(in) :: numc
+      !! Number of components
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
-         logical, intent(in)                  :: first  !! Flag: first
-         integer, intent(in)                  :: numc,nlev  !! `numc`: Number of components; `nlev`: Number of vertical layers
-         REALTYPE, intent(in)                 :: cc(1:numc,0:nlev)  !! Input argument `cc`
-         REALTYPE, intent(out)                :: rhs(1:numc,0:nlev)  !! Output argument `rhs`
+         ! Arguments
+         logical, intent(in) :: first
+            !! Flag: first
+         integer, intent(in) :: numc
+            !! Number of components
+         integer, intent(in) :: nlev
+            !! Number of vertical layers
+         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+            !! Input argument `cc`
+         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+            !! Output argument `rhs`
       end subroutine
    end interface
   logical  :: first
@@ -984,10 +1152,17 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    implicit none
-   integer, intent(in)   :: numc  !! Number of components
-   REALTYPE, intent(in)  :: cc(1:numc), derivative(1:numc)  !! `cc`; `derivative`
-   REALTYPE, intent(in)  :: dt, accuracy  !! `dt`: Time step (s); `accuracy`
-   REALTYPE, intent(out) :: pi !! !OUTPUT PARAMETER:
+   ! Arguments
+   integer, intent(in) :: numc
+      !! Number of components
+   REALTYPE, intent(in) :: cc(1:numc), derivative(1:numc)
+      !! `cc`; `derivative`
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(in) :: accuracy
+      !! TODO: describe `accuracy`
+   REALTYPE, intent(out) :: pi
+      !! !OUTPUT PARAMETER:
    REALTYPE :: pileft, piright, fnow
    REALTYPE :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
@@ -1069,9 +1244,12 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   integer, intent(in)                 :: n  !! Size or count
+   ! Arguments
+   integer, intent(in) :: n
+      !! Size or count
   REALTYPE                             :: a(1:n,1:n),r(1:n) !! INPUT/OUTPUT PARAMETERS:
-  REALTYPE, intent(out)                :: c(1:n) !! OUTPUT PARAMETERS:
+  REALTYPE, intent(out) :: c(1:n)
+     !! OUTPUT PARAMETERS:
   integer  :: i,j,k
    do i=1,n
       r(i)=r(i)/a(i,i)

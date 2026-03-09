@@ -960,16 +960,32 @@
 #endif
 
    subroutine gotm_host_julian_day(self,yyyy,mm,dd,julian)
-      class (type_gotm_host), intent(in) :: self  !! Object instance (type_gotm_host)
-      integer, intent(in)  :: yyyy,mm,dd  !! `yyyy`: Year (4-digit); `mm`: Month (1–12); `dd`: Day of month (1–31)
-      integer, intent(out) :: julian  !! Julian day number
+      ! Arguments
+      class (type_gotm_host), intent(in) :: self
+         !! Object instance (type_gotm_host)
+      integer, intent(in) :: yyyy
+         !! Year (4-digit)
+      integer, intent(in) :: mm
+         !! Month (1–12)
+      integer, intent(in) :: dd
+         !! Day of month (1–31)
+      integer, intent(out) :: julian
+         !! Julian day number
       call julian_day(yyyy,mm,dd,julian)
    end subroutine
 
    subroutine gotm_host_calendar_date(self,julian,yyyy,mm,dd)
-      class (type_gotm_host), intent(in) :: self  !! Object instance (type_gotm_host)
-      integer, intent(in)  :: julian  !! Julian day number
-      integer, intent(out) :: yyyy,mm,dd  !! `yyyy`: Year (4-digit); `mm`: Month (1–12); `dd`: Day of month (1–31)
+      ! Arguments
+      class (type_gotm_host), intent(in) :: self
+         !! Object instance (type_gotm_host)
+      integer, intent(in) :: julian
+         !! Julian day number
+      integer, intent(out) :: yyyy
+         !! Year (4-digit)
+      integer, intent(out) :: mm
+         !! Month (1–12)
+      integer, intent(out) :: dd
+         !! Day of month (1–31)
       call calendar_date(julian,yyyy,mm,dd)
    end subroutine
 
@@ -1004,8 +1020,11 @@
    end subroutine setup_restart
 
    subroutine read_restart(restart_allow_perpetual, restart_allow_missing_variable)
-      logical, intent(in) :: restart_allow_perpetual  !! Flag: restart allow perpetual
-      logical, intent(in) :: restart_allow_missing_variable  !! Flag: restart allow missing variable
+      ! Arguments
+      logical, intent(in) :: restart_allow_perpetual
+         !! Flag: restart allow perpetual
+      logical, intent(in) :: restart_allow_missing_variable
+         !! Flag: restart allow missing variable
 
 #ifdef NETCDF_FMT
       type (type_field_set)                 :: field_set

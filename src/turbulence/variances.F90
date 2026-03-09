@@ -42,8 +42,11 @@
   use turbulence,  only:     tke,eps,P,B,Px,num
   use turbulence,  only:     cc1,ct1,a2,a3,a5
   IMPLICIT NONE
-  integer,  intent(in)                 :: nlev !! number of vertical layers
-  REALTYPE, intent(in)                :: SSU(0:nlev),SSV(0:nlev) !! square of shear frequency (1/s^2) (from u- and v-component)
+  ! Arguments
+  integer,  intent(in) :: nlev
+     !! number of vertical layers
+  REALTYPE, intent(in) :: SSU(0:nlev),SSV(0:nlev)
+     !! square of shear frequency (1/s^2) (from u- and v-component)
 
    integer                             :: i
    REALTYPE                            :: N,Nt

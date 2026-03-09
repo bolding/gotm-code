@@ -32,7 +32,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
-   integer,intent(in),optional :: n  !! Size or count
+   ! Arguments
+   integer,intent(in),optional :: n
+      !! Size or count
 !
    LEVEL1 'init_input'
 
@@ -44,7 +46,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
-   character(len=*), intent(in) :: fn  !! File name
+   ! Arguments
+   character(len=*), intent(in) :: fn
+      !! File name
    integer                   :: ierr
    ierr = nf90_open(trim(fn) // '.nc',NF90_NOWRITE,ncid)
    if (ierr /= NF90_NOERR) call handle_err(ierr)
@@ -65,7 +69,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
-   character(len=*), intent(in)        :: var_name  !! Variable name string
+   ! Arguments
+   character(len=*), intent(in) :: var_name
+      !! Variable name string
    integer                   :: ierr, id
    integer                   :: jd,secs
    character(len=256)        :: units,timestr_out
@@ -100,7 +106,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
-   character(len=*), intent(in)        :: var_name  !! Variable name string
+   ! Arguments
+   character(len=*), intent(in) :: var_name
+      !! Variable name string
    logical                             :: allow_missing_variable
    REALTYPE, optional                  :: data_0d
    REALTYPE, optional                  :: data_1d(:)
@@ -134,7 +142,9 @@
    end subroutine read_restart_data
 
    subroutine handle_err(ierr,msg)
-   integer, intent(in) :: ierr  !! Error code (0 = success)
+   ! Arguments
+   integer, intent(in) :: ierr
+      !! Error code (0 = success)
    character(len=*), optional :: msg
    LEVEL2 'read_restart_data(): error'
    if (present(msg)) then

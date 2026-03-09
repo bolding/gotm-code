@@ -91,11 +91,17 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer,intent(in)                  :: namlst  !! Namelist file unit number
-   character(len=*), intent(in)        :: fname  !! File name
-   integer,intent(in)                  :: unit  !! Input argument `unit`
-   integer,intent(in)                  :: nlev  !! Number of vertical layers
-   REALTYPE,intent(in)                 :: g,rho_0  !! `g`; `rho_0`
+   ! Arguments
+   integer,intent(in) :: namlst
+      !! Namelist file unit number
+   character(len=*), intent(in) :: fname
+      !! File name
+   integer,intent(in) :: unit
+      !! Input argument `unit`
+   integer,intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,intent(in) :: g,rho_0
+      !! `g`; `rho_0`
    integer          :: rc
    integer          :: i,n
    REALTYPE         :: x,Dsize,avmolu=1.3e-6
@@ -199,8 +205,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    integer         :: n
    REALTYPE        :: dcdz,rho_mean
    REALTYPE        :: rho(0:nlev)
@@ -268,8 +277,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    REALTYPE, parameter                 :: g1 =  1.56E-3
    REALTYPE, parameter                 :: a0 = 26.3
    REALTYPE                  :: CBott,Cbalg
@@ -368,8 +380,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    integer         :: n,np
    integer, save   :: count=0
    logical, save   :: set_C_zero=.true.

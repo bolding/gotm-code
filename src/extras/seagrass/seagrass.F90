@@ -56,7 +56,9 @@
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use meanflow, only: h
    IMPLICIT NONE
-   integer,          intent(in)   :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer,          intent(in) :: nlev
+      !! Number of vertical layers
    integer                   :: i,rc
    integer                   :: iu
    REALTYPE                  :: z
@@ -166,8 +168,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use meanflow, only:     u,v,h,drag,xP
-   integer,  intent(in)     :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)     :: dt  !! Time step (s)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    integer                   :: i
    REALTYPE                  :: dist
    REALTYPE                  :: grassfric(0:nlev)

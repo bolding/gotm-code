@@ -6,18 +6,31 @@
    !! - Original author(s): Lars Umlauf
    use util
    IMPLICIT NONE
-   integer,  intent(in)                :: N !! number of vertical layers
-   REALTYPE, intent(in)                :: dt !! time step (s)
-   REALTYPE, intent(in)                :: h(0:N) !! layer thickness (m)
-   REALTYPE, intent(in)                :: ho(0:N) !! old layer thickness (m)
-   REALTYPE, intent(in)                :: ww(0:N) !! vertical advection speed
-   integer,  intent(in)                :: Bcup !! type of upper BC
-   integer,  intent(in)                :: Bcdw !! type of lower BC
-   REALTYPE, intent(in)                :: Yup !! value of upper BC
-   REALTYPE, intent(in)                :: Ydw !! value of lower BC
-   integer,  intent(in)                :: method !! type of advection scheme
-   integer,  intent(in)                :: mode !! advection mode (0: non-conservative, 1: conservative)
-   REALTYPE, intent(inout)             :: Y(0:N)  !! Physical quantity Y
+   ! Arguments
+   integer,  intent(in) :: N
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: h(0:N)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: ho(0:N)
+      !! old layer thickness (m)
+   REALTYPE, intent(in) :: ww(0:N)
+      !! vertical advection speed
+   integer,  intent(in) :: Bcup
+      !! type of upper BC
+   integer,  intent(in) :: Bcdw
+      !! type of lower BC
+   REALTYPE, intent(in) :: Yup
+      !! value of upper BC
+   REALTYPE, intent(in) :: Ydw
+      !! value of lower BC
+   integer,  intent(in) :: method
+      !! type of advection scheme
+   integer,  intent(in) :: mode
+      !! advection mode (0: non-conservative, 1: conservative)
+   REALTYPE, intent(inout) :: Y(0:N)
+      !! Physical quantity Y
    REALTYPE,     parameter             :: one6th=1.0d0/6.0d0
    integer,      parameter             :: itmax=100
 !
@@ -168,8 +181,10 @@
    !! ### Authors
    !! - Original author(s): Knut Klingbeil
    IMPLICIT NONE
-   integer,intent(in)  :: scheme  !! Input argument `scheme`
-   REALTYPE,intent(in) :: cfl,fuu,fu,fd  !! Input argument: `cfl`, `fuu`, `fu`, `fd`
+   integer,intent(in) :: scheme
+      !! Input argument `scheme`
+   REALTYPE,intent(in) :: cfl,fuu,fu,fd
+      !! Input argument: `cfl`, `fuu`, `fu`, `fd`
 #define _TWO_ 2.0d0
    REALTYPE,parameter :: one3rd=_ONE_/3
    REALTYPE,parameter :: one6th=_ONE_/6

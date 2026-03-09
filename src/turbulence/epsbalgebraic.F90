@@ -18,7 +18,9 @@
   use turbulence,  only:     ctt,epsb_min
 
   IMPLICIT NONE
-  integer,  intent(in)                 :: nlev !! number of vertical layers
+  ! Arguments
+  integer,  intent(in) :: nlev
+     !! number of vertical layers
   REALTYPE                             :: one_over_ctt
   integer                              :: i
 

@@ -71,14 +71,23 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: dt !! time step (s)
-   REALTYPE, intent(in)                :: cnpar !! numerical "implicitness" parameter
-   REALTYPE, intent(in)                :: tx !! wind stress in x-direction divided by rho_0 (m^2/s^2)
-   REALTYPE, intent(in)                :: num(0:nlev) !! diffusivity of momentum (m^2/s)
-   REALTYPE, intent(in)                :: nucl(0:nlev) !! eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
-   REALTYPE, intent(in)                :: gamu(0:nlev) !! non-local flux of momentum (m^2/s^2)
-   integer, intent(in)                 :: ext_method !! method to compute external pressure gradient
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: cnpar
+      !! numerical "implicitness" parameter
+   REALTYPE, intent(in) :: tx
+      !! wind stress in x-direction divided by rho_0 (m^2/s^2)
+   REALTYPE, intent(in) :: num(0:nlev)
+      !! diffusivity of momentum (m^2/s)
+   REALTYPE, intent(in) :: nucl(0:nlev)
+      !! eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
+   REALTYPE, intent(in) :: gamu(0:nlev)
+      !! non-local flux of momentum (m^2/s^2)
+   integer, intent(in) :: ext_method
+      !! method to compute external pressure gradient
    REALTYPE, parameter                 :: long=1.0D15
 !
    integer                   :: adv_mode=0

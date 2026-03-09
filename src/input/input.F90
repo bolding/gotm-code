@@ -130,11 +130,19 @@
    contains
 
    subroutine configure(self, method, path, index, constant_value, scale_factor, add_offset, name)
-      class (type_input),         intent(inout) :: self  !! Object instance (type_input)
-      integer,          optional, intent(in)    :: method, index  !! `method`: Method selector (integer code); `index`
-      character(len=*), optional, intent(in)    :: path  !! File system path
-      REALTYPE,         optional, intent(in)    :: constant_value, scale_factor, add_offset  !! Input argument: `constant_value`, `scale_factor`, `add_offset`
-      character(len=*), optional, intent(in)    :: name  !! Name string
+      ! Arguments
+      class (type_input),         intent(inout) :: self
+         !! Object instance (type_input)
+      integer,          optional, intent(in) :: method
+         !! Method selector (integer code)
+      integer,          optional, intent(in) :: index
+         !! TODO: describe `index`
+      character(len=*), optional, intent(in) :: path
+         !! File system path
+      REALTYPE,         optional, intent(in) :: constant_value, scale_factor, add_offset
+         !! Input argument: `constant_value`, `scale_factor`, `add_offset`
+      character(len=*), optional, intent(in) :: name
+         !! Name string
 
       if (present(method)) self%method = method
       if (present(path)) self%path = path
@@ -150,7 +158,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,intent(in),optional :: n  !! Size or count
+   ! Arguments
+   integer,intent(in),optional :: n
+      !! Size or count
 !
    LEVEL1 'init_input'
 
@@ -169,7 +179,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   type (type_profile_input), target, intent(inout) :: input  !! Input/output argument `input`
+   ! Arguments
+   type (type_profile_input), target, intent(inout) :: input
+      !! Input/output argument `input`
 !
    type (type_profile_file), pointer :: file
    if (input%name == '') &
@@ -223,7 +235,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   type (type_scalar_input), target, intent(inout) :: input  !! Input/output argument `input`
+   ! Arguments
+   type (type_scalar_input), target, intent(inout) :: input
+      !! Input/output argument `input`
 !
    type (type_timeseries_file), pointer :: file
    if (input%name == '') &
@@ -269,7 +283,9 @@
    end subroutine register_scalar_input
 
    subroutine scalar_input_list_add(self, input)
-      class(type_scalar_input_list), intent(inout) :: self  !! Object instance (type_scalar_input_list)
+      ! Arguments
+      class(type_scalar_input_list), intent(inout) :: self
+         !! Object instance (type_scalar_input_list)
       type(type_scalar_input), target              :: input
 
       type(type_scalar_input_node), pointer :: node
@@ -289,7 +305,9 @@
    end subroutine
    
    subroutine profile_input_list_add(self, input)
-      class(type_profile_input_list), intent(inout) :: self  !! Object instance (type_profile_input_list)
+      ! Arguments
+      class(type_profile_input_list), intent(inout) :: self
+         !! Object instance (type_profile_input_list)
       type(type_profile_input), target              :: input
 
       type(type_profile_input_node), pointer :: node
@@ -309,7 +327,9 @@
    end subroutine
 
    subroutine scalar_input_list_finalize(self)
-      class(type_scalar_input_list), intent(inout) :: self  !! Object instance (type_scalar_input_list)
+      ! Arguments
+      class(type_scalar_input_list), intent(inout) :: self
+         !! Object instance (type_scalar_input_list)
 
       type(type_scalar_input_node), pointer :: node, next_node
 
@@ -323,7 +343,9 @@
    end subroutine
 
    subroutine profile_input_list_finalize(self)
-      class(type_profile_input_list), intent(inout) :: self  !! Object instance (type_profile_input_list)
+      ! Arguments
+      class(type_profile_input_list), intent(inout) :: self
+         !! Object instance (type_profile_input_list)
 
       type(type_profile_input_node), pointer :: node, next_node
 
@@ -344,9 +366,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer,  intent(in)          :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
-   integer,  intent(in),optional :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in),optional :: z(:)  !! Height of layer centres above bottom (m)
+   ! Arguments
+   integer,  intent(in) :: jul
+      !! Julian day
+   integer,  intent(in) :: secs
+      !! Seconds of day
+   integer,  intent(in),optional :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in),optional :: z(:)
+      !! Height of layer centres above bottom (m)
 !
    type (type_profile_file),   pointer :: profile_file
    type (type_timeseries_file),pointer :: timeseries_file
@@ -376,8 +404,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   class (type_profile_file), intent(inout) :: self  !! Object instance (type_profile_file)
-   integer,                   intent(in)    :: nlev  !! Number of vertical layers
+   ! Arguments
+   class (type_profile_file), intent(inout) :: self
+      !! Object instance (type_profile_file)
+   integer,                   intent(in) :: nlev
+      !! Number of vertical layers
 !
    type (type_profile_input_node), pointer :: curvar
    integer :: nvar
@@ -423,10 +454,17 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    use time, only: time_diff,julian_day
-   integer,                 intent(in)   :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
-   integer,                 intent(in)   :: nlev  !! Number of vertical layers
-   REALTYPE,                intent(in)   :: z(0:nlev)  !! Height of layer centres above bottom (m)
-   class(type_profile_file), intent(inout):: self  !! Object instance (type_profile_file)
+   ! Arguments
+   integer,                 intent(in) :: jul
+      !! Julian day
+   integer,                 intent(in) :: secs
+      !! Seconds of day
+   integer,                 intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,                intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   class(type_profile_file), intent(inout) :: self
+      !! Object instance (type_profile_file)
 !
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,min,ss
@@ -512,7 +550,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   class (type_timeseries_file),intent(inout) :: self  !! Object instance (type_timeseries_file)
+   ! Arguments
+   class (type_timeseries_file),intent(inout) :: self
+      !! Object instance (type_timeseries_file)
 !
    type (type_scalar_input_node),pointer :: curvar
    integer :: nvar
@@ -558,8 +598,13 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    use time, only: time_diff,julian_day
-   integer,                    intent(in)    :: jul,secs  !! `jul`: Julian day; `secs`: Seconds of day
-   class(type_timeseries_file), intent(inout) :: self  !! Object instance (type_timeseries_file)
+   ! Arguments
+   integer,                    intent(in) :: jul
+      !! Julian day
+   integer,                    intent(in) :: secs
+      !! Seconds of day
+   class(type_timeseries_file), intent(inout) :: self
+      !! Object instance (type_timeseries_file)
 !
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,mins,ss
@@ -684,12 +729,19 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
-   integer, intent(in)                 :: unit  !! Input argument `unit`
-   integer, intent(in)                 :: N  !! Size or count
-   integer, intent(out)                :: yy,mm,dd,hh,min,ss  !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
-   REALTYPE,intent(out)                :: obs(:)  !! Observed  profile
-   integer, intent(out)                :: ios  !! Output argument `ios`
-   integer, intent(inout), optional    :: line  !! Input/output argument `line`
+   ! Arguments
+   integer, intent(in) :: unit
+      !! Input argument `unit`
+   integer, intent(in) :: N
+      !! Size or count
+   integer, intent(out) :: yy,mm,dd,hh,min,ss
+      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+   REALTYPE,intent(out) :: obs(:)
+      !! Observed  profile
+   integer, intent(out) :: ios
+      !! Output argument `ios`
+   integer, intent(inout), optional :: line
+      !! Input/output argument `line`
 !
    integer                   :: i
    character                 :: c1,c2,c3,c4
@@ -719,13 +771,23 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
-   integer, intent(in)                 :: unit  !! Input argument `unit`
-   integer, intent(in)                 :: nlev,cols  !! `nlev`: Number of vertical layers; `cols`: Number of columns
-   REALTYPE, intent(in)                :: z(:)  !! Height of layer centres above bottom (m)
-   integer, intent(inout)              :: lines  !! Input/output argument `lines`
-   integer, intent(out)                :: yy,mm,dd,hh,min,ss  !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
-   REALTYPE, intent(out)               :: profiles(:,:)  !! Output argument `profiles`
-   integer, intent(out)                :: ios  !! Output argument `ios`
+   ! Arguments
+   integer, intent(in) :: unit
+      !! Input argument `unit`
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   integer, intent(in) :: cols
+      !! Number of columns
+   REALTYPE, intent(in) :: z(:)
+      !! Height of layer centres above bottom (m)
+   integer, intent(inout) :: lines
+      !! Input/output argument `lines`
+   integer, intent(out) :: yy,mm,dd,hh,min,ss
+      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+   REALTYPE, intent(out) :: profiles(:,:)
+      !! Output argument `profiles`
+   integer, intent(out) :: ios
+      !! Output argument `ios`
 !
    character                 :: c1,c2,c3,c4
    integer                   :: i,j,rc
@@ -784,7 +846,11 @@
    end subroutine read_profiles
 
    subroutine fatal_error(location,error)
-      character(len=*),  intent(in) :: location,error  !! `location`: Source code location identifier; `error`: Error description
+      ! Arguments
+      character(len=*),  intent(in) :: location
+         !! Source code location identifier
+      character(len=*),  intent(in) :: error
+         !! Error description
 
       FATAL trim(location)//': '//trim(error)
       stop 1

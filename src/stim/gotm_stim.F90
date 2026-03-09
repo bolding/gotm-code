@@ -84,9 +84,12 @@ allocate(Tice(2))
 
    SUBROUTINE post_init_stim(Ta,S)
 
-   real(rk), intent(in) :: Ta  !! Air temperature (°C or K)
+   ! Arguments
+   real(rk), intent(in) :: Ta
+      !! Air temperature (°C or K)
       !! Air temperature [C]
-   real(rk), intent(in) :: S  !! Absolute salinity (g/kg)
+   real(rk), intent(in) :: S
+      !! Absolute salinity (g/kg)
       !! Salinity [g/kg]
    LEVEL1 'post_init_stim()'
 
@@ -139,21 +142,30 @@ allocate(Tice(2))
    SUBROUTINE do_stim(dz,dt,ustar,Tw,S,Ta,precip,Qsw,Qfluxes)
 
    !! Arguments
-   real(rk), intent(inout)    :: dz  !! Input/output argument `dz`
+   ! Arguments
+   real(rk), intent(inout) :: dz
+      !! Input/output argument `dz`
       !! layer thickness [m]
-   real(rk), intent(inout)    :: dt  !! Time step (s)
+   real(rk), intent(inout) :: dt
+      !! Time step (s)
       !! time step [s]
-   real(rk), intent(inout)    :: ustar  !! Stokes drift component (ustar)
+   real(rk), intent(inout) :: ustar
+      !! Stokes drift component (ustar)
       !! surface friction velocity [m/s]
-   real(rk), intent(inout) :: Tw  !! Water (sea surface) temperature (°C)
+   real(rk), intent(inout) :: Tw
+      !! Water (sea surface) temperature (°C)
       !! water temperature [C]
-   real(rk), intent(inout)    :: Ta  !! Air temperature (°C or K)
+   real(rk), intent(inout) :: Ta
+      !! Air temperature (°C or K)
       !! air temperature [C]
-   real(rk), intent(inout)    :: S  !! Absolute salinity (g/kg)
+   real(rk), intent(inout) :: S
+      !! Absolute salinity (g/kg)
       !! salinity [g/kg]
-   real(rk), intent(inout)    :: precip  !! Precipitation rate (m/s)
+   real(rk), intent(inout) :: precip
+      !! Precipitation rate (m/s)
       !! precipitation [mm?]
-   real(rk), intent(inout)    :: Qsw  !! Input/output argument `Qsw`
+   real(rk), intent(inout) :: Qsw
+      !! Input/output argument `Qsw`
       !! short wave radiation [W/m^2]
 !
    interface
@@ -161,13 +173,18 @@ allocate(Tice(2))
          use, intrinsic :: iso_fortran_env
          integer, parameter :: rk=real64
 
-         real(rk), intent(in) :: T  !! Conservative temperature (°C)
+         ! Arguments
+         real(rk), intent(in) :: T
+            !! Conservative temperature (°C)
            !! temperature [C]
-         real(rk), intent(out) :: qh  !! Sensible heat flux (W/m^2)
+         real(rk), intent(out) :: qh
+            !! Sensible heat flux (W/m^2)
            !! latent heat [W/m^2]
-         real(rk), intent(out) :: qe  !! Latent heat flux (W/m^2)
+         real(rk), intent(out) :: qe
+            !! Latent heat flux (W/m^2)
            !! sensible heat [W/m^2]
-         real(rk), intent(out) :: qb  !! Output argument `qb`
+         real(rk), intent(out) :: qb
+            !! Output argument `qb`
            !! net longwave radiation [W/m^2]
       END SUBROUTINE
    END interface

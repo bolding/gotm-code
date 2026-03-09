@@ -108,7 +108,9 @@
    !! - Adapted for CVMix: Qing Li
    use yaml_settings
    IMPLICIT NONE
-   class (type_settings), intent(inout) :: branch  !! Settings branch object
+   ! Arguments
+   class (type_settings), intent(inout) :: branch
+      !! Settings branch object
    class (type_settings), pointer      :: twig, leaf
    integer, parameter                  :: rk = kind(_ONE_)
    integer                             :: rc
@@ -278,10 +280,15 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: h0 !! bathymetry (m)
-   REALTYPE, intent(in)                :: g !! acceleration of gravity (m/s^2)
-   REALTYPE, intent(in)                :: rho0 !! reference density (kg/m^3)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: h0
+      !! bathymetry (m)
+   REALTYPE, intent(in) :: g
+      !! acceleration of gravity (m/s^2)
+   REALTYPE, intent(in) :: rho0
+      !! reference density (kg/m^3)
    integer, parameter                  :: rk = kind(_ONE_)
    integer                             :: k
    integer                             :: rc
@@ -676,21 +683,37 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                           :: nlev !! number of grid cells
-   REALTYPE, intent(in)                          :: h0 !! bathymetry (m)
-   REALTYPE, intent(in)                          :: h(0:nlev) !! thickness of grid cells (m)
-   REALTYPE, intent(in)                          :: rho(0:nlev) !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in)                          :: u(0:nlev),v(0:nlev) !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in)                          :: NN(0:nlev) !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in)                          :: NNT(0:nlev),NNS(0:nlev) !! square of buoyancy frequency caused by temperature and salinity stratification
-   REALTYPE, intent(in)                          :: SS(0:nlev) !! square of shear frequency (1/s^2)
-   REALTYPE, intent(in)                          :: u_taus,u_taub !! surface and bottom friction velocities (m/s)
-   REALTYPE, intent(in)                          :: tFlux,sFlux !! surface temperature flux (K m/s) and salinity flux (psu m/s) (negative for loss)
-   REALTYPE, intent(in)                          :: btFlux,bsFlux !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
-   REALTYPE, intent(in)                          :: tRad(0:nlev),bRad(0:nlev) !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in)                          :: f !! Coriolis parameter (rad/s)
-   REALTYPE, intent(in)                          :: EFactor !! Langmuir enhancement factor
-   REALTYPE, intent(in)                          :: LaSL !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of grid cells
+   REALTYPE, intent(in) :: h0
+      !! bathymetry (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! thickness of grid cells (m)
+   REALTYPE, intent(in) :: rho(0:nlev)
+      !! potential density at grid centers (kg/m^3)
+   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+      !! velocity components at grid centers (m/s)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! square of buoyancy frequency (1/s^2)
+   REALTYPE, intent(in) :: NNT(0:nlev),NNS(0:nlev)
+      !! square of buoyancy frequency caused by temperature and salinity stratification
+   REALTYPE, intent(in) :: SS(0:nlev)
+      !! square of shear frequency (1/s^2)
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocities (m/s)
+   REALTYPE, intent(in) :: tFlux,sFlux
+      !! surface temperature flux (K m/s) and salinity flux (psu m/s) (negative for loss)
+   REALTYPE, intent(in) :: btFlux,bsFlux
+      !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
+   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+      !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
+   REALTYPE, intent(in) :: f
+      !! Coriolis parameter (rad/s)
+   REALTYPE, intent(in) :: EFactor
+      !! Langmuir enhancement factor
+   REALTYPE, intent(in) :: LaSL
+      !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
 !
    integer                             :: k
    REALTYPE, dimension(0:nlev)         :: z_w_tmp, z_r_tmp
@@ -771,10 +794,15 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                           :: nlev !! number of grid cells
-   REALTYPE, intent(in)                          :: NN(0:nlev) !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in)                          :: NNT(0:nlev),NNS(0:nlev) !! square of buoyancy frequencies caused by temperature and salinity stratification
-   REALTYPE, intent(in)                          :: SS(0:nlev) !! square of shear frequency (1/s^2)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of grid cells
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! square of buoyancy frequency (1/s^2)
+   REALTYPE, intent(in) :: NNT(0:nlev),NNS(0:nlev)
+      !! square of buoyancy frequencies caused by temperature and salinity stratification
+   REALTYPE, intent(in) :: SS(0:nlev)
+      !! square of shear frequency (1/s^2)
 !
 
    integer                      :: i, k
@@ -874,8 +902,11 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                           :: nlev !! number of grid cells
-   REALTYPE, intent(in)                          :: NN(0:nlev) !! square of buoyancy frequency (1/s^2)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of grid cells
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! square of buoyancy frequency (1/s^2)
 !
 
    integer                      :: i, k
@@ -921,18 +952,31 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                           :: nlev !! number of grid cells
-   REALTYPE, intent(in)                          :: h(0:nlev) !! thickness of grid cells (m)
-   REALTYPE, intent(in)                          :: rho(0:nlev) !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in)                          :: u(0:nlev),v(0:nlev) !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in)                          :: NN(0:nlev) !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in)                          :: u_taus !! surface friction velocities (m/s)
-   REALTYPE, intent(in)                          :: tFlux,sFlux !! surface temperature flux (K m/s) and salinity flux (sal m/s) (negative for loss)
-   REALTYPE, intent(in)                          :: btFlux,bsFlux !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
-   REALTYPE, intent(in)                          :: tRad(0:nlev),bRad(0:nlev) !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in)                          :: f !! Coriolis parameter (rad/s)
-   REALTYPE, intent(in)                          :: EFactor !! Langmuir enhancement factor
-   REALTYPE, intent(in)                          :: LaSL !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of grid cells
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! thickness of grid cells (m)
+   REALTYPE, intent(in) :: rho(0:nlev)
+      !! potential density at grid centers (kg/m^3)
+   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+      !! velocity components at grid centers (m/s)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! square of buoyancy frequency (1/s^2)
+   REALTYPE, intent(in) :: u_taus
+      !! surface friction velocities (m/s)
+   REALTYPE, intent(in) :: tFlux,sFlux
+      !! surface temperature flux (K m/s) and salinity flux (sal m/s) (negative for loss)
+   REALTYPE, intent(in) :: btFlux,bsFlux
+      !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
+   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+      !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
+   REALTYPE, intent(in) :: f
+      !! Coriolis parameter (rad/s)
+   REALTYPE, intent(in) :: EFactor
+      !! Langmuir enhancement factor
+   REALTYPE, intent(in) :: LaSL
+      !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
 !
    integer                      :: k,ksbl
    integer                      :: kk,kref
@@ -1127,14 +1171,23 @@
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
    IMPLICIT NONE
-   integer, intent(in)                           :: nlev !! number of grid cells
-   REALTYPE, intent(in)                          :: h(0:nlev) !! thickness of grid cells (m)
-   REALTYPE, intent(in)                          :: rho(0:nlev) !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in)                          :: u(0:nlev),v(0:nlev) !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in)                          :: NN(0:nlev) !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in)                          :: u_taub !! bottom friction velocities (m/s)
-   REALTYPE, intent(in)                          :: tRad(0:nlev),bRad(0:nlev) !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in)                          :: f !! Coriolis parameter (rad/s)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of grid cells
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! thickness of grid cells (m)
+   REALTYPE, intent(in) :: rho(0:nlev)
+      !! potential density at grid centers (kg/m^3)
+   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+      !! velocity components at grid centers (m/s)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! square of buoyancy frequency (1/s^2)
+   REALTYPE, intent(in) :: u_taub
+      !! bottom friction velocities (m/s)
+   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+      !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
+   REALTYPE, intent(in) :: f
+      !! Coriolis parameter (rad/s)
 !
    integer                      :: k,kbbl
    integer                      :: kk,kref

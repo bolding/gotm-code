@@ -11,8 +11,11 @@
    USE meanflow, only: u,v,cori
    USE stokes_drift, only: usprof, vsprof
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: dt  !! Time step (s)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
 !
    integer                   :: i
    REALTYPE                  :: ua,omega,cosomega,sinomega

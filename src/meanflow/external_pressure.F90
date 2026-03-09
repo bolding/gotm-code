@@ -30,8 +30,11 @@
    use meanflow,     only: u,v,h
    use observations, only: dpdx_input,dpdy_input,h_press_input
    IMPLICIT NONE
-   integer, intent(in)                 :: method !! method to compute external pressure gradient
-   integer, intent(in)                 :: nlev !! number of vertical layers
+   ! Arguments
+   integer, intent(in) :: method
+      !! method to compute external pressure gradient
+   integer, intent(in) :: nlev
+      !! number of vertical layers
 !
    integer                             :: i
    REALTYPE                            :: z(0:nlev)

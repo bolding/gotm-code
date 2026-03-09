@@ -11,7 +11,9 @@
   use turbulence,  only:     r
 
   IMPLICIT NONE
-  integer, intent(in)        :: nlev  !! Number of vertical layers
+  ! Arguments
+  integer, intent(in) :: nlev
+     !! Number of vertical layers
 
    r = kb*eps/(epsb*tke)
 

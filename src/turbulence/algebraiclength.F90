@@ -94,12 +94,19 @@
    use turbulence, only: cde,galp,kappa,length_lim
    use turbulence, only: Parabolic,Triangular,Xing_Davies,Robert_Ouellet,Blackadar
    IMPLICIT NONE
-   integer,  intent(in)                :: method !! type of length scale
-   integer,  intent(in)                :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: z0b,z0s !! surface and bottom roughness (m)
-   REALTYPE, intent(in)                :: depth !! local depth (m)
-   REALTYPE, intent(in)                :: h(0:nlev) !! layer thicknesses (m)
-   REALTYPE, intent(in)                :: NN(0:nlev) !! buoyancy frequency (1/s^2)
+   ! Arguments
+   integer,  intent(in) :: method
+      !! type of length scale
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: z0b,z0s
+      !! surface and bottom roughness (m)
+   REALTYPE, intent(in) :: depth
+      !! local depth (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thicknesses (m)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! buoyancy frequency (1/s^2)
    integer                 :: i
    REALTYPE                :: ds,db,dbxing
    REALTYPE                :: beta,gamma,La,int_qz,int_q

@@ -92,25 +92,39 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
    IMPLICIT NONE
-   integer,  intent(in)    :: solver,_SIZE_  !! `solver`; `_SIZE_`
-   REALTYPE, intent(in)    :: dt  !! Time step (s)
-   REALTYPE, intent(inout) :: cc _DIMCC_ !! !INPUT/OUTPUT PARAMETER:
+   ! Arguments
+   integer,  intent(in) :: solver,_SIZE_
+      !! `solver`; `_SIZE_`
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(inout) :: cc _DIMCC_
+      !! !INPUT/OUTPUT PARAMETER:
    interface
       subroutine get_ppdd(first,_SIZE_,cc,pp,dd)
          import
-         logical,  intent(in)                     :: first  !! Flag: first
-         integer,  intent(in)                     :: _SIZE_  !! Input argument `_SIZE_`
-         REALTYPE, intent(in)                     :: cc _DIMCC_  !! Input argument
-         REALTYPE, intent(out), dimension _DIMPP_ :: pp,dd  !! `pp`; `dd`: Day of month (1–31)
+         ! Arguments
+         logical,  intent(in) :: first
+            !! Flag: first
+         integer,  intent(in) :: _SIZE_
+            !! Input argument `_SIZE_`
+         REALTYPE, intent(in) :: cc _DIMCC_
+            !! Input argument
+         REALTYPE, intent(out), dimension _DIMPP_ :: pp,dd
+            !! `pp`; `dd`: Day of month (1–31)
       end subroutine
    end interface
    interface
       subroutine get_rhs(first,_SIZE_,cc,rhs)
          import
-         logical,  intent(in)  :: first  !! Flag: first
-         integer,  intent(in)  :: _SIZE_  !! Input argument `_SIZE_`
-         REALTYPE, intent(in)  :: cc _DIMCC_  !! Input argument
-         REALTYPE, intent(out) :: rhs _DIMCC_  !! Output argument
+         ! Arguments
+         logical,  intent(in) :: first
+            !! Flag: first
+         integer,  intent(in) :: _SIZE_
+            !! Input argument `_SIZE_`
+         REALTYPE, intent(in) :: cc _DIMCC_
+            !! Input argument
+         REALTYPE, intent(out) :: rhs _DIMCC_
+            !! Output argument
       end subroutine
    end interface
    select case (solver)
@@ -768,10 +782,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
-   integer, intent(in)   :: numc  !! Number of components
-   REALTYPE, intent(in)  :: cc(1:numc), derivative(1:numc)  !! `cc`; `derivative`
-   REALTYPE, intent(in)  :: dt, accuracy  !! `dt`: Time step (s); `accuracy`
-   REALTYPE, intent(out) :: pi !! !OUTPUT PARAMETER:
+   ! Arguments
+   integer, intent(in) :: numc
+      !! Number of components
+   REALTYPE, intent(in) :: cc(1:numc), derivative(1:numc)
+      !! `cc`; `derivative`
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(in) :: accuracy
+      !! TODO: describe `accuracy`
+   REALTYPE, intent(out) :: pi
+      !! !OUTPUT PARAMETER:
    REALTYPE :: pileft, piright, fnow
    REALTYPE :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
@@ -850,9 +871,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
-   integer, intent(in)                 :: n  !! Size or count
+   ! Arguments
+   integer, intent(in) :: n
+      !! Size or count
    REALTYPE                            :: a(1:n,1:n),r(1:n) !! INPUT/OUTPUT PARAMETERS:
-   REALTYPE, intent(out)               :: c(1:n) !! OUTPUT PARAMETERS:
+   REALTYPE, intent(out) :: c(1:n)
+      !! OUTPUT PARAMETERS:
    integer  :: i,j,k
    do i=1,n
       r(i)=r(i)/a(i,i)

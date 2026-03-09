@@ -40,11 +40,17 @@
    use turbulence, only: cde,galp,kappa,length_lim
 
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: z0b,z0s !! bottom and surface roughness (m)
-   REALTYPE, intent(in)                :: h(0:nlev) !! layer thickness (m)
-   REALTYPE, intent(in)                :: depth !! local depth (m)
-   REALTYPE, intent(in)                :: NN(0:nlev) !! buoyancy frequency (1/s^2)
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: z0b,z0s
+      !! bottom and surface roughness (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: depth
+      !! local depth (m)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! buoyancy frequency (1/s^2)
 !
    integer                   :: i,j
    REALTYPE                  :: ds(0:nlev),db(0:nlev)

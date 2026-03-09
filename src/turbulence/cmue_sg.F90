@@ -24,7 +24,9 @@
    use turbulence, only: Prandtl0_fix,cm0_fix
    use turbulence, only: cmue1,cmue2,as,an
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
 !
    integer                   :: i
    REALTYPE                  :: Ri,Prandtl

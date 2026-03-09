@@ -156,7 +156,9 @@
    use observations,  only: plume_type,plume_slope_x,plume_slope_y
    use observations,  only: idpdx,idpdy
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev !! number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
 !
    integer                             :: i
    REALTYPE                            :: z,dx,dy

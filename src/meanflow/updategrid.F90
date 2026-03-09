@@ -52,8 +52,13 @@
    use meanflow,     only: grid_file,w
    use observations, only: w_adv_input,w_height_input
    IMPLICIT NONE
-   integer, intent(in)                 :: nlev  !! Number of vertical layers
-   REALTYPE, intent(in)                :: dt,zeta  !! `dt`: Time step (s); `zeta`: Sea surface elevation (m)
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(in) :: zeta
+      !! Sea surface elevation (m)
 !
    integer                   :: i,j,nlayers
    integer, parameter        :: grid_unit = 101

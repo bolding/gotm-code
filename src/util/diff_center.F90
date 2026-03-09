@@ -51,21 +51,37 @@
    use mtridiagonal
 
    IMPLICIT NONE
-   integer,  intent(in)                :: N !! number of vertical layers
-   REALTYPE, intent(in)                :: dt !! time step (s)
-   REALTYPE, intent(in)                :: cnpar !! "implicitness" parameter
-   integer, intent(in)                 :: posconc !! 1: non-negative concentration, 0: else
-   REALTYPE, intent(in)                :: h(0:N) !! layer thickness (m)
-   integer,  intent(in)                :: Bcup !! type of upper BC
-   integer,  intent(in)                :: Bcdw !! type of lower BC
-   REALTYPE, intent(in)                :: Yup !! value of upper BC
-   REALTYPE, intent(in)                :: Ydw !! value of lower BC
-   REALTYPE, intent(in)                :: nuY(0:N) !! diffusivity of Y
-   REALTYPE, intent(in)                :: Lsour(0:N) !! linear source term (treated implicitly)
-   REALTYPE, intent(in)                :: Qsour(0:N) !! constant source term (treated explicitly)
-   REALTYPE, intent(in)                :: Taur(0:N) !! relaxation time (s)
-   REALTYPE, intent(in)                :: Yobs(0:N) !! observed value of Y
-   REALTYPE, intent(inout)             :: Y(0:N)  !! Physical quantity Y
+   ! Arguments
+   integer,  intent(in) :: N
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: cnpar
+      !! "implicitness" parameter
+   integer, intent(in) :: posconc
+      !! 1: non-negative concentration, 0: else
+   REALTYPE, intent(in) :: h(0:N)
+      !! layer thickness (m)
+   integer,  intent(in) :: Bcup
+      !! type of upper BC
+   integer,  intent(in) :: Bcdw
+      !! type of lower BC
+   REALTYPE, intent(in) :: Yup
+      !! value of upper BC
+   REALTYPE, intent(in) :: Ydw
+      !! value of lower BC
+   REALTYPE, intent(in) :: nuY(0:N)
+      !! diffusivity of Y
+   REALTYPE, intent(in) :: Lsour(0:N)
+      !! linear source term (treated implicitly)
+   REALTYPE, intent(in) :: Qsour(0:N)
+      !! constant source term (treated explicitly)
+   REALTYPE, intent(in) :: Taur(0:N)
+      !! relaxation time (s)
+   REALTYPE, intent(in) :: Yobs(0:N)
+      !! observed value of Y
+   REALTYPE, intent(inout) :: Y(0:N)
+      !! Physical quantity Y
 !
    integer                   :: i
    REALTYPE                  :: a,c,l

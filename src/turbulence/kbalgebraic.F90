@@ -24,7 +24,9 @@
    use turbulence,  only:     ctt,kb_min
 
   IMPLICIT NONE
-   integer,  intent(in)                 :: nlev !! number of vertical layers
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
 
    integer                             :: i
 

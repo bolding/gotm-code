@@ -31,7 +31,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    IMPLICIT NONE
-   integer, intent(in)                    :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    integer                   :: rc
    epot0=epot
 
@@ -64,7 +66,9 @@
    use turbulence,   only: Rig   
    use observations, only: tprof_input,b_obs_sbf
    IMPLICIT NONE
-   integer, intent(in)                    :: nlev  !! Number of vertical layers
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    REALTYPE                  :: z
    integer                   :: i
    integer                   :: j(1)

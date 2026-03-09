@@ -109,8 +109,11 @@
    use stokes_drift, only: dusdz, dvsdz
 
    IMPLICIT NONE
-   integer,  intent(in)                :: nlev !! number of vertical layers
-   REALTYPE, intent(in)                :: cnpar !! numerical "implicitness" parameter
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: cnpar
+      !! numerical "implicitness" parameter
 !
    integer                   :: i
 !  Discretisation of vertical shear squared according to Burchard (2002)

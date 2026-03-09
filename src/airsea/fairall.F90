@@ -27,9 +27,27 @@
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
    IMPLICIT NONE
-   REALTYPE, intent(in)                :: sst,airt,u10,v10,precip  !! `sst`: Sea surface temperature (°C); `airt`: Air temperature (°C); `u10`: x-component of wind speed at 10 m height (m/s); `v10`: y-component of wind speed at 10 m height (m/s); `precip`: Precipitation rate (m/s)
-   REALTYPE, intent(inout)             :: evap  !! Evaporation rate (m/s)
-   REALTYPE, intent(out)               :: taux,tauy,qe,qh  !! `taux`: x-component of surface wind stress (N/m^2); `tauy`: y-component of surface wind stress (N/m^2); `qe`: Latent heat flux (W/m^2); `qh`: Sensible heat flux (W/m^2)
+   ! Arguments
+   REALTYPE, intent(in) :: sst
+      !! Sea surface temperature (°C)
+   REALTYPE, intent(in) :: airt
+      !! Air temperature (°C)
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: precip
+      !! Precipitation rate (m/s)
+   REALTYPE, intent(inout) :: evap
+      !! Evaporation rate (m/s)
+   REALTYPE, intent(out) :: taux
+      !! x-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: tauy
+      !! y-component of surface wind stress (N/m^2)
+   REALTYPE, intent(out) :: qe
+      !! Latent heat flux (W/m^2)
+   REALTYPE, intent(out) :: qh
+      !! Sensible heat flux (W/m^2)
    REALTYPE,parameter        :: fdg = 1.0          ! non-dimensional !! Fairall LKB roughness Reynolds number to Von Karman
    REALTYPE,parameter        :: beta = 1.2         ! non-dimensional !! Beta parameter evaluated from Fairall low windspeed turbulence data.
    REALTYPE,parameter        :: Zabl = 600.0       ! in [m] !! Zabl      Height (m) of atmospheric boundary layer.
@@ -262,8 +280,11 @@
 !
 !  Imported variable declarations.
 !
-   integer,  intent(in) :: iflag  !! Integer flag
-   REALTYPE, intent(in) :: ZoL  !! Input argument `ZoL`
+   ! Arguments
+   integer,  intent(in) :: iflag
+      !! Integer flag
+   REALTYPE, intent(in) :: ZoL
+      !! Input argument `ZoL`
 !
 !  Local variable declarations.
 !
