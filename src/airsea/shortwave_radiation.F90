@@ -23,7 +23,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    REALTYPE, intent(in) :: zenith_angle
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yday

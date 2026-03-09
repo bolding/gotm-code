@@ -90,10 +90,13 @@
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
+
    use turbulence, only: L,eps,tke,k_min,eps_min
    use turbulence, only: cde,galp,kappa,length_lim
    use turbulence, only: Parabolic,Triangular,Xing_Davies,Robert_Ouellet,Blackadar
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: method
       !! type of length scale
@@ -112,6 +115,8 @@
    REALTYPE                :: beta,gamma,La,int_qz,int_q
    REALTYPE                :: Lcrit,L_min
 ! distance from bottom and surface initialised
+
+!------------------------------------------------------------------------
    db=_ZERO_
    ds=_ZERO_
 ! parabolic shape

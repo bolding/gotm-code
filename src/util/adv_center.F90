@@ -4,8 +4,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use util
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
@@ -40,6 +43,8 @@
    REALTYPE                             :: cu(0:N)
 #ifdef DEBUG
    integer, save :: Ncall = 0
+
+!------------------------------------------------------------------------
    Ncall = Ncall+1
    write(*,*) 'adv_center # ',Ncall
 #endif
@@ -180,7 +185,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Knut Klingbeil
+
    IMPLICIT NONE
+
    integer,intent(in) :: scheme
       !! Input argument `scheme`
    REALTYPE,intent(in) :: cfl,fuu,fu,fd
@@ -192,6 +199,8 @@
    REALTYPE           :: ratio,limiter,x,deltaf,deltafu
 #ifdef DEBUG
    integer, save :: Ncall = 0
+
+!------------------------------------------------------------------------
    Ncall = Ncall+1
    write(*,*) 'adv_reconstruct # ',Ncall
 #endif

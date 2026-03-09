@@ -11,7 +11,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    private
    public                              :: init_time, calendar_date
    public                              :: julian_day, update_time
@@ -48,7 +50,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer(kind=timestepkind), intent(inout) :: MinN,MaxN
       !! `MinN`: Input/output argument `MinN`; `MaxN`: Input/output argument `MaxN`
@@ -58,6 +62,8 @@
 !  Read time specific things from the gotm.yaml
    LEVEL1 'init_time'
 !  Calculate MaxN -> MinN is 1 if not changed by HotStart
+
+!------------------------------------------------------------------------
    MinN = 1
    LEVEL2 'Time step:      ',timestep,' seconds'
    LEVEL2 'Time format:    ',timefmt
@@ -118,13 +124,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    integer                             :: julian
    integer                             :: yyyy,mm,dd
 !
    integer, parameter        :: IGREG=2299161
    integer                   :: ja,jb,jc,jd,je
    REAL                      :: x
+
+!------------------------------------------------------------------------
    if(julian .ge. IGREG ) then
       x = ((julian-1867216)-0.25)/36524.25
       ja = julian+1+int(x)-int(0.25*x)
@@ -155,12 +165,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    integer                             :: yyyy,mm,dd
    integer                             :: julian
 !
    integer, PARAMETER        :: IGREG=15+31*(10+12*1582)
    integer                   :: ja,jy,jm
+
+!------------------------------------------------------------------------
    jy = yyyy
    if(jy .lt. 0) jy = jy+1
    if (mm .gt. 2) then
@@ -188,13 +202,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer(kind=timestepkind), intent(in) :: n
       !! Size or count
 !
    integer(kind=timestepkind) :: nsecs
    integer                    :: yyyy,mm,dd,jd_firstjan
+
+!------------------------------------------------------------------------
    nsecs = nint(n*timestep,kind=timestepkind) + secs0
    fsecs = n*timestep + secs0
    julianday    = jul0 + nsecs/86400
@@ -216,7 +234,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    character(len=19)                   :: timestr
    ! Arguments
    integer, intent(out) :: jul
@@ -226,6 +246,8 @@
 !
    character                 :: c1,c2,c3,c4
    integer                   :: yy,mm,dd,hh,min,ss
+
+!------------------------------------------------------------------------
    read(timestr,'(i4,a1,i2,a1,i2,1x,i2,a1,i2,a1,i2)')  &
                           yy,c1,mm,c2,dd,hh,c3,min,c4,ss
    call julian_day(yy,mm,dd,jul)
@@ -242,7 +264,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: jul
       !! Julian day
@@ -251,6 +275,8 @@
    character(len=19)                   :: timestr
 !
    integer                   :: ss,min,hh,dd,mm,yy
+
+!------------------------------------------------------------------------
    hh   = secs/3600
    min  = (secs-hh*3600)/60
    ss   = secs - 3600*hh - 60*min
@@ -272,7 +298,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    integer, intent(in) :: jul1
       !! Julian day number (start)
    integer, intent(in) :: secs1
@@ -295,13 +323,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: latitude,declination
       !! `latitude`; `declination`
    REALTYPE, intent(out) :: sunrise,sunset
       !! `sunrise`; `sunset`
    REALTYPE                  :: omega,hour
+
+!------------------------------------------------------------------------
    omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
    hour  = omega*180/3.141516/15.
    sunrise = 12. - hour
@@ -344,7 +376,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    LEVEL1 'State of time module:'
    LEVEL2 'timestr',timestr
    LEVEL2 'start',start

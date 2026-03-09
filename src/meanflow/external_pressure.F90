@@ -27,9 +27,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use meanflow,     only: u,v,h
    use observations, only: dpdx_input,dpdy_input,h_press_input
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: method
       !! method to compute external pressure gradient
@@ -39,6 +42,8 @@
    integer                             :: i
    REALTYPE                            :: z(0:nlev)
    REALTYPE                            :: rat,uint,vint,hint
+
+!------------------------------------------------------------------------
    select case (method)
       case (1)
 !        current measurement at h_press above bed

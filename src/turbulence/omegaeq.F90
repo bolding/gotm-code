@@ -57,6 +57,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: cw1,cw2,cw3plus,cw3minus,cwx,cw4
@@ -66,6 +67,7 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -92,6 +94,8 @@
 
    integer                   :: i
 !  re-construct omega at "old" timestep
+
+!------------------------------------------------------------------------
    do i=0,nlev
       omega(i) = 1./cm0 * tkeo(i)**0.5 / L(i)
    end do

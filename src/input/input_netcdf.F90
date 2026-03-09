@@ -8,6 +8,7 @@
    use time, only: read_time_string, write_time_string
 #ifdef NETCDF_FMT
    use netcdf
+
    implicit none
 
    private
@@ -32,6 +33,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+
    ! Arguments
    integer,intent(in),optional :: n
       !! Size or count
@@ -46,6 +48,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+
    ! Arguments
    character(len=*), intent(in) :: fn
       !! File name
@@ -59,6 +62,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+
    integer                   :: ierr
    ierr = nf90_close(ncid)
    if (ierr /= NF90_NOERR) call handle_err(ierr)
@@ -69,6 +73,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+
    ! Arguments
    character(len=*), intent(in) :: var_name
       !! Variable name string
@@ -106,6 +111,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+
    ! Arguments
    character(len=*), intent(in) :: var_name
       !! Variable name string
@@ -145,6 +151,7 @@
    ! Arguments
    integer, intent(in) :: ierr
       !! Error code (0 = success)
+
    character(len=*), optional :: msg
    LEVEL2 'read_restart_data(): error'
    if (present(msg)) then

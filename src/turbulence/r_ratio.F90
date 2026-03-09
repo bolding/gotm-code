@@ -7,14 +7,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
   use turbulence,  only:     tke,eps,kb,epsb
   use turbulence,  only:     r
 
   IMPLICIT NONE
+
   ! Arguments
   integer, intent(in) :: nlev
      !! Number of vertical layers
 
+!------------------------------------------------------------------------
    r = kb*eps/(epsb*tke)
 
    return

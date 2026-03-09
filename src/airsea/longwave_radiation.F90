@@ -15,10 +15,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
+
    use airsea_variables, only: emiss,bolz
    use airsea_variables, only: ea,qa
    use airsea_variables, only: CLARK, HASTENRATH_LAMB, BIGNAMI, BERLIAND_BERLIAND, JOSEY1, JOSEY2
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: method
       !! Method selector (integer code)
@@ -49,6 +52,8 @@
    REALTYPE                  :: ccf
    REALTYPE                  :: x1,x2,x3
 !  calculate cloud correction factor,fortran counts from 1 !
+
+!------------------------------------------------------------------------
    ccf= cloud_correction_factor(nint(abs(dlat))+1)
 
    select case(method)

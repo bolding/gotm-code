@@ -20,7 +20,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    integer,parameter                    :: CENTRAL        =-1 !! type of advection scheme
    integer,parameter                    :: UPSTREAM       = 1
    integer,parameter                    :: P1             = 2

@@ -36,10 +36,12 @@
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
+
    use turbulence, only: L,eps,tke,k_min,eps_min
    use turbulence, only: cde,galp,kappa,length_lim
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -58,6 +60,8 @@
    REALTYPE                  :: lk(0:nlev),leps(0:nlev)
    REALTYPE                  :: Lcrit,buoydiff,integral,ceps
    REALTYPE, parameter       :: NNmin=1.e-8
+
+!------------------------------------------------------------------------
    db(0)=0.
    ds(nlev)=0.
 

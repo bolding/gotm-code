@@ -11,7 +11,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Jorn Bruggeman and Hans Burchard
    !! - !PRIVATE DATA MEMBERS:
+
    IMPLICIT NONE
+
    private
    public init_diagnostics, do_diagnostics, clean_diagnostics
    REALTYPE, public                    :: ekin,epot,eturb
@@ -30,11 +32,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
    integer                   :: rc
+
+!------------------------------------------------------------------------
    epot0=epot
 
    allocate(taux(0:nlev),stat=rc)
@@ -54,6 +60,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use airsea_driver,only: sst,tx,ty
    use density,      only: rho0,cp
    use meanflow,     only: gravity,drag
@@ -65,7 +72,9 @@
    use turbulence,   only: tke,P,B
    use turbulence,   only: Rig   
    use observations, only: tprof_input,b_obs_sbf
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -74,6 +83,8 @@
    integer                   :: j(1)
 
 !  gradient Richardson number
+
+!------------------------------------------------------------------------
    Rig  = NN/(SS  + 1.E-10)
 
    select case(mld_method)
@@ -144,7 +155,10 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
+!------------------------------------------------------------------------
    if (allocated(taux)) deallocate(taux)
    if (allocated(tauy)) deallocate(tauy)
 

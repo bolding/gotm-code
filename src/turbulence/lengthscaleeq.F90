@@ -65,6 +65,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding
+
    use turbulence, only: P,B,Px,PSTK
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: kappa,e1,e2,e3,ex,e6,b1
@@ -74,6 +75,7 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -106,6 +108,8 @@
    integer                   :: i
 
 ! compute lower bound for length scale
+
+!------------------------------------------------------------------------
   l_min = cde*k_min**1.5/eps_min
 
 !  some quantities in Mellor-Yamada notation

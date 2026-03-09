@@ -10,7 +10,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: method
       !! Method selector (integer code)
@@ -34,6 +36,8 @@
       !! Latent heat flux (W/m^2)
    REALTYPE, intent(out) :: qh
       !! Sensible heat flux (W/m^2)
+
+!------------------------------------------------------------------------
    select case (method)
       case (1) ! Kondo
          call kondo(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)

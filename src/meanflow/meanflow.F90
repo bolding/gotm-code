@@ -7,7 +7,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    private
    public init_meanflow, post_init_meanflow, clean_meanflow
 #ifdef _PRINTSTATE_
@@ -83,6 +85,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    !! - See log for the meanflow module
+
    use settings
    type (type_gotm_settings), pointer :: branch
    integer                   :: rc
@@ -130,7 +133,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    !! - See log for the meanflow module
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -144,6 +149,8 @@
 
 !  Initialize bottom and surface stress to zero
 !  They will be set in friction, but also used as input in the same routine.
+
+!------------------------------------------------------------------------
    u_taub = _ZERO_
    u_taubo = _ZERO_
    u_taus = _ZERO_
@@ -334,10 +341,14 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    !! - See log for the meanflow module
+
    IMPLICIT NONE
+
    LEVEL1 'clean_meanflow'
 
    LEVEL2 'de-allocation meanflow memory ...'
+
+!------------------------------------------------------------------------
    if (allocated(ga)) deallocate(ga)
    if (allocated(z)) deallocate(z)
    if (allocated(zi)) deallocate(zi)
@@ -388,9 +399,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    LEVEL1 'State of meanflow module:'
    LEVEL2 'grid_ready',grid_ready
+
+!------------------------------------------------------------------------
    if (allocated(ga))  LEVEL2 'ga',ga
    if (allocated(z))   LEVEL2 'z',z
    if (allocated(h))   LEVEL2 'h',h

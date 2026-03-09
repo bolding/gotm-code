@@ -14,10 +14,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
   use turbulence,  only:     tke,eps,kb
   use turbulence,  only:     as,an,at
   use turbulence,  only:     av, aw
+
   IMPLICIT NONE
+
   ! Arguments
   integer,  intent(in) :: nlev
      !! Number of vertical layers
@@ -32,7 +35,7 @@
   integer              :: i
   REALTYPE             :: tau2(0:nlev)
 
-
+!------------------------------------------------------------------------
    do i=0,nlev
       tau2(i) = tke(i)*tke(i) / ( eps(i)*eps(i) )
       as(i)   = tau2(i) * SS(i)

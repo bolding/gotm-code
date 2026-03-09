@@ -31,6 +31,7 @@ contains
       ! Arguments
       class (type_gotm_settings), intent(in) :: self
          !! Object instance (type_gotm_settings)
+
       class (type_settings),  pointer   :: child
       allocate(type_gotm_settings::child)
    end function create_child
@@ -39,6 +40,7 @@ contains
       ! Arguments
       class (type_gotm_settings), intent(inout) :: self
          !! Object instance (type_gotm_settings)
+
       character(len=*),           intent(in) :: name
          !! Name string
       character(len=*), optional, intent(in) :: long_name
@@ -61,6 +63,7 @@ contains
       ! Arguments
       class (type_gotm_settings), intent(inout) :: self
          !! Object instance (type_gotm_settings)
+
       class (type_input), target                :: target
       character(len=*),           intent(in) :: name
          !! Name string
@@ -100,6 +103,7 @@ contains
       ! Arguments
       class (type_settings_node), intent(inout) :: node
          !! Settings node object
+
       class (type_input), target                :: target
       character(len=*),           intent(in) :: long_name
          !! Long descriptive name of the variable

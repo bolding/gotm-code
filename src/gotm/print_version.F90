@@ -4,6 +4,7 @@
    !!
    !! Use git to obtain latest git hashes for GOTM and FABM.
    !! Also print compiler information from GOTM.
+
    use gotm_version, only: gotm_commit_id=>git_commit_id, &
                            gotm_branch_name=>git_branch_name
    use gotm_compilation
@@ -25,6 +26,7 @@
 #ifdef NETCDF_FMT
    use netcdf
 #endif
+
    IMPLICIT NONE
 
 #ifdef _FABM_
@@ -41,6 +43,8 @@
 #endif
 #ifdef _FABM_
    LEVEL0 'FABM:    ',fabm_commit_id,' (',fabm_branch_name,' branch)'
+
+!------------------------------------------------------------------------
    call fabm_initialize_library()
    version => first_module_version
    do while (associated(version))

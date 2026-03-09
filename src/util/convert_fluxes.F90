@@ -25,10 +25,13 @@
     !!
     !! ### Authors
     !! - Original author(s): Lars Umlauf
+
    use density,        only: rho0,cp
    use density,        only: get_alpha,get_beta
    use density,        only: alpha,beta          
+
    IMPLICIT NONE
+
   ! Arguments
   integer,  intent(in) :: nlev
      !! Number of vertical layers
@@ -55,6 +58,8 @@
    REALTYPE                  :: alpha0,beta0
 
    ! alpha, beta at surface
+
+!------------------------------------------------------------------------
    alpha0  = get_alpha(Ssrf,Tsrf,_ZERO_)
    beta0   = get_beta(Ssrf,Tsrf,_ZERO_)
 

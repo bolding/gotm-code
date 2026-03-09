@@ -7,7 +7,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    integer, intent(in) :: yday
       !! Year day (1–365/366)
    REALTYPE, intent(in) :: hh

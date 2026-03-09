@@ -61,13 +61,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use density,    only: alpha,beta
    use density,    only: rho0,rho_p
    use meanflow,   only: h,T,S
    use meanflow,   only: buoy
    use meanflow,   only: NN,NNT,NNS
    use meanflow,   only: gravity
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -77,6 +80,7 @@
    REALTYPE :: dS(0:nlev)
    integer, parameter :: rk = kind(_ONE_)
 
+!------------------------------------------------------------------------
    idz(1:nlev-1)=2.0_rk/(h(1:nlev-1)+h(2:nlev))
    dT(1:nlev-1)=T(2:nlev)-T(1:nlev-1)
    dS(1:nlev-1)=S(2:nlev)-S(1:nlev-1)

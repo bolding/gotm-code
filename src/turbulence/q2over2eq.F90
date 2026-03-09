@@ -40,6 +40,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence,   only: P,B,Px,PSTK
    use turbulence,   only: tke,tkeo,k_min,eps,L
    use turbulence,   only: q2over2_bc, k_ubc, k_lbc, ubc_type, lbc_type
@@ -47,6 +48,7 @@
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -69,6 +71,7 @@
    REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
    integer                   :: i
 
+!------------------------------------------------------------------------
    tkeo=tke
 
    do i=1,nlev-1

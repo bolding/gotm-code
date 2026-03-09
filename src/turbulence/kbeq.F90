@@ -35,12 +35,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence,   only: Pb,epsb,nuh
    use turbulence,   only: kb,kb_min
    use turbulence,   only: k_ubc, k_lbc, ubc_type, lbc_type
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -64,6 +66,8 @@
 
    integer                   :: i
 !  compute diffusivity
+
+!------------------------------------------------------------------------
    avh = nuh
 
    do i=1,nlev-1

@@ -91,7 +91,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: solver,_SIZE_
       !! `solver`; `_SIZE_`
@@ -105,6 +107,7 @@
          ! Arguments
          logical,  intent(in) :: first
             !! Flag: first
+
          integer,  intent(in) :: _SIZE_
             !! Input argument `_SIZE_`
          REALTYPE, intent(in) :: cc _DIMCC_
@@ -119,6 +122,7 @@
          ! Arguments
          logical,  intent(in) :: first
             !! Flag: first
+
          integer,  intent(in) :: _SIZE_
             !! Input argument `_SIZE_`
          REALTYPE, intent(in) :: cc _DIMCC_
@@ -172,6 +176,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE :: rhs _LOCDIMCC_
    call get_rhs(.true.,_SIZE_,cc,rhs)
    cc = cc + dt*rhs
@@ -202,6 +207,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE,dimension _LOCDIMCC_ :: rhs,cc1
    ! Midpoint method
    call get_rhs(.true.,_SIZE_,cc,rhs)
@@ -247,6 +253,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE,dimension _LOCDIMCC_ :: rhs,rhs1,cc1
    call get_rhs(.true.,_SIZE_,cc,rhs)
    rhs1 = rhs/2
@@ -280,6 +287,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE :: ppsum,ddsum
    REALTYPE, dimension _LOCDIMPP_ :: pp,dd
    integer  :: i,j
@@ -331,6 +339,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE, dimension _LOCDIMPP_ :: pp,dd
    REALTYPE, dimension _LOCDIMCC_ :: cc1,ppsum,ddsum
    integer  :: i,j
@@ -371,6 +380,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE, dimension _LOCDIMCC_ :: cc1,ppsum,ddsum,ppsum1,ddsum1,ppsum2,ddsum2,ppsum3,ddsum3
    REALTYPE, dimension _LOCDIMPP_ :: pp,dd
    integer  :: i,j
@@ -455,6 +465,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE,dimension _LOCDIMPP_ :: pp,dd
    REALTYPE :: a(1:numc,1:numc),r(1:numc)
    integer  :: i,j
@@ -521,6 +532,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    REALTYPE,dimension _LOCDIMPP_ :: pp,dd,pp1,dd1
    REALTYPE :: a(1:numc,1:numc),r(1:numc)
    REALTYPE :: cc1 _LOCDIMCC_
@@ -571,6 +583,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    logical  :: first
    REALTYPE,dimension _LOCDIMPP_ :: pp,dd,pp1,dd1,pp2,dd2,pp3,dd3
    REALTYPE :: a(1:numc,1:numc),r(1:numc)
@@ -667,6 +680,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    REALTYPE :: derivative _LOCDIMCC_
    _ODE_DECLARE_ITERATOR_
    REALTYPE :: pi
@@ -715,6 +729,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    integer  :: i
    _ODE_DECLARE_ITERATOR_
    REALTYPE :: pi, rhs _LOCDIMCC_, cc_med _LOCDIMCC_, rhs_med _LOCDIMCC_
@@ -782,6 +797,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    integer, intent(in) :: numc
       !! Number of components
@@ -871,6 +887,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    ! Arguments
    integer, intent(in) :: n
       !! Size or count

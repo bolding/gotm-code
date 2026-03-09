@@ -46,12 +46,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use meanflow,     only: grid_ready
    use meanflow,     only: depth0,depth
    use meanflow,     only: ga,z,zi,h,ho,ddu,ddl,grid_method
    use meanflow,     only: grid_file,w
    use observations, only: w_adv_input,w_height_input
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -62,6 +65,8 @@
 !
    integer                   :: i,j,nlayers
    integer, parameter        :: grid_unit = 101
+
+!------------------------------------------------------------------------
    if (.not. grid_ready) then ! Build up dimensionless grid (0<=ga<=1)
       select case (grid_method)
       case(0) !Equidistant grid with possible zooming to surface and bottom

@@ -16,7 +16,9 @@
    use turbulence, only:           Constant
    use turbulence, only:           Munk_Anderson
    use turbulence, only:           Schumann_Gerz
+
    IMPLICIT NONE
+
    REALTYPE, intent(in) :: c1,c2,Ri
       !! Input argument: `c1`, `c2`, `Ri`
      integer                       :: i

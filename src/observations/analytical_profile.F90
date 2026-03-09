@@ -10,7 +10,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -23,6 +25,8 @@
 !
    integer                   :: i
    REALTYPE                  :: alpha
+
+!------------------------------------------------------------------------
    if (z2-z1 .gt. -1.e-15) then
          alpha = (v2-v1)/(z2-z1+2.e-15)
    else

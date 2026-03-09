@@ -12,6 +12,7 @@
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -38,6 +39,7 @@
    vs0%value = _ZERO_
    ds%value = _ZERO_
 
+!------------------------------------------------------------------------
    wind_speed = sqrt(u10**2+v10**2)
 
    if (wind_speed .gt. _ZERO_) then
@@ -76,9 +78,11 @@
    !! ### Authors
    !! - Original author(s): Qing Li
    !! - (Re)added to GOTM: Brandon Reichl
+
    use stokes_drift, only:   pi
 
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: u10
       !! 10 meter wind (m/s)
@@ -92,6 +96,8 @@
       !! Output argument `stokes_srf`
    REALTYPE, parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
+
+!------------------------------------------------------------------------
    u19p5_to_u10 = 1.075, &
    ! ratio of mean frequency to peak frequency for
    ! Pierson-Moskowitz spectrum (Webb, 2011)

@@ -24,7 +24,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -51,6 +53,7 @@
    REALTYPE           :: visc,rat,dt_inv,zloc
    logical,parameter  :: visc_corr=.false.
 
+!------------------------------------------------------------------------
    dt_inv=1./dt
    rnd_var_inv=1./rnd_var
 

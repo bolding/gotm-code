@@ -12,6 +12,7 @@
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -26,6 +27,8 @@
    usprof%data = _ZERO_
    vsprof%data = _ZERO_
 !  Stokes drift averaged over the grid cell, z(0) is not used
+
+!------------------------------------------------------------------------
    do k=1,nlev
       dz = zi(k)-zi(k-1)
       kdz = 0.5*dz/ds%value

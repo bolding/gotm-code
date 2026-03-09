@@ -7,8 +7,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use density, only: get_beta
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -24,6 +27,8 @@
       !! !INOUT PARAMETERS:
    integer                               :: i
     REALTYPE                             :: lbeta   
+
+!------------------------------------------------------------------------
     S(nlev) = S_top ! must be done here
 
     do i=nlev-1,1,-1

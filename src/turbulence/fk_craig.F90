@@ -14,7 +14,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    REALTYPE, intent(in) :: u_tau
       !! Input argument `u_tau`
    REALTYPE, intent(in) :: eta

@@ -4,6 +4,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    implicit none
 
    private
@@ -133,6 +134,7 @@
       ! Arguments
       class (type_input),         intent(inout) :: self
          !! Object instance (type_input)
+
       integer,          optional, intent(in) :: method
          !! Method selector (integer code)
       integer,          optional, intent(in) :: index
@@ -158,6 +160,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    integer,intent(in),optional :: n
       !! Size or count
@@ -179,6 +182,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    type (type_profile_input), target, intent(inout) :: input
       !! Input/output argument `input`
@@ -235,6 +239,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    type (type_scalar_input), target, intent(inout) :: input
       !! Input/output argument `input`
@@ -286,6 +291,7 @@
       ! Arguments
       class(type_scalar_input_list), intent(inout) :: self
          !! Object instance (type_scalar_input_list)
+
       type(type_scalar_input), target              :: input
 
       type(type_scalar_input_node), pointer :: node
@@ -308,6 +314,7 @@
       ! Arguments
       class(type_profile_input_list), intent(inout) :: self
          !! Object instance (type_profile_input_list)
+
       type(type_profile_input), target              :: input
 
       type(type_profile_input_node), pointer :: node
@@ -366,6 +373,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    integer,  intent(in) :: jul
       !! Julian day
@@ -404,6 +412,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    class (type_profile_file), intent(inout) :: self
       !! Object instance (type_profile_file)
@@ -453,6 +462,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    use time, only: time_diff,julian_day
    ! Arguments
    integer,                 intent(in) :: jul
@@ -550,6 +560,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    ! Arguments
    class (type_timeseries_file),intent(inout) :: self
       !! Object instance (type_timeseries_file)
@@ -597,6 +608,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    use time, only: time_diff,julian_day
    ! Arguments
    integer,                    intent(in) :: jul
@@ -673,6 +685,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
 !
    type (type_profile_file),     pointer :: profile_file,next_profile_file
    type (type_timeseries_file),  pointer :: timeseries_file,next_scalar_file
@@ -729,6 +742,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    ! Arguments
    integer, intent(in) :: unit
       !! Input argument `unit`
@@ -771,6 +785,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    ! Arguments
    integer, intent(in) :: unit
       !! Input argument `unit`
@@ -849,6 +864,7 @@
       ! Arguments
       character(len=*),  intent(in) :: location
          !! Source code location identifier
+
       character(len=*),  intent(in) :: error
          !! Error description
 

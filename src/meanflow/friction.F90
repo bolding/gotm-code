@@ -49,13 +49,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use density,       only: rho0
    use meanflow,      only: h,z0b,h0b,MaxItz0b,z0s,za
    use meanflow,      only: u,v,gravity
    use meanflow,      only: u_taub,u_taubo,u_taus,drag,taub
    use meanflow,      only: calc_bottom_stress
    use meanflow,      only: charnock,charnock_val,z0s_min
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -68,6 +71,7 @@
    REALTYPE                            :: rr_s,rr_b
    logical, save                       :: first=.true.
 
+!------------------------------------------------------------------------
    drag = _ZERO_
    rr_s = _ZERO_
    rr_b = _ZERO_

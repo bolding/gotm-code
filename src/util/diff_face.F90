@@ -4,10 +4,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
@@ -37,6 +39,7 @@
    REALTYPE                  :: a,c,l
 !  in case of two layers set nuY
 
+!------------------------------------------------------------------------
    if( N .eq. 2 ) then ! Bug fix Georg Umgiesser
       nuY(0) = nuY(1)
       nuY(N) = nuY(1)

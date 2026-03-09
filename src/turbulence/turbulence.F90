@@ -24,6 +24,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
 
    private
@@ -218,7 +219,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,          intent(in) :: namlst
       !! Namelist file unit number
@@ -254,6 +257,7 @@
                             numiw,nuhiw,numshear
    LEVEL1 'init_turbulence_nml'
 
+!------------------------------------------------------------------------
    a1 = _ZERO_
    a2 = _ZERO_
    a3 = _ZERO_
@@ -459,8 +463,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    use yaml_settings
+
    IMPLICIT NONE
+
    ! Arguments
    class (type_settings), intent(inout) :: branch
       !! Settings branch object
@@ -469,6 +476,7 @@
    integer                            :: rc
    LEVEL1 'init_turbulence_yaml'
 
+!------------------------------------------------------------------------
    call branch%get(turb_method, 'turb_method', 'turbulence closure', &
                    options=(/option(no_model, 'constant nuh and num', 'no_model'), option(first_order, 'first-order', 'first_order'), option(second_order, 'second-order', 'second_order'), option(100, 'cvmix', 'cvmix')/),default=second_order)
    call branch%get(tke_method, 'tke_method', 'turbulent kinetic energy equation', &
@@ -690,7 +698,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,          intent(in) :: nlev
       !! Number of vertical layers
@@ -699,6 +709,8 @@
    LEVEL1 'post_init_turbulence'
 
 #if 0
+
+!------------------------------------------------------------------------
    a1 = _ZERO_
    a2 = _ZERO_
    a3 = _ZERO_
@@ -963,7 +975,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: scnd_coeff
       !! Input argument `scnd_coeff`
@@ -1053,6 +1067,7 @@
    REALTYPE,  parameter                :: cttCCH02    =  0.8200
 !
 
+!------------------------------------------------------------------------
    select case (scnd_coeff)
    case (LIST)
       !  do nothing, parameters are read from namelist
@@ -1535,12 +1550,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
   IMPLICIT NONE
+
 !
    REALTYPE                   ::  rad
    REALTYPE, external         ::  compute_cpsi3,compute_rist
 ! do some checks
 
+!------------------------------------------------------------------------
    if (tke_method.ne.tke_keps) then
       STDERR 'The generic scale equation should be used only'
       STDERR 'in connection with the dynamic equation for'
@@ -1764,12 +1782,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
 !
    REALTYPE                   :: rad,one=1.0
    REALTYPE, external         :: compute_cpsi3,compute_rist
 !  compute the basic properties of all models available
 
+!------------------------------------------------------------------------
    select case(len_scale_method)
    case(Parabolic)
 
@@ -1994,8 +2015,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
 ! Report on the properties of each model
+
+!------------------------------------------------------------------------
    select case(len_scale_method)
       case(Parabolic)
          LEVEL2 ' '
@@ -2273,6 +2298,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Lars Umlauf
+
    IMPLICIT NONE
 
    interface
@@ -2280,6 +2306,7 @@
         ! Arguments
         integer,  intent(in) :: nlev
            !! Number of vertical layers
+
         REALTYPE, intent(in) :: NN(0:nlev)
            !! Buoyancy frequency squared (1/s^2)
         REALTYPE, intent(in) :: SS(0:nlev)
@@ -2296,6 +2323,7 @@
         ! Arguments
         integer,  intent(in) :: nlev
            !! Number of vertical layers
+
         REALTYPE, intent(in) :: NN(0:nlev)
            !! Buoyancy frequency squared (1/s^2)
         REALTYPE, intent(in) :: SS(0:nlev)
@@ -2449,7 +2477,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -2469,6 +2499,8 @@
       !! Buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
+
+!------------------------------------------------------------------------
    select case (tke_method)
       case(tke_local_eq)
          ! use algebraic length scale equation
@@ -2497,7 +2529,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -2517,6 +2551,8 @@
       !! Buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
+
+!------------------------------------------------------------------------
    select case (kb_method)
       case(kb_algebraic)
          call kbalgebraic(nlev)
@@ -2557,7 +2593,9 @@
  !!
  !! ### Authors
  !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -2579,6 +2617,8 @@
       !! Buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
+
+!------------------------------------------------------------------------
    select case(len_scale_method)
       case(diss_eq)
          call dissipationeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
@@ -2609,7 +2649,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -2629,6 +2671,8 @@
       !! Buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
+
+!------------------------------------------------------------------------
    select case (epsb_method)
       case(epsb_algebraic)
 
@@ -2671,7 +2715,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -2680,6 +2726,8 @@
    REALTYPE                  :: x
 
 !  update the turbulent diffusivities
+
+!------------------------------------------------------------------------
    do i=0,nlev
       x        =  sqrt(tke(i))*L(i)
 !     momentum
@@ -2713,12 +2761,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bollding, Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
 !
 
+!------------------------------------------------------------------------
    select case(stab_method)
       case(Constant)
          cmue1=cm0_fix
@@ -2804,7 +2855,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: turb_method
       !! Method selector for turb
@@ -2815,6 +2868,7 @@
 !
      REALTYPE                :: a1,a3,N
 
+!------------------------------------------------------------------------
      if (turb_method.eq.first_order) then
 
         select case(stab_method)
@@ -2870,7 +2924,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -2885,6 +2941,8 @@
    REALTYPE, parameter      :: ClS = 0.25
 
    ! find the length scale
+
+!------------------------------------------------------------------------
    lS = _ZERO_
    znrm = _ZERO_
    do i=1,nlev-1
@@ -2990,7 +3048,9 @@
  !!
  !! ### Authors
  !! - Original author(s): Lars Umlauf
+
      IMPLICIT NONE
+
    integer, intent(in) :: bc
       !! Boundary condition type
    integer, intent(in) :: type
@@ -3122,7 +3182,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
      IMPLICIT NONE
+
   integer, intent(in) :: bc
      !! Boundary condition type
   integer, intent(in) :: type
@@ -3178,7 +3240,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    integer, intent(in) :: bc
       !! Boundary condition type
    integer, intent(in) :: type
@@ -3232,7 +3296,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    integer, intent(in) :: bc
       !! Boundary condition type
    integer, intent(in) :: type
@@ -3286,7 +3352,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    integer, intent(in) :: bc
       !! Boundary condition type
    integer, intent(in) :: type
@@ -3415,7 +3483,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    integer, intent(in) :: bc
       !! Boundary condition type
    integer, intent(in) :: type
@@ -3471,10 +3541,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    LEVEL1 'clean_turbulence'
 
    LEVEL2 'de-allocating turbulence memory ...'
+
+!------------------------------------------------------------------------
    if (allocated(tke)) deallocate(tke)
    if (allocated(tkeo)) deallocate(tkeo)
    if (allocated(eps)) deallocate(eps)
@@ -3533,7 +3607,10 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
+!------------------------------------------------------------------------
    if (turb_method.eq.100) return
 
    LEVEL1 'State of turbulence module:'

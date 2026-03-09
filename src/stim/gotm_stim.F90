@@ -7,6 +7,7 @@
 
    use stim_variables, only: rk
    use stim_models
+
    IMPLICIT NONE
 
    private
@@ -51,11 +52,14 @@
      !! Using the GOTM settings module
 
    use settings
+
    IMPLICIT NONE
 
    class (type_gotm_settings), pointer :: branch
      !! GOTM settings variable
    LEVEL1 'init_stim_yaml'
+
+!------------------------------------------------------------------------
    ice_model = SIMPLE
    branch => settings_store%get_typed_child('surface/ice')
    call branch%get(ice_model, 'model', 'model', default=SIMPLE, &
@@ -88,6 +92,7 @@ allocate(Tice(2))
    real(rk), intent(in) :: Ta
       !! Air temperature (°C or K)
       !! Air temperature [C]
+
    real(rk), intent(in) :: S
       !! Absolute salinity (g/kg)
       !! Salinity [g/kg]
@@ -142,6 +147,7 @@ allocate(Tice(2))
    SUBROUTINE do_stim(dz,dt,ustar,Tw,S,Ta,precip,Qsw,Qfluxes)
 
    !! Arguments
+
    ! Arguments
    real(rk), intent(inout) :: dz
       !! Input/output argument `dz`
@@ -177,6 +183,7 @@ allocate(Tice(2))
          real(rk), intent(in) :: T
             !! Conservative temperature (°C)
            !! temperature [C]
+
          real(rk), intent(out) :: qh
             !! Sensible heat flux (W/m^2)
            !! latent heat [W/m^2]
@@ -233,6 +240,7 @@ allocate(Tice(2))
 
    SUBROUTINE clean_stim()
      !!  De-allocates all memory allocated via init\_ice()
+
    LEVEL1 'clean_ice'
 
    LEVEL2 'de-allocation ice memory ...'

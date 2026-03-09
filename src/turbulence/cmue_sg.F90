@@ -21,9 +21,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use turbulence, only: Prandtl0_fix,cm0_fix
    use turbulence, only: cmue1,cmue2,as,an
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -31,6 +34,8 @@
    integer                   :: i
    REALTYPE                  :: Ri,Prandtl
    REALTYPE,parameter        :: limit=3.
+
+!------------------------------------------------------------------------
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1.e-8)   ! Gradient Richardson number
       if (Ri.ge.1e-10) then

@@ -21,7 +21,9 @@
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use input
    use settings
+
    IMPLICIT NONE
+
    private
    public init_observations, post_init_observations, get_all_obs, clean_observations
 #ifdef _PRINTSTATE_
@@ -123,11 +125,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
+
    IMPLICIT NONE
+
    class (type_gotm_settings), pointer :: branch, twig, leaf, leaf2
    LEVEL1 'init_observations_yaml'
 
+!------------------------------------------------------------------------
    call settings_store%get(tprof_input, 'temperature', 'temperature profile used for initialization and optionally relaxation', 'Celsius', &
                    extra_options=(/option(ANALYTICAL_OFFSET + TWO_LAYERS, 'two layers with linear gradient in between', 'two_layer'), option(ANALYTICAL_OFFSET + CONST_NN, 'from salinity and buoyancy frequency', 'buoyancy')/), default=0._rk, method_off=NOTHING, method_constant=ANALYTICAL_OFFSET + CONST_PROF, pchild=branch)
    call branch%get(initial_temperature_type, 'type', 'temperature measure', &
@@ -307,7 +313,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: depth
       !! Input argument `depth`
@@ -327,6 +335,7 @@
 
    LEVEL2 'allocation observation memory..'
 
+!------------------------------------------------------------------------
    allocate(idpdx(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (idpdx)'
    idpdx = _ZERO_
@@ -498,9 +507,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use time, only: fsecs
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: julday
       !! Julian day number
@@ -510,6 +521,8 @@
       !! Number of vertical layers
    REALTYPE, intent(in) :: z(:)
       !! Height of layer centres above bottom (m)
+
+!------------------------------------------------------------------------
    if (dpdx_input%method==ANALYTICAL) then
 !     Analytical prescription of tides
       dpdx_input%value = AmpMu*sin(2*pi*(fsecs-PhaseMu)/PeriodM)    &
@@ -540,10 +553,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    LEVEL1 'clean_observations'
 
    LEVEL2 'de-allocate observation memory ...'
+
+!------------------------------------------------------------------------
    if (allocated(idpdx)) deallocate(idpdx)
    if (allocated(idpdy)) deallocate(idpdy)
    if (allocated(SRelaxTau)) deallocate(SRelaxTau)
@@ -560,8 +577,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    LEVEL1 'State of observations module:'
+
+!------------------------------------------------------------------------
    if (allocated(sprof  )) LEVEL2 'sprof',sprof
    if (allocated(tprof  )) LEVEL2 'tprof',tprof
    if (allocated(o2_prof)) LEVEL2 'o2_prof',o2_prof

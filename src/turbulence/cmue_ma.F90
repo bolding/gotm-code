@@ -20,15 +20,20 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use turbulence, only: cm0_fix,Prandtl0_fix
    use turbulence, only: cmue1,cmue2,as,an
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
 !
    integer                   :: i
    REALTYPE                  :: Ri,Prandtl
+
+!------------------------------------------------------------------------
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1e-8)   ! Gradient Richardson number
       if (Ri.ge.1e-10) then

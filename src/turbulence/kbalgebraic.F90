@@ -20,17 +20,19 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence,  only:     tke,eps,kb,Pb
    use turbulence,  only:     ctt,kb_min
 
   IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
 
    integer                             :: i
 
-
+!------------------------------------------------------------------------
    do i=0,nlev
       kb(i) = ctt*tke(i)/eps(i)*Pb(i)
 

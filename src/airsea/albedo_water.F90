@@ -13,7 +13,9 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use airsea_variables, only: CONST, PAYNE, COGLEY
+
    IMPLICIT NONE
+
    integer, intent(in) :: method
       !! Method selector (integer code)
    REALTYPE, intent(in) :: zenith_angle
@@ -47,7 +49,9 @@
    !! Mediterranean Sea).
    !! Linear interpolation is done in latitude - time variation is included
    !! via the solar zenith angle.
+
    IMPLICIT NONE
+
    REALTYPE, intent(in) :: zen
       !! Solar zenith angle (degrees)
    REALTYPE, parameter       :: alb1(20) = & !! albedo values for 0.7 transmittance
@@ -85,7 +89,9 @@
    !! Likely the search of the indices used to look up values in the
    !! different tables icould be optimized. This is a reference implementation
    !! based on code provided by Adolf Stips, JRC.
+
    IMPLICIT NONE
+
    REALTYPE, intent(in) :: zen
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yd

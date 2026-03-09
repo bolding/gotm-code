@@ -10,9 +10,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
+
    use airsea_variables, only: kelvin,const06,rgas
    use airsea_variables, only: es,ea,qs,qa,rhoa
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: hum_method
       !! Humidity calculation method selector
@@ -27,6 +30,8 @@
    REALTYPE, parameter       :: a7=6.136820929e-11
    REALTYPE        :: rh,twet,twet_k,dew,dew_k
 !  saturation vapor pressure - using SST
+
+!------------------------------------------------------------------------
    es = a1 +tw*(a2+tw*(a3+tw*(a4+tw*(a5+tw*(a6+tw*a7)))))
    es = es * 100.0 ! Conversion millibar --> Pascal
 

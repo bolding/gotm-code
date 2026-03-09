@@ -8,7 +8,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: N
       !! Size or count
@@ -26,6 +28,8 @@
    integer                   :: i,j,ii
    REALTYPE                  :: rat
 !  Set surface values to uppermost input value
+
+!------------------------------------------------------------------------
    do i=nlev,1,-1
       if(model_z(i) .ge. obs_z(N)) then
          do j=1,cols

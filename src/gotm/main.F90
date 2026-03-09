@@ -11,6 +11,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use cmdline
    use time
    use gotm
@@ -19,12 +20,16 @@
    use fabm, only: fabm_finalize_library
    use fabm_driver, only: driver
 #endif
+
    IMPLICIT NONE
+
 !
 
    character(LEN=8)          :: systemdate
    character(LEN=10)         :: systemtime
    real                      :: t1=-1,t2=-1
+
+!------------------------------------------------------------------------
    call parse_cmdline('gotm')
 
 !  monitor CPU time and report system time and date

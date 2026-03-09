@@ -118,6 +118,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf and Hans Burchard
+
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: cpsi1,cpsi2,cpsi3plus,cpsi3minus,cpsix,cpsi4,sig_psi
@@ -156,6 +157,8 @@
    integer                   :: i
 
 !  compute some parameters
+
+!------------------------------------------------------------------------
    exp1 = 3.0 + gen_p/gen_n
    exp2 = 1.5 + gen_m/gen_n
    exp3 =       - 1.0/gen_n

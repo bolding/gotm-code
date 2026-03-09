@@ -38,10 +38,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal
+
    use turbulence,    only:            iw_model,alpha,klimiw,rich_cr
    use turbulence,    only:            numiw,nuhiw,numshear
    use turbulence,    only:            tke,num,nuh
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -52,6 +55,8 @@
    REALTYPE              :: rich(0:nlev)
    REALTYPE              :: rich2,pot,x
    integer               :: i
+
+!------------------------------------------------------------------------
    if (iw_model.eq.2) then
       rich2 = rich_cr*rich_cr
       do i=1,nlev-1

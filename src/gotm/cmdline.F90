@@ -17,6 +17,7 @@ contains
       character(len=*), intent(in) :: exe
          !! Executable name
    !! Parse the command line
+
    character(len=1024) :: arg
    integer :: n, i, ios
    logical :: file_exists
@@ -96,6 +97,7 @@ contains
       ! Arguments
       character(len=*), intent(in) :: exe
          !! Executable name
+
       print '(a)', 'Usage: '//exe//' [OPTIONS]'
       print '(a)', ''
       print '(a)', 'Options:'

@@ -57,6 +57,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding)
+
    use turbulence,   only: P,B,Px,PSTK,num
    use turbulence,   only: tke,tkeo,k_min,eps
    use turbulence,   only: k_bc, k_ubc, k_lbc, ubc_type, lbc_type
@@ -64,6 +65,7 @@
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -87,6 +89,7 @@
 
    integer                   :: i
 
+!------------------------------------------------------------------------
    tkeo=tke
 
    do i=1,nlev-1

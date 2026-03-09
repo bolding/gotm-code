@@ -37,6 +37,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
+
    use meanflow,     only: gravity,avmolu
    use meanflow,     only: h,v,vo,u,w,avh
    use meanflow,     only: drag,SS,runtimev
@@ -50,6 +51,7 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -81,6 +83,8 @@
    REALTYPE                  :: Qsour(0:nlev)
    REALTYPE                  :: VRelaxTau(0:nlev)
 !  save old value
+
+!------------------------------------------------------------------------
    vo = v
 
 !  set boundary conditions

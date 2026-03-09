@@ -78,6 +78,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence, only: an,as,at
    use turbulence, only: cmue1,cmue2
    use turbulence, only: cm0
@@ -87,6 +88,7 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -101,6 +103,7 @@
      REALTYPE                ::   asMax,asMaxNum,asMaxDen
      REALTYPE                ::   anMin,anMinNum,anMinDen
 
+!------------------------------------------------------------------------
      N    =   0.5*cc1
      Nt   =   ct1
 

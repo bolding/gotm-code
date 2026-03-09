@@ -24,13 +24,17 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: N
       !! Size or count
 !
    integer                   :: rc
    LEVEL1 'init_tridiagonal'
+
+!------------------------------------------------------------------------
    allocate(au(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating au)'
    au = _ZERO_
@@ -69,7 +73,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: N
       !! Size or count
@@ -80,6 +86,8 @@
    REALTYPE                            :: value(0:N)
 !
    integer                   :: i
+
+!------------------------------------------------------------------------
    ru(lt)=au(lt)/bu(lt)
    qu(lt)=du(lt)/bu(lt)
 
@@ -106,9 +114,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    LEVEL1 'clean_tridiagonal'
 
+!------------------------------------------------------------------------
    if (allocated(au)) deallocate(au)
 
    if (allocated(bu)) deallocate(bu)

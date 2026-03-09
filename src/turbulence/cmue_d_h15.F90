@@ -42,6 +42,7 @@
    !! - Stability fcns cmue1,cmue2,cmue3. length.lim=false allows the elevated length scale within
    !! - the mixed layer to impact the transition zone, while restraining the Stability functions
    !! - to the stability-limited length scale regime.
+
    use turbulence, only: an,as,at
    use turbulence, only: av, aw, SPF
    use turbulence, only: tke, L
@@ -51,6 +52,7 @@
    use turbulence, only: length_lim
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -85,6 +87,7 @@
 ! These constants  above & below could all be set or computed elsewhere in advance,
 ! subject to adjustments in A's, B's & C's. Just sticking them all in here for now.
 
+!------------------------------------------------------------------------
      h15_Shn0=my_A2*(1.D0-6.D0*my_A1/my_B1)
      h15_Shnh=-9.D0*my_A1*my_A2*( my_A2*(1.D0-6.D0*my_A1/my_B1))
      h15_Shns=9.D0*my_A1*my_A2*(1.D0-6.D0*my_A1/my_B1)*                                 &

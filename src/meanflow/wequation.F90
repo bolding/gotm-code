@@ -13,9 +13,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use meanflow    , only: zi,w
    use observations, only: w_adv_input,w_height_input
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -27,6 +30,7 @@
 
 !  Vertical velocity calculation:
 
+!------------------------------------------------------------------------
    select case(w_adv_input%method)
       case(0)
          ! no vertical advection

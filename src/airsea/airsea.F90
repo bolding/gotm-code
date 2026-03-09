@@ -31,6 +31,7 @@
    use airsea_variables
    use time,         only: julian_day, yearday, time_diff
    use input,        only: read_obs, type_scalar_input, method_unsupported, register_input
+
    IMPLICIT NONE
 
    private
@@ -171,11 +172,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    use settings
+
    IMPLICIT NONE
+
    class (type_gotm_settings), pointer :: branch, twig, leaf
    LEVEL1 'init_airsea_yaml'
 
+!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('surface')
 
    twig => branch%get_typed_child('fluxes', 'heat and momentum fluxes')
@@ -312,7 +317,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: lat,lon
       !! `lat`; `lon`
@@ -320,6 +327,8 @@
 
 #ifndef INTERPOLATE_METEO
 !  Ensure that variables with the "save" attribute will be initialized later on.
+
+!------------------------------------------------------------------------
    init_saved_vars = .true.
 #endif
 
@@ -465,12 +474,16 @@
 
    subroutine surface_fluxes(surface_temp,sensible,latent,longwave_radiation)
    !! surface_fluxes
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: surface_temp
       !! Input argument `surface_temp`
    REALTYPE, intent(out) :: sensible,latent,longwave_radiation
       !! Output argument: `sensible`, `latent`, `longwave_radiation`
+
+!------------------------------------------------------------------------
    call set_sst(surface_temp)
    call flux_from_meteo(mjul,msecs)
    sensible = qh
@@ -497,7 +510,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: jul
       !! Julian day
@@ -510,6 +525,7 @@
    REALTYPE        :: albedo_water
    logical         :: have_zenith_angle
 
+!------------------------------------------------------------------------
    have_zenith_angle = .false.
    if (fluxes_method /= 0) then
 !     Calculate bulk fluxes from meteorological conditions and surface state (sst,ssu,ssv).
@@ -558,9 +574,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
 
 #ifndef INTERPOLATE_METEO
+
+!------------------------------------------------------------------------
    if (fluxes_method /= 0) close(meteo_unit)
 #endif
 
@@ -585,7 +604,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: jul
       !! Julian day
@@ -607,6 +628,8 @@
 #endif
    REALTYPE                  :: ta_k,tw,tw_k
 #ifndef INTERPOLATE_METEO
+
+!------------------------------------------------------------------------
    if (init_saved_vars) then
       meteo_jul2  = 0
       meteo_secs2 = 0
@@ -754,10 +777,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
+
+!------------------------------------------------------------------------
    int_precip= int_precip + dt*precip_input%value
    int_evap  = int_evap   + dt*evap
    int_fwf   = int_precip + int_evap
@@ -776,10 +803,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: temp
       !! Input argument `temp`
+
+!------------------------------------------------------------------------
    sst = temp
    return
    end subroutine set_sst
@@ -793,10 +824,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: uvel,vvel
       !! `uvel`; `vvel`
+
+!------------------------------------------------------------------------
    if (ssuv_method.ne.0) then
       ssu = uvel
       ssv = vvel
@@ -812,7 +847,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    LEVEL1 'State of airsea module:'
    LEVEL2 'calc_fluxes',calc_fluxes
    LEVEL2 'w',w

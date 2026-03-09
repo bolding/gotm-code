@@ -22,11 +22,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips
+
    use airsea_variables, only: kelvin,const06,rgas,rho_0,g,rho_0,kappa
    use airsea_variables, only: qs,qa,rhoa
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: sst
       !! Sea surface temperature (°C)
@@ -92,6 +95,8 @@
    REALTYPE                  :: x
    REALTYPE                  :: rainfall
    REALTYPE, parameter       :: eps=1.0e-12
+
+!------------------------------------------------------------------------
    evap = _ZERO_
    w = sqrt(u10*u10+v10*v10)
 
@@ -283,6 +288,7 @@
    ! Arguments
    integer,  intent(in) :: iflag
       !! Integer flag
+
    REALTYPE, intent(in) :: ZoL
       !! Input argument `ZoL`
 !

@@ -38,10 +38,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
   use turbulence,  only:     uu,vv,ww
   use turbulence,  only:     tke,eps,P,B,Px,num
   use turbulence,  only:     cc1,ct1,a2,a3,a5
+
   IMPLICIT NONE
+
   ! Arguments
   integer,  intent(in) :: nlev
      !! number of vertical layers
@@ -52,7 +55,7 @@
    REALTYPE                            :: N,Nt
    REALTYPE                            :: fac1,fac2,fac3,fac4,fac5
 
-
+!------------------------------------------------------------------------
    N    =   0.5*cc1
    Nt   =   ct1
 

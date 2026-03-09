@@ -59,6 +59,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use density,      only: rho0,cp
    use meanflow,     only: avmolt
    use meanflow,     only: h,u,v,w,T,S,avh
@@ -76,6 +77,7 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -106,6 +108,8 @@
    REALTYPE                  :: Qsour(0:nlev)
    REALTYPE                  :: z
 !  set boundary conditions
+
+!------------------------------------------------------------------------
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
 

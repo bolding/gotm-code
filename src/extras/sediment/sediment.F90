@@ -67,7 +67,9 @@
    use turbulence,   only:    kappa,num,nuh
    use observations, only:    w_adv_discr,w_adv_method
    use output,       only:    out_fmt,write_results,ts
+
    IMPLICIT NONE
+
    private
    public init_sediment, do_sediment, end_sediment
    integer, parameter      :: NoFlux          = 1
@@ -90,7 +92,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer,intent(in) :: namlst
       !! Namelist file unit number
@@ -113,6 +117,8 @@
    LEVEL1 'init_sediment'
 
 !  Open and read the namelist
+
+!------------------------------------------------------------------------
    open(namlst,file=fname,action='read',status='old',err=98)
    read(namlst,nml=sedi,err=99)
    close(namlst)
@@ -204,7 +210,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -213,6 +221,8 @@
    integer         :: n
    REALTYPE        :: dcdz,rho_mean
    REALTYPE        :: rho(0:nlev)
+
+!------------------------------------------------------------------------
    if (sedi_calc) then
       if( sedi_eulerian ) then
          call sediment_eulerian(nlev,dt)
@@ -276,7 +286,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -293,6 +305,8 @@
    integer                   :: i,flag
    REALTYPE                  :: Cint
    REALTYPE                  :: rouse
+
+!------------------------------------------------------------------------
    select case(sedi_method)
       case(NoFlux)
 
@@ -379,7 +393,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
@@ -390,6 +406,8 @@
    logical, save   :: set_C_zero=.true.
    logical         :: active(sedi_npar)
    REALTYPE        :: zlev(0:nlev)
+
+!------------------------------------------------------------------------
    zlev(0)=-depth
    do n=1,nlev
       zlev(n)=zlev(n-1)+h(n)
@@ -435,7 +453,10 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
+!------------------------------------------------------------------------
    return
    end subroutine end_sediment
 
@@ -447,13 +468,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use output,  only:    out_fmt
 #ifdef NETCDF_FMT
    use ncdfout, only:    ncid
    use ncdfout, only:    lon_dim,lat_dim,z_dim,time_dim,dims
    use ncdfout, only:    define_mode,new_nc_variable,set_attributes,store_data
 #endif
+
    IMPLICIT NONE
+
 #ifdef NETCDF_FMT
 #endif
 !
@@ -461,6 +485,8 @@
    integer, save             :: sedi_id,n
    integer                   :: i,iret
    REALTYPE                  :: z
+
+!------------------------------------------------------------------------
    select case (out_fmt)
       case (ASCII)
          if(first) then

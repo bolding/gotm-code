@@ -14,16 +14,19 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
   use turbulence,  only:     tke,eps,kb,epsb
   use turbulence,  only:     ctt,epsb_min
 
   IMPLICIT NONE
+
   ! Arguments
   integer,  intent(in) :: nlev
      !! number of vertical layers
   REALTYPE                             :: one_over_ctt
   integer                              :: i
 
+!------------------------------------------------------------------------
   one_over_ctt=1.0D0/ctt
 
   do i=0,nlev

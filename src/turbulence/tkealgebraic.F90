@@ -29,10 +29,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use turbulence,   only: tke,tkeo,L,k_min
    use turbulence,   only: cmue2,cde,cmue1,cm0
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -44,6 +46,8 @@
 !
    integer                   :: i
 !  save value at old time step
+
+!------------------------------------------------------------------------
    tkeo = tke
 
 !  compute new tke as the weighted average of old and new value

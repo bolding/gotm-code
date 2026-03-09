@@ -59,12 +59,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Jorn Bruggeman
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
 
    integer :: rc
+
+!------------------------------------------------------------------------
    select case (density_method)
       case(1) ! use gsw_rho(S,T,p) - default p=0
          cp      =  gsw_cp0
@@ -118,6 +122,7 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
       !! number of layers []
+
    REALTYPE, intent(in), dimension(0:nlev) :: S
       !! Absolute salinity (g/kg)
       !! absolute salinity [g/kg]
@@ -180,7 +185,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    REALTYPE,intent(in) :: S
       !! Absolute salinity (g/kg)
    REALTYPE,intent(in) :: T
@@ -208,7 +215,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    REALTYPE,intent(in) :: S
       !! Absolute salinity (g/kg)
    REALTYPE,intent(in) :: T
@@ -231,7 +240,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    IMPLICIT NONE
+
    REALTYPE,intent(in) :: S
       !! Absolute salinity (g/kg)
    REALTYPE,intent(in) :: T

@@ -59,7 +59,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: solver,nlev,numc
       !! `solver`; `nlev`: Number of vertical layers; `numc`: Number of components
@@ -72,6 +74,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -89,6 +92,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -145,7 +149,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: numc
       !! Number of components
@@ -160,6 +166,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -212,7 +219,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -227,6 +236,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -298,7 +308,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -313,6 +325,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -382,7 +395,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -397,6 +412,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -467,7 +483,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -482,6 +500,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -542,7 +561,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -557,6 +578,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -664,7 +686,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -679,6 +703,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -764,7 +789,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -779,6 +806,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -849,7 +877,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -864,6 +894,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -979,7 +1010,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -994,6 +1027,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -1056,7 +1090,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: dt
       !! Time step (s)
@@ -1071,6 +1107,7 @@
          ! Arguments
          logical, intent(in) :: first
             !! Flag: first
+
          integer, intent(in) :: numc
             !! Number of components
          integer, intent(in) :: nlev
@@ -1151,7 +1188,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    implicit none
+
    ! Arguments
    integer, intent(in) :: numc
       !! Number of components
@@ -1167,6 +1206,8 @@
    REALTYPE :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
 ! Sort the supplied derivatives (find out which are negative).
+
+!------------------------------------------------------------------------
    potnegcount = 0
    piright = 1.
    do i=1,numc
@@ -1243,7 +1284,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: n
       !! Size or count
@@ -1251,6 +1294,8 @@
   REALTYPE, intent(out) :: c(1:n)
      !! OUTPUT PARAMETERS:
   integer  :: i,j,k
+
+!------------------------------------------------------------------------
    do i=1,n
       r(i)=r(i)/a(i,i)
       do j=n,i,-1

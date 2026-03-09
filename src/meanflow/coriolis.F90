@@ -8,9 +8,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    USE meanflow, only: u,v,cori
    USE stokes_drift, only: usprof, vsprof
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -21,6 +24,7 @@
    REALTYPE                  :: ua,omega,cosomega,sinomega
    REALTYPE                  :: ul, vl
 
+!------------------------------------------------------------------------
    omega=cori*dt
    cosomega=cos(omega)
    sinomega=sin(omega)

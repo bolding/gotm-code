@@ -78,6 +78,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use turbulence, only: eps
    use turbulence, only: P,B,Px,Pb,epsb
    use turbulence, only: an,as,at,r
@@ -89,6 +90,7 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -105,8 +107,7 @@
      REALTYPE                ::   nGam,dCm,nCm,nCmp
      REALTYPE                ::   cm3_inv,r_i
 
-
-
+!------------------------------------------------------------------------
      cm3_inv = 1./cm0**3.
 
      xd0   =   36.

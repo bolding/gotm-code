@@ -85,6 +85,7 @@
       ! Arguments
       class (type_fabm_input_populator), intent(inout) :: self
          !! Object instance (type_fabm_input_populator)
+
       type (type_key_value_pair),        intent(inout) :: pair
          !! Input/output argument `pair`
 
@@ -137,6 +138,7 @@
    !! Initialize input
    !!
    !! Initialize files with observations on FABM variables.
+
    use settings
    ! Arguments
    integer,          intent(in) :: nlev

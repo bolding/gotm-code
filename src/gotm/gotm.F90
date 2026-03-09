@@ -79,6 +79,7 @@
 #endif
 
    IMPLICIT NONE
+
    private
    public initialize_gotm, integrate_gotm, finalize_gotm
 
@@ -147,7 +148,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
   IMPLICIT NONE
+
    class (type_settings), pointer :: branch, twig
    integer, parameter :: rk = kind(_ONE_)
    logical          ::    restart_allow_missing_variable = .false.
@@ -163,6 +166,8 @@
    type (type_header) :: yaml_header
    LEVEL1 'initialize_gotm'
 #if 0
+
+!------------------------------------------------------------------------
    if (present(t1)) then
       restart_online = .true.
    end if
@@ -669,7 +674,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
 !
    integer(kind=timestepkind):: n
    integer                   :: i=0
@@ -680,6 +687,8 @@
    REALTYPE                  :: Qsw, Qflux
    integer                   :: k
    REALTYPE                  :: La, EFactor
+
+!------------------------------------------------------------------------
    if (i == 0 .and. .not. restart) then
       LEVEL1 'saving initial conditions'
       call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
@@ -881,8 +890,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
 #ifdef _PRINTSTATE_
+
+!------------------------------------------------------------------------
    call print_state
 #endif
 
@@ -936,10 +949,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
    use airsea,    only: print_state_airsea
    use turbulence,only: print_state_turbulence
 
    IMPLICIT NONE
+
    LEVEL1 'state of gotm module'
    LEVEL2 'title',title
    LEVEL2 'nlev',nlev
@@ -950,6 +965,7 @@
    LEVEL2 'latitude',latitude
    LEVEL2 'longitude',longitude
 
+!------------------------------------------------------------------------
    call print_state_time
    call print_state_meanflow
    call print_state_observations
@@ -963,6 +979,7 @@
       ! Arguments
       class (type_gotm_host), intent(in) :: self
          !! Object instance (type_gotm_host)
+
       integer, intent(in) :: yyyy
          !! Year (4-digit)
       integer, intent(in) :: mm
@@ -978,6 +995,7 @@
       ! Arguments
       class (type_gotm_host), intent(in) :: self
          !! Object instance (type_gotm_host)
+
       integer, intent(in) :: julian
          !! Julian day number
       integer, intent(out) :: yyyy
@@ -1023,6 +1041,7 @@
       ! Arguments
       logical, intent(in) :: restart_allow_perpetual
          !! Flag: restart allow perpetual
+
       logical, intent(in) :: restart_allow_missing_variable
          !! Flag: restart allow missing variable
 

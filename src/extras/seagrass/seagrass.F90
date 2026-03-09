@@ -15,7 +15,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
+
    private
    public init_seagrass, post_init_seagrass, do_seagrass, end_seagrass
    logical, public :: seagrass_calc = .false.
@@ -30,13 +32,16 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use settings
+
    IMPLICIT NONE
+
    class (type_gotm_settings), pointer :: branch
      !! GOTM settings variable
    integer :: i
 
-
+!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('seagrass','calculate seagrass effect on turbulence')
    call branch%get(method, 'method', '', options=(/option(0, 'off'), option(1, 'from file')/), default=0)
    call branch%get(grassfile, 'file', 'path to file with grass specifications', default='seagrass.dat')
@@ -54,8 +59,11 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use meanflow, only: h
+
    IMPLICIT NONE
+
    ! Arguments
    integer,          intent(in) :: nlev
       !! Number of vertical layers
@@ -64,6 +72,7 @@
    REALTYPE                  :: z
    REALTYPE, parameter       :: miss_val = -999.0  
 
+!------------------------------------------------------------------------
    if (seagrass_calc) then
       LEVEL2 'post seagrass initialise ...'
       open(newunit=iu,status='unknown',file=grassfile)
@@ -167,6 +176,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use meanflow, only:     u,v,h,drag,xP
    ! Arguments
    integer,  intent(in) :: nlev

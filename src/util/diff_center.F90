@@ -47,10 +47,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
@@ -86,6 +88,8 @@
    integer                   :: i
    REALTYPE                  :: a,c,l
 !  set up matrix
+
+!------------------------------------------------------------------------
    do i=2,N-1
       c     = 2.0d0*dt*nuY(i)  /(h(i)+h(i+1))/h(i)
       a     = 2.0d0*dt*nuY(i-1)/(h(i)+h(i-1))/h(i)

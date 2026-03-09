@@ -58,10 +58,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard
+
    use turbulence, only: P,B,Pb,Px,PSTK
    use turbulence, only: num,nuh, nucl
    use turbulence, only: alpha,iw_model
+
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -77,6 +80,8 @@
       !! Stokes shear squared (1/s^2)
    REALTYPE                      :: alpha_eff
    integer                       :: i
+
+!------------------------------------------------------------------------
    alpha_eff=_ZERO_
    if (iw_model.eq.1) then
       alpha_eff=alpha

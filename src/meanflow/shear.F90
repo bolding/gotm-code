@@ -103,12 +103,14 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+
    use meanflow,   only: h,u,v,uo,vo
    use meanflow,   only: SS,SSU,SSV
    use meanflow,     only: SSCSTK, SSSTK
    use stokes_drift, only: dusdz, dvsdz
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -120,6 +122,7 @@
 !  in order to guarantee conservation of kinetic energy when transformed
 !  from mean kinetic energy to turbulent kinetic energy.
 
+!------------------------------------------------------------------------
    do i=1,nlev-1
 
       SSU(i)= 0.5*(                                                     &

@@ -51,10 +51,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+
    IMPLICIT NONE
+
    class (type_gotm_settings), pointer :: branch, twig
    LEVEL1 'init_stokes_drift_yaml'
 
+!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('waves/stokes_drift', 'observed/prescribed Stokes drift', display=display_advanced)
    call branch%get(us0, 'us0', 'surface Stokes drift in West-East direction', 'm/s',                &
                    method_off=NOTHING, method_constant=CONSTANT, method_file=FROMFILE, default=0._rk)
@@ -98,7 +101,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -107,6 +112,8 @@
    LEVEL2 'allocation stokes_drift memory..'
 
    ! surface Stokes drift
+
+!------------------------------------------------------------------------
    call register_input(us0)
    call register_input(vs0)
    ! Stokes drift profile
@@ -161,6 +168,7 @@
    !! - Original author(s): Qing Li
 
    IMPLICIT NONE
+
    ! number of grid
    ! Arguments
    integer, intent(in) :: nlev
@@ -182,6 +190,8 @@
    REALTYPE                  :: ustran
 
    ! Stokes drift profile
+
+!------------------------------------------------------------------------
    select case (usprof%method)
       case (EXPONENTIAL)
          call stokes_drift_exp(nlev,z,zi)
@@ -224,7 +234,9 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+
    IMPLICIT NONE
+
    ! number of grid
    ! Arguments
    integer, intent(in) :: nlev
@@ -252,6 +264,8 @@
    REALTYPE                            :: hsl, dz, z0
 
 !  magnitude of surface Stokes drift
+
+!------------------------------------------------------------------------
    us_srf = sqrt(us0%value**2.+vs0%value**2.)
 
 !  surface layer

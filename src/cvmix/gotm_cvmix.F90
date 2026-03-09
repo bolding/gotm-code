@@ -106,8 +106,11 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    use yaml_settings
+
    IMPLICIT NONE
+
    ! Arguments
    class (type_settings), intent(inout) :: branch
       !! Settings branch object
@@ -116,6 +119,7 @@
    integer                             :: rc
    LEVEL1 'init_cvmix_yaml'
 
+!------------------------------------------------------------------------
    twig => branch%get_child('surface_layer', 'surface layer mixing')
    call twig%get(use_surface_layer, 'use',                             &
       'compute surface layer mixing coefficients', default=.true.)
@@ -279,7 +283,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -307,6 +313,7 @@
 !
    LEVEL2 'allocation cvmix memory..'
 
+!------------------------------------------------------------------------
    allocate(z_w(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_cvmix: Error allocating (z_w)'
    z_w = _ZERO_
@@ -682,7 +689,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
@@ -722,6 +731,8 @@
 
 !  Compute distance between centers (between rho-points)
 !  Note that h is the distance between faces (between w-points)
+
+!------------------------------------------------------------------------
    do k=1,nlev-1
       h_r(k) = 0.5*(h(k)+ h(k+1))
    enddo
@@ -793,7 +804,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
@@ -818,6 +831,7 @@
 
 ! Background mixing
 
+!------------------------------------------------------------------------
    if (use_background) then
       ! CVMix subroutine for background mixing
       call cvmix_coeffs_bkgnd(CVmix_vars)
@@ -901,7 +915,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
@@ -913,6 +929,8 @@
    REALTYPE, dimension(0:nlev)  :: work
 
 !  return if not use convection
+
+!------------------------------------------------------------------------
    if (.not. use_convection) return
 
 ! convective mixing
@@ -951,7 +969,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
@@ -1000,6 +1020,8 @@
 !  Compute total buoyancy flux at W-points.
 !  Bo is negative, if heat is lost or salinity is gained (convection).
 !  It does not include the short wave radiative flux at the surface.
+
+!------------------------------------------------------------------------
     tRadSrf   =   tRad(nlev)
     bRadSrf   =   bRad(nlev)
 
@@ -1170,7 +1192,9 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
@@ -1210,6 +1234,8 @@
    REALTYPE                     :: surfthick
 
 !  Compute total buoyancy flux (m2/s3) at W-points.
+
+!------------------------------------------------------------------------
     tRadBot   =   tRad(0)
     bRadBot   =   bRad(0)
 
@@ -1356,10 +1382,14 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
    !! - Adapted for CVMix: Qing Li
+
    IMPLICIT NONE
+
    LEVEL1 'clean_cvmix'
 
    LEVEL2 'de-allocating CVMix memory ...'
+
+!------------------------------------------------------------------------
    if (allocated(z_w)) deallocate(z_w)
    if (allocated(z_r)) deallocate(z_r)
    if (allocated(h_r)) deallocate(h_r)

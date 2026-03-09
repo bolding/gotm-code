@@ -147,6 +147,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use density,       only: get_rho,rho0
    use meanflow,      only: T,S
    use meanflow,      only: gravity,h
@@ -155,7 +156,9 @@
    use observations,  only: dsdx_input,dsdy_input,dtdx_input,dtdy_input
    use observations,  only: plume_type,plume_slope_x,plume_slope_y
    use observations,  only: idpdx,idpdy
+
    IMPLICIT NONE
+
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
@@ -164,6 +167,8 @@
    REALTYPE                            :: z,dx,dy
    REALTYPE                            :: dSS,dTT,Bl,Br,int
    REALTYPE                            :: dxB(0:nlev),dyB(0:nlev)
+
+!------------------------------------------------------------------------
    if (int_press_type == 1) then ! T and S gradients
 
 !     initialize local depth

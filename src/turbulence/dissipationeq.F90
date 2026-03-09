@@ -62,6 +62,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding
+
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: ce1,ce2,ce3plus,ce3minus,cex,ce4
@@ -71,6 +72,7 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
@@ -98,6 +100,7 @@
 !  Determination of the turbulent Schmidt number for the Craig & Banner (1994)
 !  parameterisation for breaking surface waves suggested by Burchard (2001):
 
+!------------------------------------------------------------------------
    if (sig_peps) then          ! With wave breaking
       sig_eff(nlev)=sig_e0
       do i=1,nlev-1
