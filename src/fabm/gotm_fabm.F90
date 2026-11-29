@@ -1,13 +1,10 @@
 #include "cppdefs.h"
 #include "fabm_version.h"
    module gotm_fabm
-   subroutine configure_gotm_fabm(cfg)
-   !! Initialise the FABM driver
+   !! gotm_fabm --- Interface to the Framework for Aquatic Biogeochemical Models (FABM)
    !!
    !! This module provides the link between the General Ocean Turbulence Model and
    !! the Framework for Aquatic Biogeochemical Models.
-   !!
-   !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -26,8 +23,7 @@
    implicit none
 
    private
-   use yaml_settings
-   use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
+
    public configure_gotm_fabm, gotm_fabm_create_model, init_gotm_fabm, init_gotm_fabm_state, start_gotm_fabm
    public set_env_gotm_fabm,do_gotm_fabm
    public clean_gotm_fabm
@@ -122,8 +118,21 @@
    end interface   
    procedure(calendar_date_interface), pointer :: fabm_calendar_date
    character(len=256), public :: yaml_file = 'fabm.yaml'
-   contains !! -----------------------------------------------------------------------
-#include "../src/util/ode_solvers_template.F90" !! -----------------------------------------------------------------------
+   contains
+
+#include "../src/util/ode_solvers_template.F90"
+
+   subroutine configure_gotm_fabm(cfg)
+   !! Initialise the FABM driver
+   !!
+   !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   use yaml_settings
+   use util, only: UPSTREAM, P2, MUSCL, Superbee, P2_PDM
+
    class (type_settings), intent(inout) :: cfg
       !! Configuration settings object
    type (type_settings), pointer :: branch
@@ -236,6 +245,10 @@
       !! Time step (s)
    class (type_field_manager),intent(inout), optional :: field_manager
       !! Manager object (field_manager)
+
+   integer :: i
+   logical :: in_output
+
    LEVEL1 'post_init_gotm_fabm'
 
    if (fabm_calc) then
@@ -911,12 +924,14 @@
    end subroutine set_env_gotm_fabm
 
    subroutine calculate_derived_input(nlev)
-   !! Initialise the FABM driver
-   !!
-   !! TODO
+   !! Calculate derived inputs for FABM (layer heights, diffusivity, pressure, ...)
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
 
    integer :: i
    REALTYPE,parameter :: gravity = 9.81_gotmrk

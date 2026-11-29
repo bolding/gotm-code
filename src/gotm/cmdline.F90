@@ -4,7 +4,10 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
-!
+
+   use gotm
+
+   IMPLICIT NONE
 
    public parse_cmdline
 

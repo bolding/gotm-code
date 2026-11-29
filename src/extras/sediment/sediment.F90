@@ -75,6 +75,46 @@
    integer, parameter      :: NoFlux          = 1
    integer, parameter      :: SmithMcLean     = 2
 
+   logical         :: sedi_calc=.false.
+   logical         :: sedi_eulerian=.true.
+   logical         :: sedi_dens=.false.
+   REALTYPE        :: rho_sed=2650.
+   REALTYPE        :: size=62.5e-6
+   REALTYPE        :: init_conc=0.0001
+   integer         :: adv_method=1
+   REALTYPE        :: cnpar=0.5
+   integer         :: sedi_method
+   integer         :: z0bMethod
+   integer         :: sedi_npar=10000
+   logical         :: take_mean=.true.
+!
+!  sediment concentration
+   REALTYPE, dimension(:), allocatable :: C
+!
+!  sinking speed, observed cocentration, source term
+   REALTYPE, dimension(:), allocatable :: wc,Cobs,Qsour
+!
+!  particle postions for lagragian simulation
+   REALTYPE, dimension(:), allocatable :: zp
+   integer,  dimension(:), allocatable :: zi
+!
+!  boundary condition types for diffusion and advection
+   integer         :: DiffBcup
+   integer         :: DiffBcdw
+   integer         :: AdvBcup
+   integer         :: AdvBcdw
+!
+!  boundary values for diffusion and advection
+   REALTYPE        :: DiffCup
+   REALTYPE        :: DiffCdw
+   REALTYPE        :: AdvCup
+   REALTYPE        :: AdvCdw
+
+!  some parameter of the sediment model
+   REALTYPE        :: ustarc,gs
+!
+!  output unit
+   integer         :: out_unit
 
    contains
 

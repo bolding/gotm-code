@@ -1,14 +1,9 @@
 #include"cppdefs.h"
    module register_all_variables
-   subroutine do_register_all_variables(lat,lon,nlev)
-   !! do_register_all_variables
+   !! Registration of all GOTM variables with the field manager, for output
+   !! and for access by other drivers (e.g. the Python front end).
    !!
    !! ### Authors
-   !! - Original author(s): Karsten Bolding & Jorn Bruggeman
-   !! - !PRIVATE DATA MEMBERS
-   !! - -----------------------------------------------------------------------
-   !! - -----------------------------------------------------------------------
-   !! - BOP
    !! - Original author(s): Karsten Bolding & Jorn Bruggeman
 
    use field_manager
@@ -17,10 +12,21 @@
 
    private
 
-   IMPLICIT NONE
-
    public :: do_register_all_variables
    type (type_field_manager), public, target :: fm
+
+   integer :: N=0
+
+   contains
+
+   subroutine do_register_all_variables(lat,lon,nlev)
+   !! Register all variables of the GOTM modules.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Jorn Bruggeman
+
+   IMPLICIT NONE
+
    ! Arguments
    REALTYPE, intent(in) :: lat,lon
       !! `lat`; `lon`

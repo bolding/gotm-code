@@ -23,6 +23,13 @@
    logical, public :: seagrass_calc = .false.
    REALTYPE, public, dimension(:), allocatable :: xx,yy
 
+   REALTYPE, dimension(:), allocatable :: exc,vfric,grassz,xxP
+   integer                   :: method
+   character(len=PATH_MAX)   :: grassfile='seagrass.dat'
+   REALTYPE                  :: alpha
+   integer                   :: grassind
+   integer                   :: grassn
+
    contains
 
    subroutine init_seagrass()

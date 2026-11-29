@@ -39,11 +39,14 @@
    !! \item the linearised equation of state
    !! \item a general linear form of the equation of state
    !! \end{enumerate}
-   !! USES:
-   !! default: all is private.
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gsw_mod_teos10_constants, only: gsw_cp0
+   use gsw_mod_toolbox, only: gsw_rho,gsw_sigma0,gsw_alpha,gsw_beta
+   IMPLICIT NONE
+   private
+
    public init_density, do_density, get_rho, get_alpha, get_beta
    integer, public :: density_method
    REALTYPE, public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
@@ -259,6 +262,7 @@
 
    end function get_beta
 
+   subroutine clean_density()
 
    if (allocated(alpha)) deallocate(alpha)
    if (allocated(beta)) deallocate(beta)
