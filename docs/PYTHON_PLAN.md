@@ -37,7 +37,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 3 | Python road: configuration (`gotm.Config`), input files read by Python, output written by Python (`python_io=True`, `gotm-py run --python-io`) | done, all cases bit-identical; 1.5x the Fortran run time |
 | 4 | Components for new functionality | waiting (user's decision) |
 | 5a | Complete clean-up: simulations in sequence in one process; `gotm.ensemble` | done, verified on all cases |
-| 5b | Several columns at the same time in one process | design decision needed (below) |
+| 5b | Several columns at the same time in one process (option B, derived types) | in progress: turbulence and meanflow done; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW) done; next density, stokes_drift, diagnostics, observations; airsea after the shared air-sea package work (other session) |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 | last | Documentation cleanup (list below) | at the very end |
@@ -82,7 +82,16 @@ hooks a component overrides are called.
   raise exceptions instead.
 - Fields registered with 2D/3D data are not exposed yet (GOTM registers 0D and 1D).
 
-## Phase 5b: several columns at once (for decision)
+## Known problem on master (found 2026-11-29)
+
+reynolds and nns_seasonal blow up (temperature, salinity and velocities NaN)
+since 771b3b5a ("fixed bug in vertical advection"): the commit removed a line
+that always switched vertical advection off, and these are the two cases that
+prescribe a vertical velocity from file. Found by bisection from a2f3be2d (both
+fine). Not fixed here; `tools/regression.py compare` now warns when a reference
+run blew up.
+
+## Phase 5b: several columns at once (B chosen)
 
 Module state (2026-11-29): 538 module variables in 18 modules; `turbulence` 148
 (used by 138 `use` statements), `observations` 84, `meanflow` 73, `airsea_driver`
