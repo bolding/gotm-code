@@ -3,7 +3,7 @@
 
    !! The dynamic epsilon-equation
    !!
-   !! The $k$-$\omega$ model described by [@UmlaufEtAl3003] solves
+   !! The $k$-$\omega$ model described by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) solves
    !! a transport equation for the inverse turbulence time scale,
    !! $ \omega = (c_\mu^0)^4 \varepsilon /k$, of the following form:
    !! \begin{equation}
@@ -44,7 +44,7 @@
    !! \begin{tabular}{cccccc}
    !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\omega$
    !! & $c_{\omega 1}$ & $c_{\omega 2}$  \\[1mm] \hline
-   !! [@Rodi87] & $0.55$ & $2.0$ &  $2.0$ & $0.56$ & $0.83$ \\
+   !! [Rodi (1987)](../page/bibliography.html#Rodi87) & $0.55$ & $2.0$ &  $2.0$ & $0.56$ & $0.83$ \\
    !! \end{tabular}
    !! \caption{ Constants appearing in
    !! Eq. (omega) and Eq. (diffusionOmega).}
@@ -52,7 +52,7 @@
    !! \end{table}
    !!
    !! At the end of this routine the length-scale can be constrained according to a
-   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
    !! by setting `length_lim = .true.` in `gotm.yaml`.
    !!
    !! ### Authors

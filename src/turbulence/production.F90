@@ -16,7 +16,7 @@
    !! in Sec. sec:shear.
    !! The term multiplied by $\alpha_w$ traces back to
    !! a parameterisation of breaking internal waves suggested by
-   !! [@Mellor89].
+   !! [Mellor (1989)](../page/bibliography.html#Mellor89).
    !! The turbulent momentum fluxes due to Stokes velocities induce the
    !! Stokes-Eulerian cross-shear term
    !! $S_c^2 = \frac{\partial u}{\partial z}\frac{\partial u_s}{\partial z} + \frac{\partial v}{\partial z}\frac{\partial v_s}{\partial z}$

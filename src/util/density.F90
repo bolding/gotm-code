@@ -29,8 +29,8 @@
    !!
    !! Modes:
    !! \begin{enumerate}
-   !! \item The UNESCO equation of state according to [@FofonoffMillard83]
-   !! \item The [@JACKETTea05] equation of state
+   !! \item The UNESCO equation of state according to [Fofonoff and Millard (1983)](../page/bibliography.html#FofonoffMillard83)
+   !! \item The [Jackett et al. (2005)](../page/bibliography.html#JACKETTea05) equation of state
    !! \end{enumerate}
    !! Methods:
    !! \begin{enumerate}

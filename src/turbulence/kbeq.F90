@@ -5,7 +5,7 @@
    !!
    !! The transport equation for (half the) buoyancy variance,
    !! $k_b=<b'^2>/2$,
-   !! follows from the equation for the buoyancy fluctations (see [@Sander98a]).
+   !! follows from the equation for the buoyancy fluctations (see [Sander (1998)](../page/bibliography.html#Sander98a)).
    !! In the case of a Boussinesq-fluid, this equation can
    !! be written as
    !! \begin{equation}

@@ -36,7 +36,7 @@
    !! The external pressure gradient (second term on right hand side)
    !! is applied here only if surface slopes are
    !! directly given. Otherwise, the gradient is computed as
-   !! described in Sec. sec:extpressure, see [@Burchard99].
+   !! described in Sec. sec:extpressure, see [Burchard (1999)](../page/bibliography.html#Burchard99).
    !! The internal pressure gradient (third
    !! term on right hand side) is calculated in `intpressure.F90`, see
    !! Sec. sec:intpressure.

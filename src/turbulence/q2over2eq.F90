@@ -22,7 +22,7 @@
    !! ,
    !! \end{equation}
    !! where $S_q$ is a model constant. The notation has been chosen according
-   !! to that introduced by [@MellorYamada82]. Using their notation,
+   !! to that introduced by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82). Using their notation,
    !! also Eq. (epsilon) can be expressed in mathematically identical form
    !! as
    !! \begin{equation}

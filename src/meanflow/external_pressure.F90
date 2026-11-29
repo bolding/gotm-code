@@ -23,7 +23,7 @@
    !! If the external pressure-gradient is prescribed by the
    !! surface slope, then it is directly inserted in Eq. (uEq) and Eq. (vEq).
    !!
-   !! For details of this method, see [@Burchard99].
+   !! For details of this method, see [Burchard (1999)](../page/bibliography.html#Burchard99).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding

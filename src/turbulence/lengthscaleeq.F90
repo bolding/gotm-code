@@ -3,7 +3,7 @@
 
    !! The dynamic q2l-equation
    !!
-   !! Following suggestions of [@Rotta51a], [@MellorYamada82]
+   !! Following suggestions of [Rotta (1951)](../page/bibliography.html#Rotta51a), [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82)
    !! proposed an equation for the product $q^2 l$ expressed by
    !! \begin{equation}
    !!
@@ -41,18 +41,18 @@
    !! ,
    !! \end{equation}
    !! where $S_l$ is a constant of the model. The values for the model
-   !! constants recommended by [@MellorYamada82] are displayed in
+   !! constants recommended by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) are displayed in
    !! \tab{tab:MY_constants}. They can be set in `gotm.yaml`. Note,
    !! that the parameter $E_3$ in stably stratifed flows is in principle
    !! a function of the so-called steady state Richardson-number,
-   !! as discussed by [@Burchard2001c], see discussion in the context
+   !! as discussed by [Burchard (2001)](../page/bibliography.html#Burchard2001c), see discussion in the context
    !! of Eq. (Ri_st).
    !! \begin{table}[ht]
    !! \begin{center}
    !! \begin{tabular}{ccccccc}
    !! & $B_1$  & $S_q$ & $S_l$ & $E_1$ & $E_2$ & $E_3$    \\[1mm]
    !! \hline
-   !! [@MellorYamada82] & $16.6$ & $0.2$ & $0.2$ & $1.8$ & $1.33$ & $1.8$\\
+   !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) & $16.6$ & $0.2$ & $0.2$ & $1.8$ & $1.33$ & $1.8$\\
    !! \end{tabular}
    !! \caption{ Constants appearing in Eq. (MY)
    !! and Eq. (epsilonMY)}
@@ -60,7 +60,7 @@
    !! \end{table}
    !!
    !! At the end of this routine the length-scale can be constrained according to a
-   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
    !! by setting `length_lim = .true.` in `gotm.yaml`.
    !!
    !! ### Authors

@@ -3,7 +3,7 @@
    !! The Munk and Anderson (1948) stability function
    !!
    !! This subroutine computes the stability functions
-   !! according to [@MunkAnderson48]. These are expressed
+   !! according to [Munk and Anderson (1948)](../page/bibliography.html#MunkAnderson48). These are expressed
    !! by the empirical relations
    !! \begin{equation}
    !! \begin{array}{ll}

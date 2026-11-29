@@ -7,7 +7,7 @@
    !! In this module, seagrass canopies are treated as Lagrangian tracers,
    !! which either advect passively with the horizontal current speed or
    !! rest at their excursion limits and thus exert friction on the mean flow,
-   !! see [@VerduinBackhaus2000].
+   !! see [Verduin and Backhaus (2000)](../page/bibliography.html#VerduinBackhaus2000).
    !! Turbulence generation due to seagrass friction is possible, see
    !! namelist file `seagrass.nml`. The extra production term
    !! in the balance of TKE, Eq. (tkeA), is included as described in
@@ -131,7 +131,7 @@
    !! Update the sea grass model
    !!
    !! Here the time depending seagrass equation suggested by
-   !! [@VerduinBackhaus2000] is calculated. In order to
+   !! [Verduin and Backhaus (2000)](../page/bibliography.html#VerduinBackhaus2000) is calculated. In order to
    !! explain the basic principle, an idealised example is examined here
    !! with a simplified momentum equation,
    !!
@@ -178,7 +178,7 @@
    !! Eq. (computeP). The efficiency coefficient of turbulence production
    !! by sea--grass friction, $\alpha_{sg}$, is denoted as `xP_rat`
    !! in the code. It has to be read--in from the `canopy` namelist.
-   !! For details and example calculations, see [@BurchardBolding2000].
+   !! For details and example calculations, see [Burchard and Bolding (2000)](../page/bibliography.html#BurchardBolding2000).
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard

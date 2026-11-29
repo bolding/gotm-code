@@ -37,7 +37,7 @@
    !! non-negative by definition (`posconc`=1, such as for concentrations)
    !! or not (`posconc`=0). For `posconc`=1 and negative
    !! boundary fluxes, the source term linearisation according to
-   !! [@Patankar80] is applied.
+   !! [Patankar (1980)](../page/bibliography.html#Patankar80) is applied.
    !!
    !! Note that fluxes \emph{entering} a boundary cell are counted positive
    !! by convention. The lower and upper position for prescribing these fluxes

@@ -6,11 +6,11 @@
    !! in [N\,m$^{-2}$],
    !! the latent heat flux, $Q_e$,
    !! and the sensible heat flux, $Q_h$, both in [W\,m$^{-2}$]
-   !! are calculated here according to the [@Fairalletal96a] bulk
+   !! are calculated here according to the [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a) bulk
    !! formulae, which are build on the Liu-Katsaros-Businger
-   !! ([@Liuetal79]) method.
+   !! ([Liu et al. (1979)](../page/bibliography.html#Liuetal79)) method.
    !! Cool skin and warm layer effects are considered according to the
-   !! suggestions of [@Fairalletal96b].
+   !! suggestions of [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96b).
    !!
    !! The air temperature `airt` and the sea surface temperature
    !! `sst` may be given in Kelvin or Celsius:

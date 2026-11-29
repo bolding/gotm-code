@@ -11,7 +11,7 @@
    !! the limit for hydraulically smooth surfaces, the second term the limit
    !! for completely rough surfaces. Note that the third term, $z_a$,
    !! is the contribution of suspended sediments to the
-   !! roughness length, see [@SmithMcLean77]. It is updated during calls
+   !! roughness length, see [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77). It is updated during calls
    !! to the sediment-routines.
    !!
    !! The law-of-the-wall relations are used to compute the friction velocity
@@ -38,7 +38,7 @@
    !!
    !! If no breaking surface waves are considered, the law of the wall
    !! also holds at the surface. The surface roughness length may
-   !! be calculated according to the [@Charnock55] formula,
+   !! be calculated according to the [Charnock (1955)](../page/bibliography.html#Charnock55) formula,
    !! \begin{equation}
    !!
    !! z_0^s=\alpha \frac{(u_*^s)^2}{g}

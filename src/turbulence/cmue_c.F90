@@ -71,7 +71,7 @@
    !! \end{equation}
    !!
    !! These polynomials correspond to a slightly generalized form of the solution
-   !! suggested by [@Canutoetal2001a] and [@Chengetal2002]. For cases with
+   !! suggested by [Canuto et al. (2001)](../page/bibliography.html#Canutoetal2001a) and [Cheng et al. (2002)](../page/bibliography.html#Chengetal2002). For cases with
    !! unstable stratification, the same clipping conditions on $\alpha_N$ is applied
    !! as described in Sec. sec:cmueD. For the cases of extreme shear, the
    !! limiter described in the context of Eq. (simpleShearCondition) is active.

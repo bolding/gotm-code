@@ -204,7 +204,7 @@
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
    !! The former function computes the model coefficients for the generic two-equation
-   !! model (see [@Umlaufetal2003]) from physically motivated quantities
+   !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
    !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
    !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
    !! and many others. The latter function does the inverse:
@@ -448,7 +448,7 @@
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
    !! The former function computes the model coefficients for the generic two-equation
-   !! model (see [@Umlaufetal2003]) from physically motivated quantities
+   !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
    !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
    !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
    !! and many others. The latter function does the inverse:
@@ -683,7 +683,7 @@
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
    !! The former function computes the model coefficients for the generic two-equation
-   !! model (see [@Umlaufetal2003]) from physically motivated quantities
+   !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
    !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
    !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
    !! and many others. The latter function does the inverse:
@@ -1175,7 +1175,7 @@
    !! defined in Sec. sec:genericeq together with an Algebraic Stress Model. For several
    !! simple turbulent flows, analytical solutions of this models exist and
    !! can be used to calibrate the model coefficients. The method is described
-   !! in great detail in [@UmlaufBurchard2003]. Also users that are
+   !! in great detail in [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003). Also users that are
    !! not interested in the generic part of GOTM should have a look in
    !! this section, because results derived here are referenced in later
    !! parts of the manual.
@@ -1186,7 +1186,7 @@
    !!
    !! In the following sections, the effects of model parameters on the behaviour of
    !! two-equation models in specific situations are briefly reviewed. For a more
-   !! in-depth discussion, see [@UmlaufBurchard2003].
+   !! in-depth discussion, see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
    !!
    !!
    !! { The logarithmic boundary layer}
@@ -1228,17 +1228,17 @@
    !! \end{equation}
    !! with constant $A$ and initial values of the kinetic energy, $k_0$, and
    !! the {\it eddy turnover time}, $\tau_0$. The decay rates, $d$, have
-   !! been thoroughly documented. Experiments ([@Bradshaw75],
-   !! [@Townsend76], [@DomaradzkiMellor84], [@Mohamed90])
+   !! been thoroughly documented. Experiments ([Bradshaw (1975)](../page/bibliography.html#Bradshaw75),
+   !! [Townsend (1976)](../page/bibliography.html#Townsend76), [Domaradzki and Mellor (1984)](../page/bibliography.html#DomaradzkiMellor84), [Mohamed and Larue (1990)](../page/bibliography.html#Mohamed90))
    !! suggest that $d$ is in the range $-1.3 < d < -1$.  DNS, generally
    !! conducted at low Reynolds numbers, produce consistently higher values.
-   !! For example, [@Briggsetal96] obtain a value near $-1.5$ from their
+   !! For example, [Briggs et al. (1996)](../page/bibliography.html#Briggsetal96) obtain a value near $-1.5$ from their
    !! DNS.
    !!
    !! In homogeneous decaying turbulence, Eq. (tkeA) and Eq. (generic) reduce
    !! to a balance between the rate and dissipation terms, respectively. The
    !! coupled system of ordinary differential equations can be solved for
-   !! given initial values $k_0$ and $\psi_0$ (see e.g. [@Wilcox98]).
+   !! given initial values $k_0$ and $\psi_0$ (see e.g. [Wilcox (1998)](../page/bibliography.html#Wilcox98)).
    !! The solution can be shown to reduce to Eq. (decay) at large times.
    !! Then, the decay exponent, $d$, is determined by
    !! \begin{equation}
@@ -1267,12 +1267,12 @@
    !! surprising that this interesting special case of turbulence has
    !! been explored extensively by laboratory experiments
    !! ([@TavoularisCorrsin81a,TavoularisCorrsin81b],
-   !! [@TavoularisKarnik89], [@Rohretal88]), by Direct Numerical
-   !! Simulation ([@Gerzetal89], [@Holtetal92],
-   !! [@Jacobitzetal97], [@Shihetal2000]) and by Large-Eddy
-   !! Simulation ([@Kaltenbachetal94]).  That flows of this kind are
+   !! [Tavoularis and Karnik (1989)](../page/bibliography.html#TavoularisKarnik89), [Rohr et al. (1988)](../page/bibliography.html#Rohretal88)), by Direct Numerical
+   !! Simulation ([Gerz et al. (1989)](../page/bibliography.html#Gerzetal89), [Holt et al. (1991)](../page/bibliography.html#Holtetal92),
+   !! [Jacobitz et al. (1997)](../page/bibliography.html#Jacobitzetal97), [Shih et al. (2000)](../page/bibliography.html#Shihetal2000)) and by Large-Eddy
+   !! Simulation ([Kaltenbach et al. (1994)](../page/bibliography.html#Kaltenbachetal94)).  That flows of this kind are
    !! crucial also in many oceanographic flows has been pointed out
-   !! by [@BaumertPeters2000].
+   !! by [Baumert and Peters (2000)](../page/bibliography.html#BaumertPeters2000).
    !!
    !! In the context of the generic two-equation model, this turbulent flow
    !! is mathematically established by neglecting the turbulent transport
@@ -1306,7 +1306,7 @@
    !! \end{array}
    !! \end{equation}
    !!
-   !! [@Tennekes89] derived an equation similar to
+   !! [Tennekes (1989)](../page/bibliography.html#Tennekes89) derived an equation similar to
    !! Eq. (GE_length_homogeneous), however only for the special case of the
    !! $k$-$\epsilon$ model applied to unstratified flows, and stated that
    !! \emph{`on dimensional grounds, $l$ cannot depend upon the shear because the
@@ -1319,7 +1319,7 @@
    !! \end{equation}
    !! which is used in the subroutine to determine the model parameter
    !! $c_{\psi 1}$. A more detailed discussion of this method is given
-   !! in [@UmlaufBurchard2003].
+   !! in [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
    !!
    !!
    !! { Shear-free turbulence, wave-breaking}
@@ -1333,7 +1333,7 @@
    !! laboratory settings to study the spatial decay of velocity
    !! fluctuations in this basic turbulent flow, where turbulent transport
    !! and dissipation balance exactly. For a summary of these results,
-   !! see [@Umlaufetal2003].
+   !! see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !!
    !! All grid stirring experiments confirmed a power
    !! law for the decay of $k$ and a linear increase of the length scale, $l$,
@@ -1352,7 +1352,7 @@
    !! turbulent kinetic energy is likely to be in the range $-3<\alpha<-2$. The
    !! value of $L$, i.e. the slope of the turbulent length scale, $l$,
    !! was found to be consistently smaller than in wall-bounded shear flows,
-   !! $L < \kappa \approx 0.4$, see [@Umlaufetal2003].
+   !! $L < \kappa \approx 0.4$, see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !!
    !! In stationary, shear-free, unstratified turbulence, the generic model
    !! simplifies to a balance between the turbulent transport terms and the
@@ -1438,7 +1438,7 @@
    !! $d$, the spatial decay rate, $\alpha$, and the slope, $L$, an infinite
    !! number of pairs of $m$ and $n$ satisfying Eq. (GE_n) can be derived.
    !! Each corresponds to a different two-equation model.  Some example are
-   !! given in \tab{tab:alphaL} (see [@UmlaufBurchard2003]).
+   !! given in \tab{tab:alphaL} (see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003)).
    !!
    !! \begin{table}[ht]
    !! \begin{center}
@@ -1462,7 +1462,7 @@
    !! respectively) { performs completely identical in all situations
    !! discussed until here.} Thus, the generic model allows for the
    !! formulation of groups of two-equation models with fully controlled
-   !! properties from the outset. As discussed by [@UmlaufBurchard2003],
+   !! properties from the outset. As discussed by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003),
    !! one more constraint is necessary to obtain the final values of all
    !! parameters, including the exponents $m$ and $n$. These authors suggested
    !! that the first line in \tab{tab:alphaL} yields a model with excellent
@@ -1476,24 +1476,24 @@
    !! fluid due to a wind stress at the surface is one of the most crucial
    !! requirements for an oceanic turbulence model. This situation has been
    !! frequently interpreted by analogy with the classical experiment of
-   !! [@KatoPhillips69] and its re-interpretation by [@Price79], in
+   !! [Kato and Phillips (1969)](../page/bibliography.html#KatoPhillips69) and its re-interpretation by [Price (1979)](../page/bibliography.html#Price79), in
    !! which the entrainment in a linearly stratified fluid subject to a
    !! constant surface stress was investigated. The results of this
    !! experiment have been used by numerous authors to calibrate their
    !! turbulence models.
    !!
-   !! In particular, it has been shown by [@BurchardBolding2001] for the
-   !! $k$-$\epsilon$ model of [@Rodi87], by [@Burchard2001c] for the
-   !! $q^2 l$ model of [@MellorYamada82], and by [@Umlaufetal2003]
-   !! for the $k$-$\omega$ model of [@Wilcox88] that, remarkably, the mixed
+   !! In particular, it has been shown by [Burchard and Bolding (2001)](../page/bibliography.html#BurchardBolding2001) for the
+   !! $k$-$\epsilon$ model of [Rodi (1987)](../page/bibliography.html#Rodi87), by [Burchard (2001)](../page/bibliography.html#Burchard2001c) for the
+   !! $q^2 l$ model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82), and by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)
+   !! for the $k$-$\omega$ model of [Wilcox (1988)](../page/bibliography.html#Wilcox88) that, remarkably, the mixed
    !! layer depth predicted by these models depends almost exclusively on
    !! the value of the Richardson number, $Ri=N^2/M^2$, computed in a {
    !! homogeneous}, stratified shear-flow in steady-state. This value is
    !! usually referred to as the steady-state Richardson number, $Ri_{st}$
-   !! ([@Rohretal88], [@Kaltenbachetal94], [@Jacobitzetal97],
-   !! [@Shihetal2000]).
+   !! ([Rohr et al. (1988)](../page/bibliography.html#Rohretal88), [Kaltenbach et al. (1994)](../page/bibliography.html#Kaltenbachetal94), [Jacobitz et al. (1997)](../page/bibliography.html#Jacobitzetal97),
+   !! [Shih et al. (2000)](../page/bibliography.html#Shihetal2000)).
    !!
-   !! [@Umlaufetal2003] showed that in the context of models considered
+   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) showed that in the context of models considered
    !! in GOTM, the steady-state Richardson number is determined by the
    !! relation
    !! \begin{equation}
@@ -1503,7 +1503,7 @@
    !! \end{equation}
    !! Since it is well-known that, with the equilibrium assumption $P+G=\epsilon$,
    !! stability functions reduce to functions of $Ri$ only
-   !! ([@MellorYamada74], [@Galperinetal88]), Eq. (Ri_st) is a
+   !! ([Mellor and Yamada (1974)](../page/bibliography.html#MellorYamada74), [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88)), Eq. (Ri_st) is a
    !! non-linear equation for the model constant $c_{\psi 3}$ for given
    !! $Ri_{st}$. Note, that the structure parameters, $m$ and $n$, do not
    !! appear in Eq. (Ri_st). This implies that the type of the two-equation
@@ -1511,9 +1511,9 @@
    !! long as Eq. (Ri_st) is fulfilled for identical $Ri_{st}$. Numerical
    !! examples with very different values of $m$ and $n$ confirmed indeed
    !! that the mixed layer depth only depends on $Ri_{st}$.
-   !! The experiment of [@KatoPhillips69] could almost perfectly be
+   !! The experiment of [Kato and Phillips (1969)](../page/bibliography.html#KatoPhillips69) could almost perfectly be
    !! reproduced, provided the parameter $c_{\psi 3}$ was chosen to
-   !! correspond to $Ri_{st}\approx0.25$, see [@Umlaufetal2003].
+   !! correspond to $Ri_{st}\approx0.25$, see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !! Note, that in instable
    !! situations, a different value of the parameter $c_{\psi 3}$ needs to
    !! be used. This does not cause a discontinuity in the model because the
@@ -1675,11 +1675,11 @@
    !! where it should be recalled that $R=c_\mu^0/c_\mu$.
    !! For the standard models (without ASM), $R=1$ may be assumed. Then,
    !! with the values from \tab{tab:psi} and \tab{tab:constants},
-   !! solutions for the $k$-$\epsilon$ model of [@Rodi87],
-   !! and the $k$-$\omega$ model of [@Umlaufetal2003] can be directly
+   !! solutions for the $k$-$\epsilon$ model of [Rodi (1987)](../page/bibliography.html#Rodi87),
+   !! and the $k$-$\omega$ model of [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) can be directly
    !! recovered as special cases of this equation.
    !!
-   !! Due to its wall-functions, the model of [@MellorYamada82] described
+   !! Due to its wall-functions, the model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) described
    !! in Sec. sec:lengthscaleeq requires a slightly more complicated
    !! analysis. For this model, the von K{\'a}rm{\'a}n constant is computed
    !! according to
@@ -1719,7 +1719,7 @@
    !! .
    !! \end{array}
    !! \end{equation}
-   !! These equations replace Eq. (GE_alphaL) for the model of [@MellorYamada82].
+   !! These equations replace Eq. (GE_alphaL) for the model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82).
    !! Decay-rates for this model do not at all depend on the stability
    !! functions. However, they depend on the parameter $E_2$ of the
    !! wall-functions. This parameter, however, has been derived for
@@ -1742,7 +1742,7 @@
    !! is located at $z=0$. Then, the slope of the length-scale, $L$,
    !! defined in Eq. (power_law) can be identified with the prescribed slope,
    !! $\kappa$, and Eq. (GE_alphaL)$_1$ or Eq. (MY_alphaL)$_1$ are identical
-   !! to the solutions suggested by [@CraigBanner94].
+   !! to the solutions suggested by [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94).
    !!
    !! In this context, it should be pointed out that the
    !! shear-free solutions also have a
@@ -1752,7 +1752,7 @@
    !! by breaking surface-waves, then it can be shown that Eq. (GE_alphaL)
    !! or Eq. (MY_alphaL) are valid in a thin boundary layer adjacent to the
    !! suface. Further below, to classical law of the wall determines the
-   !! flow, see [@CraigBanner94] and cite{Umlaufetal2003}.
+   !! flow, see [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94) and cite{Umlaufetal2003}.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -2254,7 +2254,7 @@
    !! in Sec. sec:EASM, are listed in the following.
    !! \begin{itemize}
    !! \item `second_method = 1` corresponds to algebraic quasi-equilibrium models
-   !! with scaling in the spirit of [@Galperinetal88], see Sec. sec:cmueD.
+   !! with scaling in the spirit of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88), see Sec. sec:cmueD.
    !! \item  `second_method = 2` corresponds to algebraic models
    !! assuming $P_b=\epsilon_b$, and hence using Eq. (Tequilibrium). Furthermore,
    !! full equilibrium $P+G=\epsilon$ and $P_b=\epsilon_b$ is assumed for the
@@ -2445,7 +2445,7 @@
    !! versions of the dynamic transport equation of the TKE described
    !! in Sec. sec:tkeeq and Sec. sec:q2over2eq. The former uses
    !! $k$-$\epsilon$ notation, the latter the notation of
-   !! [@MellorYamada82]. Apart from this, both equations
+   !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82). Apart from this, both equations
    !! are identical and update the vectors `tke` and `tkeo`, which
    !! is the value of the tke at the old time step.
    !!
@@ -2559,11 +2559,11 @@
  !! determining variable. At the moment, GOTM implements equations
  !! for the rate of dissipation, described in Sec. sec:dissipationeq,
  !! for the Mellor-Yamada model described in Sec. sec:lengthscaleeq, and
- !! for the generic scale formulated by [@UmlaufBurchard2003] and described
+ !! for the generic scale formulated by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003) and described
  !! in Sec. sec:genericeq. This last transport equation generalises all of the
  !! previously mentioned models. For example, the $k$-$\epsilon$ model
  !! and the $k$-$\omega$ model  can be recovered as special cases of the
- !! generic equation, see [@UmlaufBurchard2003].
+ !! generic equation, see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
  !!
  !! ### Authors
  !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf

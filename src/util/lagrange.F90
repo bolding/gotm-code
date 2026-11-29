@@ -3,7 +3,7 @@
    !! Lagrangian particle random walk
    !!
    !! Here a Lagrangian particle random walk for spatially
-   !! inhomogeneous turbulence according to [@Visser1997] is implemented.
+   !! inhomogeneous turbulence according to [Visser (1997)](../page/bibliography.html#Visser1997) is implemented.
    !! With the random walk, the particle $i$ is moved from the vertical
    !! position $z_i^n$ to $z_i^{n+1}$ according to the following algorithm:
    !! \begin{equation}

@@ -11,7 +11,7 @@
    !! momentum flux vector, $(\tau_x^s,\tau_y^s)$ ($c_{dd}$),
    !! the latent heat flux, $Q_e$, ($c_{ed}$)
    !! and the sensible heat flux, $Q_h$,
-   !! ($c_{hd}$) heat flux according to the [@Kondo75]
+   !! ($c_{hd}$) heat flux according to the [Kondo (1975)](../page/bibliography.html#Kondo75)
    !! bulk formulae. Afterwards, these fluxes are calculated according
    !! to the following formulae:
    !!

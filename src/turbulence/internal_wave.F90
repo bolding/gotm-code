@@ -4,7 +4,7 @@
    !!
    !! Imposes eddy viscosity and diffusivity characteristic
    !! of internal wave activity and shear instability when there is extinction
-   !! of turbulence as suggested by [@KanthaClayson94].
+   !! of turbulence as suggested by [Kantha and Clayson (1994)](../page/bibliography.html#KanthaClayson94).
    !! In this case, the new values of $\nu_t$ and $\nu'_t=\nu^B_t$,
    !! defined in Eq. (fluxes),
    !! are used instead of those computed with the model.

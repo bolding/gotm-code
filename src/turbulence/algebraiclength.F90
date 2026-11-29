@@ -31,7 +31,7 @@
    !! or near the surface.
    !! \item A distorted parabola can be constructed by
    !! using a slightly modified form of the equation
-   !! used by [@XingDavies95],
+   !! used by [Xing and Davies (1995)](../page/bibliography.html#XingDavies95),
    !! \begin{equation}
    !! l = \kappa \frac{(d_s+z_0^s)(d_b^\text{Xing}+z_0^b)}
    !! {d_s+d_b^\text{Xing}+z_0^s+z_0^b}
@@ -47,7 +47,7 @@
    !! $\beta = 2$ in GOTM.
    !! \item A distorted parabola can be constructed by
    !! using a slightly modified form of the equation
-   !! used by [@RobertOuellet87],
+   !! used by [Robert and Ouellet (1987)](../page/bibliography.html#RobertOuellet87),
    !! \begin{equation}
    !! l = \kappa (d_b+z_0^b)
    !! \sqrt{1-\frac{d_b-z_0^s}{H}}
@@ -59,9 +59,9 @@
    !! the law of the wall, a fact that becomes important when model
    !! solutions for the case of breaking waves are computed, see
    !! Sec. sec:analyse.
-   !! \item Also the famous formula of [@Blackadar62] is based on
+   !! \item Also the famous formula of [Blackadar (1962)](../page/bibliography.html#Blackadar62) is based on
    !! a parabolic shape, extended by an extra length--scale $l_a$.
-   !! Using the form of [@Luytenetal96], the algebraic relation
+   !! Using the form of [Luyten et al. (1996)](../page/bibliography.html#Luytenetal96), the algebraic relation
    !! is expressed by
    !! \begin{equation}
    !! l = \left( \frac{1}{\kappa (d_s+z_0^s)}
@@ -83,7 +83,7 @@
    !! minor role.
    !! \end{enumerate}
    !! After the length--scale has been computed, it is optionally
-   !! limited by the method suggested by [@Galperinetal88]. This
+   !! limited by the method suggested by [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This
    !! option can be activated in `gotm.yaml` by setting
    !! `length_lim = .true.` The rate of dissipation is computed
    !! according to Eq. (epsilon).

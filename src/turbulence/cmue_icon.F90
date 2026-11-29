@@ -14,8 +14,8 @@
    !! ,
    !! \end{equation}
    !! where $Ri$ is the gradient Richardson number. This model is part of the
-   !! implementation of the model by [@Gaspardetal1990] in ICON as described in
-   !! [@BrueggemannEtAl2024]. The model coefficients by [@Gaspardetal1990]
+   !! implementation of the model by [Gaspar et al. (1990)](../page/bibliography.html#Gaspardetal1990) in ICON as described in
+   !! Brüggemann et al. (2024). The model coefficients by [Gaspar et al. (1990)](../page/bibliography.html#Gaspardetal1990)
    !! translate to $c_\mu^0=0.514$.
    !!
    !! ### Authors

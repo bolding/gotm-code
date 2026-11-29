@@ -1246,7 +1246,7 @@
    !! Calculate sink/source terms as production/destruction matrices
    !!
    !! Calculates the sink/source terms of the FABM variables and returns
-   !! these as production and destruction matrices [@Burchardetal2003b].
+   !! these as production and destruction matrices [Burchard et al. (2003)](../page/bibliography.html#Burchardetal2003b).
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman

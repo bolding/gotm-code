@@ -25,7 +25,7 @@
    !! small (e.g. `c_filt = 0.2`) in order to reduce the strong oscillations
    !! associated with this scheme, and to couple it with an algebraically prescribed
    !! length scale with the length scale limitation active (`length_lim=.true.` in
-   !! `gotm.yaml`, see [@Galperinetal88]).
+   !! `gotm.yaml`, see [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88)).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding

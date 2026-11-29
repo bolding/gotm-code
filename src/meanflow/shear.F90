@@ -12,7 +12,7 @@
    !! % It is an important parameter in almost all turbulence models.
    !! % The $U$- and $V$-contributions to $M^2$ are computed using a new scheme
    !! % which guarantees conservation of kinetic energy for the convertion
-   !! % from mean to turbulent kinetic energy, see [@Burchard2002]. With this method,
+   !! % from mean to turbulent kinetic energy, see [Burchard (2002)](../page/bibliography.html#Burchard2002). With this method,
    !! % the discretisation of the $U$-contribution can be written as
    !! % \begin{equation}
    !! %
@@ -33,13 +33,13 @@
    !! It is an important parameter in almost all turbulence models.
    !! The $U$- and $V$-contributions to $M^2$ are computed using a new scheme
    !! which guarantees conservation of kinetic energy for the conversion
-   !! from mean to turbulent kinetic energy, see [@Burchard2002].
+   !! from mean to turbulent kinetic energy, see [Burchard (2002)](../page/bibliography.html#Burchard2002).
    !! The shear is calculated by dividing the energy-consistent
-   !! form of the shear production (see equation (14) by [@Burchard2002],
+   !! form of the shear production (see equation (14) by [Burchard (2002)](../page/bibliography.html#Burchard2002),
    !! but note the typo in that equation)
    !! by the eddy viscosity. The correct form of the right hand side of
    !! equation (14) of
-   !! [@Burchard2002] should be:
+   !! [Burchard (2002)](../page/bibliography.html#Burchard2002) should be:
    !! \begin{equation}
    !!
    !! \begin{array}{rcl}

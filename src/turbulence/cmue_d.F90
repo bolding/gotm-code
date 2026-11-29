@@ -22,7 +22,7 @@
    !! functions described in Sec. sec:cmueC. For negative $\alpha_N$
    !! (convection) the shear number $\alpha_M$ computed in this way may
    !! become negative. The value of $\alpha_N$ is limited such that this
-   !! does not happen, see [@UmlaufBurchard2005a].
+   !! does not happen, see [Umlauf and Burchard (2005)](../page/bibliography.html#UmlaufBurchard2005a).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

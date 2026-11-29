@@ -70,7 +70,7 @@
    !! \end{enumerate}
    !!
    !! The schemes 1 - 5 and 7 - 8 have been described in detail by
-   !! [@Burchardetal2003b]. Later, [@Bruggemanetal2005] could
+   !! [Burchard et al. (2003)](../page/bibliography.html#Burchardetal2003b). Later, [Bruggeman et al. (2006)](../page/bibliography.html#Bruggemanetal2005) could
    !! show that the Modified Patankar schemes 7 - 8 are only conservative
    !! for one limiting nutrient and therefore they developed the
    !! Extended Modified Patankar (EMP) schemes 10 and 11 which are also
@@ -676,7 +676,7 @@
    !! This system of non-linear implicit equations is solved in auxiliary subroutine
    !! findp_bisection, using the fact this system can be reduced to a polynomial in one
    !! unknown, and additionally using the restrictions imposed by the requirement of positivity.
-   !! For more details, see [@Bruggemanetal2005].
+   !! For more details, see [Bruggeman et al. (2006)](../page/bibliography.html#Bruggemanetal2005).
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -725,7 +725,7 @@
    !! $\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})$. The non-linear problem of each consecutive step is solved
    !! in auxiliary subroutine findp_bisection.
    !!
-   !! For more details, see [@Bruggemanetal2005].
+   !! For more details, see [Bruggeman et al. (2006)](../page/bibliography.html#Bruggemanetal2005).
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -792,7 +792,7 @@
    !! \end{equation}
    !!
    !! It has been proved that there exists exactly one $p$ for which the above is
-   !! true, see [@Bruggemanetal2005].
+   !! true, see [Bruggeman et al. (2006)](../page/bibliography.html#Bruggemanetal2005).
    !! The resulting problem is solved using the bisection scheme, which is guaranteed to converge.
    !!
    !! ### Authors

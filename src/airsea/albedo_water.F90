@@ -43,7 +43,7 @@
    REALTYPE function albedo_payne(zen)
    !! Albedo over water asccording to Payne(1972)
    !!
-   !! The albedo monthly values from [@Payne72] are given  here
+   !! The albedo monthly values from [Payne (1972)](../page/bibliography.html#Payne72) are given  here
    !! as means of the values between at 30$^{\circ}$ N and 40$^{\circ}$ N
    !! for the Atlantic Ocean (hence the same latitudinal band of the
    !! Mediterranean Sea).

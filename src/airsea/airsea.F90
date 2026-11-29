@@ -595,8 +595,8 @@
    !! longwave radiation by calling the routines `humidity`,
    !! `longwave_radiation` and `airsea_fluxes`, see sections
    !! Sec. sec:humidity, Sec. sec:back-rad, and Sec. sec:airsea-fluxes,
-   !! a wrapper routine for using the bulk fomulae from either [@Kondo75]
-   !! or [@Fairalletal96a]. Afterwards, the airsea fluxes
+   !! a wrapper routine for using the bulk fomulae from either [Kondo (1975)](../page/bibliography.html#Kondo75)
+   !! or [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a). Afterwards, the airsea fluxes
    !! are interpolated to the actual time step of GOTM. Finally, the
    !! incoming short-wave radiation is calculated by using the interpolated
    !! cloud cover and the actual UTC time of GOTM, see the routine

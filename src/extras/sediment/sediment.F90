@@ -126,9 +126,9 @@
    !! Further, depending on the sediment model, the settling velocity, $w_s$,
    !! and the critical friction velocity, $u_*^c$, are calculated here.
    !! The settling velocity is based on a formula proposed
-   !! by [@Zanke77] which is valid for spherical particles.
+   !! by [Zanke (1977)](../page/bibliography.html#Zanke77) which is valid for spherical particles.
    !! The critical friction velocity is a function of the settling
-   !! velocity and the particle size (see [@SmithMcLean77]).
+   !! velocity and the particle size (see [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77)).
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -308,7 +308,7 @@
    !! for both, advection and diffusion. Note, that this boundary condition
    !! results in the Rouse-profile Eq. (rouseProfile), however, with unkown
    !! reference concentration $C_0$.
-   !! \item Dirichlet boundary condition suggested by [@SmithMcLean77]
+   !! \item Dirichlet boundary condition suggested by [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77)
    !! (`sedi_method = 2`). These authors set the concentration
    !! at the lowest interface to zero, unless
    !! the friction velocity is larger than a threshold, $u_*^c$. Then, they
@@ -320,7 +320,7 @@
    !!
    !! The sediment induced bottom roughness $z_a$ (also see Sec. sec:friction) can
    !! be either ignored (`z0bMethod = 1`) or updated from empirical formulae
-   !! as suggested for example by [@SmithMcLean77] (`z0bMethod = 2`).
+   !! as suggested for example by [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77) (`z0bMethod = 2`).
    !! If `sedi_dens = .true.`, the effect of sediment on the density
    !! stratifiction (and hence on turbulence) is considered in the code.
    !!

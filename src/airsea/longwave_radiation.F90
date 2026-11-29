@@ -5,12 +5,12 @@
    !! Here, the net longwave radiation is calculated by means of one out
    !! of six methods, which depend on the value given to the parameter
    !! `method`:
-   !! `method`=3: [@Clarketal74],
-   !! `method`=4: [@HastenrathLamb78],
-   !! `method`=5: [@Bignamietal95],
-   !! `method`=6: [@BerliandBerliand52].
-   !! `method`=7: [@Joseyetal2003] - (J1,9).
-   !! `method`=8: [@Joseyetal2003] - (J2,14).
+   !! `method`=3: [Clark et al. (1974)](../page/bibliography.html#Clarketal74),
+   !! `method`=4: [Hastenrath and Lamb (1978)](../page/bibliography.html#HastenrathLamb78),
+   !! `method`=5: [Bignami et al. (1995)](../page/bibliography.html#Bignamietal95),
+   !! `method`=6: [Berliand and Berliand (1952)](../page/bibliography.html#BerliandBerliand52).
+   !! `method`=7: [Josey et al. (2003)](../page/bibliography.html#Joseyetal2003) - (J1,9).
+   !! `method`=8: [Josey et al. (2003)](../page/bibliography.html#Joseyetal2003) - (J2,14).
    !! It should be noted that the latitude must here be given in degrees.
    !!
    !! ### Authors

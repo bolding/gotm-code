@@ -3,7 +3,7 @@
 
    !! The dynamic epsilon-equation
    !!
-   !! The $k$-$\epsilon$ model in its form suggested by [@Rodi87] has been
+   !! The $k$-$\epsilon$ model in its form suggested by [Rodi (1987)](../page/bibliography.html#Rodi87) has been
    !! implemented in GOTM.
    !! In this model, the rate of dissipation is balanced according to
    !! \begin{equation}
@@ -36,20 +36,20 @@
    !! where $\sigma_\epsilon$ is the constant Schmidt-number for $\epsilon$.
    !!
    !! It should be pointed out that not all authors retain the buoyancy term
-   !! in Eq. (dissipation), see e.g. [@GibsonLaunder76].  Similar to the
-   !! model of [@MellorYamada82], [@Craftetal96a] set
+   !! in Eq. (dissipation), see e.g. [Gibson and Launder (1976)](../page/bibliography.html#GibsonLaunder76).  Similar to the
+   !! model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82), [Craft et al. (1996)](../page/bibliography.html#Craftetal96a) set
    !! $c_{\epsilon 1}=c_{\epsilon 3}$.
    !! However, in both cases, the $k$-$\epsilon$ model cannot
    !! predict a proper state of full equilibrium in stratified flows at a
    !! predefined value of the Richardson number (see
-   !! [@Umlaufetal2003] and discussion around Eq. (Ri_st)). Model constants are
+   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and discussion around Eq. (Ri_st)). Model constants are
    !! summarised in \tab{tab:KE_constants}.
    !! \begin{table}[ht]
    !! \begin{center}
    !! \begin{tabular}{cccccc}
    !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\epsilon$
    !! & $c_{\epsilon 1}$ & $c_{\epsilon 2}$  \\[1mm] \hline
-   !! [@Rodi87] & $0.5577$ & $1.0$ &  $1.3$ & $1.44$ & $1.92$ \\
+   !! [Rodi (1987)](../page/bibliography.html#Rodi87) & $0.5577$ & $1.0$ &  $1.3$ & $1.44$ & $1.92$ \\
    !! \end{tabular}
    !! \caption{ Constants appearing in
    !! Eq. (dissipation) and Eq. (epsilon).}
@@ -57,7 +57,7 @@
    !! \end{table}
    !!
    !! At the end of this routine the length-scale can be constrained according to a
-   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
    !! by setting `length_lim = .true.` in `gotm.yaml`.
    !!
    !! ### Authors

@@ -9,7 +9,7 @@
    !! F_k = \eta u_*^3
    !! .
    !! \end{equation}
-   !! This form has also been used by [@CraigBanner94], who suggested
+   !! This form has also been used by [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94), who suggested
    !! $\eta \approx 100$.
    !!
    !! ### Authors
