@@ -5,13 +5,13 @@
    !! This subroutine calculates the external pressure-gradient. Two methods
    !! are implemented here, relating either to the velocity vector at a
    !! given height above bed prescribed or to the vector for the vertical mean
-   !! velocity. In the first case, `dpdx` and `dpdy` are $x$-
-   !! and $y$-components of the prescribed velocity vector at the
+   !! velocity. In the first case, `dpdx` and `dpdy` are \(x\)-
+   !! and \(y\)-components of the prescribed velocity vector at the
    !! height `h_press` above the bed. The velocity profile will in
    !! this routive be shifted by a vertically constant vector such that the
    !! resulting profile has an (interpolated) velocity at `h_press`
    !! which is identical to the prescribed value. In the second case,
-   !! `dpdx` and `dpdy` are $x$- and $y$-components of the
+   !! `dpdx` and `dpdy` are \(x\)- and \(y\)-components of the
    !! prescribed vertical mean velocity vector, and `h_press` is
    !! not used. Here the velocity profile is shifted in such a way that
    !! the resulting mean velocty vector is identical to `dpdx` and `dpdy`.
@@ -21,7 +21,7 @@
    !! operator split method.
    !!
    !! If the external pressure-gradient is prescribed by the
-   !! surface slope, then it is directly inserted in Eq. (uEq) and Eq. (vEq).
+   !! surface slope, then it is directly inserted in the momentum equations, see [[uequation]] and [[vequation]].
    !!
    !! For details of this method, see [Burchard (1999)](../page/bibliography.html#Burchard99).
    !!
@@ -43,7 +43,6 @@
    REALTYPE                            :: z(0:nlev)
    REALTYPE                            :: rat,uint,vint,hint
 
-!------------------------------------------------------------------------
    select case (method)
       case (1)
 !        current measurement at h_press above bed

@@ -3,34 +3,31 @@
    !! The vertical friction
    !!
    !! This subroutine updates the bottom roughness
-   !! \begin{equation}
-   !!
+   !! \[
    !! z_0^b = 0.1 \frac{\nu}{u_*^b} + 0.03 h_0^b + z_a .
-   !! \end{equation}
-   !! The first term on the right hand side of Eq. (Defz0b) represents
+   !! \]
+   !! The first term on the right hand side of the equation above represents
    !! the limit for hydraulically smooth surfaces, the second term the limit
-   !! for completely rough surfaces. Note that the third term, $z_a$,
+   !! for completely rough surfaces. Note that the third term, \(z_a\),
    !! is the contribution of suspended sediments to the
    !! roughness length, see [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77). It is updated during calls
    !! to the sediment-routines.
    !!
    !! The law-of-the-wall relations are used to compute the friction velocity
-   !! \begin{equation}
-   !!
+   !! \[
    !! u_*^b = r \sqrt{U_1^2 + V_1^2}
    !! ,
-   !! \end{equation}
-   !! where $U_1$ and $V_1$ are the components of the mean velocity
+   !! \]
+   !! where \(U_1\) and \(V_1\) are the components of the mean velocity
    !! at the center of the lowest cell.
    !! We used the abbreviation
-   !! \begin{equation}
-   !!
+   !! \[
    !! r=\frac{\kappa}{\ln \left( \frac{0.5h_1+z_0^b}{z^b_0} \right)}
    !! ,
-   !! \end{equation}
-   !! where $\kappa$ is the von K{\'a}rm{\'a}n constant and
+   !! \]
+   !! where \(\kappa\) is the von Kármán constant and
    !! the index "1" indicates values at the center of the first
-   !! grid box at the bottom (version 1). Another expression for $r$ can be
+   !! grid box at the bottom (version 1). Another expression for \(r\) can be
    !! derived using the mean value of the velocity in the lowest
    !! grid box, and not its value in the middle of the box (version 2). Also
    !! this method is supported in `friction()` and can be activated by
@@ -39,12 +36,11 @@
    !! If no breaking surface waves are considered, the law of the wall
    !! also holds at the surface. The surface roughness length may
    !! be calculated according to the [Charnock (1955)](../page/bibliography.html#Charnock55) formula,
-   !! \begin{equation}
-   !!
+   !! \[
    !! z_0^s=\alpha \frac{(u_*^s)^2}{g}
    !! .
-   !! \end{equation}
-   !! The model constant $\alpha$ is read in as `charnock_val` from
+   !! \]
+   !! The model constant \(\alpha\) is read in as `charnock_val` from
    !! the `gotm.yaml`.
    !!
    !! ### Authors
@@ -63,7 +59,7 @@
    integer, intent(in) :: nlev
       !! number of vertical layers
    REALTYPE, intent(in) :: kappa,avmolu,tx,ty
-      !! `kappa`; `avmolu`: Molecular viscosity of water (m^2/s); `tx`: x-component of surface wind stress divided by rho_0 (m^2/s^2); `ty`: y-component of surface wind stress divided by rho_0 (m^2/s^2)
+      !! `kappa`: von Kármán constant; `avmolu`: Molecular viscosity of water (m^2/s); `tx`: x-component of surface wind stress divided by rho_0 (m^2/s^2); `ty`: y-component of surface wind stress divided by rho_0 (m^2/s^2)
    integer, intent(in) :: plume_type
       !! Type selector for plume
 !
@@ -71,7 +67,6 @@
    REALTYPE                            :: rr_s,rr_b
    logical, save                       :: first=.true.
 
-!------------------------------------------------------------------------
    drag = _ZERO_
    rr_s = _ZERO_
    rr_b = _ZERO_

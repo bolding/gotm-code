@@ -3,8 +3,8 @@
    !! The Coriolis rotation
    !!
    !! This subroutine carries out the Coriolis rotation by applying a
-   !! $2\times 2$ rotation matrix with the angle $f\Delta t$ on the
-   !! horizontal velocity vector $(U,V)$.
+   !! \(2\times 2\) rotation matrix with the angle \(f\Delta t\) on the
+   !! horizontal velocity vector \((U,V)\).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -24,7 +24,6 @@
    REALTYPE                  :: ua,omega,cosomega,sinomega
    REALTYPE                  :: ul, vl
 
-!------------------------------------------------------------------------
    omega=cori*dt
    cosomega=cos(omega)
    sinomega=sin(omega)

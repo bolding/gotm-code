@@ -74,7 +74,7 @@
    contains
 
    subroutine init_meanflow_yaml()
-   !! Initialisation of the mean flow variables
+   !! Read the mean flow configuration from gotm.yaml
    !!
    !! Allocates memory and initialises everything related
    !! to the "meanflow" component of GOTM.
@@ -137,7 +137,7 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: latitude
-      !! Input argument `latitude`
+      !! Latitude (degrees), used to compute the Coriolis parameter
    REALTYPE, parameter       :: pi=3.141592654
    integer                   :: rc
    LEVEL1 'post_init_meanflow'
@@ -147,7 +147,6 @@
 !  Initialize bottom and surface stress to zero
 !  They will be set in friction, but also used as input in the same routine.
 
-!------------------------------------------------------------------------
    u_taub = _ZERO_
    u_taubo = _ZERO_
    u_taus = _ZERO_
@@ -321,7 +320,6 @@
 
    LEVEL2 'de-allocation meanflow memory ...'
 
-!------------------------------------------------------------------------
    if (allocated(ga)) deallocate(ga)
    if (allocated(z)) deallocate(z)
    if (allocated(zi)) deallocate(zi)
@@ -371,7 +369,6 @@
    LEVEL1 'State of meanflow module:'
    LEVEL2 'grid_ready',grid_ready
 
-!------------------------------------------------------------------------
    if (allocated(ga))  LEVEL2 'ga',ga
    if (allocated(z))   LEVEL2 'z',z
    if (allocated(h))   LEVEL2 'h',h

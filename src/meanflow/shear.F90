@@ -2,36 +2,14 @@
    subroutine shear(nlev,cnpar)
    !! Calculation of the vertical shear
    !!
-   !! %  The (square of the) shear frequency is defined as
-   !! % \begin{equation}
-   !! %
-   !! %    M^2 = \left( dU/dz \right)^2 +
-   !! %          \left( dV/dz \right)^2
-   !! %    .
-   !! % \end{equation}
-   !! % It is an important parameter in almost all turbulence models.
-   !! % The $U$- and $V$-contributions to $M^2$ are computed using a new scheme
-   !! % which guarantees conservation of kinetic energy for the convertion
-   !! % from mean to turbulent kinetic energy, see [Burchard (2002)](../page/bibliography.html#Burchard2002). With this method,
-   !! % the discretisation of the $U$-contribution can be written as
-   !! % \begin{equation}
-   !! %
-   !! %    \left( dU/dz \right)^2 \approx \frac{(\bar U_{j+1}-\bar U_j)
-   !! %    (\tilde U_{j+1}-\tilde U_j)}{(z_{j+1}-z_j)^2}
-   !! % \end{equation}
-   !! % where $\tilde U_j=\frac12(\hat U_j+U_j)$. The $V$-contribution is computed analogously.
-   !! % The shear obtained from Eq. (shearsquared)
-   !! % plus the $V$-contribution is then used for the computation of the turbulence
-   !! % shear production, see equation Eq. (computeP).
    !! The (square of the) shear frequency is defined as
-   !! \begin{equation}
-   !!
+   !! \[
    !! M^2 = \left( dU/dz \right)^2 +
    !! \left( dV/dz \right)^2
    !! .
-   !! \end{equation}
+   !! \]
    !! It is an important parameter in almost all turbulence models.
-   !! The $U$- and $V$-contributions to $M^2$ are computed using a new scheme
+   !! The \(U\)- and \(V\)-contributions to \(M^2\) are computed using a new scheme
    !! which guarantees conservation of kinetic energy for the conversion
    !! from mean to turbulent kinetic energy, see [Burchard (2002)](../page/bibliography.html#Burchard2002).
    !! The shear is calculated by dividing the energy-consistent
@@ -40,8 +18,7 @@
    !! by the eddy viscosity. The correct form of the right hand side of
    !! equation (14) of
    !! [Burchard (2002)](../page/bibliography.html#Burchard2002) should be:
-   !! \begin{equation}
-   !!
+   !! \[
    !! \begin{array}{rcl}
    !! \displaystyle
    !! \left(D_{kin} \right)_j & = &
@@ -61,21 +38,20 @@
    !! \displaystyle
    !! P_{j+1/2}^l + P_{j-1/2}^u,
    !! \end{array}
-   !! \end{equation}
-   !! with the mean kinetic energy dissipation, $\left(D_{kin} \right)_j$.
+   !! \]
+   !! with the mean kinetic energy dissipation, \(\left(D_{kin} \right)_j\).
    !! The two terms on the right hand side are the contribution
-   !! of energy dissipation from below the interface at $j+1/2$ and the
-   !! contribution from above the interface at $j-1/2$.
-   !! With (mean_kinetic_energy_dissipation),
-   !! an energy-conserving discretisation of the shear production at $j+1/2$ should
+   !! of energy dissipation from below the interface at \(j+1/2\) and the
+   !! contribution from above the interface at \(j-1/2\).
+   !! With the expression for \(\left(D_{kin} \right)_j\) above,
+   !! an energy-conserving discretisation of the shear production at \(j+1/2\) should
    !! be
-   !! \begin{equation}
+   !! \[
    !! P_{j+1/2} = P_{j+1/2}^l + P_{j+1/2}^u,
-   !! \end{equation}
+   !! \]
    !! such that a consistent discretisation of the square of the shear in
-   !! $x$-direction should be
-   !! \begin{equation}
-   !!
+   !! \(x\)-direction should be
+   !! \[
    !! \begin{array}{rcl}
    !! \displaystyle
    !! \left( dU/dz \right)^2 & \approx &
@@ -95,11 +71,11 @@
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(\hat U_{j+1}-U_j\right)}
    !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)}.
    !! \end{array}
-   !! \end{equation}
-   !! The $V$-contribution is computed analogously.
-   !! The shear obtained from Eq. (shearsquared)
-   !! plus the $V$-contribution is then used for the computation of the turbulence
-   !! shear production, see equation Eq. (computeP).
+   !! \]
+   !! The \(V\)-contribution is computed analogously.
+   !! The shear obtained from the equation above
+   !! plus the \(V\)-contribution is then used for the computation of the turbulence
+   !! shear production, see [[production]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -122,7 +98,6 @@
 !  in order to guarantee conservation of kinetic energy when transformed
 !  from mean kinetic energy to turbulent kinetic energy.
 
-!------------------------------------------------------------------------
    do i=1,nlev-1
 
       SSU(i)= 0.5*(                                                     &

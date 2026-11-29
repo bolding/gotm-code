@@ -1,6 +1,6 @@
 #include"cppdefs.h"
    subroutine wequation(nlev,dt)
-   !! wequation
+   !! The vertical velocity
    !!
    !! This subroutine calculates vertical velocity profiles, if
    !! `w_adv_method` is 1 or 2, which has to be chosen in the
@@ -30,7 +30,6 @@
 
 !  Vertical velocity calculation:
 
-!------------------------------------------------------------------------
    select case(w_adv_input%method)
       case(0)
          ! no vertical advection

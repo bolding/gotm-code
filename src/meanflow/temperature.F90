@@ -3,20 +3,18 @@
    !! The temperature equation
    !!
    !! This subroutine computes the balance of heat in the form
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{\Theta}
    !! = {\cal D}_\Theta
    !! - \frac{1}{\tau^\Theta_R}(\Theta-\Theta_{obs})
    !! + \frac{1}{C_p \rho_0} dI/dz
    !! ,
-   !! \end{equation}
-   !! where $\dot{\Theta}$ denotes the material derivative of the mean  potential
-   !! temperature $\Theta$, and
-   !! ${\cal D}_\Theta$ is the sum of the turbulent and viscous transport
+   !! \]
+   !! where \(\dot{\Theta}\) denotes the material derivative of the mean  potential
+   !! temperature \(\Theta\), and
+   !! \({\cal D}_\Theta\) is the sum of the turbulent and viscous transport
    !! terms modelled according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_\Theta
    !! = d/dz
    !! \left(
@@ -24,38 +22,37 @@
    !! - \tilde{\Gamma}_\Theta
    !! \right)
    !! .
-   !! \end{equation}
-   !! In this equation, $\nu^\Theta_t$ and $\nu^\Theta$ are the turbulent and
-   !! molecular diffusivities of heat, respectively, and $\tilde{\Gamma}_\Theta$
-   !! denotes the non-local flux of heat, see Sec. sec:turbulenceIntro.
+   !! \]
+   !! In this equation, \(\nu^\Theta_t\) and \(\nu^\Theta\) are the turbulent and
+   !! molecular diffusivities of heat, respectively, and \(\tilde{\Gamma}_\Theta\)
+   !! denotes the non-local flux of heat, see the description of the turbulence model.
    !!
    !! Horizontal advection is optionally
    !! included  (see `gotm.yaml`) by means of prescribed
-   !! horizontal gradients $\partial_x\Theta$ and $\partial_y\Theta$ and
-   !! calculated horizontal mean velocities $U$ and $V$.
-   !! Relaxation with the time scale $\tau^\Theta_R$
-   !! towards a precribed profile $\Theta_{obs}$, changing in time, is possible.
+   !! horizontal gradients \(\partial_x\Theta\) and \(\partial_y\Theta\) and
+   !! calculated horizontal mean velocities \(U\) and \(V\).
+   !! Relaxation with the time scale \(\tau^\Theta_R\)
+   !! towards a precribed profile \(\Theta_{obs}\), changing in time, is possible.
    !!
    !! The sum of latent, sensible, and longwave radiation is treated
    !! as a boundary condition. Solar radiation is treated as an inner
-   !! source, $I(z)$. It is computed according the
+   !! source, \(I(z)\). It is computed according the
    !! exponential law (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77))
-   !! \begin{equation}
-   !!
+   !! \[
    !! I(z) = I_0 \bigg(Ae^{z/\eta_1}+(1-A)e^{z/\eta_2}\bigg)B(z).
-   !! \end{equation}
-   !! The absorbtion coefficients $\eta_1$ and $\eta_2$ depend on the water type
+   !! \]
+   !! The absorbtion coefficients \(\eta_1\) and \(\eta_2\) depend on the water type
    !! and have to be prescribed either by means of choosing a [Jerlov (1968)](../page/bibliography.html#Jerlov68) class
    !! (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77)) or by reading in a file through the namelist
    !! `extinct` in `gotm.yaml`. The damping term due to bioturbidity,
-   !! $B(z)$ is calculated in the biogeochemical routines, see section
-   !! sec:bio-intro.
-   !! Diffusion is numerically treated implicitly, see equations (sigmafirst)-
-   !! (sigmalast).
+   !! \(B(z)\) is calculated in the biogeochemical routines, see the
+   !! description of the biogeochemical models.
+   !! Diffusion is numerically treated implicitly, see the
+   !! semi-implicit discretisation of the diffusion equation described in the GOTM manual.
    !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
    !! Vertical advection is included, and it must be non-conservative,
    !! which is ensured by setting the local variable `adv_mode=0`,
-   !! see section sec:advectionMean on page .
+   !! see [[adv_center]].
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -109,7 +106,6 @@
    REALTYPE                  :: z
 !  set boundary conditions
 
-!------------------------------------------------------------------------
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
 
