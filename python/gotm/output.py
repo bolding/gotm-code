@@ -1,0 +1,290 @@
+"""Output written by Python (the Python road).
+
+:class:`NetCDFOutput` writes NetCDF files with the same layout as GOTM's Fortran
+output manager (flexout): dimensions ``time, z, zi, lat, lon``, variables stored as
+single precision, ``time`` in seconds since the reference time, and the same rules
+for when a record is written:
+
+* ``time_unit: dt``: every ``time_step`` model time steps, counted from the first
+  save (the initial state);
+* ``second``, ``hour``, ``day``, ``month``, ``year``: at ``time_start + k * time_step``
+  units (``time_start`` defaults to the start of the simulation).
+
+``time_method`` is ``point`` (instantaneous), ``mean`` or ``integrated``.
+Variables are selected as in ``gotm.yaml``: by name, or a whole category with
+``category/*`` (``/*`` or ``*`` for everything), up to an output level.
+
+:class:`OutputManager` builds the files from the ``output`` section of a
+configuration. :class:`Recorder` keeps selected variables in memory instead
+(``recorder.to_xarray()``), e.g. for notebooks and calibration.
+"""
+
+import datetime
+from pathlib import Path
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence
+
+import numpy as np
+
+from .component import Component
+
+OUTPUT_LEVEL = {"none": 0, "minimal": 1, "default": 2, "detailed": 3, "debug": 4}
+UNITS = ("second", "hour", "day", "month", "year", "dt")
+
+
+def _parse_time(s) -> Optional[datetime.datetime]:
+    if s in (None, ""):
+        return None
+    if isinstance(s, datetime.datetime):
+        return s
+    return datetime.datetime.strptime(str(s), "%Y-%m-%d %H:%M:%S")
+
+
+def select_fields(fields: Mapping[str, "object"], sources: Sequence[Mapping], default_level: int = 2) -> List:
+    """Fields selected by ``variables`` entries of an output file (``source`` with
+    optional ``name``, ``output_level``, ``prefix``, ``postfix``). Returns a list of
+    (output name, field). Explicit names take priority over wildcards."""
+    chosen: Dict[str, object] = {}
+    used = set()
+    for spec in sources:
+        src = str(spec["source"])
+        if not src.endswith("*"):
+            if src not in fields:
+                raise KeyError(f"output variable {src!r} does not exist")
+            name = str(spec.get("name", src))
+            chosen[name] = fields[src]
+            used.add(src)
+    for spec in sources:
+        src = str(spec["source"])
+        if not src.endswith("*"):
+            continue
+        category = src[:-1].strip("/")
+        raw = spec.get("output_level", default_level)
+        level: int = OUTPUT_LEVEL[raw] if isinstance(raw, str) else int(raw)
+        prefix, postfix = str(spec.get("prefix", "")), str(spec.get("postfix", ""))
+        for fname, f in fields.items():
+            if fname in used or fname in ("lon", "lat"):
+                continue
+            path = getattr(f, "category", "").strip("/")
+            if category and not (path == category or path.startswith(category + "/")):
+                continue
+            if getattr(f, "output_level", 2) > level:
+                continue
+            chosen.setdefault(prefix + fname + postfix, f)
+    return list(chosen.items())
+
+
+class _Schedule:
+    """When to write a record (flexout's set_next_output / output_manager_save)."""
+
+    def __init__(self, time_unit="day", time_step=1, time_start=None, time_stop=None):
+        if time_unit not in UNITS:
+            raise ValueError(f"time_unit must be one of {UNITS}")
+        self.unit = time_unit
+        self.step = int(time_step)
+        self.start = _parse_time(time_start)
+        self.stop = _parse_time(time_stop)
+        self.first_index = None
+        self.next = None
+
+    def _advance(self, t: datetime.datetime) -> datetime.datetime:
+        s = self.step
+        if self.unit == "second":
+            return t + datetime.timedelta(seconds=s)
+        if self.unit == "hour":
+            return t + datetime.timedelta(hours=s)
+        if self.unit == "day":
+            return t + datetime.timedelta(days=s)
+        months = t.month - 1 + (s if self.unit == "month" else 12 * s)
+        return t.replace(year=t.year + months // 12, month=months % 12 + 1)
+
+    def in_window(self, t):
+        return (self.start is None or t >= self.start) and (self.stop is None or t <= self.stop)
+
+    def required(self, t: datetime.datetime, n: int) -> bool:
+        if self.unit == "dt":
+            if self.first_index is None:
+                self.first_index = n
+            return (n - self.first_index) % self.step == 0
+        if self.next is None:
+            self.next = self.start or t
+            while self.next < t:
+                self.next = self._advance(self.next)
+        if t >= self.next:
+            self.next = self._advance(self.next)
+            return True
+        return False
+
+
+class NetCDFOutput(Component):
+    """A NetCDF output file written from Python, laid out like GOTM's Fortran output.
+
+    Args:
+        path: file name (``.nc`` is appended if missing)
+        variables: list of ``{"source": ...}`` entries as in ``gotm.yaml``
+            (default: everything at the default output level)
+        time_unit, time_step, time_method, time_start, time_stop, time_reference:
+            as in ``gotm.yaml``
+    """
+
+    def __init__(self, path, variables: Optional[Sequence[Mapping]] = None, time_unit="day", time_step=1,
+                 time_method="point", time_start=None, time_stop=None, time_reference=None, title="GOTM"):
+        self.path = Path(path if str(path).endswith(".nc") else f"{path}.nc")
+        self.name = f"output:{self.path.name}"
+        self.variables_spec = list(variables or [{"source": "/*"}])
+        if time_method not in ("point", "mean", "integrated"):
+            raise ValueError("time_method must be point, mean or integrated")
+        self.time_method = time_method
+        self.schedule = _Schedule(time_unit, time_step, time_start, time_stop)
+        self.time_reference = _parse_time(time_reference)
+        self.title = title
+        self.nc = None
+
+    # -- hooks ---------------------------------------------------------
+    def start(self, sim):
+        import netCDF4
+
+        self.sim = sim
+        self.items = select_fields(sim.fields, self.variables_spec)
+        ref = self.time_reference or self.schedule.start or sim.time
+        self.reference = ref
+        nc = self.nc = netCDF4.Dataset(self.path, "w")
+        nc.title = self.title
+        nc.createDimension("time", None)
+        nc.createDimension("lon", 1)
+        nc.createDimension("lat", 1)
+        nlev = sim["temp"].size if "temp" in sim.fields else None
+        dims = {}
+        for _, f in self.items:
+            d = getattr(f, "dimension", None) or ("zi" if nlev and f.values.size == nlev + 1 else "z" if f.ndim else None)
+            dims[f.name] = d
+            if d and d not in nc.dimensions:
+                nc.createDimension(d, f.values.size)
+        t = nc.createVariable("time", "f8", ("time",))
+        t.long_name = "time"
+        t.units = f"seconds since {ref:%Y-%m-%d %H:%M:%S}"
+        t.calendar = "standard"
+        for c in ("lon", "lat"):
+            if c in sim.fields:
+                f = sim.fields[c]
+                v = nc.createVariable(c, "f4", (c,))
+                v.units, v.long_name = f.units, f.long_name
+                v.axis = "X" if c == "lon" else "Y"
+                v[:] = f.values[0]
+        self.vars = []
+        for oname, f in self.items:
+            d = dims[f.name]
+            shape = ("time", d, "lat", "lon") if d else ("time", "lat", "lon")
+            v = nc.createVariable(oname, "f4", shape)
+            v.setncattr("units", f.units)
+            v.setncattr("long_name", f.long_name)
+            if getattr(f, "standard_name", ""):
+                v.setncattr("standard_name", f.standard_name)
+            v.setncattr("path", getattr(f, "category", ""))
+            self.vars.append((v, f))
+        self.acc = [np.zeros(f.values.shape) for _, f in self.vars]
+        self.count = 0
+        self.record = 0
+        self._save(sim, initial=True)
+
+    def after_output(self, sim):
+        self._save(sim)
+
+    def finish(self, sim):
+        if self.nc is not None:
+            self.nc.close()
+            self.nc = None
+
+    # -- writing -------------------------------------------------------
+    def _save(self, sim, initial=False):
+        t = sim.time
+        if not self.schedule.in_window(t):
+            return
+        n = sim.n if not initial else sim.first_step - 1
+        if self.time_method != "point":
+            for a, (_, f) in zip(self.acc, self.vars):
+                a += f.values
+            self.count += 1
+        if not self.schedule.required(t, n):
+            return
+        r = self.record
+        assert self.nc is not None
+        self.nc["time"][r] = (t - self.reference).total_seconds()
+        for i, (v, f) in enumerate(self.vars):
+            if self.time_method == "point":
+                data = f.values
+            elif self.time_method == "mean":
+                data = self.acc[i] / max(self.count, 1)
+            else:
+                data = self.acc[i] * sim.dt
+            if v.ndim == 4:
+                v[r, :, 0, 0] = data
+            else:
+                v[r, 0, 0] = data[0]
+        for a in self.acc:
+            a[:] = 0
+        self.count = 0
+        self.record += 1
+
+
+class OutputManager:
+    """The output files of the ``output`` section of a GOTM configuration, as Python
+    components."""
+
+    @staticmethod
+    def from_config(output: Mapping, output_id: str = "", title: str = "GOTM") -> List[NetCDFOutput]:
+        files = []
+        for path, s in (output or {}).items():
+            s = s or {}
+            files.append(
+                NetCDFOutput(
+                    f"{path}{output_id}",
+                    variables=s.get("variables"),
+                    time_unit=s.get("time_unit", "day"),
+                    time_step=s.get("time_step", 1),
+                    time_method=s.get("time_method", "point"),
+                    time_start=s.get("time_start"),
+                    time_stop=s.get("time_stop"),
+                    time_reference=s.get("time_reference"),
+                    title=title,
+                )
+            )
+        return files
+
+
+class Recorder(Component):
+    """Keep selected variables in memory, at every ``interval``-th time step.
+
+    ``recorder.to_xarray()`` returns an :class:`xarray.Dataset`.
+    """
+
+    def __init__(self, variables: Iterable[str], interval: int = 1, name: str = "recorder"):
+        self.names = list(variables)
+        self.interval = int(interval)
+        self.name = name
+        self.times: List[datetime.datetime] = []
+        self.data: Dict[str, list] = {v: [] for v in self.names}
+
+    def start(self, sim):
+        self._store(sim)
+
+    def after_output(self, sim):
+        if (sim.n - sim.first_step + 1) % self.interval == 0:
+            self._store(sim)
+
+    def _store(self, sim):
+        self.times.append(sim.time)
+        for v in self.names:
+            self.data[v].append(np.array(sim[v], copy=True))
+        self.sim_fields = {v: sim.fields[v] for v in self.names}
+
+    def to_xarray(self):
+        import xarray as xr
+
+        ds = xr.Dataset(coords={"time": np.array(self.times, dtype="datetime64[ns]")})
+        for v in self.names:
+            f = self.sim_fields[v]
+            arr = np.array(self.data[v])
+            dims = ("time",) if f.ndim == 0 else ("time", f"{v}_level")
+            ds[v] = (dims, arr[:, 0] if f.ndim == 0 else arr)
+            ds[v].attrs.update(units=f.units, long_name=f.long_name)
+        return ds

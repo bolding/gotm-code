@@ -10,6 +10,7 @@ import numpy as np
 
 from . import _gotm
 from .component import Component, HookTable
+from .config import Config
 
 # GOTM keeps its state in Fortran module variables, and its clean-up routines do not
 # release everything: one simulation per process, and no second one after it finished.
@@ -48,7 +49,7 @@ def _julian_to_datetime(julianday: int, fsecondsofday: float) -> datetime.dateti
 
 
 class Simulation:
-    """A GOTM water column, configured by a ``gotm.yaml`` file.
+    """A GOTM water column, configured by a ``gotm.yaml`` file or a :class:`~gotm.Config`.
 
     The numerics run in Fortran, stage by stage, exactly as in the ``gotm``
     executable; results are bit-identical. Python components can run between the
@@ -72,9 +73,13 @@ class Simulation:
         sim.finish()
     """
 
+    #: Name of the file a :class:`~gotm.Config` is written to before GOTM reads it
+    #: (in the working directory, so relative paths in the configuration still work).
+    config_file_name = "gotm_python_config.yaml"
+
     def __init__(
         self,
-        yaml_file: Union[str, os.PathLike] = "gotm.yaml",
+        yaml_file: Union[str, os.PathLike, Config] = "gotm.yaml",
         components: Iterable[Component] = (),
         output_id: str = "",
         ignore_unknown_config: bool = False,
@@ -94,16 +99,22 @@ class Simulation:
         if workdir is not None:
             self._previous_cwd = os.getcwd()
             os.chdir(workdir)
-        self.yaml_file = str(yaml_file)
-        if not Path(self.yaml_file).exists():
-            raise FileNotFoundError(f"Configuration file {self.yaml_file} not found in {os.getcwd()}")
+        if isinstance(yaml_file, Config):
+            self.config = yaml_file
+            self.yaml_file = str(yaml_file.write(self.config_file_name))
+        else:
+            self.yaml_file = str(yaml_file)
+            if not Path(self.yaml_file).exists():
+                raise FileNotFoundError(f"Configuration file {self.yaml_file} not found in {os.getcwd()}")
+            #: the configuration (read-only: changing it after initialisation has no effect)
+            self.config = Config.load(self.yaml_file)
         _active = self
         _used = True
         _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config)
         _gotm.initialize()
         self.fields: Mapping[str, Field] = {f[0]: Field(*f) for f in _gotm.fields()}
         self.first_step, self.last_step = _gotm.time_range()
-        self.n = self.first_step - 1  # last completed time step
+        self.n = self.first_step - 1  # last completed time step (the step in progress during its hooks)
         self.hooks: Optional[HookTable] = None
         self._finished = False
 
@@ -128,6 +139,11 @@ class Simulation:
         return _julian_to_datetime(jul, fsecs)
 
     @property
+    def dt(self) -> float:
+        """Model time step (s)."""
+        return float(self.config.get("time/dt", 3600.0))
+
+    @property
     def nsteps(self) -> int:
         """Total number of time steps of the simulation."""
         return self.last_step - self.first_step + 1
@@ -148,7 +164,7 @@ class Simulation:
             self.start()
         if self.n >= self.last_step:
             return False
-        n = self.n + 1
+        n = self.n = self.n + 1  # during its hooks, sim.n is the step in progress
         hooks = self.hooks
         assert hooks is not None
         for f in hooks.before_step:
@@ -174,7 +190,6 @@ class Simulation:
         _gotm.step_output(n)
         for f in hooks.after_output:
             f(self)
-        self.n = n
         return True
 
     def run(self, progress: bool = True):
