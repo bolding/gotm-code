@@ -1,44 +1,34 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: stokes_drift_exp
-!
-! !INTERFACE:
    subroutine stokes_drift_exp(nlev,z,zi)
-!
-! !DESCRIPTION:
-!  Calculate the Stokes drift profile from surface Stokes drift and the
-!  Stokes penetration depth, assuming exponential profile.
-!
-! !USES:
+   !! stokes_drift_exp
+   !!
+   !! Calculate the Stokes drift profile from surface Stokes drift and the
+   !! Stokes penetration depth, assuming exponential profile.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
 
    use stokes_drift, only:   usprof, vsprof
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
-!
-! !OUTPUT PARAMETERS:
 
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-!EOP
-! !LOCAL VARIABLES:
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in) :: zi(0:nlev)
+      !! Height of layer interfaces above bottom (m)
    integer                             :: k
    REALTYPE                            :: tmp
    REALTYPE                            :: kdz, dz
-!
-!-----------------------------------------------------------------------
-!BOC
 !  initialization
    usprof%data = _ZERO_
    vsprof%data = _ZERO_
 !  Stokes drift averaged over the grid cell, z(0) is not used
+
+!------------------------------------------------------------------------
    do k=1,nlev
       dz = zi(k)-zi(k-1)
       kdz = 0.5*dz/ds%value
@@ -54,8 +44,5 @@
    return
 
    end subroutine stokes_drift_exp
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

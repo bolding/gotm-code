@@ -1,63 +1,41 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: register_all_variables
-!
-! !INTERFACE:
    module register_all_variables
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Registration of all GOTM variables with the field manager, for output
+   !! and for access by other drivers (e.g. the Python front end).
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Jorn Bruggeman
+
    use field_manager
+
    IMPLICIT NONE
-!
-!  default: all is private.
+
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
+
    public :: do_register_all_variables
-!
-! !PUBLIC DATA MEMBERS:
    type (type_field_manager), public, target :: fm
    logical, public                           :: fixed_grid
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Jorn Bruggeman
-!
-! !PRIVATE DATA MEMBERS
+
    integer :: N=0
-!
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: do_register_all_variables
-!
-! !INTERFACE:
    subroutine do_register_all_variables(lat,lon,nlev)
-!
-! !USES:
+   !! Register all variables of the GOTM modules.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Jorn Bruggeman
+
    IMPLICIT NONE
-!
-! !DESCRIPTION:
-!
-! !INPUT PARAMETERS:
-   REALTYPE, intent(in)                :: lat,lon
-   integer, intent(in)                 :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Jorn Bruggeman
-!
-! !LOCAL VARIABLES:
-!EOP
-!-------------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   REALTYPE, intent(in) :: lat,lon
+      !! `lat`; `lon`
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL1 'register_all_variables()'
+
+!------------------------------------------------------------------------
    call register_coordinate_variables(lat,lon)
    call register_density_variables(nlev)
    call register_meanflow_variables(nlev)
@@ -81,61 +59,42 @@
 !   LEVEL2 'registrated ',N,'variables'
    return
    end subroutine do_register_all_variables
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-! !IROUTINE: Coordinate variable registration
-!
-! !INTERFACE:
    subroutine register_coordinate_variables(lat,lon)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Coordinate variable registration
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    REALTYPE, intent(in) :: lat,lon
-!
-! !LOCAL VARIABLES:
+      !! `lat`; `lon`
    type (type_field), pointer :: field
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL2 'register_coordinate_variables()'
 
 !  register - dimension
+
+!------------------------------------------------------------------------
    call fm%register('lon','degrees_east','longitude',dimensions=(/id_dim_lon/),no_default_dimensions=.true.,data0d=lon,coordinate_dimension=id_dim_lon,field=field)
    call field%attributes%set('axis', 'X')
    call fm%register('lat','degrees_north','latitude',dimensions=(/id_dim_lat/),no_default_dimensions=.true.,data0d=lat,coordinate_dimension=id_dim_lat,field=field)
    call field%attributes%set('axis', 'Y')
 
    end subroutine register_coordinate_variables
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-! !IROUTINE: airsea variable registration
-!
-! !INTERFACE:
    subroutine register_airsea_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! airsea variable registration
+
    use airsea_variables, only: es,ea,qs,qa,rhoa
    use airsea_driver
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_airsea_variables()'
+
+!------------------------------------------------------------------------
    call fm%register('u10', 'm/s', '10m wind (x)', standard_name='', data0d=u10_input%value, category='surface')
    call fm%register('v10', 'm/s', '10m wind (y)', standard_name='', data0d=v10_input%value, category='surface')
    call fm%register('airt', 'Celsius', '2m air temperature', standard_name='', data0d=airt_input%value, category='surface')
@@ -179,20 +138,11 @@
    call fm%register('sss', '1e-3', 'sea surface salinity', standard_name='sea_surface_salinity', data0d=sss_input%value, category='surface')
 
    end subroutine register_airsea_variables
-!EOC
 
 #ifdef _ICE_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: ice variable registration
-!
-! !INTERFACE:
    subroutine register_stim_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! ice variable registration
+
    use gotm_stim_driver, only: ice_model
    use stim_variables, only: Tice_surface,Tice,Tf
    use stim_variables, only: Hice, Hfrazil, dHis, dHib
@@ -202,16 +152,14 @@
    use stim_variables, only: T_melt,S_melt
    use stim_variables, only: ocean_ice_heat_flux
    use stim_variables, only: ocean_ice_salt_flux
-   IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 
+   IMPLICIT NONE
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+
+!------------------------------------------------------------------------
    if (ice_model > 0) then
 
    LEVEL2 'register_stim_variables()'
@@ -238,31 +186,21 @@
 !   call fm%register('ocean_ice_heat_flux', 'W/m2', 'ocean/ice heat flux', standard_name='', data0d=ocean_ice_heat_flux, category='ice', output_level=output_level_debug)
    end if
    end subroutine register_stim_variables
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: observation variable registration
-!
-! !INTERFACE:
    subroutine register_observation_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! observation variable registration
+
   use observations
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_observation_variables()'
+
+!------------------------------------------------------------------------
    call fm%register('temp_obs', 'Celsius', 'temperature (observed)', standard_name='sea_water_temperature', dimensions=(/id_dim_z/), data1d=tprof_input%data(1:nlev),category='temperature_and_salinity')
    call fm%register('salt_obs', 'psu', 'salinity (observed)', standard_name='sea_water_salinity', dimensions=(/id_dim_z/), data1d=sprof_input%data(1:nlev),category='temperature_and_salinity')
    call fm%register('u_obs', 'm/s', 'x-velocity (observed)', dimensions=(/id_dim_z/), data1d=uprof_input%data(1:nlev), category='velocities')
@@ -274,31 +212,21 @@
 
    return
    end subroutine register_observation_variables
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Stokes drift variable registration
-!
-! !INTERFACE:
    subroutine register_stokes_drift_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Stokes drift variable registration
+
    use stokes_drift
    use turbulence, only: turb_method
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_stokes_drift_variables()'
+
+!------------------------------------------------------------------------
    call fm%register('us', 'm/s', 'Stokes drift x-component', dimensions=(/id_dim_z/), data1d=usprof%data(1:nlev),category='stokes_drift')
    call fm%register('vs', 'm/s', 'Stokes drift y-component', dimensions=(/id_dim_z/), data1d=vsprof%data(1:nlev),category='stokes_drift')
    call fm%register('dusdz', '1/s', 'Stokes drift shear x-component', dimensions=(/id_dim_zi/), data1d=dusdz%data(0:nlev),category='stokes_drift')
@@ -322,33 +250,24 @@
 
    return
    end subroutine register_stokes_drift_variables
-!EOC
 
 #if 0
-!-----------------------------------------------------------------------
-!BOP
-! !IROUTINE: stream variable registration
-!
-! !INTERFACE:
    subroutine register_stream_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! stream variable registration
+
    use observations, only: Q, Qs, Qt, wq, FQ, Qres
    use streams
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    integer :: istream
    type (type_stream), pointer :: current_stream
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL2 'register_stream_variables()'
+
+!------------------------------------------------------------------------
    if (nstreams>0) then
       call fm%register('Q', 'm3/s', 'inflows over water column', standard_name='??', dimensions=(/id_dim_z/), data1d=Q(1:nlev), category='streams')
       call fm%register('Qs', '1/s', 'salt inflow', standard_name='??', dimensions=(/id_dim_z/), data1d=Qs(1:nlev), category='streams')
@@ -372,31 +291,21 @@
 
    return
    end subroutine register_stream_variables
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: density variable registration
-!
-! !INTERFACE:
    subroutine register_density_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! density variable registration
+
    use density, only: density_method, rho, rho_p, alpha, beta
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_density_variables()'
+
+!------------------------------------------------------------------------
    call fm%register('rho_p', 'kg/m3', 'density (potential)', standard_name='??', dimensions=(/id_dim_z/), data1d=rho_p(1:nlev),category='density')
    call fm%register('alpha', '1/K', 'thermal expansion coefficient', standard_name='??', dimensions=(/id_dim_zi/), data1d=alpha(0:nlev),category='density',output_level=output_level_debug)
    call fm%register('beta', 'kg/g', 'saline contraction coefficient', standard_name='??', dimensions=(/id_dim_zi/), data1d=beta(0:nlev),category='density',output_level=output_level_debug)
@@ -405,32 +314,23 @@
    end if
 
    end subroutine register_density_variables
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-! !IROUTINE: meanflow variable registration
-!
-! !INTERFACE:
    subroutine register_meanflow_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! meanflow variable registration
+
    use meanflow
    use density, only: density_method
    use observations, only: idpdx,idpdy
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    type (type_field), pointer :: field
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL2 'register_meanflow_variables()'
+
+!------------------------------------------------------------------------
    call fm%register('zeta', 'm', 'sea surface elevation', standard_name='sea_surface_elevation', data0d=zeta,category='surface')
    call fm%register('temp', 'Celsius', 'temperature (conservative)', standard_name='sea_water_conservative_temperature', dimensions=(/id_dim_z/), data1d=T(1:nlev),category='temperature_and_salinity', part_of_state=.true.)
    call fm%register('salt', 'g/kg', 'salinity (absolute)', standard_name='sea_water_absolute_salinity', dimensions=(/id_dim_z/), data1d=S(1:nlev),category='temperature_and_salinity', part_of_state=.true.)
@@ -486,62 +386,42 @@
 #endif
    return
    end subroutine register_meanflow_variables
-!EOC
 
 #ifdef _SEAGRASS_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: seagrass variable registration
-!
-! !INTERFACE:
    subroutine register_seagrass_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! seagrass variable registration
+
    use seagrass, only: seagrass_calc, xx, yy
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    integer, intent(in) :: nlev
-!
-! !LOCAL VARIABLES:
+      !! Number of vertical layers
    REALTYPE, parameter :: miss_val = -999.0 
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    if (seagrass_calc) then
       LEVEL2 'register_seagrass_variables()'
       call fm%register('x_excur', 'm', 'seagrass excursion(x)', dimensions=(/id_dim_z/), data1d=xx(1:nlev), fill_value=miss_val, category='seagrass')
       call fm%register('y_excur', 'm', 'seagrass excursion(y)', dimensions=(/id_dim_z/), data1d=yy(1:nlev), fill_value=miss_val, category='seagrass')
    end if
    end subroutine register_seagrass_variables
-!EOC
 #endif
 
-!-----------------------------------------------------------------------
-!BOP
-! !IROUTINE: turbulence variable registration
-!
-! !INTERFACE:
    subroutine register_turbulence_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! turbulence variable registration
+
    use turbulence
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_turbulence_variables()'
 
+!------------------------------------------------------------------------
    call fm%register('num', 'm2/s', 'turbulent diffusivity of momentum', standard_name='??', dimensions=(/id_dim_zi/), data1d=num(0:nlev),category='turbulence', part_of_state=.true.)
    call fm%register('nuh', 'm2/s', 'turbulent diffusivity of heat', standard_name='??', dimensions=(/id_dim_zi/), data1d=nuh(0:nlev),category='turbulence', part_of_state=.true.)
    call fm%register('nus', 'm2/s', 'turbulent diffusivity of salt', standard_name='??', dimensions=(/id_dim_zi/), data1d=nus(0:nlev),category='turbulence', part_of_state=.true.)
@@ -581,65 +461,40 @@
 
    return
    end subroutine register_turbulence_variables
-!EOC
 
 #ifdef _CVMIX_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: seagrass variable registration
-!
-! !INTERFACE:
    subroutine register_cvmix_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! CVMix variable registration (boundary layer depths)
+
    use gotm_cvmix, only: zsbl,zbbl
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    integer, intent(in) :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+      !! Number of vertical layers
 
    call fm%register('cvmix_zsbl', 'm', 'CVMix SBL depth (z-level)', data0d=zsbl,category='cvmix')
-   call fm%register('cvmix_zbbl', 'm', 'CVMix BBL depth (z-level)', data0d=zbbl,category='cvmix')   
+   call fm%register('cvmix_zbbl', 'm', 'CVMix BBL depth (z-level)', data0d=zbbl,category='cvmix')
 
- end subroutine register_cvmix_variables
-!EOC
+   end subroutine register_cvmix_variables
 #endif
 
-   
-
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: diagnostic variable registration
-!
-! !INTERFACE:
    subroutine register_diagnostic_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! diagnostic variable registration
+
    use diagnostics
    use turbulence, only: turb_method     
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_diagnostic_variables()'
 !   LEVEL3 'remeber to add the variables declared and calculated in diagnostics'
 #if 0
+
+!------------------------------------------------------------------------
    call fm%register('mld_surf','m', 'surface mixed layer depth',fill_value=_ZERO_, data0d=mld_surf,category='surface')
    call fm%register('mld_bott','m', 'bottom mixed layer depth',fill_value=_ZERO_, data0d=mld_bott,category='bottom')
 #else
@@ -656,40 +511,24 @@
    
    return
    end subroutine register_diagnostic_variables
-!EOC
 
-!-----------------------------------------------------------------------
 
    end module register_all_variables
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------
 
 #if 0
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: AAA variable registration
-!
-! !INTERFACE:
    subroutine register_AAA_variables(nlev)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! AAA variable registration
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)  :: nlev
-!
-! !LOCAL VARIABLES:
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL2 'register_AAA_variables()'
 
+!------------------------------------------------------------------------
    return
    end subroutine register_AAA_variables
-!EOC
 #endif

@@ -1,68 +1,64 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The U-momentum equation\label{sec:uequation}
-!
-! !INTERFACE:
    subroutine uequation(nlev,dt,cnpar,tx,num, nucl, gamu,ext_method)
-!
-! !DESCRIPTION:
-!  This subroutine computes the transport of momentum in
-!  $x$-direction according to
-!  \begin{equation}
-!   \label{uEq}
-!    \dot{U}
-!    = {\cal D}_U
-!    - g \partder{\zeta}{x} + \int_z^{\zeta} \partder{B}{x} \,dz'
-!    - \frac{1}{\tau^U_R}(U-U_{obs})-C_f U \sqrt{U^2+V^2}
-!    \comma
-!  \end{equation}
-!  where $\dot{U}$ denotes the material derivative of $U$, $\zeta$
-!  the free surface elevation and $B$ the mean buoyancy defined
-!  in  \eq{DefBuoyancy}. ${\cal D}_U$ is the sum of the turbulent
-!  and viscous transport terms modelled according to
-!  \begin{equation}
-!   \label{Du}
-!    {\cal D}_U
-!    = \frstder{z}
-!     \left(
-!        \left( \nu_t + \nu \right) \partder{U}{z}
-!               - \tilde{\Gamma}_U
-!      \right)
-!    \point
-!  \end{equation}
-!  In this equation, $\nu_t$ and $\nu$ are the turbulent and
-!  molecular diffusivities of momentum, respectively, and
-!  $\tilde{\Gamma}_U$ denotes the non-local flux of momentum,
-!  see \sect{sec:turbulenceIntro}.
-!
-!  Coriolis rotation is accounted for as described in
-!  \sect{sec:coriolis}.
-!  The external pressure gradient (second term on right hand side)
-!  is applied here only if surface slopes are
-!  directly given. Otherwise, the gradient is computed as
-!   described in \sect{sec:extpressure}, see \cite{Burchard99}.
-!  The internal pressure gradient (third
-!  term on right hand side) is calculated in {\tt intpressure.F90}, see
-!  \sect{sec:intpressure}.
-!  The fifth term on the right hand side allows for nudging the velocity
-!  to observed profiles with the relaxation time scale $\tau^U_R$.
-!  This is useful for initialising
-!  velocity profiles in case of significant inertial oscillations.
-!  Bottom friction is implemented implicitly using the fourth term
-!  on the right hand side. Implicit friction may  be
-!  applied on all levels in order to allow for inner friction terms such
-!  as seagrass friction (see \sect{sec:seagrass}).
-!
-!  Diffusion is numerically treated implicitly, see equations \eq{sigmafirst}-
-!  \eq{sigmalast}.
-!  The tri-diagonal matrix is solved then by a simplified Gauss elimination.
-!  Vertical advection is included, and it must be non-conservative,
-!  which is ensured by setting the local variable {\tt adv\_mode=0},
-!  see section \ref{sec:advectionMean} on page \pageref{sec:advectionMean}.
-!
-! !USES:
+   !! The U-momentum equation
+   !!
+   !! This subroutine computes the transport of momentum in
+   !! $x$-direction according to
+   !! \begin{equation}
+   !!
+   !! \dot{U}
+   !! = {\cal D}_U
+   !! - g d\zeta/dx + \int_z^{\zeta} dB/dx \,dz'
+   !! - \frac{1}{\tau^U_R}(U-U_{obs})-C_f U \sqrt{U^2+V^2}
+   !! ,
+   !! \end{equation}
+   !! where $\dot{U}$ denotes the material derivative of $U$, $\zeta$
+   !! the free surface elevation and $B$ the mean buoyancy defined
+   !! in  Eq. (DefBuoyancy). ${\cal D}_U$ is the sum of the turbulent
+   !! and viscous transport terms modelled according to
+   !! \begin{equation}
+   !!
+   !! {\cal D}_U
+   !! = d/dz
+   !! \left(
+   !! \left( \nu_t + \nu \right) dU/dz
+   !! - \tilde{\Gamma}_U
+   !! \right)
+   !! .
+   !! \end{equation}
+   !! In this equation, $\nu_t$ and $\nu$ are the turbulent and
+   !! molecular diffusivities of momentum, respectively, and
+   !! $\tilde{\Gamma}_U$ denotes the non-local flux of momentum,
+   !! see Sec. sec:turbulenceIntro.
+   !!
+   !! Coriolis rotation is accounted for as described in
+   !! Sec. sec:coriolis.
+   !! The external pressure gradient (second term on right hand side)
+   !! is applied here only if surface slopes are
+   !! directly given. Otherwise, the gradient is computed as
+   !! described in Sec. sec:extpressure, see [@Burchard99].
+   !! The internal pressure gradient (third
+   !! term on right hand side) is calculated in `intpressure.F90`, see
+   !! Sec. sec:intpressure.
+   !! The fifth term on the right hand side allows for nudging the velocity
+   !! to observed profiles with the relaxation time scale $\tau^U_R$.
+   !! This is useful for initialising
+   !! velocity profiles in case of significant inertial oscillations.
+   !! Bottom friction is implemented implicitly using the fourth term
+   !! on the right hand side. Implicit friction may  be
+   !! applied on all levels in order to allow for inner friction terms such
+   !! as seagrass friction (see Sec. sec:seagrass).
+   !!
+   !! Diffusion is numerically treated implicitly, see equations Eq. (sigmafirst)-
+   !! Eq. (sigmalast).
+   !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
+   !! Vertical advection is included, and it must be non-conservative,
+   !! which is ensured by setting the local variable `adv_mode=0`,
+   !! see section sec:advectionMean on page .
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
+
    use meanflow,     only: gravity,avmolu
    use meanflow,     only: h,u,uo,v,w,avh
    use meanflow,     only: drag,SS,runtimeu
@@ -76,45 +72,26 @@
    use util,         only: oneSided,zeroDivergence
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
 
-!  number of vertical layers
-   integer, intent(in)                 :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  numerical "implicitness" parameter
-   REALTYPE, intent(in)                :: cnpar
-
-!  wind stress in x-direction
-!  divided by rho_0 (m^2/s^2)
-   REALTYPE, intent(in)                :: tx
-
-!  diffusivity of momentum (m^2/s)
-   REALTYPE, intent(in)                :: num(0:nlev)
-
-!  eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
-   REALTYPE, intent(in)                :: nucl(0:nlev)
-
-!  non-local flux of momentum (m^2/s^2)
-   REALTYPE, intent(in)                :: gamu(0:nlev)
-
-!  method to compute external
-!  pressure gradient
-   integer, intent(in)                 :: ext_method
-
-! !DEFINED PARAMETERS:
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: cnpar
+      !! numerical "implicitness" parameter
+   REALTYPE, intent(in) :: tx
+      !! wind stress in x-direction divided by rho_0 (m^2/s^2)
+   REALTYPE, intent(in) :: num(0:nlev)
+      !! diffusivity of momentum (m^2/s)
+   REALTYPE, intent(in) :: nucl(0:nlev)
+      !! eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
+   REALTYPE, intent(in) :: gamu(0:nlev)
+      !! non-local flux of momentum (m^2/s^2)
+   integer, intent(in) :: ext_method
+      !! method to compute external pressure gradient
    REALTYPE, parameter                 :: long=1.0D15
-
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!                      (re-write after first version of
-!                       Hans Burchard and Karsten Bolding)
-!EOP
 !
-! !LOCAL VARIABLES:
    integer                   :: adv_mode=0
    integer                   :: posconc=0
    integer                   :: i
@@ -126,10 +103,9 @@
    REALTYPE                  :: Lsour(0:nlev)
    REALTYPE                  :: Qsour(0:nlev)
    REALTYPE                  :: URelaxTau(0:nlev)
-!
-!-----------------------------------------------------------------------
-!BOC
 !  save old value
+
+!------------------------------------------------------------------------
    uo = u
 
 !  set boundary conditions
@@ -206,8 +182,5 @@
 
    return
    end subroutine uequation
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

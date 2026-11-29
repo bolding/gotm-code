@@ -1,33 +1,19 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: input
-!
-! !INTERFACE:
    module input
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! input
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
    implicit none
 
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public init_input, do_input, close_input, register_input
    public read_obs
    public type_input, type_scalar_input, type_profile_input
    public type_scalar_input_list
 
    integer, parameter, public :: method_unsupported = huge(1)
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
 !
 
 !  PRIVATE TYPES
@@ -145,11 +131,20 @@
    contains
 
    subroutine configure(self, method, path, index, constant_value, scale_factor, add_offset, name)
+      ! Arguments
       class (type_input),         intent(inout) :: self
-      integer,          optional, intent(in)    :: method, index
-      character(len=*), optional, intent(in)    :: path
-      REALTYPE,         optional, intent(in)    :: constant_value, scale_factor, add_offset
-      character(len=*), optional, intent(in)    :: name
+         !! Object instance (type_input)
+
+      integer,          optional, intent(in) :: method
+         !! Method selector (integer code)
+      integer,          optional, intent(in) :: index
+         !! TODO: describe `index`
+      character(len=*), optional, intent(in) :: path
+         !! File system path
+      REALTYPE,         optional, intent(in) :: constant_value, scale_factor, add_offset
+         !! Input argument: `constant_value`, `scale_factor`, `add_offset`
+      character(len=*), optional, intent(in) :: name
+         !! Name string
 
       if (present(method)) self%method = method
       if (present(path)) self%path = path
@@ -160,26 +155,16 @@
       if (present(name)) self%name = name
    end subroutine
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize input
-!
-! !INTERFACE:
    subroutine init_input(n)
-!
-! !DESCRIPTION:
-!
-! !INPUT PARAMETERS:
+   !! Initialize input
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
    integer,intent(in),optional :: n
+      !! Size or count
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_input'
 
    if (present(n)) then
@@ -191,31 +176,18 @@
    LEVEL2 'done'
 
    end subroutine init_input
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Register a 1d input variable.
-!
-! !INTERFACE:
    subroutine register_profile_input(input)
-!
-! !DESCRIPTION:
-!
-! !INPUT PARAMETERS:
+   !! Register a 1d input variable.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
    type (type_profile_input), target, intent(inout) :: input
+      !! Input/output argument `input`
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_profile_file), pointer :: file
-!
-!-----------------------------------------------------------------------
-!BOC
    if (input%name == '') &
       call fatal_error('input::register_profile_input', 'input has not had a name assigned')
 
@@ -261,31 +233,18 @@
    end if
 
    end subroutine register_profile_input
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Register a 0d input variable.
-!
-! !INTERFACE:
    subroutine register_scalar_input(input)
-!
-! !DESCRIPTION:
-!
-! !INPUT PARAMETERS:
+   !! Register a 0d input variable.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
    type (type_scalar_input), target, intent(inout) :: input
+      !! Input/output argument `input`
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_timeseries_file), pointer :: file
-!
-!-----------------------------------------------------------------------
-!BOC
    if (input%name == '') &
       call fatal_error('input::register_scalar_input', 'input has not had a name assigned')
 
@@ -327,10 +286,12 @@
    end if
 
    end subroutine register_scalar_input
-!EOC
 
    subroutine scalar_input_list_add(self, input)
+      ! Arguments
       class(type_scalar_input_list), intent(inout) :: self
+         !! Object instance (type_scalar_input_list)
+
       type(type_scalar_input), target              :: input
 
       type(type_scalar_input_node), pointer :: node
@@ -350,7 +311,10 @@
    end subroutine
    
    subroutine profile_input_list_add(self, input)
+      ! Arguments
       class(type_profile_input_list), intent(inout) :: self
+         !! Object instance (type_profile_input_list)
+
       type(type_profile_input), target              :: input
 
       type(type_profile_input_node), pointer :: node
@@ -370,7 +334,9 @@
    end subroutine
 
    subroutine scalar_input_list_finalize(self)
+      ! Arguments
       class(type_scalar_input_list), intent(inout) :: self
+         !! Object instance (type_scalar_input_list)
 
       type(type_scalar_input_node), pointer :: node, next_node
 
@@ -384,7 +350,9 @@
    end subroutine
 
    subroutine profile_input_list_finalize(self)
+      ! Arguments
       class(type_profile_input_list), intent(inout) :: self
+         !! Object instance (type_profile_input_list)
 
       type(type_profile_input_node), pointer :: node, next_node
 
@@ -398,34 +366,26 @@
       self%first => null()
    end subroutine
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Read input observations
-!
-! !INTERFACE:
    subroutine do_input(jul,secs,nlev,z)
-!
-! !DESCRIPTION:
-!  Read observations for all FABM variables for the current time.
-!
-! !USES:
-!
-! !INPUT PARAMETERS:
-   integer,  intent(in)          :: jul,secs
+   !! Read input observations
+   !!
+   !! Read observations for all FABM variables for the current time.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
+   integer,  intent(in) :: jul
+      !! Julian day
+   integer,  intent(in) :: secs
+      !! Seconds of day
    integer,  intent(in),optional :: nlev
+      !! Number of vertical layers
    REALTYPE, intent(in),optional :: z(:)
+      !! Height of layer centres above bottom (m)
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_profile_file),   pointer :: profile_file
    type (type_timeseries_file),pointer :: timeseries_file
-!-----------------------------------------------------------------------
-!BOC
    if (associated(first_profile_file) .and. .not. (present(nlev).and.present(z))) &
       call fatal_error('input::do_input', 'do_input must receive nlev and z since one or more depth-varying inputs have been registered.')
 
@@ -444,38 +404,25 @@
    end do
 
    end subroutine do_input
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize a single input file with depth-explicit (1D) variables
-!
-! !INTERFACE:
    subroutine profile_file_initialize(self, nlev)
-!
-! !DESCRIPTION:
-!  Initialize a single file with observed profiles.
-!
-! !USES:
-!
-! !INPUT PARAMETERS:
+   !! Initialize a single input file with depth-explicit (1D) variables
+   !!
+   !! Initialize a single file with observed profiles.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
    class (type_profile_file), intent(inout) :: self
-   integer,                   intent(in)    :: nlev
+      !! Object instance (type_profile_file)
+   integer,                   intent(in) :: nlev
+      !! Number of vertical layers
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_profile_input_node), pointer :: curvar
    integer :: nvar
    integer :: rc
    integer :: ios
-!
-!-----------------------------------------------------------------------
-!BOC
 !  Open the input file.
    open(next_unit_no,file=self%path,status='old',action='read',iostat=ios)
    if (ios /= 0) call fatal_error('input::profile_file_initialize', 'Unable to open "'//trim(self%path)//'" for reading')
@@ -505,46 +452,35 @@
    self%alpha = 0
 
    end subroutine profile_file_initialize
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Read 1D data from a single input file
-!
-! !INTERFACE:
    subroutine profile_file_update(self,jul,secs,nlev,z)
-!
-! !DESCRIPTION:
-!  Get observations for the current time from a single input file.
-!  This reads in new observations if necessary (and available),
-!  and performs linear interpolation in time and vertical space.
-!
-! !USES:
+   !! Read 1D data from a single input file
+   !!
+   !! Get observations for the current time from a single input file.
+   !! This reads in new observations if necessary (and available),
+   !! and performs linear interpolation in time and vertical space.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
    use time, only: time_diff,julian_day
+   ! Arguments
+   integer,                 intent(in) :: jul
+      !! Julian day
+   integer,                 intent(in) :: secs
+      !! Seconds of day
+   integer,                 intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,                intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   class(type_profile_file), intent(inout) :: self
+      !! Object instance (type_profile_file)
 !
-! !INPUT PARAMETERS:
-   integer,                 intent(in)   :: jul,secs
-   integer,                 intent(in)   :: nlev
-   REALTYPE,                intent(in)   :: z(0:nlev)
-!
-! !INPUT/OUTPUT PARAMETERS:
-   class(type_profile_file), intent(inout):: self
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,min,ss
    REALTYPE                     :: t,dt
    type (type_profile_input_node), pointer :: curvar
    character(len=128)           :: strline
-!
-!-----------------------------------------------------------------------
-!BOC
    if (self%unit==-1) call self%initialize(nlev)
 
    if (self%one_profile) return
@@ -616,35 +552,23 @@
    end do
 
    end subroutine profile_file_update
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialize a single input file with horizontal (0D) variables.
-!
-! !INTERFACE:
    subroutine timeseries_file_initialize(self)
-!
-! !DESCRIPTION:
-!  Initialize a single file with observed profiles.
-!
-! !INPUT PARAMETERS:
+   !! Initialize a single input file with horizontal (0D) variables.
+   !!
+   !! Initialize a single file with observed profiles.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
+   ! Arguments
    class (type_timeseries_file),intent(inout) :: self
+      !! Object instance (type_timeseries_file)
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_scalar_input_node),pointer :: curvar
    integer :: nvar
    integer :: rc
    integer :: ios
-!
-!-----------------------------------------------------------------------
-!BOC
 !  Open the input file.
    open(next_unit_no,file=self%path,status='old',action='read',iostat=ios)
    if (ios /= 0) call fatal_error('input::timeseries_file_initialize', 'Unable to open "'//trim(self%path)//'" for reading')
@@ -674,44 +598,31 @@
    self%alpha = 0
 
    end subroutine timeseries_file_initialize
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Read 0D data from a single input file
-!
-! !INTERFACE:
    subroutine timeseries_file_update(self,jul,secs)
-!
-! !DESCRIPTION:
-!  Get observations for the current time from a single input file.
-!  This reads in new observations if necessary (and available),
-!  and performs linear interpolation in time.
-!
-! !USES:
+   !! Read 0D data from a single input file
+   !!
+   !! Get observations for the current time from a single input file.
+   !! This reads in new observations if necessary (and available),
+   !! and performs linear interpolation in time.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
    use time, only: time_diff,julian_day
-!
-! !INPUT PARAMETERS:
-   integer,                    intent(in)    :: jul,secs
-!
-! !INPUT/OUTPUT PARAMETERS:
+   ! Arguments
+   integer,                    intent(in) :: jul
+      !! Julian day
+   integer,                    intent(in) :: secs
+      !! Seconds of day
    class(type_timeseries_file), intent(inout) :: self
+      !! Object instance (type_timeseries_file)
 !
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,mins,ss
    REALTYPE                     :: t,dt
    type (type_scalar_input_node),pointer :: curvar
    character(len=128)           :: strline
-!
-!-----------------------------------------------------------------------
-!BOC
    if (self%unit==-1) call self%initialize()
 
 !  This part reads in new values if necessary.
@@ -768,33 +679,18 @@
    end do
 
    end subroutine timeseries_file_update
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Close inputs
-!
-! !INTERFACE:
    subroutine close_input()
+   !! Close inputs
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
 !
-! !DESCRIPTION:
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    type (type_profile_file),     pointer :: profile_file,next_profile_file
    type (type_timeseries_file),  pointer :: timeseries_file,next_scalar_file
    type (type_profile_input_node),pointer :: curvar_1d,nextvar_1d
    type (type_scalar_input_node),pointer :: curvar_0d,nextvar_0d
-!
-!-----------------------------------------------------------------------
-!BOC
 
    profile_file => first_profile_file
    do while (associated(profile_file))
@@ -833,45 +729,37 @@
    nlev = -1
 
    end subroutine close_input
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: read_obs
-!
-! !INTERFACE:
    subroutine read_obs(unit,yy,mm,dd,hh,min,ss,N,obs,ios,line)
+   !! read_obs
+   !!
+   !! This routine will read all non-profile observations.
+   !! The routine allows for reading more than one scalar variable at a time.
+   !! The number of data to be read is specified by `N`.
+   !! Data read-in are returned
+   !! in the 'obs' array. It is up to the calling routine to assign
+   !! meaning full variables to the individual elements in `obs`.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
+   ! Arguments
+   integer, intent(in) :: unit
+      !! Input argument `unit`
+   integer, intent(in) :: N
+      !! Size or count
+   integer, intent(out) :: yy,mm,dd,hh,min,ss
+      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+   REALTYPE,intent(out) :: obs(:)
+      !! Observed  profile
+   integer, intent(out) :: ios
+      !! Output argument `ios`
+   integer, intent(inout), optional :: line
+      !! Input/output argument `line`
 !
-! !DESCRIPTION:
-!  This routine will read all non-profile observations.
-!  The routine allows for reading more than one scalar variable at a time.
-!  The number of data to be read is specified by {\tt N}.
-!  Data read-in are returned
-!  in the 'obs' array. It is up to the calling routine to assign
-!  meaning full variables to the individual elements in {\tt obs}.
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: unit
-   integer, intent(in)                 :: N
-!
-! !OUTPUT PARAMETERS:
-   integer, intent(out)                :: yy,mm,dd,hh,min,ss
-   REALTYPE,intent(out)                :: obs(:)
-   integer, intent(out)                :: ios
-   integer, intent(inout), optional    :: line
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
    character                 :: c1,c2,c3,c4
    character(len=128)        :: cbuf
-!-----------------------------------------------------------------------
-!BOC
    do
       if (present(line)) line = line + 1
       read(unit,'(A128)',iostat=ios) cbuf
@@ -884,43 +772,38 @@
       end if
    end do
    end subroutine read_obs
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: read_profiles
-!
-! !INTERFACE:
    subroutine read_profiles(unit,nlev,cols,yy,mm,dd,hh,min,ss,z, &
                             profiles,lines,ios)
+   !! read_profiles
+   !!
+   !! Similar to `read_obs()` but used for reading profiles instead of
+   !! scalar data.
+   !! The data will be interpolated on the grid specified by nlev and z.
+   !! The data can be read 'from the top' or 'from the bottom' depending on
+   !! a flag in the actual file.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
+   ! Arguments
+   integer, intent(in) :: unit
+      !! Input argument `unit`
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   integer, intent(in) :: cols
+      !! Number of columns
+   REALTYPE, intent(in) :: z(:)
+      !! Height of layer centres above bottom (m)
+   integer, intent(inout) :: lines
+      !! Input/output argument `lines`
+   integer, intent(out) :: yy,mm,dd,hh,min,ss
+      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+   REALTYPE, intent(out) :: profiles(:,:)
+      !! Output argument `profiles`
+   integer, intent(out) :: ios
+      !! Output argument `ios`
 !
-! !DESCRIPTION:
-!  Similar to {\tt read\_obs()} but used for reading profiles instead of
-!  scalar data.
-!  The data will be interpolated on the grid specified by nlev and z.
-!  The data can be read 'from the top' or 'from the bottom' depending on
-!  a flag in the actual file.
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: unit
-   integer, intent(in)                 :: nlev,cols
-   REALTYPE, intent(in)                :: z(:)
-!
-! !INPUT/OUTPUT PARAMETERS:
-   integer, intent(inout)              :: lines
-!
-! !OUTPUT PARAMETERS:
-   integer, intent(out)                :: yy,mm,dd,hh,min,ss
-   REALTYPE, intent(out)               :: profiles(:,:)
-   integer, intent(out)                :: ios
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    character                 :: c1,c2,c3,c4
    integer                   :: i,j,rc
    integer                   :: N,up_down
@@ -928,8 +811,6 @@
    REALTYPE,allocatable,dimension(:,:) :: tmp_profs
    character(len=128)        :: cbuf
    integer                   :: idx1,idx2,stride
-!-----------------------------------------------------------------------
-!BOC
    do
       read(unit,'(A128)', iostat=ios) cbuf
       lines = lines + 1
@@ -978,20 +859,21 @@
    deallocate(tmp_profs)
 
    end subroutine read_profiles
-!EOC
 
    subroutine fatal_error(location,error)
-      character(len=*),  intent(in) :: location,error
+      ! Arguments
+      character(len=*),  intent(in) :: location
+         !! Source code location identifier
+
+      character(len=*),  intent(in) :: error
+         !! Error description
 
       FATAL trim(location)//': '//trim(error)
       stop 1
    end subroutine fatal_error
 
-!-----------------------------------------------------------------------
 
    end module input
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!----------------------------------------------------------------------
 

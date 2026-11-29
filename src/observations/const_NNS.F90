@@ -1,39 +1,34 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: const_NNS
-!
-! !INTERFACE:
    subroutine const_NNS(nlev,z,zi,S_top,T_const,NN,gravity,S)
-!
-! !DESCRIPTION:
-! This routine creates a vertical profile {\tt prof} with value
-! {\tt v1}
-!
-! !USES:
+   !! const_NNS
+   !!
+   !! This routine creates a vertical profile `prof` with value
+   !! `v1`
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
+
    use density, only: get_beta
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev)
-   REALTYPE, intent(in)                :: zi(0:nlev)
-   REALTYPE, intent(in)                :: S_top,T_const,NN
-   REALTYPE, intent(in)                :: gravity
-!
-! !INOUT PARAMETERS:
-   REALTYPE, intent(inout)             :: S(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-! !LOCAL VARIABLES:
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in) :: zi(0:nlev)
+      !! Height of layer interfaces above bottom (m)
+   REALTYPE, intent(in) :: S_top,T_const,NN
+      !! `S_top`; `T_const`; `NN`: Buoyancy frequency squared (1/s^2)
+   REALTYPE, intent(in) :: gravity
+      !! Gravitational acceleration (m/s^2)
+   REALTYPE, intent(inout) :: S(0:nlev)
+      !! !INOUT PARAMETERS:
    integer                               :: i
     REALTYPE                             :: lbeta   
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
     S(nlev) = S_top ! must be done here
 
     do i=nlev-1,1,-1
@@ -51,8 +46,5 @@
    end do
    
    end subroutine const_NNS   
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

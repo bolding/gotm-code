@@ -1,43 +1,37 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: stokes_drift_theory
-!
-! !INTERFACE:
    subroutine stokes_drift_theory(nlev,z,zi,u10,v10,gravity)
-! !DESCRIPTION:
-!   Calculate the Stokes drift profile from surface wind using the 'theory-wave'
-!    approximation described in Li et al., 2017.
-!
-! !USES:
+   !! stokes_drift_theory
+   !!
+   !! Calculate the Stokes drift profile from surface wind using the 'theory-wave'
+   !! approximation described in Li et al., 2017.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
 
    use stokes_drift, only:   usprof, vsprof
    use stokes_drift, only:   us0, vs0, ds
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
-   REALTYPE, intent(in)                :: u10, v10, gravity
-!
-! !OUTPUT PARAMETERS:
 
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in) :: zi(0:nlev)
+      !! Height of layer interfaces above bottom (m)
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: gravity
+      !! Gravitational acceleration (m/s^2)
 !
-!EOP
-!
-! !LOCAL VARIABLES:
    ! ratio of surface Stokes drift to U10
    REALTYPE, parameter :: us0_to_u10 = 0.0162
 
    integer :: k
    REALTYPE :: stokes_srf(0:nlev), wind_speed, xcomp, ycomp, tmp
-!
-!-----------------------------------------------------------------------
-!BOC
 !  initialization
    usprof%data = _ZERO_
    vsprof%data = _ZERO_
@@ -45,6 +39,7 @@
    vs0%value = _ZERO_
    ds%value = _ZERO_
 
+!------------------------------------------------------------------------
    wind_speed = sqrt(u10**2+v10**2)
 
    if (wind_speed .gt. _ZERO_) then
@@ -74,43 +69,35 @@
    return
 
    end subroutine stokes_drift_theory
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: stokes_drift_theory_srf
-!
-! !INTERFACE:
    subroutine stokes_drift_theory_srf(u10,z_srf,gravity,us0_to_u10,stokes_srf)
-! !DESCRIPTION:
-!   Return the Stokes drift averaged over the surface layer
-!
-! !USES:
+   !! stokes_drift_theory_srf
+   !!
+   !! Return the Stokes drift averaged over the surface layer
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
+   !! - (Re)added to GOTM: Brandon Reichl
+
    use stokes_drift, only:   pi
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-! 10 meter wind (m/s)
-   REALTYPE, intent(in)                 :: u10
-! depth of  the layer for averaging (m)
-   REALTYPE, intent(in)                 :: z_srf
-! gravity
-   REALTYPE, intent(in)                 :: gravity
-! ratio of surface Stokes drift to U10
-   REALTYPE, intent(in)                 :: us0_to_u10
-! !OUTPUT PARAMETERS:
-   REALTYPE, intent(out)                :: stokes_srf
 
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!  (Re)added to GOTM: Brandon Reichl
-!
-!EOP
-! !LOCAL VARIABLES:
+   ! Arguments
+   REALTYPE, intent(in) :: u10
+      !! 10 meter wind (m/s)
+   REALTYPE, intent(in) :: z_srf
+      !! depth of  the layer for averaging (m)
+   REALTYPE, intent(in) :: gravity
+      !! gravity
+   REALTYPE, intent(in) :: us0_to_u10
+      !! ratio of surface Stokes drift to U10
+   REALTYPE, intent(out) :: stokes_srf
+      !! Output argument `stokes_srf`
    REALTYPE, parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
+
+!------------------------------------------------------------------------
    u19p5_to_u10 = 1.075, &
    ! ratio of mean frequency to peak frequency for
    ! Pierson-Moskowitz spectrum (Webb, 2011)
@@ -120,9 +107,6 @@
 
    REALTYPE :: us0, hm0, fm, fp, stokes_trans, kphil, kstar
    REALTYPE :: z0, z0i, r1, r2, r3, r4, tmp
-!
-!-----------------------------------------------------------------------
-!BOC
    stokes_srf = _ZERO_
 
    if (u10 .gt. _ZERO_) then
@@ -181,8 +165,5 @@
    return
 
    end subroutine stokes_drift_theory_srf
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

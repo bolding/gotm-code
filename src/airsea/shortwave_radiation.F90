@@ -1,61 +1,50 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Calculate the short--wave radiation \label{sec:swr}
-!
-! !INTERFACE:
    REALTYPE function shortwave_radiation(zenith_angle,yday,dlon,dlat,cloud)
-!
-! !DESCRIPTION:
-!  This subroutine calculates the short--wave net radiation based on
-!  solar zenith angle, year day, longitude, latitude, and fractional cloud cover.
-!  No corrections for albedo - must be done by calls to {\tt albedo\_water()} and
-!  if ice is included {\tt albedo\_ice()}.
-!  The basic formula for the short-wave radiation at the surface, $Q_s$,
-!  has been taken from \cite{RosatiMiyacoda88}, who adapted the work
-!  of \cite{Reed77} and \cite{SimpsonPaulson99}:
-!
-!  \begin{equation}
-!  Q_s=Q_{tot} (1-0.62 C + 0.0019 \beta) (1-\alpha),
-!  \end{equation}
-!
-!  with the total radiation reaching the surface under clear skies,
-!  $Q_{tot}$, the fractional cloud cover, $C$, the solar noon altitude,
-!  $\beta$, and the albedo, $\alpha$.
-!  This piece of code has been taken the MOM-I (Modular Ocean Model)
-!  version at the INGV (Istituto Nazionale di Geofisica e Vulcanologia,
-!  see {\tt http://www.bo.ingv.it/}).
-!
-! !USES:
+   !! Calculate the short--wave radiation
+   !!
+   !! This subroutine calculates the short--wave net radiation based on
+   !! solar zenith angle, year day, longitude, latitude, and fractional cloud cover.
+   !! No corrections for albedo - must be done by calls to `albedo_water()` and
+   !! if ice is included `albedo_ice()`.
+   !! The basic formula for the short-wave radiation at the surface, $Q_s$,
+   !! has been taken from [@RosatiMiyacoda88], who adapted the work
+   !! of [@Reed77] and [@SimpsonPaulson99]:
+   !!
+   !! \begin{equation}
+   !! Q_s=Q_{tot} (1-0.62 C + 0.0019 \beta) (1-\alpha),
+   !! \end{equation}
+   !!
+   !! with the total radiation reaching the surface under clear skies,
+   !! $Q_{tot}$, the fractional cloud cover, $C$, the solar noon altitude,
+   !! $\beta$, and the albedo, $\alpha$.
+   !! This piece of code has been taken the MOM-I (Modular Ocean Model)
+   !! version at the INGV (Istituto Nazionale di Geofisica e Vulcanologia,
+   !! see `http://www.bo.ingv.it/`).
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   REALTYPE, intent(in)                :: zenith_angle
-   integer, intent(in)                 :: yday
-   REALTYPE, intent(in)                :: dlon,dlat
-   REALTYPE, intent(in)                :: cloud
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
+
+   REALTYPE, intent(in) :: zenith_angle
+      !! Solar zenith angle (degrees)
+   integer, intent(in) :: yday
+      !! Year day (1–365/366)
+   REALTYPE, intent(in) :: dlon,dlat
+      !! `dlon`; `dlat`
+   REALTYPE, intent(in) :: cloud
+      !! Cloud cover fraction (0–1)
    REALTYPE, parameter       :: pi=3.14159265358979323846
    REALTYPE, parameter       :: deg2rad=pi/180.
    REALTYPE, parameter       :: rad2deg=180./pi
-
    REALTYPE, parameter       :: solar=1350.
    REALTYPE, parameter       :: eclips=23.439*deg2rad
    REALTYPE, parameter       :: tau=0.7
    REALTYPE, parameter       :: aozone=0.09
-
    REALTYPE                  :: coszen,sunbet
    REALTYPE                  :: qatten,qzer,qdir,qdiff,qtot,qshort
    REALTYPE                  :: rlon,rlat,eqnx
    REALTYPE                  :: yrdays
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    coszen = cos(deg2rad*zenith_angle)
    if (coszen .le. 0.0) then
       coszen = 0.0
@@ -101,8 +90,5 @@
 
    return
    end function shortwave_radiation
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

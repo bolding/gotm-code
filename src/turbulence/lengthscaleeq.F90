@@ -1,75 +1,71 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic q2l-equation\label{sec:lengthscaleeq}
-!
-! !INTERFACE:
    subroutine lengthscaleeq(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-!
-! !DESCRIPTION:
-! Following suggestions of \cite{Rotta51a}, \cite{MellorYamada82}
-! proposed an equation for the product $q^2 l$ expressed by
-! \begin{equation}
-!   \label{MY}
-!   \dot{\overline{q^2 l}}
-!   = {\cal D}_l + l ( E_1  P + E_3 G + E_x P_x + E_6 P_s - E_2  F \epsilon )
-!   \comma
-! \end{equation}
-! where $\dot{\overline{q^2 l}}$ denotes the material derivative of $q^2 l$.
-! The production terms $P$ and $G$ follow from \eq{PandG}.
-! $P_s$ is Stokes shear production defined in \eq{computePs}
-! and $P_x$ accounts for extra turbulence production.
-! $\epsilon$
-! can be computed either directly from \eq{epsilonMY}, or from \eq{epsilon}
-! with the help \eq{B1}.
-!
-! The so-called wall function, $F$, appearing in \eq{MY} is defined by
-! \begin{equation}
-!   \label{F}
-!   F = 1 + E_2 \left( \dfrac{l}{\kappa {\cal L}_z} \right)^2
-!   \comma
-! \end{equation}
-! $\kappa$ being the von K{\'a}rm{\'a}n constant and ${\cal L}_z$ some
-! measure for the distance from the wall. Different possiblities
-! for  ${\cal L}_z$ are implemented in GOTM, which can be activated
-! be setting the parameter {\tt MY\_length} in {\tt gotm.yaml} to
-! appropriate values. Close to the wall, however, one always has
-! ${\cal L}_z= \overline{z}$, where $\overline{z}$ is the distance from
-! the wall.
-!
-! For horizontally homogeneous flows, the transport term ${\cal D}_l$
-! appearing in \eq{MY} is expressed by a simple gradient formulation,
-! \begin{equation}
-!   \label{diffusionMYlength}
-!   {\cal D}_l = \frstder{z} \left( q l S_l \partder{q^2 l}{z} \right)
-!  \comma
-! \end{equation}
-! where $S_l$ is a constant of the model. The values for the model
-! constants recommended by \cite{MellorYamada82} are displayed in
-! \tab{tab:MY_constants}. They can be set in {\tt gotm.yaml}. Note,
-! that the parameter $E_3$ in stably stratifed flows is in principle
-! a function of the so-called steady state Richardson-number,
-! as discussed by \cite{Burchard2001c}, see discussion in the context
-! of \eq{Ri_st}.
-! \begin{table}[ht]
-!   \begin{center}
-! \begin{tabular}{ccccccc}
-!                           & $B_1$  & $S_q$ & $S_l$ & $E_1$ & $E_2$ & $E_3$    \\[1mm]
-!      \hline
-!     \cite{MellorYamada82} & $16.6$ & $0.2$ & $0.2$ & $1.8$ & $1.33$ & $1.8$\\
-!   \end{tabular}
-!   \caption{\label{tab:MY_constants} Constants appearing in \eq{MY}
-!     and \eq{epsilonMY}}
-!   \end{center}
-! \end{table}
-!
-! At the end of this routine the length-scale can be constrained according to a
-! suggestion of \cite{Galperinetal88}. This feature is optional and can be activated
-! by setting {\tt length\_lim = .true.} in {\tt gotm.yaml}.
-!
-! !USES:
+   !! The dynamic q2l-equation
+   !!
+   !! Following suggestions of [@Rotta51a], [@MellorYamada82]
+   !! proposed an equation for the product $q^2 l$ expressed by
+   !! \begin{equation}
+   !!
+   !! \dot{\overline{q^2 l}}
+   !! = {\cal D}_l + l ( E_1  P + E_3 G + E_x P_x + E_6 P_s - E_2  F \epsilon )
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\overline{q^2 l}}$ denotes the material derivative of $q^2 l$.
+   !! The production terms $P$ and $G$ follow from Eq. (PandG).
+   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
+   !! and $P_x$ accounts for extra turbulence production.
+   !! $\epsilon$
+   !! can be computed either directly from Eq. (epsilonMY), or from Eq. (epsilon)
+   !! with the help Eq. (B1).
+   !!
+   !! The so-called wall function, $F$, appearing in Eq. (MY) is defined by
+   !! \begin{equation}
+   !!
+   !! F = 1 + E_2 \left( \dfrac{l}{\kappa {\cal L}_z} \right)^2
+   !! ,
+   !! \end{equation}
+   !! $\kappa$ being the von K{\'a}rm{\'a}n constant and ${\cal L}_z$ some
+   !! measure for the distance from the wall. Different possiblities
+   !! for  ${\cal L}_z$ are implemented in GOTM, which can be activated
+   !! be setting the parameter `MY_length` in `gotm.yaml` to
+   !! appropriate values. Close to the wall, however, one always has
+   !! ${\cal L}_z= \overline{z}$, where $\overline{z}$ is the distance from
+   !! the wall.
+   !!
+   !! For horizontally homogeneous flows, the transport term ${\cal D}_l$
+   !! appearing in Eq. (MY) is expressed by a simple gradient formulation,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_l = d/dz \left( q l S_l dq^2 l/dz \right)
+   !! ,
+   !! \end{equation}
+   !! where $S_l$ is a constant of the model. The values for the model
+   !! constants recommended by [@MellorYamada82] are displayed in
+   !! \tab{tab:MY_constants}. They can be set in `gotm.yaml`. Note,
+   !! that the parameter $E_3$ in stably stratifed flows is in principle
+   !! a function of the so-called steady state Richardson-number,
+   !! as discussed by [@Burchard2001c], see discussion in the context
+   !! of Eq. (Ri_st).
+   !! \begin{table}[ht]
+   !! \begin{center}
+   !! \begin{tabular}{ccccccc}
+   !! & $B_1$  & $S_q$ & $S_l$ & $E_1$ & $E_2$ & $E_3$    \\[1mm]
+   !! \hline
+   !! [@MellorYamada82] & $16.6$ & $0.2$ & $0.2$ & $1.8$ & $1.33$ & $1.8$\\
+   !! \end{tabular}
+   !! \caption{ Constants appearing in Eq. (MY)
+   !! and Eq. (epsilonMY)}
+   !! \end{center}
+   !! \end{table}
+   !!
+   !! At the end of this routine the length-scale can be constrained according to a
+   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! by setting `length_lim = .true.` in `gotm.yaml`.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding
+
    use turbulence, only: P,B,Px,PSTK
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: kappa,e1,e2,e3,ex,e6,b1
@@ -79,41 +75,23 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: depth
+      !! local water depth (m)
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in) :: z0s,z0b
+      !! surface and bottom roughness length (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+      !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  local water depth (m)
-   REALTYPE, intent(in)                :: depth
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!                     (re-write after first version of
-!                      H. Burchard and K. Bolding
-!EOP
-!------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffQ2lup,DiffQ2ldw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -128,11 +106,10 @@
    REALTYPE                  :: l_min
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
 
 ! compute lower bound for length scale
+
+!------------------------------------------------------------------------
   l_min = cde*k_min**1.5/eps_min
 
 !  some quantities in Mellor-Yamada notation
@@ -253,8 +230,5 @@
 
   return
   end subroutine lengthscaleeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

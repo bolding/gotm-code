@@ -1,73 +1,53 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The algebraic k-equation\label{sec:tkealgebraic}
-!
-! !INTERFACE:
    subroutine tkealgebraic(nlev,u_taus,u_taub,NN,SS)
-!
-! !DESCRIPTION:
-!  This subroutine computes the turbulent kinetic energy based
-!  on \eq{tkeA}, but using the local equilibrium assumption
-!  \begin{equation}
-!   \label{localEQa}
-!     P+G-\epsilon=0
-!    \point
-!  \end{equation}
-! This statement can be re-expressed in the form
-!  \begin{equation}
-!   \label{localEQb}
-!     k= (c_\mu^0)^{-3} \, l^2 ( c_\mu M^2 - c'_\mu N^2 )
-!    \comma
-!  \end{equation}
-!  were we used the expressions in \eq{PandG} together with
-!  \eq{fluxes} and \eq{nu}. The rate of dissipaton, $\epsilon$,
-!  has been expressed in terms of $l$ via \eq{epsilon}.
-!  This equation has been implemented to update $k$ in a diagnostic
-!  way. It is possible to compute the value of $k$ as the weighted average
-!  of \eq{localEQb} and the value of $k$ at the old timestep. The weighting factor
-!  is defined by the {\tt parameter c\_filt}. It is recommended to take this factor
-!  small (e.g.\ {\tt c\_filt = 0.2}) in order to reduce the strong oscillations
-!  associated with this scheme, and to couple it with an algebraically prescribed
-!  length scale with the length scale limitation active ({\tt length\_lim=.true.} in
-!  {\tt gotm.yaml}, see \cite{Galperinetal88}).
-!
-! !USES:
+   !! The algebraic k-equation
+   !!
+   !! This subroutine computes the turbulent kinetic energy based
+   !! on Eq. (tkeA), but using the local equilibrium assumption
+   !! \begin{equation}
+   !!
+   !! P+G-\epsilon=0
+   !! .
+   !! \end{equation}
+   !! This statement can be re-expressed in the form
+   !! \begin{equation}
+   !!
+   !! k= (c_\mu^0)^{-3} \, l^2 ( c_\mu M^2 - c'_\mu N^2 )
+   !! ,
+   !! \end{equation}
+   !! were we used the expressions in Eq. (PandG) together with
+   !! Eq. (fluxes) and Eq. (nu). The rate of dissipaton, $\epsilon$,
+   !! has been expressed in terms of $l$ via Eq. (epsilon).
+   !! This equation has been implemented to update $k$ in a diagnostic
+   !! way. It is possible to compute the value of $k$ as the weighted average
+   !! of Eq. (localEQb) and the value of $k$ at the old timestep. The weighting factor
+   !! is defined by the `parameter c_filt`. It is recommended to take this factor
+   !! small (e.g. `c_filt = 0.2`) in order to reduce the strong oscillations
+   !! associated with this scheme, and to couple it with an algebraically prescribed
+   !! length scale with the length scale limitation active (`length_lim=.true.` in
+   !! `gotm.yaml`, see [@Galperinetal88]).
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
+
    use turbulence,   only: tke,tkeo,L,k_min
    use turbulence,   only: cmue2,cde,cmue1,cm0
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
 
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-
-! !DEFINED PARAMETERS:
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+      !! square of shear and buoyancy frequency (1/s^2)
    REALTYPE , parameter                :: c_filt=1.0
 !
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!-----------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    integer                   :: i
-!
-!-----------------------------------------------------------------------
-!BOC
-!
 !  save value at old time step
+
+!------------------------------------------------------------------------
    tkeo = tke
 
 !  compute new tke as the weighted average of old and new value
@@ -88,8 +68,5 @@
 
    return
    end subroutine tkealgebraic
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

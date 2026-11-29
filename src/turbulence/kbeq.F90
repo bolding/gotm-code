@@ -1,82 +1,62 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic kb-equation \label{sec:kbeq}
-!
-! !INTERFACE:
    subroutine kbeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! The transport equation for (half the) buoyancy variance,
-! $k_b=\mean{b'^2}/2$,
-! follows from the equation for the buoyancy fluctations (see \cite{Sander98a}).
-! In the case of a Boussinesq-fluid, this equation can
-! be written as
-! \begin{equation}
-!   \label{kbeq}
-!   \dot{k_b}
-!   =
-!   {\cal D}_b +  P_b - \epsilon_b
-!   \comma
-! \end{equation}
-! where $\dot{k_b}$ denotes the material derivative of $k_b$. $P_b$ is
-! the production of $k_b$ be mean density gradients,  and
-! $\epsilon_b$ the rate of molecular destruction. ${\cal D}_b$ represents
-! the sum of the viscous and turbulent transport terms. It is presently
-! evaluated with a simple down gradient model in GOTM.
-!
-! The production of buoyancy variance by the vertical density gradient
-! is
-! \begin{equation}
-!   \label{Pbvertical}
-!   P_b = - \mean{w'b'} \partder{B}{z} = -\mean{w'b'} N^2
-!   \point
-! \end{equation}
-! Its computation is discussed in \sect{sec:production}.
-!
-! The rate of molecular destruction, $\epsilon_b$,  can be computed
-! from either a transport equation or a algebraic expression, \sect{sec:updateEpsb}.
+   !! The dynamic kb-equation
+   !!
+   !! The transport equation for (half the) buoyancy variance,
+   !! $k_b=<b'^2>/2$,
+   !! follows from the equation for the buoyancy fluctations (see [@Sander98a]).
+   !! In the case of a Boussinesq-fluid, this equation can
+   !! be written as
+   !! \begin{equation}
+   !!
+   !! \dot{k_b}
+   !! =
+   !! {\cal D}_b +  P_b - \epsilon_b
+   !! ,
+   !! \end{equation}
+   !! where $\dot{k_b}$ denotes the material derivative of $k_b$. $P_b$ is
+   !! the production of $k_b$ be mean density gradients,  and
+   !! $\epsilon_b$ the rate of molecular destruction. ${\cal D}_b$ represents
+   !! the sum of the viscous and turbulent transport terms. It is presently
+   !! evaluated with a simple down gradient model in GOTM.
+   !!
+   !! The production of buoyancy variance by the vertical density gradient
+   !! is
+   !! \begin{equation}
+   !!
+   !! P_b = - <w'b'> dB/dz = -<w'b'> N^2
+   !! .
+   !! \end{equation}
+   !! Its computation is discussed in Sec. sec:production.
+   !!
+   !! The rate of molecular destruction, $\epsilon_b$,  can be computed
+   !! from either a transport equation or a algebraic expression, Sec. sec:updateEpsb.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
 
-!
-! !USES:
    use turbulence,   only: Pb,epsb,nuh
    use turbulence,   only: kb,kb_min
    use turbulence,   only: k_ubc, k_lbc, ubc_type, lbc_type
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in) :: z0s,z0b
+      !! surface and bottom roughness length (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+      !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffKbup,DiffKbdw,pos_bc
    REALTYPE                  :: prod,diss
    REALTYPE                  :: prod_pos,prod_neg
@@ -85,11 +65,9 @@
    REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
-!
 !  compute diffusivity
+
+!------------------------------------------------------------------------
    avh = nuh
 
    do i=1,nlev-1
@@ -153,8 +131,5 @@
 
    return
    end subroutine kbeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

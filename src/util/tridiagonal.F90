@@ -1,64 +1,40 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: mtridiagonal --- solving the system\label{sec:tridiagonal}
-!
-! !INTERFACE:
    MODULE mtridiagonal
-!
-! !DESCRIPTION:
-!
-!  Solves a linear system of equations with a tridiagonal matrix
-!  using Gaussian elimination.
-!
-! !PUBLIC MEMBER FUNCTIONS:
+   !! mtridiagonal --- solving the system
+   !!
+   !! Solves a linear system of equations with a tridiagonal matrix
+   !! using Gaussian elimination.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
    public init_tridiagonal, tridiagonal, clean_tridiagonal
-!
-! !PUBLIC DATA MEMBERS:
    REALTYPE, dimension(:), allocatable     :: au,bu,cu,du
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
 !
 !  private data members
    REALTYPE, private, dimension(:),allocatable  ::  ru,qu
 !
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Allocate memory
-!
-! !INTERFACE:
    subroutine init_tridiagonal(N)
-!
-! !DESCRIPTION:
-!  This routines allocates memory necessary to perform the Gaussian
-!  elimination.
-!
-! !USES:
+   !! Allocate memory
+   !!
+   !! This routines allocates memory necessary to perform the Gaussian
+   !! elimination.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
+
+   ! Arguments
+   integer, intent(in) :: N
+      !! Size or count
 !
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: N
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: rc
-!
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_tridiagonal'
+
+!------------------------------------------------------------------------
    allocate(au(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating au)'
    au = _ZERO_
@@ -85,42 +61,33 @@
 
    return
    end subroutine init_tridiagonal
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Simplified Gaussian elimination
-!
-! !INTERFACE:
    subroutine tridiagonal(N,fi,lt,value)
-!
-! !DESCRIPTION:
-! A linear equation with tridiagonal matrix structure is solved here. The main
-! diagonal is stored on {\tt bu}, the upper diagonal on {\tt au}, and the
-! lower diagonal on {\tt cu}, the right hand side is stored on {\tt du}.
-! The method used here is the simplified Gauss elimination, also called
-! \emph{Thomas algorithm}.
-!
-! !USES:
+   !! Simplified Gaussian elimination
+   !!
+   !! A linear equation with tridiagonal matrix structure is solved here. The main
+   !! diagonal is stored on `bu`, the upper diagonal on `au`, and the
+   !! lower diagonal on `cu`, the right hand side is stored on `du`.
+   !! The method used here is the simplified Gauss elimination, also called
+   !! \emph{Thomas algorithm}.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: N,fi,lt
-!
-! !OUTPUT PARAMETERS:
+
+   ! Arguments
+   integer, intent(in) :: N
+      !! Size or count
+   integer, intent(in) :: fi
+      !! Number of first interior layer
+   integer, intent(in) :: lt
+      !! Number of last interior layer
    REALTYPE                            :: value(0:N)
 !
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
-!
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    ru(lt)=au(lt)/bu(lt)
    qu(lt)=du(lt)/bu(lt)
 
@@ -139,30 +106,20 @@
 
    return
    end subroutine tridiagonal
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: De-allocate memory
-!
-! !INTERFACE:
    subroutine clean_tridiagonal()
-!
-! !DESCRIPTION:
-!  De-allocates memory allocated in init\_tridiagonal.
-!
-! !USES:
+   !! De-allocate memory
+   !!
+   !! De-allocates memory allocated in init_tridiagonal.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding
+
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
    LEVEL1 'clean_tridiagonal'
 
+!------------------------------------------------------------------------
    if (allocated(au)) deallocate(au)
 
    if (allocated(bu)) deallocate(bu)
@@ -177,11 +134,7 @@
 
    return
    end subroutine clean_tridiagonal
-!EOC
-!-----------------------------------------------------------------------
 
    end module mtridiagonal
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

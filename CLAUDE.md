@@ -24,7 +24,7 @@ Python front end (package `gotm`) added in 2026-11. Plan and status:
 - `python/gotm/`: the package (`_gotm.pyx`, `simulation.py`, `component.py`, `cli.py`).
 - `python/tests/`: pytest; model runs go in subprocesses (one simulation per process).
 - `tools/regression.py`: run gotm-cases with a driver and compare outputs.
-- `docs/`: Sphinx (`docs/source`); `ford/gotm.md`: FORD. `make -C docs html` builds both.
+- `docs/`: Sphinx (`docs/source`); `project.md`: FORD (pages in `ford/pages`). `make -C docs html` builds both.
 
 ## Build (conda env `gotm-py`)
 Use conda's compilers explicitly; the system gfortran does not match conda's

@@ -1,26 +1,20 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: gotm --- the general framework \label{sec:gotm}
-!
-! !INTERFACE:
    module gotm
-!
-! !DESCRIPTION:
-! This is 'where it all happens'. This module provides the internal
-! routines {\tt init\_gotm()} to initialise the whole model and
-! {\tt time\_loop()} to manage the time-stepping of all fields. These
-! two routines in turn call more specialised routines e.g.\ of the
-! {\tt meanflow} and {\tt turbulence} modules to delegate the job.
-!
-! !USES:
+   !! gotm --- the general framework
+   !!
+   !! This is 'where it all happens'. This module provides the internal
+   !! routines `init_gotm()` to initialise the whole model and
+   !! `time_loop()` to manage the time-stepping of all fields. These
+   !! two routines in turn call more specialised routines e.g. of the
+   !! `meanflow` and `turbulence` modules to delegate the job.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
    use field_manager
    use gsw_mod_toolbox, only: gsw_sa_from_sp, gsw_sp_from_sa
    use gsw_mod_toolbox, only: gsw_ct_from_t, gsw_t_from_ct
    use gsw_mod_toolbox, only: gsw_pt_from_ct, gsw_ct_from_pt, gsw_pt_from_t
    use register_all_variables, only: do_register_all_variables, fm
-!KB   use output_manager_core, only:output_manager_host=>host, type_output_manager_host=>type_host,time_unit_second,type_output_category
    use output_manager_core, only:output_manager_host=>host, type_output_manager_host=>type_host,type_output_manager_file=>type_file,time_unit_second,type_output_item
    use output_manager
    use diagnostics
@@ -86,16 +80,13 @@
    use register_all_variables,only: fixed_grid
 
    IMPLICIT NONE
+
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public initialize_gotm, integrate_gotm, finalize_gotm
    public start_integration
    public step_prepare, step_surface, step_meanflow, step_biogeochemistry
    public step_turbulence, step_diagnostics, step_output
 
-!
-! !DEFINED PARAMETERS:
    integer, parameter                  :: namlst=10
 #ifdef _SEAGRASS_
    integer, parameter                  :: unit_seagrass=62
@@ -107,11 +98,6 @@
    integer, parameter :: ice_model=0
    integer, parameter :: ice_cover=0
 #endif
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
 !
 !  private data members initialised via gotm.yaml
    character(len=80)         :: title
@@ -146,40 +132,29 @@
    REALTYPE :: ssf=_ZERO_ ! surface salinity flux
 
    integer(kind=timestepkind):: progress
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the model \label{initGOTM}
-!
-! !INTERFACE:
    subroutine initialize_gotm()
-!
-! !DESCRIPTION:
-!  This internal routine triggers the initialization of the model.
-!  The first section reads {\tt gotm.yaml} with
-!  the user specifications. Then, one by one each of the modules are
-!  initialised with help of more specialised routines like
-!  {\tt init\_meanflow()} or {\tt init\_turbulence()} defined inside
-!  their modules, respectively.
-!
-!  Note that the KPP-turbulence model requires not only a call to
-!  {\tt init\_kpp()} but before also a call to {\tt init\_turbulence()},
-!  since there some fields (fluxes, diffusivities, etc) are declared and
-!  the turbulence configuration is done.
+   !! Initialise the model
+   !!
+   !! This internal routine triggers the initialization of the model.
+   !! The first section reads `gotm.yaml` with
+   !! the user specifications. Then, one by one each of the modules are
+   !! initialised with help of more specialised routines like
+   !! `init_meanflow()` or `init_turbulence()` defined inside
+   !! their modules, respectively.
+   !!
+   !! Note that the KPP-turbulence model requires not only a call to
+   !! `init_kpp()` but before also a call to `init_turbulence()`,
+   !! since there some fields (fluxes, diffusivities, etc) are declared and
+   !! the turbulence configuration is done.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
 
-! !USES:
   IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
+
    class (type_settings), pointer :: branch, twig
    integer, parameter :: rk = kind(_ONE_)
    logical          ::    restart_allow_missing_variable = .false.
@@ -193,11 +168,10 @@
    integer          ::    configuration_version=_CFG_VERSION_
    integer          ::    cfg_version
    type (type_header) :: yaml_header
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'initialize_gotm'
 #if 0
+
+!------------------------------------------------------------------------
    if (present(t1)) then
       restart_online = .true.
    end if
@@ -673,54 +647,42 @@
    call print_state
 #endif
    end subroutine initialize_gotm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Manage global time--stepping \label{timeLoop}
-!
-! !INTERFACE:
    subroutine integrate_gotm()
-!
-! !DESCRIPTION:
-! This internal routine is the heart of the code. It contains
-! the main time-loop inside of which all routines required
-! during the time step are called. The following main processes are
-! successively triggered.
-! \begin{enumerate}
-!  \item The model time is updated and the output is prepared.
-!  \item Air-sea interactions (flux, SST) are computed.
-!  \item The time step is performed on the mean-flow equations
-!        (momentum, temperature).
-!  \item Some quantities related to shear and stratification are updated
-!        (shear-number, buoyancy frequency, etc).
-!  \item Turbulence is updated depending on what turbulence closure
-!        model has been specified by the user.
-!  \item The results are written to the output files.
-! \end{enumerate}
-!
-! Each of these is a separate public routine (the stages of a time step,
-! see {\tt step\_prepare()} to {\tt step\_output()}), so that other drivers
-! (e.g.\ the Python front end) can run the same time step stage by stage.
-!
-! Depending on macros set for the Fortran pre-processor, extra features
-! like the effects of sea-grass or sediments are considered in this routine
-! (see \sect{sec:extra}).
-!
-! !USES:
+   !! Manage global time--stepping
+   !!
+   !! This internal routine is the heart of the code. It contains
+   !! the main time-loop inside of which all routines required
+   !! during the time step are called. The following main processes are
+   !! successively triggered.
+   !! \begin{enumerate}
+   !! \item The model time is updated and the output is prepared.
+   !! \item Air-sea interactions (flux, SST) are computed.
+   !! \item The time step is performed on the mean-flow equations
+   !! (momentum, temperature).
+   !! \item Some quantities related to shear and stratification are updated
+   !! (shear-number, buoyancy frequency, etc).
+   !! \item Turbulence is updated depending on what turbulence closure
+   !! model has been specified by the user.
+   !! \item The results are written to the output files.
+   !! \end{enumerate}
+   !!
+   !! Each of these is a separate public routine (the stages of a time step,
+   !! see `step_prepare()` to `step_output()`), so that other drivers
+   !! (e.g. the Python front end) can run the same time step stage by stage.
+   !!
+   !! Depending on macros set for the Fortran pre-processor, extra features
+   !! like the effects of sea-grass or sediments are considered in this routine
+   !! (see Sec. sec:extra).
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
+
    integer(kind=timestepkind):: n
    integer                   :: i=0
-!-----------------------------------------------------------------------
-!BOC
+
    if (i == 0) then
       call start_integration()
       if (.not. restart) then
@@ -749,53 +711,34 @@
 
    return
    end subroutine integrate_gotm
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Start the integration: save the initial state
-!
-! !INTERFACE:
    subroutine start_integration()
-!
-! !DESCRIPTION:
-!  Saves the initial conditions to the output files, unless the
-!  simulation starts from a restart file. Call once, after
-!  {\tt initialize\_gotm()} and before the first time step.
-!
-! !USES:
+   !! Start the integration: save the initial state
+   !!
+   !! Saves the initial conditions to the output files, unless the
+   !! simulation starts from a restart file. Call once, after
+   !! `initialize_gotm()` and before the first time step.
+
    IMPLICIT NONE
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
    if (.not. restart) then
       LEVEL1 'saving initial conditions'
       call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
    end if
    end subroutine start_integration
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 1: time, output preparation and input
-!
-! !INTERFACE:
    subroutine step_prepare(n)
-!
-! !DESCRIPTION:
-!  Updates the model time, prepares the output for this time step and
-!  updates all forcing and observations, including the Stokes drift.
-!
-! !USES:
+   !! Time step stage 1: time, output preparation and input
+   !!
+   !! Updates the model time, prepares the output for this time step and
+   !! updates all forcing and observations, including the Stokes drift.
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    integer(kind=timestepkind), intent(in) :: n
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+      !! Time step number
+
 !  prepare time and output
    call update_time(n)
    call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
@@ -806,28 +749,17 @@
    if (ice_model == 0) zeta = zeta_input%value
    call do_stokes_drift(nlev,z,zi,gravity,u10_input%value,v10_input%value)
    end subroutine step_prepare
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 2: surface fluxes
-!
-! !INTERFACE:
    subroutine step_surface()
-!
-! !DESCRIPTION:
-!  Computes the air-sea (or ice-ocean) fluxes of momentum, heat,
-!  fresh water and salt, and the shortwave radiation entering the water.
-!
-! !USES:
+   !! Time step stage 2: surface fluxes
+   !!
+   !! Computes the air-sea (or ice-ocean) fluxes of momentum, heat,
+   !! fresh water and salt, and the shortwave radiation entering the water.
+
    IMPLICIT NONE
-!EOP
-!
-! !LOCAL VARIABLES:
+
    REALTYPE                  :: Qsw
-!-----------------------------------------------------------------------
-!BOC
+
 !  external forcing
    if(fluxes_method /= 0) then
       if(ice_cover .eq. 0) then
@@ -876,25 +808,15 @@
 
    call integrated_fluxes(dt)
    end subroutine step_surface
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 3: mean flow
-!
-! !INTERFACE:
    subroutine step_meanflow()
-!
-! !DESCRIPTION:
-!  Updates the grid, the velocities, temperature and salinity, and then
-!  shear, density and stratification.
-!
-! !USES:
+   !! Time step stage 3: mean flow
+   !!
+   !! Updates the grid, the velocities, temperature and salinity, and then
+   !! shear, density and stratification.
+
    IMPLICIT NONE
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
 !  meanflow integration starts
    call updategrid(nlev,dt,zeta)
    call wequation(nlev,dt)
@@ -951,28 +873,19 @@
    buoy(1:nlev) = -gravity*(rho_p(1:nlev)-rho0)/rho0
    call stratification(nlev)
    end subroutine step_meanflow
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 4: biogeochemistry and suspended matter
-!
-! !INTERFACE:
    subroutine step_biogeochemistry(n)
-!
-! !DESCRIPTION:
-!  Updates the biogeochemical models coupled through FABM (and the
-!  suspended particulate matter, if compiled in).
-!
-! !USES:
+   !! Time step stage 4: biogeochemistry and suspended matter
+   !!
+   !! Updates the biogeochemical models coupled through FABM (and the
+   !! suspended particulate matter, if compiled in).
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    integer(kind=timestepkind), intent(in) :: n
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+      !! Time step number
+
 #ifdef SPM
    if (spm_calc) then
       call set_env_spm(nlev,rho0,depth,u_taub,h,u,v,nuh,tx,ty,Hs,Tz,Phiw)
@@ -983,30 +896,19 @@
    call do_gotm_fabm(nlev,real(n,kind(_ONE_)))
 #endif
    end subroutine step_biogeochemistry
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 5: turbulence
-!
-! !INTERFACE:
    subroutine step_turbulence()
-!
-! !DESCRIPTION:
-!  Computes turbulent mixing with the selected turbulence closure (the
-!  GOTM one-point models, or KPP through CVMix).
-!
-! !USES:
+   !! Time step stage 5: turbulence
+   !!
+   !! Computes turbulent mixing with the selected turbulence closure (the
+   !! GOTM one-point models, or KPP through CVMix).
+
    IMPLICIT NONE
-!EOP
-!
-! !LOCAL VARIABLES:
+
    REALTYPE                  :: tFlux,btFlux,sFlux,bsFlux
    REALTYPE                  :: tRad(0:nlev),bRad(0:nlev)
    REALTYPE                  :: La, EFactor
-!-----------------------------------------------------------------------
-!BOC
+
 !  compute turbulent mixing
    select case (turb_method)
 #ifdef _CVMIX_
@@ -1051,75 +953,47 @@
 # endif
    end select
    end subroutine step_turbulence
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 6: diagnostics
-!
-! !INTERFACE:
    subroutine step_diagnostics()
-!
-! !DESCRIPTION:
-!  Computes the variances and the diagnostic quantities.
-!
-! !USES:
+   !! Time step stage 6: diagnostics
+   !!
+   !! Computes the variances and the diagnostic quantities.
+
    IMPLICIT NONE
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
    call variances (nlev,SSU,SSV)
    call do_diagnostics(nlev)
    end subroutine step_diagnostics
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Time step stage 7: output
-!
-! !INTERFACE:
    subroutine step_output(n)
-!
-! !DESCRIPTION:
-!  Saves the state at the end of time step {\tt n} to the output files.
-!
-! !USES:
+   !! Time step stage 7: output
+   !!
+   !! Saves the state at the end of time step `n` to the output files.
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
+   ! Arguments
    integer(kind=timestepkind), intent(in) :: n
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+      !! Time step number
+
    call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
    end subroutine step_output
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: The run is over --- now clean up.
-!
-! !INTERFACE:
    subroutine finalize_gotm()
-!
-! !DESCRIPTION:
-! This function is just a wrapper for the external routine
-! {\tt close\_output()} discussed in \sect{sec:output}. All open files
-! will be closed after this call.
-!
-! !USES:
+   !! The run is over --- now clean up.
+   !!
+   !! This function is just a wrapper for the external routine
+   !! `close_output()` discussed in Sec. sec:output. All open files
+   !! will be closed after this call.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
 #ifdef _PRINTSTATE_
+
+!------------------------------------------------------------------------
    call print_state
 #endif
 
@@ -1164,32 +1038,21 @@
 
    return
    end subroutine finalize_gotm
-!EOC
 
 #ifdef _PRINTSTATE_
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Print the current state of all loaded gotm modules.
-!
-! !INTERFACE:
    subroutine print_state()
-!
-! !DESCRIPTION:
-!  This routine writes the value of all module-level variables to screen.
-!
-! !USES:
+   !! Print the current state of all loaded gotm modules.
+   !!
+   !! This routine writes the value of all module-level variables to screen.
+   !!
+   !! ### Authors
+   !! - Original author(s): Jorn Bruggeman
+
    use airsea,    only: print_state_airsea
    use turbulence,only: print_state_turbulence
 
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Jorn Bruggeman
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
    LEVEL1 'state of gotm module'
    LEVEL2 'title',title
    LEVEL2 'nlev',nlev
@@ -1200,6 +1063,7 @@
    LEVEL2 'latitude',latitude
    LEVEL2 'longitude',longitude
 
+!------------------------------------------------------------------------
    call print_state_time
    call print_state_meanflow
    call print_state_observations
@@ -1207,20 +1071,37 @@
    call print_state_turbulence
 
    end subroutine print_state
-!EOC
 #endif
 
    subroutine gotm_host_julian_day(self,yyyy,mm,dd,julian)
+      ! Arguments
       class (type_gotm_host), intent(in) :: self
-      integer, intent(in)  :: yyyy,mm,dd
+         !! Object instance (type_gotm_host)
+
+      integer, intent(in) :: yyyy
+         !! Year (4-digit)
+      integer, intent(in) :: mm
+         !! Month (1–12)
+      integer, intent(in) :: dd
+         !! Day of month (1–31)
       integer, intent(out) :: julian
+         !! Julian day number
       call julian_day(yyyy,mm,dd,julian)
    end subroutine
 
    subroutine gotm_host_calendar_date(self,julian,yyyy,mm,dd)
+      ! Arguments
       class (type_gotm_host), intent(in) :: self
-      integer, intent(in)  :: julian
-      integer, intent(out) :: yyyy,mm,dd
+         !! Object instance (type_gotm_host)
+
+      integer, intent(in) :: julian
+         !! Julian day number
+      integer, intent(out) :: yyyy
+         !! Year (4-digit)
+      integer, intent(out) :: mm
+         !! Month (1–12)
+      integer, intent(out) :: dd
+         !! Day of month (1–31)
       call calendar_date(julian,yyyy,mm,dd)
    end subroutine
 
@@ -1255,8 +1136,12 @@
    end subroutine setup_restart
 
    subroutine read_restart(restart_allow_perpetual, restart_allow_missing_variable)
+      ! Arguments
       logical, intent(in) :: restart_allow_perpetual
+         !! Flag: restart allow perpetual
+
       logical, intent(in) :: restart_allow_missing_variable
+         !! Flag: restart allow missing variable
 
 #ifdef NETCDF_FMT
       type (type_field_set)                 :: field_set
@@ -1296,10 +1181,7 @@
 #endif
    end subroutine read_restart
 
-!-----------------------------------------------------------------------
 
    end module gotm
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

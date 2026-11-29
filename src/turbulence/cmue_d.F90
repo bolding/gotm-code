@@ -1,37 +1,32 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The quasi-equilibrium stability functions \label{sec:cmueD}
-!
-! !INTERFACE:
    subroutine cmue_d(nlev)
-!
-! !DESCRIPTION:
-!
-!  This subroutine updates the explicit solution of
-!  \eq{bijVertical} and \eq{giVertical} under the same assumptions
-!  as those discussed in \sect{sec:cmueC}. Now, however, an additional
-!  equilibrium assumption is invoked. With the help of \eq{PeVertical},
-!  one can write the equilibrium condition for the TKE as
-! \begin{equation}
-!  \label{quasiEquilibrium}
-!     \dfrac{P+G}{\epsilon} =
-!    \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
-!    - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
-!   \comma
-! \end{equation}
-! where \eq{alphaIdentities} has been used. This is an implicit relation
-! to determine $\alpha_M$ as a function of $\alpha_N$.
-! With the definitions given in \sect{sec:cmueC}, it turns out that
-! $\alpha_M(\alpha_N)$ is a quadratic polynomial that is easily solved.
-! The resulting value for $\alpha_M$ is substituted into the stability
-! functions described in \sect{sec:cmueC}. For negative $\alpha_N$
-! (convection) the shear number $\alpha_M$ computed in this way may
-! become negative. The value of $\alpha_N$ is limited such that this
-! does not happen, see \cite{UmlaufBurchard2005a}.
-!
-! !USES:
+   !! The quasi-equilibrium stability functions
+   !!
+   !! This subroutine updates the explicit solution of
+   !! Eq. (bijVertical) and Eq. (giVertical) under the same assumptions
+   !! as those discussed in Sec. sec:cmueC. Now, however, an additional
+   !! equilibrium assumption is invoked. With the help of Eq. (PeVertical),
+   !! one can write the equilibrium condition for the TKE as
+   !! \begin{equation}
+   !!
+   !! \dfrac{P+G}{\epsilon} =
+   !! \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
+   !! - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
+   !! ,
+   !! \end{equation}
+   !! where Eq. (alphaIdentities) has been used. This is an implicit relation
+   !! to determine $\alpha_M$ as a function of $\alpha_N$.
+   !! With the definitions given in Sec. sec:cmueC, it turns out that
+   !! $\alpha_M(\alpha_N)$ is a quadratic polynomial that is easily solved.
+   !! The resulting value for $\alpha_M$ is substituted into the stability
+   !! functions described in Sec. sec:cmueC. For negative $\alpha_N$
+   !! (convection) the shear number $\alpha_M$ computed in this way may
+   !! become negative. The value of $\alpha_N$ is limited such that this
+   !! does not happen, see [@UmlaufBurchard2005a].
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
+
    use turbulence, only: an,as,at
    use turbulence, only: cmue1,cmue2
    use turbulence, only: cm0
@@ -41,24 +36,12 @@
    use turbulence, only: at1,at2,at3,at4,at5
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
 
-!  number of vertical layers
-   integer, intent(in)       :: nlev
-
-! !DEFINED PARAMETERS:
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! number of vertical layers
    REALTYPE, parameter       :: anLimitFact = 0.5D0
    REALTYPE, parameter       :: small       = 1.0D-10
-
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
-!
      integer                 ::   i
      REALTYPE                ::   N,Nt
      REALTYPE                ::   d0,d1,d2,d3,d4,d5
@@ -67,9 +50,8 @@
      REALTYPE                ::   tmp0,tmp1,tmp2
      REALTYPE                ::   asMax,asMaxNum,asMaxDen
      REALTYPE                ::   anMin,anMinNum,anMinDen
-!-----------------------------------------------------------------------
-!BOC
 
+!------------------------------------------------------------------------
      N    =   0.5*cc1
      Nt   =   ct1
 
@@ -153,9 +135,5 @@
    end subroutine cmue_d
 
 
-!-----------------------------------------------------------------------
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,77 +1,70 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The vertical grid \label{sec:updategrid}
-!
-! !INTERFACE:
    subroutine updategrid(nlev,dt,zeta)
-!
-! !DESCRIPTION:
-!  This subroutine calculates for each time step new layer thicknesses
-!  in order to fit them to the changing water depth.
-!  Three different grids can be specified:
-!  \begin{enumerate}
-!  \item Equidistant grid with possible zooming towards surface and bottom.
-!  The number of layers, {\tt nlev}, and the zooming factors,
-!  {\tt ddu}=$d_u$ and  {\tt ddl}=$d_l$,
-!  are specified in {\tt gotm.yaml}.
-!  Zooming is applied according to the formula
-!  \begin{equation}\label{formula_Antoine}
-!    \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
-!    +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
-!   \point
-!  \end{equation}
-!  with $\gamma_i$ being the non-dimensional vertical position of the
-!  $i$-th interface in \eq{grid}.
-!
-!  From this formula, the following grids are constructed:
-!  \begin{itemize}
-!    \item $d_l=d_u=0$ results in equidistant discretisations.
-!    \item $d_l>0, d_u=0$ results in zooming near the bottom.
-!    \item $d_l=0, d_u>0$ results in zooming near the surface.
-!    \item $d_l>0, d_u>0$ results in double zooming nea both,
-!          the surface and the bottom.
-!  \end{itemize}
-!
-!  \item Sigma-layers. The fraction that every layer occupies is
-!  read-in from file, see {\tt gotm.yaml}.
-!  \item Cartesian layers. The height of every layer is read in from file,
-!  see {\tt gotm.yaml}.
-!  This method is not recommended when a varying sea surface is considered.
-!  \end{enumerate}
-!
-!  Furthermore, vertical velocity profiles are calculated here, if
-!  {\tt w\_adv\_method} is 1 or 2, which has to be chosen in the
-!  {\tt w\_advspec} in {\tt gotm.yaml}. The profiles of vertical
-!  velocity are determined by two values,
-!  the height of maximum absolute value of vertical velocity, {\tt w\_height},
-!  and the vertical velocity at this height, {\tt w\_adv}. From {\tt w\_height},
-!  the vertical velocity is linearly decreasing towards the surface and
-!  the bottom, where its value is zero.
+   !! The vertical grid
+   !!
+   !! This subroutine calculates for each time step new layer thicknesses
+   !! in order to fit them to the changing water depth.
+   !! Three different grids can be specified:
+   !! \begin{enumerate}
+   !! \item Equidistant grid with possible zooming towards surface and bottom.
+   !! The number of layers, `nlev`, and the zooming factors,
+   !! `ddu`=$d_u$ and  `ddl`=$d_l$,
+   !! are specified in `gotm.yaml`.
+   !! Zooming is applied according to the formula
+   !! \begin{equation}
+   !! \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
+   !! +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
+   !! .
+   !! \end{equation}
+   !! with $\gamma_i$ being the non-dimensional vertical position of the
+   !! $i$-th interface in Eq. (grid).
+   !!
+   !! From this formula, the following grids are constructed:
+   !! \begin{itemize}
+   !! \item $d_l=d_u=0$ results in equidistant discretisations.
+   !! \item $d_l>0, d_u=0$ results in zooming near the bottom.
+   !! \item $d_l=0, d_u>0$ results in zooming near the surface.
+   !! \item $d_l>0, d_u>0$ results in double zooming nea both,
+   !! the surface and the bottom.
+   !! \end{itemize}
+   !!
+   !! \item Sigma-layers. The fraction that every layer occupies is
+   !! read-in from file, see `gotm.yaml`.
+   !! \item Cartesian layers. The height of every layer is read in from file,
+   !! see `gotm.yaml`.
+   !! This method is not recommended when a varying sea surface is considered.
+   !! \end{enumerate}
+   !!
+   !! Furthermore, vertical velocity profiles are calculated here, if
+   !! `w_adv_method` is 1 or 2, which has to be chosen in the
+   !! `w_advspec` in `gotm.yaml`. The profiles of vertical
+   !! velocity are determined by two values,
+   !! the height of maximum absolute value of vertical velocity, `w_height`,
+   !! and the vertical velocity at this height, `w_adv`. From `w_height`,
+   !! the vertical velocity is linearly decreasing towards the surface and
+   !! the bottom, where its value is zero.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
 
-!
-! !USES:
    use meanflow,     only: grid_ready
    use meanflow,     only: depth0,depth
    use meanflow,     only: ga,z,zi,h,ho,ddu,ddl,grid_method
    use meanflow,     only: grid_file,w
    IMPLICIT NONE
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
+   REALTYPE, intent(in) :: zeta
+      !! Sea surface elevation (m)
 !
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: nlev
-   REALTYPE, intent(in)                :: dt,zeta
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i,j,nlayers
    integer, parameter        :: grid_unit = 101
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    if (.not. grid_ready) then ! Build up dimensionless grid (0<=ga<=1)
       select case (grid_method)
       case(0) !Equidistant grid with possible zooming to surface and bottom
@@ -198,8 +191,5 @@
    stop 'updategrid'
 
    end subroutine updategrid
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,66 +1,63 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic k-equation \label{sec:tkeeq}
-!
-! !INTERFACE:
    subroutine tkeeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! The transport equation for the turbulent kinetic energy, $k$,
-! follows immediately from the contraction of the Reynolds-stress
-! tensor. In the case of a Boussinesq-fluid, this equation can
-! be written as
-! \begin{equation}
-!   \label{tkeA}
-!   \dot{k}
-!   =
-!   {\cal D}_k +  P + G + P_x + P_s - \epsilon
-!   \comma
-! \end{equation}
-! where $\dot{k}$ denotes the material derivative of $k$. $P$ and $G$ are
-! the production of $k$ by mean shear and buoyancy, respectively, and
-! $\epsilon$ the rate of dissipation.
-! $P_s$ is Stokes shear production defined in \eq{computePs}
-! and $P_x$ accounts for extra turbulence production.
-! ${\cal D}_k$ represents the sum of
-! the viscous and turbulent transport terms.
-! For horizontally homogeneous flows, the transport term ${\cal D}_k$
-! appearing in \eq{tkeA} is presently expressed by a simple
-! gradient formulation,
-! \begin{equation}
-!   \label{diffusionTKE}
-!   {\cal D}_k = \frstder{z} \left( \dfrac{\nu_t}{\sigma_k} \partder{k}{z} \right)
-!  \comma
-! \end{equation}
-! where $\sigma_k$ is the constant Schmidt-number for $k$.
-!
-! In horizontally homogeneous flows, the shear and the buoyancy
-! production, $P$ and $G$, can be written as
-! \begin{equation}
-!   \label{PandG}
-!   \begin{array}{rcl}
-!   P &=& - \mean{u'w'} \partder{U}{z} - \mean{v'w'} \partder{V}{z}  \comma \\[3mm]
-!   G &=&  \mean{w'b'}                                               \comma
-!   \end{array}
-! \end{equation}
-! see \eq{PG}. Their computation is discussed in \sect{sec:production}.
-!
-! The rate of dissipation, $\epsilon$, can be either obtained directly
-! from its parameterised transport equation as discussed in
-! \sect{sec:dissipationeq}, or from any other model yielding
-! an appropriate description of the dissipative length-scale, $l$.
-! Then, $\epsilon$ follows from the well-known cascading relation
-! of turbulence,
-! \begin{equation}
-!   \label{epsilon}
-!   \epsilon = (c_\mu^0)^3 \frac{k^{\frac{3}{2}}}{l}
-!   \comma
-! \end{equation}
-! where $c_\mu^0$ is a constant of the model.
-!
-! !USES:
+   !! The dynamic k-equation
+   !!
+   !! The transport equation for the turbulent kinetic energy, $k$,
+   !! follows immediately from the contraction of the Reynolds-stress
+   !! tensor. In the case of a Boussinesq-fluid, this equation can
+   !! be written as
+   !! \begin{equation}
+   !!
+   !! \dot{k}
+   !! =
+   !! {\cal D}_k +  P + G + P_x + P_s - \epsilon
+   !! ,
+   !! \end{equation}
+   !! where $\dot{k}$ denotes the material derivative of $k$. $P$ and $G$ are
+   !! the production of $k$ by mean shear and buoyancy, respectively, and
+   !! $\epsilon$ the rate of dissipation.
+   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
+   !! and $P_x$ accounts for extra turbulence production.
+   !! ${\cal D}_k$ represents the sum of
+   !! the viscous and turbulent transport terms.
+   !! For horizontally homogeneous flows, the transport term ${\cal D}_k$
+   !! appearing in Eq. (tkeA) is presently expressed by a simple
+   !! gradient formulation,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_k = d/dz \left( \dfrac{\nu_t}{\sigma_k} dk/dz \right)
+   !! ,
+   !! \end{equation}
+   !! where $\sigma_k$ is the constant Schmidt-number for $k$.
+   !!
+   !! In horizontally homogeneous flows, the shear and the buoyancy
+   !! production, $P$ and $G$, can be written as
+   !! \begin{equation}
+   !!
+   !! \begin{array}{rcl}
+   !! P &=& - <u'w'> dU/dz - <v'w'> dV/dz  , \\[3mm]
+   !! G &=&  <w'b'>                                               ,
+   !! \end{array}
+   !! \end{equation}
+   !! see Eq. (PG). Their computation is discussed in Sec. sec:production.
+   !!
+   !! The rate of dissipation, $\epsilon$, can be either obtained directly
+   !! from its parameterised transport equation as discussed in
+   !! Sec. sec:dissipationeq, or from any other model yielding
+   !! an appropriate description of the dissipative length-scale, $l$.
+   !! Then, $\epsilon$ follows from the well-known cascading relation
+   !! of turbulence,
+   !! \begin{equation}
+   !!
+   !! \epsilon = (c_\mu^0)^3 \frac{k^{\frac{3}{2}}}{l}
+   !! ,
+   !! \end{equation}
+   !! where $c_\mu^0$ is a constant of the model.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding)
+
    use turbulence,   only: P,B,Px,PSTK,num
    use turbulence,   only: tke,tkeo,k_min,eps
    use turbulence,   only: k_bc, k_ubc, k_lbc, ubc_type, lbc_type
@@ -68,38 +65,21 @@
    use util,         only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in) :: z0s,z0b
+      !! surface and bottom roughness length (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+      !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!                     (re-write after first version of
-!                      H. Burchard and K. Bolding)
-!EOP
-!------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffKup,DiffKdw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -108,11 +88,8 @@
    REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
-!
 
+!------------------------------------------------------------------------
    tkeo=tke
 
    do i=1,nlev-1
@@ -180,8 +157,5 @@
 
    return
    end subroutine tkeeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,83 +1,67 @@
 #include"cppdefs.h"
-!-------------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Algebraic length-scale with two master scales \label{sec:potentialml}
-!
-! !INTERFACE:
    subroutine potentialml(nlev,z0b,z0s,h,depth,NN)
 
-! !DESCRIPTION:
-!  Computes the length scale by defining two master
-!  length scales $l_u$ and $l_d$
-!  \begin{equation}
-!  \begin{array}{l}
-!  \int_{z_0}^{z_0+l_u(z_0)} (b(z_0)-b(z)) dz =k(z_0) \comma \\[4mm]
-!  \int_{z_0-l_d(z_0)}^{z_0} (b(z)-b(z_0)) dz =k(z_0)
-!  \end{array}
-!  \end{equation}
-!
-!   From $l_u$ and $l_d$ two length--scales are defined: $l_k$,
-!   a characteristic mixing length,
-!   and $l_\epsilon$, a characteristic dissipation length.
-!   They are computed according to
-!   \begin{equation}
-!   \begin{array}{l}
-!   l_k(z_0)= \text{Min} ( l_d(z_0),l_u(z_0)) \comma \\[4mm]
-!   l_{\epsilon}(z_0)=\left( l_d(z_0)l_u(z_0)\right)^\frac{1}{2}
-!   \point
-!   \end{array}
-!   \end{equation}
-!
-!   $l_k$ is used in {\tt kolpran()} to compute eddy viscosity/difussivity.
-!   $l_{\epsilon}$ is used to compute the dissipation rate, $\epsilon$
-!    according to
-!   \begin{equation}
-!     \epsilon=C_{\epsilon} k^{3/2} l_{\epsilon}^{-1}
-!     \comma
-!     C_{\epsilon}=0.7
-!    \point
-!   \end{equation}
-!
-! !USES:
+   !! Algebraic length-scale with two master scales
+   !!
+   !! Computes the length scale by defining two master
+   !! length scales $l_u$ and $l_d$
+   !! \begin{equation}
+   !! \begin{array}{l}
+   !! \int_{z_0}^{z_0+l_u(z_0)} (b(z_0)-b(z)) dz =k(z_0) , \\[4mm]
+   !! \int_{z_0-l_d(z_0)}^{z_0} (b(z)-b(z_0)) dz =k(z_0)
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! From $l_u$ and $l_d$ two length--scales are defined: $l_k$,
+   !! a characteristic mixing length,
+   !! and $l_\epsilon$, a characteristic dissipation length.
+   !! They are computed according to
+   !! \begin{equation}
+   !! \begin{array}{l}
+   !! l_k(z_0)= \text{Min} ( l_d(z_0),l_u(z_0)) , \\[4mm]
+   !! l_{\epsilon}(z_0)=\left( l_d(z_0)l_u(z_0)\right)^\frac{1}{2}
+   !! .
+   !! \end{array}
+   !! \end{equation}
+   !!
+   !! $l_k$ is used in `kolpran()` to compute eddy viscosity/difussivity.
+   !! $l_{\epsilon}$ is used to compute the dissipation rate, $\epsilon$
+   !! according to
+   !! \begin{equation}
+   !! \epsilon=C_{\epsilon} k^{3/2} l_{\epsilon}^{-1}
+   !! ,
+   !! C_{\epsilon}=0.7
+   !! .
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
+
    use turbulence, only: L,eps,tke,k_min,eps_min
    use turbulence, only: cde,galp,kappa,length_lim
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: z0b,z0s
+      !! bottom and surface roughness (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: depth
+      !! local depth (m)
+   REALTYPE, intent(in) :: NN(0:nlev)
+      !! buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  bottom and surface roughness (m)
-   REALTYPE, intent(in)                :: z0b,z0s
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  local depth (m)
-   REALTYPE, intent(in)                :: depth
-
-!  buoyancy frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
-!
-!EOP
-!-------------------------------------------------------------------------
-!
-! !LOCAL VARIABLES:
    integer                   :: i,j
    REALTYPE                  :: ds(0:nlev),db(0:nlev)
    REALTYPE                  :: lu(0:nlev),ld(0:nlev)
    REALTYPE                  :: lk(0:nlev),leps(0:nlev)
    REALTYPE                  :: Lcrit,buoydiff,integral,ceps
    REALTYPE, parameter       :: NNmin=1.e-8
-!
-!-------------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    db(0)=0.
    ds(nlev)=0.
 
@@ -85,13 +69,10 @@
       db(i)=db(i-1)+h(i)      ! distance of intercace i from bottom
       ds(i)=depth-db(i)       ! distance of intercace i from surface
    end do
-!
 !  Calculation of lu and ld by solving the integral equation following
 !  Gaspar (1990). Some other approximations of the integral equation
 !  are possible.
-!
 ! Computation of lupward
-!
    do i=1,nlev-1
       lu(i)=0.
       integral=0.
@@ -189,8 +170,5 @@
 
    return
    end subroutine potentialml
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

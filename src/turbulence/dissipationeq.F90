@@ -1,71 +1,68 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: The dynamic epsilon-equation \label{sec:dissipationeq}
-!
-! !INTERFACE:
    subroutine dissipationeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-! !DESCRIPTION:
-! The $k$-$\epsilon$ model in its form suggested by \cite{Rodi87} has been
-! implemented in GOTM.
-! In this model, the rate of dissipation is balanced according to
-! \begin{equation}
-!   \label{dissipation}
-!   \dot{\epsilon}
-!   =
-!   {\cal D}_\epsilon
-!   + \frac{\epsilon}{k} ( c_{\epsilon 1} P + c_{\epsilon 3} G
-!                        + c_{\epsilon x} P_x
-!                        + c_{\epsilon 4} P_s
-!                        - c_{\epsilon 2} \epsilon )
-!   \comma
-! \end{equation}
-! where $\dot{\epsilon}$ denotes the material derivative of $\epsilon$.
-! The production terms $P$ and $G$ follow from \eq{PandG}.
-! $P_s$ is Stokes shear production defined in \eq{computePs}
-! and $P_x$ accounts for extra turbulence production.
-! ${\cal D}_\epsilon$ represents the sum of the viscous and turbulent
-! transport terms.
-!
-! For horizontally homogeneous flows, the transport term ${\cal D}_\epsilon$
-! appearing in \eq{dissipation} is presently expressed by a simple
-! gradient formulation,
-! \begin{equation}
-!   \label{diffusionEps}
-!   {\cal D}_\epsilon = \frstder{z}
-!    \left( \dfrac{\nu_t}{\sigma_\epsilon} \partder{\epsilon}{z} \right)
-!  \comma
-! \end{equation}
-! where $\sigma_\epsilon$ is the constant Schmidt-number for $\epsilon$.
-!
-! It should be pointed out that not all authors retain the buoyancy term
-! in \eq{dissipation}, see e.g.\ \cite{GibsonLaunder76}.  Similar to the
-! model of \cite{MellorYamada82}, \cite{Craftetal96a} set
-! $c_{\epsilon 1}=c_{\epsilon 3}$.
-! However, in both cases, the $k$-$\epsilon$ model cannot
-! predict a proper state of full equilibrium in stratified flows at a
-! predefined value of the Richardson number (see
-! \cite{Umlaufetal2003} and discussion around \eq{Ri_st}). Model constants are
-! summarised in \tab{tab:KE_constants}.
-! \begin{table}[ht]
-!   \begin{center}
-! \begin{tabular}{cccccc}
-!     & $c_\mu^0$ & $\sigma_k$  & $\sigma_\epsilon$
-!     & $c_{\epsilon 1}$ & $c_{\epsilon 2}$  \\[1mm] \hline
-!     \cite{Rodi87} & $0.5577$ & $1.0$ &  $1.3$ & $1.44$ & $1.92$ \\
-!   \end{tabular}
-!   \caption{\label{tab:KE_constants} Constants appearing in
-!    \eq{dissipation} and \eq{epsilon}.}
-!   \end{center}
-! \end{table}
-!
-! At the end of this routine the length-scale can be constrained according to a
-! suggestion of \cite{Galperinetal88}. This feature is optional and can be activated
-! by setting {\tt length\_lim = .true.} in {\tt gotm.yaml}.
-!
-! !USES:
+   !! The dynamic epsilon-equation
+   !!
+   !! The $k$-$\epsilon$ model in its form suggested by [@Rodi87] has been
+   !! implemented in GOTM.
+   !! In this model, the rate of dissipation is balanced according to
+   !! \begin{equation}
+   !!
+   !! \dot{\epsilon}
+   !! =
+   !! {\cal D}_\epsilon
+   !! + \frac{\epsilon}{k} ( c_{\epsilon 1} P + c_{\epsilon 3} G
+   !! + c_{\epsilon x} P_x
+   !! + c_{\epsilon 4} P_s
+   !! - c_{\epsilon 2} \epsilon )
+   !! ,
+   !! \end{equation}
+   !! where $\dot{\epsilon}$ denotes the material derivative of $\epsilon$.
+   !! The production terms $P$ and $G$ follow from Eq. (PandG).
+   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
+   !! and $P_x$ accounts for extra turbulence production.
+   !! ${\cal D}_\epsilon$ represents the sum of the viscous and turbulent
+   !! transport terms.
+   !!
+   !! For horizontally homogeneous flows, the transport term ${\cal D}_\epsilon$
+   !! appearing in Eq. (dissipation) is presently expressed by a simple
+   !! gradient formulation,
+   !! \begin{equation}
+   !!
+   !! {\cal D}_\epsilon = d/dz
+   !! \left( \dfrac{\nu_t}{\sigma_\epsilon} d\epsilon/dz \right)
+   !! ,
+   !! \end{equation}
+   !! where $\sigma_\epsilon$ is the constant Schmidt-number for $\epsilon$.
+   !!
+   !! It should be pointed out that not all authors retain the buoyancy term
+   !! in Eq. (dissipation), see e.g. [@GibsonLaunder76].  Similar to the
+   !! model of [@MellorYamada82], [@Craftetal96a] set
+   !! $c_{\epsilon 1}=c_{\epsilon 3}$.
+   !! However, in both cases, the $k$-$\epsilon$ model cannot
+   !! predict a proper state of full equilibrium in stratified flows at a
+   !! predefined value of the Richardson number (see
+   !! [@Umlaufetal2003] and discussion around Eq. (Ri_st)). Model constants are
+   !! summarised in \tab{tab:KE_constants}.
+   !! \begin{table}[ht]
+   !! \begin{center}
+   !! \begin{tabular}{cccccc}
+   !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\epsilon$
+   !! & $c_{\epsilon 1}$ & $c_{\epsilon 2}$  \\[1mm] \hline
+   !! [@Rodi87] & $0.5577$ & $1.0$ &  $1.3$ & $1.44$ & $1.92$ \\
+   !! \end{tabular}
+   !! \caption{ Constants appearing in
+   !! Eq. (dissipation) and Eq. (epsilon).}
+   !! \end{center}
+   !! \end{table}
+   !!
+   !! At the end of this routine the length-scale can be constrained according to a
+   !! suggestion of [@Galperinetal88]. This feature is optional and can be activated
+   !! by setting `length_lim = .true.` in `gotm.yaml`.
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding
+
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
    use turbulence, only: ce1,ce2,ce3plus,ce3minus,cex,ce4
@@ -75,37 +72,21 @@
    use util,       only: Dirichlet,Neumann
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: u_taus,u_taub
+      !! surface and bottom friction velocity (m/s)
+   REALTYPE, intent(in) :: z0s,z0b
+      !! surface and bottom roughness length (m)
+   REALTYPE, intent(in) :: h(0:nlev)
+      !! layer thickness (m)
+   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+      !! square of shear and buoyancy frequency (1/s^2)
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: nlev
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  surface and bottom
-!  friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus,u_taub
-
-!  surface and bottom
-!  roughness length (m)
-   REALTYPE, intent(in)                :: z0s,z0b
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:nlev)
-
-!  square of shear and buoyancy
-!  frequency (1/s^2)
-   REALTYPE, intent(in)                :: NN(0:nlev),SS(0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!                     (re-write after first version of
-!                      H. Burchard and K. Bolding
-!EOP
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: DiffEpsup,DiffEpsdw,pos_bc
    REALTYPE                  :: prod,buoyan,diss
    REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
@@ -116,13 +97,10 @@
    REALTYPE                  :: ce3
 
    integer                   :: i
-!
-!------------------------------------------------------------------------
-!BOC
-!
 !  Determination of the turbulent Schmidt number for the Craig & Banner (1994)
 !  parameterisation for breaking surface waves suggested by Burchard (2001):
 
+!------------------------------------------------------------------------
    if (sig_peps) then          ! With wave breaking
       sig_eff(nlev)=sig_e0
       do i=1,nlev-1
@@ -243,8 +221,5 @@
 
    return
    end subroutine dissipationeq
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

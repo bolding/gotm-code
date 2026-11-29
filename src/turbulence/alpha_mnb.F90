@@ -1,52 +1,41 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Update dimensionless alpha's\label{sec:alpha}
-!
-! !INTERFACE:
    subroutine alpha_mnb(nlev,NN,SS, SSCSTK, SSSTK)
-!
-! !DESCRIPTION:
-! This subroutine updates the dimensionless numbers $\alpha_M$, $\alpha_N$,
-! and $\alpha_b$ according to \eq{alphaMN}. Note that according to \eq{Nbar}
-! and \eq{NbarVertical} the following identities are valid
-! \begin{equation}
-!  \label{alphaIdentities}
-!    \alpha_M = \overline{S}^2 \comma
-!    \alpha_N = \overline{N}^2 \comma
-!    \alpha_b = \overline{T}   \point
-! \end{equation}
-!
-!
-! !USES:
+   !! Update dimensionless alpha's
+   !!
+   !! This subroutine updates the dimensionless numbers $\alpha_M$, $\alpha_N$,
+   !! and $\alpha_b$ according to Eq. (alphaMN). Note that according to Eq. (Nbar)
+   !! and Eq. (NbarVertical) the following identities are valid
+   !! \begin{equation}
+   !!
+   !! \alpha_M = \overline{S}^2 ,
+   !! \alpha_N = \overline{N}^2 ,
+   !! \alpha_b = \overline{T}   .
+   !! \end{equation}
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
+
   use turbulence,  only:     tke,eps,kb
   use turbulence,  only:     as,an,at
   use turbulence,  only:     av, aw
+
   IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-  integer,  intent(in)      :: nlev
-  REALTYPE, intent(in)      :: NN(0:nlev),SS(0:nlev)
 
-!  Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional      :: SSCSTK(0:nlev)
-
-!  Stokes shear squared (1/s^2)
-   REALTYPE, intent(in), optional      :: SSSTK (0:nlev)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
+  ! Arguments
+  integer,  intent(in) :: nlev
+     !! Number of vertical layers
+  REALTYPE, intent(in) :: NN(0:nlev)
+     !! Buoyancy frequency squared (1/s^2)
+  REALTYPE, intent(in) :: SS(0:nlev)
+     !! Shear frequency squared (1/s^2)
+   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+      !! Stokes-Eulerian cross-shear (1/s^2)
+   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+      !! Stokes shear squared (1/s^2)
   integer              :: i
   REALTYPE             :: tau2(0:nlev)
 
-!-----------------------------------------------------------------------
-!BOC
-
+!------------------------------------------------------------------------
    do i=0,nlev
       tau2(i) = tke(i)*tke(i) / ( eps(i)*eps(i) )
       as(i)   = tau2(i) * SS(i)
@@ -71,8 +60,5 @@
   return
 end subroutine alpha_mnb
 
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

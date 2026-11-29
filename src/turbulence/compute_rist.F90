@@ -1,22 +1,16 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Calculate steady-state Richardson number from c3\label{sec:Rist}
-!
-! !INTERFACE:
    REALTYPE function  compute_rist(c1,c2,c3)
-!
-! !DESCRIPTION:
-! Numerically computes the steady-state Richardson-number $Ri_{st}$
-! for two-equations models from the given
-! $c_{\psi 3}$ and the parameters
-! $c_{\psi 1}$ and $c_{\psi 2}$ according to \eq{Ri_st}.
-! A (very tricky) double Newton-iteration is used to solve the resulting
-! implicit non-linear equation.
-!
-! !USES:
+   !! Calculate steady-state Richardson number from c3
+   !!
+   !! Numerically computes the steady-state Richardson-number $Ri_{st}$
+   !! for two-equations models from the given
+   !! $c_{\psi 3}$ and the parameters
+   !! $c_{\psi 1}$ and $c_{\psi 2}$ according to Eq. (Ri_st).
+   !! A (very tricky) double Newton-iteration is used to solve the resulting
+   !! implicit non-linear equation.
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard, Lars Umlauf
    use turbulence, only:           as,an,cmue1,cmue2
    use turbulence, only:           cm0
    use turbulence, only:           turb_method,stab_method
@@ -26,16 +20,9 @@
    use turbulence, only:           Schumann_Gerz
    use turbulence, only:           ICON
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   REALTYPE, intent(in)           :: c1,c2,c3
-!
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard, Lars Umlauf
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
+
+   REALTYPE, intent(in) :: c1,c2,c3
+      !! Input argument: `c1`, `c2`, `c3`
      integer                      :: i,j
      integer,parameter            :: imax=100
      REALTYPE                     :: cc3,fc,fp,step,ann
@@ -43,9 +30,6 @@
      REALTYPE                     :: NN(0:2),SS(0:2)
      logical                      :: converged
      REALTYPE,parameter           :: e=1.e-9,ee=1.e-4
-!
-!-----------------------------------------------------------------------
-!BOC
    NN=0.
    SS=0.
    Ri=0.18  ! Initial guess for Rist
@@ -235,7 +219,4 @@
 
    return
    end function compute_rist
-!EOC
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

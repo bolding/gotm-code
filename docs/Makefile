@@ -1,5 +1,5 @@
 # Combined documentation: Sphinx for the Python package and the user guide,
-# FORD for the Fortran code. The FORD output goes to _build/html/fortran, so
+# FORD for the Fortran code (../project.md). The FORD output goes to _build/html/fortran, so
 # both are served from one tree.
 #
 #   make html       Sphinx + FORD
@@ -18,7 +18,7 @@ python:
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 
 fortran:
-	cd ../ford && $(FORD) gotm.md
+	cd .. && $(FORD) project.md
 
 clean:
 	rm -rf $(BUILDDIR)

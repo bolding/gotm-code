@@ -1,61 +1,65 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: sediment --- suspended sediment dynamics\label{sec:sediment}
-!
-! !INTERFACE:
    module sediment
-!
-! !DESCRIPTION:
-!  This subroutine computes the transport of sediment, given
-!  by its concentration, $C$. The transport equation for this
-!  quantity can be written as
-!  \begin{equation}
-!   \label{CEq}
-!    \partder{C}{t} +  \partder{w_s C}{z}
-!    = {\cal D}_C
-!    \comma
-!  \end{equation}
-!  where $w_s$ is the constant sinking speed of the sediment, and
-!  ${\cal D}_C$ denotes the sum of the turbulent and viscous transport
-!   terms modelled according to
-!  \begin{equation}
-!   \label{DC}
-!    {\cal D}_C
-!    = \frstder{z}
-!     \left(
-!        \nu_t \partder{C}{z}
-!      \right)
-!    \point
-!  \end{equation}
-!  For simplicity, we set the turbulent diffusivity of sediment
-!  equal to $\nu_t$, the turbulent diffusivity of momentum, see
-!   \sect{sec:turbulenceIntro}. Surface fluxes and inner sources or
-!  sinks are not considered.
-!
-!  The sinking speed, $w_s$, is negative by definition, and may depend
-!  on the grain diameter, molecular viscosity of water
-!  and sediment density as discussed in \sect{sec:initSediment}.
-!  Diffusion is discretized implicitly as discussed in \sect{sec:diffusionMean},
-!  advection (settling) is treated explicitely,
-!  see \sect{sec:advectionMean}.
-!
-!  There is an interesting stationary solution of \eq{CEq} for the case of
-!  advection by vertical settling and mixing by diffusion to balance exactly. If
-!  one considers only the region of a turbulent flow near to a rigid wall,
-!  where the law-of-the-wall
-!  relation $\nu_t = \kappa u_* (z+z_0)$ holds, it is easy to show that
-!  \begin{equation}
-!   \label{rouseProfile}
-!     \dfrac{C}{C_0} = \left( \dfrac{z+z_0}{z_0} \right)^R
-!  \end{equation}
-!  is a solution of \eq{CEq}. Here, $C_0$ is the reference sediment
-!  concentration at $z=0$ and $R=w_s/(\kappa u_*)$ is the so-called
-!  Rouse number. \eq{rouseProfile} can be used to derive boundary
-!  conditions for \eq{CEq}.
-!
-! !USES:
+   !! sediment --- suspended sediment dynamics
+   !!
+   !! This subroutine computes the transport of sediment, given
+   !! by its concentration, $C$. The transport equation for this
+   !! quantity can be written as
+   !! \begin{equation}
+   !!
+   !! dC/dt +  dw_s C/dz
+   !! = {\cal D}_C
+   !! ,
+   !! \end{equation}
+   !! where $w_s$ is the constant sinking speed of the sediment, and
+   !! ${\cal D}_C$ denotes the sum of the turbulent and viscous transport
+   !! terms modelled according to
+   !! \begin{equation}
+   !!
+   !! {\cal D}_C
+   !! = d/dz
+   !! \left(
+   !! \nu_t dC/dz
+   !! \right)
+   !! .
+   !! \end{equation}
+   !! For simplicity, we set the turbulent diffusivity of sediment
+   !! equal to $\nu_t$, the turbulent diffusivity of momentum, see
+   !! Sec. sec:turbulenceIntro. Surface fluxes and inner sources or
+   !! sinks are not considered.
+   !!
+   !! The sinking speed, $w_s$, is negative by definition, and may depend
+   !! on the grain diameter, molecular viscosity of water
+   !! and sediment density as discussed in Sec. sec:initSediment.
+   !! Diffusion is discretized implicitly as discussed in Sec. sec:diffusionMean,
+   !! advection (settling) is treated explicitely,
+   !! see Sec. sec:advectionMean.
+   !!
+   !! There is an interesting stationary solution of Eq. (CEq) for the case of
+   !! advection by vertical settling and mixing by diffusion to balance exactly. If
+   !! one considers only the region of a turbulent flow near to a rigid wall,
+   !! where the law-of-the-wall
+   !! relation $\nu_t = \kappa u_* (z+z_0)$ holds, it is easy to show that
+   !! \begin{equation}
+   !!
+   !! \dfrac{C}{C_0} = \left( \dfrac{z+z_0}{z_0} \right)^R
+   !! \end{equation}
+   !! is a solution of Eq. (CEq). Here, $C_0$ is the reference sediment
+   !! concentration at $z=0$ and $R=w_s/(\kappa u_*)$ is the so-called
+   !! Rouse number. Eq. (rouseProfile) can be used to derive boundary
+   !! conditions for Eq. (CEq).
+   !!
+   !! ### Authors
+   !! - Original author(s): Hans Burchard & Karsten Bolding
+   !! - private data members from here on
+   !! - the 'sedi' namelist
+   !! - sediment concentration
+   !! - sinking speed, observed cocentration, source term
+   !! - particle postions for lagragian simulation
+   !! - boundary condition types for diffusion and advection
+   !! - boundary values for diffusion and advection
+   !! - some parameter of the sediment model
+   !! - output unit
    use util
    use meanflow,     only:    depth,u_taub,gravity,rho_0,z0b,za
    use meanflow,     only:    h,avh,NN,buoy
@@ -63,26 +67,14 @@
    use turbulence,   only:    kappa,num,nuh
    use observations, only:    w_adv_discr,w_adv_method
    use output,       only:    out_fmt,write_results,ts
-!
+
    IMPLICIT NONE
-!
-!  default: all is private
+
    private
-!
-!  !PUBLIC MEMBER FUNCTIONS:
    public init_sediment, do_sediment, end_sediment
-!
-!  !DEFINED PARAMETERS:
-!  how to compute bottom sediment flux or concentration
    integer, parameter      :: NoFlux          = 1
    integer, parameter      :: SmithMcLean     = 2
 
-! !REVISION HISTORY:
-!  Original author(s): Hans Burchard & Karsten Bolding
-!
-!  private data members from here on
-!
-!  the 'sedi' namelist
    logical         :: sedi_calc=.false.
    logical         :: sedi_eulerian=.true.
    logical         :: sedi_dens=.false.
@@ -123,43 +115,37 @@
 !
 !  output unit
    integer         :: out_unit
-!EOP
-!----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the sediment module\label{sec:initSediment}
-!
-! !INTERFACE:
    subroutine init_sediment(namlst,fname,unit,nlev,g,rho_0)
-!
-! !DESCRIPTION:
-!  This routine reads the sediment namelist from {\tt sediment.nml}
-!  and allocates memory for the sediment-related vectors.
-!  Further, depending on the sediment model, the settling velocity, $w_s$,
-! and the critical friction velocity, $u_*^c$, are calculated here.
-!  The settling velocity is based on a formula proposed
-!  by \cite{Zanke77} which is valid for spherical particles.
-!  The critical friction velocity is a function of the settling
-!  velocity and the particle size (see \cite{SmithMcLean77}).
-!
-! !USES:
+   !! Initialise the sediment module
+   !!
+   !! This routine reads the sediment namelist from `sediment.nml`
+   !! and allocates memory for the sediment-related vectors.
+   !! Further, depending on the sediment model, the settling velocity, $w_s$,
+   !! and the critical friction velocity, $u_*^c$, are calculated here.
+   !! The settling velocity is based on a formula proposed
+   !! by [@Zanke77] which is valid for spherical particles.
+   !! The critical friction velocity is a function of the settling
+   !! velocity and the particle size (see [@SmithMcLean77]).
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer,intent(in)                  :: namlst
-   character(len=*), intent(in)        :: fname
-   integer,intent(in)                  :: unit
-   integer,intent(in)                  :: nlev
-   REALTYPE,intent(in)                 :: g,rho_0
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
+
+   ! Arguments
+   integer,intent(in) :: namlst
+      !! Namelist file unit number
+   character(len=*), intent(in) :: fname
+      !! File name
+   integer,intent(in) :: unit
+      !! Input argument `unit`
+   integer,intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE,intent(in) :: g,rho_0
+      !! `g`; `rho_0`
    integer          :: rc
    integer          :: i,n
    REALTYPE         :: x,Dsize,avmolu=1.3e-6
@@ -168,12 +154,11 @@
                    adv_method,cnpar,sedi_method,z0bMethod, &
                    sedi_npar,take_mean
    REALTYPE        :: zlev(0:nlev)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_sediment'
 
 !  Open and read the namelist
+
+!------------------------------------------------------------------------
    open(namlst,file=fname,action='read',status='old',err=98)
    read(namlst,nml=sedi,err=99)
    close(namlst)
@@ -259,35 +244,25 @@
 99 FATAL 'I could not read sediment.nml'
    stop 'init_sediment'
    end subroutine init_sediment
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: do sediment calculations
-!
-! !INTERFACE:
    subroutine do_sediment(nlev,dt)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! do sediment calculations
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    integer         :: n
    REALTYPE        :: dcdz,rho_mean
    REALTYPE        :: rho(0:nlev)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    if (sedi_calc) then
       if( sedi_eulerian ) then
          call sediment_eulerian(nlev,dt)
@@ -316,61 +291,51 @@
    end if
    return
    end subroutine do_sediment
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Eularian sediment transport calculation\label{sec:calcSediment}
-!
-! !INTERFACE:
    subroutine sediment_eulerian(nlev,dt)
-!
-! !DESCRIPTION:
-!  In this subroutine, the dynamical equation for sediment \eq{CEq}
-!  including turbulent diffusion and settling of suspended matter  is updated.
-!
-!  The models to compute the boundary  conditions at the lowest grid box are
-!  set by the parameter {\tt sedi\_method} in {\tt sediment.nml}.
-!  Currently, there are the following models available in GOTM:
-!  \begin{itemize}
-!    \item zero-flux at the lowest interface ({\tt sedi\_method = 1}).
-!    With this option, no sediment can
-!    leave the domain. The net zero-flux boundary condition is implemented as zero-flux
-!    for both, advection and diffusion. Note, that this boundary condition
-!    results in the Rouse-profile \eq{rouseProfile}, however, with unkown
-!    reference concentration $C_0$.
-!    \item Dirichlet boundary condition suggested by \cite{SmithMcLean77}
-!    ({\tt sedi\_method = 2}). These authors set the concentration
-!    at the lowest interface to zero, unless
-!    the friction velocity is larger than a threshold, $u_*^c$. Then, they
-!    assume that the concentration at the lowest interface, $C_0$, is a
-!    quadratic function of the ratio $u_*/u_*^c$. In GOTM, the Rouse profile
-!    \eq{rouseProfile} is assumed to interpolate the value of $C_0$ (located
-!   at the lowest interface) to the center of the lowest grid cell.
-!  \end{itemize}
-!
-!  The sediment induced bottom roughness $z_a$ (also see \sect{sec:friction}) can
-!  be either ignored ({\tt z0bMethod = 1}) or updated from empirical formulae
-!  as suggested for example by \cite{SmithMcLean77} ({\tt z0bMethod = 2}).
-!  If {\tt sedi\_dens = .true.}, the effect of sediment on the density
-!  stratifiction (and hence on turbulence) is considered in the code.
-!
-! !USES:
-   IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt
+   !! Eularian sediment transport calculation
+   !!
+   !! In this subroutine, the dynamical equation for sediment Eq. (CEq)
+   !! including turbulent diffusion and settling of suspended matter  is updated.
+   !!
+   !! The models to compute the boundary  conditions at the lowest grid box are
+   !! set by the parameter `sedi_method` in `sediment.nml`.
+   !! Currently, there are the following models available in GOTM:
+   !! \begin{itemize}
+   !! \item zero-flux at the lowest interface (`sedi_method = 1`).
+   !! With this option, no sediment can
+   !! leave the domain. The net zero-flux boundary condition is implemented as zero-flux
+   !! for both, advection and diffusion. Note, that this boundary condition
+   !! results in the Rouse-profile Eq. (rouseProfile), however, with unkown
+   !! reference concentration $C_0$.
+   !! \item Dirichlet boundary condition suggested by [@SmithMcLean77]
+   !! (`sedi_method = 2`). These authors set the concentration
+   !! at the lowest interface to zero, unless
+   !! the friction velocity is larger than a threshold, $u_*^c$. Then, they
+   !! assume that the concentration at the lowest interface, $C_0$, is a
+   !! quadratic function of the ratio $u_*/u_*^c$. In GOTM, the Rouse profile
+   !! Eq. (rouseProfile) is assumed to interpolate the value of $C_0$ (located
+   !! at the lowest interface) to the center of the lowest grid cell.
+   !! \end{itemize}
+   !!
+   !! The sediment induced bottom roughness $z_a$ (also see Sec. sec:friction) can
+   !! be either ignored (`z0bMethod = 1`) or updated from empirical formulae
+   !! as suggested for example by [@SmithMcLean77] (`z0bMethod = 2`).
+   !! If `sedi_dens = .true.`, the effect of sediment on the density
+   !! stratifiction (and hence on turbulence) is considered in the code.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
 
-! !DEFINED PARAMETERS:
+   IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    REALTYPE, parameter                 :: g1 =  1.56E-3
    REALTYPE, parameter                 :: a0 = 26.3
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
    REALTYPE                  :: CBott,Cbalg
    REALTYPE                  :: y,z,ya
    REALTYPE                  :: dcdz,rho_mean
@@ -380,9 +345,8 @@
    integer                   :: i,flag
    REALTYPE                  :: Cint
    REALTYPE                  :: rouse
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    select case(sedi_method)
       case(NoFlux)
 
@@ -459,39 +423,31 @@
  end subroutine sediment_eulerian
  !EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Lagrangian sediment transport calculation\label{sec:calcSediment}
-!
-! !INTERFACE:
    subroutine sediment_lagrangian(nlev,dt)
-!
-! !DESCRIPTION:
-!  In this subroutine, the dynamical equation for sediment \eq{CEq}
-!  including turbulent diffusion and settling of suspended matter is
-!  this routine uses a lagrangian approach.
-!  Should contain more info (KBK).
-!
-! !USES:
-   IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: dt
+   !! Lagrangian sediment transport calculation
+   !!
+   !! In this subroutine, the dynamical equation for sediment Eq. (CEq)
+   !! including turbulent diffusion and settling of suspended matter is
+   !! this routine uses a lagrangian approach.
+   !! Should contain more info (KBK).
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
 
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-! !LOCAL VARIABLES:
+   IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! Time step (s)
    integer         :: n,np
    integer, save   :: count=0
    logical, save   :: set_C_zero=.true.
    logical         :: active(sedi_npar)
    REALTYPE        :: zlev(0:nlev)
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    zlev(0)=-depth
    do n=1,nlev
       zlev(n)=zlev(n-1)+h(n)
@@ -529,69 +485,48 @@
 
    return
    end subroutine sediment_lagrangian
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Finish  sediment calculations
-!
-! !INTERFACE:
    subroutine end_sediment
-!
-! !DESCRIPTION:
-!  Nothing done yet --- supplied for completeness.
-!
-! !USES:
+   !! Finish  sediment calculations
+   !!
+   !! Nothing done yet --- supplied for completeness.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    return
    end subroutine end_sediment
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Storing the results
-!
-! !INTERFACE:
    subroutine save_sediment
-!
-! !DESCRIPTION:
-!  Here, the storing of the sediment profiles to an ascii or a
-!  netCDF file is managed.
-!
-! !USES:
+   !! Storing the results
+   !!
+   !! Here, the storing of the sediment profiles to an ascii or a
+   !! netCDF file is managed.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use output,  only:    out_fmt
 #ifdef NETCDF_FMT
    use ncdfout, only:    ncid
    use ncdfout, only:    lon_dim,lat_dim,z_dim,time_dim,dims
    use ncdfout, only:    define_mode,new_nc_variable,set_attributes,store_data
 #endif
+
    IMPLICIT NONE
+
 #ifdef NETCDF_FMT
-!KB   include "netcdf.inc"
 #endif
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    logical, save             :: first=.true.
    integer, save             :: sedi_id,n
    integer                   :: i,iret
    REALTYPE                  :: z
-!
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    select case (out_fmt)
       case (ASCII)
          if(first) then
@@ -629,12 +564,8 @@
    end select
    return
    end subroutine save_sediment
-!EOC
 
-!-----------------------------------------------------------------------
 
    end module sediment
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

@@ -1,21 +1,17 @@
 #include<cppdefs.h>
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: GOTM --- the main program  \label{sec:main}
-!
-! !INTERFACE:
    program main
-!
-! !DESCRIPTION:
-! This is the main program of GOTM. However, because GOTM has been programmed
-! in a modular way, this routine is very short and merely calls internal
-! routines of other modules. Its main purpose is to update the time and to
-! call the internal routines {\tt init\_gotm()}, {\tt time\_loop()}, and
-! {\tt clean\_up()}, which are defined in the module {\tt gotm} as discussed in
-! \sect{sec:gotm}.
-!
-! !USES:
+   !! GOTM --- the main program
+   !!
+   !! This is the main program of GOTM. However, because GOTM has been programmed
+   !! in a modular way, this routine is very short and merely calls internal
+   !! routines of other modules. Its main purpose is to update the time and to
+   !! call the internal routines `init_gotm()`, `time_loop()`, and
+   !! `clean_up()`, which are defined in the module `gotm` as discussed in
+   !! Sec. sec:gotm.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    use cmdline
    use time
    use gotm
@@ -24,22 +20,16 @@
    use fabm, only: fabm_finalize_library
    use fabm_driver, only: driver
 #endif
-!
+
    IMPLICIT NONE
+
 !
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
 
    character(LEN=8)          :: systemdate
    character(LEN=10)         :: systemtime
    real                      :: t1=-1,t2=-1
-!
-!-----------------------------------------------------------------------
-!BOC
+
+!------------------------------------------------------------------------
    call parse_cmdline('gotm')
 
 !  monitor CPU time and report system time and date
@@ -118,6 +108,4 @@
 
 end program
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

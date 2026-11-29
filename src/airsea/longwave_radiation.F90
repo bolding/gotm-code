@@ -1,42 +1,34 @@
 #include "cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Calculate the net longwave radiation \label{sec:back-rad}
-!
-! !INTERFACE:
    subroutine longwave_radiation(method,dlat,tw,ta,cloud,ql)
-!
-! !DESCRIPTION:
-!
-! Here, the net longwave radiation is calculated by means of one out
-! of six methods, which depend on the value given to the parameter
-! {\tt method}:
-! {\tt method}=3: \cite{Clarketal74},
-! {\tt method}=4: \cite{HastenrathLamb78},
-! {\tt method}=5: \cite{Bignamietal95},
-! {\tt method}=6: \cite{BerliandBerliand52}.
-! {\tt method}=7: \cite{Joseyetal2003} - (J1,9).
-! {\tt method}=8: \cite{Joseyetal2003} - (J2,14).
-! It should be noted that the latitude must here be given in degrees.
-!
-! !USES:
+   !! Calculate the net longwave radiation
+   !!
+   !! Here, the net longwave radiation is calculated by means of one out
+   !! of six methods, which depend on the value given to the parameter
+   !! `method`:
+   !! `method`=3: [@Clarketal74],
+   !! `method`=4: [@HastenrathLamb78],
+   !! `method`=5: [@Bignamietal95],
+   !! `method`=6: [@BerliandBerliand52].
+   !! `method`=7: [@Joseyetal2003] - (J1,9).
+   !! `method`=8: [@Joseyetal2003] - (J2,14).
+   !! It should be noted that the latitude must here be given in degrees.
+   !!
+   !! ### Authors
+   !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
+
    use airsea_variables, only: emiss,bolz
    use airsea_variables, only: ea,qa
    use airsea_variables, only: CLARK, HASTENRATH_LAMB, BIGNAMI, BERLIAND_BERLIAND, JOSEY1, JOSEY2
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                 :: method
-   REALTYPE, intent(in)                :: dlat,tw,ta,cloud
-!
-! !OUTPUT PARAMETERS:
-   REALTYPE, intent(inout)               :: ql
-!
-! !REVISION HISTORY:
-!  Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
-!
-! !LOCAL VARIABLES:
+
+   ! Arguments
+   integer, intent(in) :: method
+      !! Method selector (integer code)
+   REALTYPE, intent(in) :: dlat,tw,ta,cloud
+      !! `dlat`; `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K); `cloud`: Cloud cover fraction (0–1)
+   REALTYPE, intent(inout) :: ql
+      !! Input/output argument `ql`
    REALTYPE, parameter, dimension(91)  :: cloud_correction_factor = (/ &
      0.497202,     0.501885,     0.506568,     0.511250,     0.515933, &
      0.520616,     0.525299,     0.529982,     0.534665,     0.539348, &
@@ -57,14 +49,11 @@
      0.871838,     0.876521,     0.881204,     0.885887,     0.890570, &
      0.895253,     0.899936,     0.904619,     0.909302,     0.913985, &
      0.918668 /)
-
    REALTYPE                  :: ccf
    REALTYPE                  :: x1,x2,x3
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
 !  calculate cloud correction factor,fortran counts from 1 !
+
+!------------------------------------------------------------------------
    ccf= cloud_correction_factor(nint(abs(dlat))+1)
 
    select case(method)
@@ -118,8 +107,5 @@
 
    return
    end subroutine longwave_radiation
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

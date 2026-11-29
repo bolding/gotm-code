@@ -1,128 +1,63 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !MODULE: stokes_drift --- Stokes drift \label{sec:stokes_drift}
-!
-! !INTERFACE:
    module stokes_drift
-!
-! !DESCRIPTION:
-!  This module provides subroutines to compute Stokes drift from
-!  various input.
-!
-! !USES:
+   !! stokes_drift --- Stokes drift
+   !!
+   !! This module provides subroutines to compute Stokes drift from
+   !! various input.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
    use input
    use settings
 
    IMPLICIT NONE
 
-!  default: all is private.
    private
-!
-! !PUBLIC MEMBER FUNCTIONS:
    public init_stokes_drift, post_init_stokes_drift, do_stokes_drift, &
       langmuir_number
 
    interface init_stokes_drift
       module procedure init_stokes_drift_yaml
    end interface
-!
-!
-! !PUBLIC DATA MEMBERS:
-!
-!  Stokes drift profile - x component
-   type (type_profile_input), public, target :: usprof
-
-!  Stokes drift profile - y component
-   type (type_profile_input), public, target :: vsprof
-
-!  Stokes drift shear - x component
-   type (type_profile_input), public, target :: dusdz
-
-!  Stokes drift shear - y component
-   type (type_profile_input), public, target :: dvsdz
-
-!  Surface Stokes drift x and y components, Stokes depth
-   type (type_scalar_input), public, target :: us0, vs0, ds
-
-!  Surface wind for computing Stokes drift
-   type (type_scalar_input), public, target :: uwnd, vwnd
-
-!  Turbulent Langmuir number (McWilliams et al., 1997)
-   REALTYPE, public          :: La_Turb
-
-!  Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
-   REALTYPE, public          :: La_SL
-
-!  Surface layer averaged and projected Langmuir number
-!  (Van Roekel et al., 2012)
-   REALTYPE, public          :: La_SLP_VR12
-
-!  Surface layer averaged and projected Langmuir number
-!  (Reichl et al., 2016)
-   REALTYPE, public          :: La_SLP_RWH16
-
-!  Enhancement factor for Langmuir mixing (Li et al., 2016)
-   REALTYPE, public          :: EFactor_LWF16
-
-!  Enhancement factor for Langmuir mixing (Reichl et al., 2016)
-   REALTYPE, public          :: EFactor_RWH16
-
-!  Angles between wind and waves and between wind and Langmuir cells
-   REALTYPE, public          :: theta_WW, theta_WL
-
-! !DEFINED PARAMETERS:
-
-!  pre-defined parameters
-   integer, parameter        :: NOTHING=0
+   type (type_profile_input), public, target :: usprof !! Stokes drift profile - x component
+   type (type_profile_input), public, target :: vsprof !! Stokes drift profile - y component
+   type (type_profile_input), public, target :: dusdz !! Stokes drift shear - x component
+   type (type_profile_input), public, target :: dvsdz !! Stokes drift shear - y component
+   type (type_scalar_input), public, target :: us0, vs0, ds !! Surface Stokes drift x and y components, Stokes depth
+   type (type_scalar_input), public, target :: uwnd, vwnd !! Surface wind for computing Stokes drift
+   REALTYPE, public          :: La_Turb !! Turbulent Langmuir number (McWilliams et al., 1997)
+   REALTYPE, public          :: La_SL !! Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
+   REALTYPE, public          :: La_SLP_VR12 !! Surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
+   REALTYPE, public          :: La_SLP_RWH16 !! Surface layer averaged and projected Langmuir number (Reichl et al., 2016)
+   REALTYPE, public          :: EFactor_LWF16 !! Enhancement factor for Langmuir mixing (Li et al., 2016)
+   REALTYPE, public          :: EFactor_RWH16 !! Enhancement factor for Langmuir mixing (Reichl et al., 2016)
+   REALTYPE, public          :: theta_WW, theta_WL !! Angles between wind and waves and between wind and Langmuir cells
+   integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: CONSTANT=1
    integer, parameter        :: FROMFILE=2
    integer, parameter        :: EXPONENTIAL=3
    integer, parameter        :: THEORYWAVE=4
    integer, parameter        :: FROMUS=3
-
    REALTYPE, parameter, public    :: pi = 4.*atan(_ONE_)
-
 !
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-!EOP
-!
-! !LOCAL VARIABLES:
-!
-!-----------------------------------------------------------------------
 
    contains
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialise the stokes_drift module
-!
-! !INTERFACE:
    subroutine init_stokes_drift_yaml()
-!
-! !DESCRIPTION:
-!  The {\tt init\_stokes_drift_yaml()} subroutine reads the {\tt gotm.yaml}
-!  file with a number of different Stokes drift input options.
-!
-! !USES:
+   !! Initialise the stokes_drift module
+   !!
+   !! The `init_stokes_drift_yaml()` subroutine reads the `gotm.yaml`
+   !! file with a number of different Stokes drift input options.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-! !LOCAL VARIABLES:
+
    class (type_gotm_settings), pointer :: branch, twig
-!EOP
-!-----------------------------------------------------------------------
-!BOC
    LEVEL1 'init_stokes_drift_yaml'
 
+!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('waves/stokes_drift', 'observed/prescribed Stokes drift', display=display_advanced)
    call branch%get(us0, 'us0', 'surface Stokes drift in West-East direction', 'm/s',                &
                    method_off=NOTHING, method_constant=CONSTANT, method_file=FROMFILE, default=0._rk)
@@ -157,39 +92,28 @@
    return
 
    end subroutine init_stokes_drift_yaml
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Initialisation of the Stokes drift variables
-!
-! !INTERFACE:
    subroutine post_init_stokes_drift(nlev)
-!
-! !DESCRIPTION:
-!  Allocates memory and initialises everything related
-!  to the `stokes_drift' component of GOTM.
-!
-! !USES:
+   !! Initialisation of the Stokes drift variables
+   !!
+   !! Allocates memory and initialises everything related
+   !! to the "stokes_drift" component of GOTM.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   integer, intent(in)                      :: nlev
-!
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-! !LOCAL VARIABLES:
-!
-!EOP
-!-----------------------------------------------------------------------
-!BOC
+
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    LEVEL1 'post_init_stokes_drift'
 
    LEVEL2 'allocation stokes_drift memory..'
 
    ! surface Stokes drift
+
+!------------------------------------------------------------------------
    call register_input(us0)
    call register_input(vs0)
    ! Stokes drift profile
@@ -234,46 +158,40 @@
    return
 
    end subroutine post_init_stokes_drift
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: do_stokes_drift
-!
-! !INTERFACE:
    subroutine do_stokes_drift(nlev,z,zi,gravity,u10,v10)
-!
-! !DESCRIPTION:
-!  A wrapper for all the subroutines to calculate the Stokes drift profile.
-!
-! !USES:
+   !! do_stokes_drift
+   !!
+   !! A wrapper for all the subroutines to calculate the Stokes drift profile.
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
 
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
-   ! number of grid
-   integer, intent(in)                 :: nlev
-   ! depth at the grid center and interface
-   REALTYPE, intent(in)                :: z(0:nlev), zi(0:nlev)
-   ! gravity (m/s^2)
-   REALTYPE, intent(in)                :: gravity
-   ! 10-meter wind (m/s)
-   REALTYPE, intent(in)                :: u10, v10
-!
-! !OUTPUT PARAMETERS:
 
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-!EOP
-! !LOCAL VARIABLES:
+   ! number of grid
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   ! depth at the grid center and interface
+   REALTYPE, intent(in) :: z(0:nlev)
+      !! Height of layer centres above bottom (m)
+   REALTYPE, intent(in) :: zi(0:nlev)
+      !! Height of layer interfaces above bottom (m)
+   ! gravity (m/s^2)
+   REALTYPE, intent(in) :: gravity
+      !! Gravitational acceleration (m/s^2)
+   ! 10-meter wind (m/s)
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
    integer                   :: k
    REALTYPE                  :: ustran
-!-----------------------------------------------------------------------
-!BOC
 
    ! Stokes drift profile
+
+!------------------------------------------------------------------------
    select case (usprof%method)
       case (EXPONENTIAL)
          call stokes_drift_exp(nlev,z,zi)
@@ -307,55 +225,47 @@
    return
 
    end subroutine do_stokes_drift
-!EOC
 
-!-----------------------------------------------------------------------
-!BOP
-!
-! !IROUTINE: Compute the Langmuir number from the Stokes drift profile
-!
-! !INTERFACE:
    subroutine langmuir_number(nlev,zi,hsw,u_taus,hbl,u10,v10)
-!
-! !DESCRIPTION:
-!  This routine computes the Langmuir number the enhancement factor
-!  for Langmuir mixing
-!
-! !USES:
+   !! Compute the Langmuir number from the Stokes drift profile
+   !!
+   !! This routine computes the Langmuir number the enhancement factor
+   !! for Langmuir mixing
+   !!
+   !! ### Authors
+   !! - Original author(s): Qing Li
+
    IMPLICIT NONE
-!
-! !INPUT PARAMETERS:
+
    ! number of grid
-   integer, intent(in)                 :: nlev
+   ! Arguments
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
    ! depth at the grid interface
-   REALTYPE, intent(in)                :: zi(0:nlev)
+   REALTYPE, intent(in) :: zi(0:nlev)
+      !! Height of layer interfaces above bottom (m)
    ! significant wave height (m)
-   REALTYPE, intent(in)                :: hsw
+   REALTYPE, intent(in) :: hsw
+      !! Input argument `hsw`
    ! friction velocity (m/s)
-   REALTYPE, intent(in)                :: u_taus
+   REALTYPE, intent(in) :: u_taus
+      !! Surface friction velocity (m/s)
    ! boundary layer depth (m)
-   REALTYPE, intent(in)                :: hbl
+   REALTYPE, intent(in) :: hbl
+      !! Input argument `hbl`
    ! 10-meter wind (m/s)
-   REALTYPE, intent(in)                :: u10, v10
-!
-! !OUTPUT PARAMETERS:
-!
-! !REVISION HISTORY:
-!  Original author(s): Qing Li
-!
-!EOP
-!-----------------------------------------------------------------------
-! !LOCAL VARIABLES:
+   REALTYPE, intent(in) :: u10
+      !! x-component of wind speed at 10 m height (m/s)
+   REALTYPE, intent(in) :: v10
+      !! y-component of wind speed at 10 m height (m/s)
    REALTYPE, parameter                 :: kappa = 0.4
    integer                             :: k, ksl, kbl
    REALTYPE                            :: ussl, vssl, us_srf
    REALTYPE                            :: hsl, dz, z0
-!
-!-----------------------------------------------------------------------
-!BOC
-!-----------------------------------------------------------------------
 
 !  magnitude of surface Stokes drift
+
+!------------------------------------------------------------------------
    us_srf = sqrt(us0%value**2.+vs0%value**2.)
 
 !  surface layer
@@ -429,12 +339,8 @@
    EFactor_RWH16 = min(2.25, _ONE_ + _ONE_/La_SLP_RWH16)
 
    end subroutine langmuir_number
-!EOC
 
-!-----------------------------------------------------------------------
 
    end module stokes_drift
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

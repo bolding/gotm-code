@@ -1,40 +1,35 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-! !ROUTINE: Interpolate from observation space to model grid
-!
-! !INTERFACE:
    subroutine gridinterpol(N,cols,obs_z,obs_prof,nlev,model_z,model_prof)
-!
-! !DESCRIPTION:
-!
-!  This is a utility subroutine in which observational data, which might
-!  be given on an arbitrary, but structured grid, are linearly interpolated and
-!  extrapolated to the actual (moving) model grid.
-!
-! !USES:
+   !! Interpolate from observation space to model grid
+   !!
+   !! This is a utility subroutine in which observational data, which might
+   !! be given on an arbitrary, but structured grid, are linearly interpolated and
+   !! extrapolated to the actual (moving) model grid.
+   !!
+   !! ### Authors
+   !! - Original author(s): Karsten Bolding & Hans Burchard
+
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: N
+      !! Size or count
+   integer,  intent(in) :: cols
+      !! Number of columns
+   REALTYPE, intent(in) :: obs_z(0:N),obs_prof(0:N,cols)
+      !! `obs_z`; `obs_prof`
+   integer,  intent(in) :: nlev
+      !! Number of vertical layers
+   REALTYPE, intent(in) :: model_z(0:nlev)
+      !! Input argument `model_z`
+   REALTYPE, intent(out) :: model_prof(0:nlev,cols)
+      !! Output argument `model_prof`
 !
-! !INPUT PARAMETERS:
-   integer,  intent(in)                :: N,cols
-   REALTYPE, intent(in)                :: obs_z(0:N),obs_prof(0:N,cols)
-   integer,  intent(in)                :: nlev
-   REALTYPE, intent(in)                :: model_z(0:nlev)
-!
-! !OUTPUT PARAMETERS:
-   REALTYPE, intent(out)               :: model_prof(0:nlev,cols)
-!
-! !REVISION HISTORY:
-!  Original author(s): Karsten Bolding & Hans Burchard
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i,j,ii
    REALTYPE                  :: rat
-!-----------------------------------------------------------------------
-!BOC
 !  Set surface values to uppermost input value
+
+!------------------------------------------------------------------------
    do i=nlev,1,-1
       if(model_z(i) .ge. obs_z(N)) then
          do j=1,cols
@@ -67,8 +62,5 @@
 
    return
    end
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------

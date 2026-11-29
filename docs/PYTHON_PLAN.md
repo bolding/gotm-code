@@ -36,7 +36,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 4 | Components | to discuss |
 | 5 | Model state per column; several models per process | to discuss |
 | 6 | Release: wheels, conda-forge | later |
-| — | FORD doc comments in the Fortran code (convert protex headers) | later |
+| — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 
 Verification: `tools/regression.py` runs every gotm-cases case with a driver and
 compares outputs bit for bit. The baselines from the original code (commit
@@ -105,21 +105,32 @@ additions:
 6. **Release.** cibuildwheel wheels, conda-forge recipe, Sphinx + FORD on Read the
    Docs or GitHub Pages.
 
-## Later: FORD doc comments in the Fortran code
+## FORD doc comments in the Fortran code (done 2026-11-29)
 
-FORD currently has little to show beyond names, signatures and call graphs. The
-routines are documented in the old protex style (`!BOP`, `!IROUTINE:`,
-`!DESCRIPTION:`, `!INPUT PARAMETERS:`, ... `!EOP`; 86 files under `src/`), which
-FORD ignores; only about 150 lines use FORD's `!!` docmark.
+The protex headers had already been converted to FORD comments on the local branch
+`ford` (2026-03-09), but that conversion also deleted or moved code in six files,
+committed personal backup files, the conversion scripts and old source trees, and
+had fallen 9 commits behind `master`. Repaired on `fix/ford-docs`:
 
-- Convert the protex headers to FORD comments: `!>` (or `!!` after the statement)
-  for modules and procedures, carrying over `!DESCRIPTION:`, and `!!` on each
-  argument and public variable. The protex blocks follow a fixed layout, so most
-  of this can be done by a script, then reviewed by hand. LaTeX in the
-  descriptions (`{\tt ...}`, `\sect{}`, equations) has to become Markdown/MathJax.
-- Keep `!BOC`/`!EOC` markers out of FORD's way, or remove them once the protex
-  LaTeX manual (`doc/`) is retired.
-- Review `ford/gotm.md` (`docmark_alt: c` looks unintended) and add the
-  `ford/pages` user and science pages.
-- Results do not change (comments only); still run the regression check, since a
-  script edits many files.
+- restored the lost code (`density`, `seagrass`, `register_all_variables`,
+  `cmdline`, `gotm_fabm`, `sediment`); every file under `src/` then had the same
+  statement sequence as the branch's base, and all cases were bit-identical with it
+- merged `master` (ICON, vertical advection fix, `fixed_grid`, CVMix output, ...),
+  resolving conflicts with master's code and the FORD comments; code equal to
+  `master` statement for statement, all cases bit-identical with `master`
+- converted `cmue_icon.F90` (new on master); removed the stray files
+- merged into `feature/python`, with the stage routines of `gotm.F90` documented
+  in FORD style
+
+FORD configuration: `project.md` at the repository root (`ford/gotm.md` removed),
+output into `docs/_build/html/fortran`.
+
+Remaining work on the comments themselves:
+
+- The argument descriptions were generated and some are wrong (e.g. the pressure
+  argument of `get_beta` in `density.F90` is described as "Shear production of
+  TKE"); they need a review, routine by routine.
+- LaTeX remains in many descriptions (`\begin{equation}`, `\begin{enumerate}`,
+  `Eq. (label)` and `Sec. sec:...` references without targets); convert to
+  MathJax/Markdown and real links.
+- Fill in the `ford/pages` user and science pages.

@@ -1,76 +1,45 @@
 #include"cppdefs.h"
-!-----------------------------------------------------------------------
-!BOP
-!
-! !ROUTINE: Diffusion schemes --- grid faces\label{sec:diffusionFace}
-!
-! !INTERFACE:
    subroutine diff_face(N,dt,cnpar,h,Bcup,Bcdw,Yup,Ydw,nuY,Lsour,Qsour,Y)
-!
-! !DESCRIPTION:
-!
-! !USES:
+   !! Diffusion schemes --- grid faces
+   !!
+   !! ### Authors
+   !! - Original author(s): Lars Umlauf
+
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
 
    IMPLICIT NONE
+
+   ! Arguments
+   integer,  intent(in) :: N
+      !! number of vertical layers
+   REALTYPE, intent(in) :: dt
+      !! time step (s)
+   REALTYPE, intent(in) :: cnpar
+      !! "implicitness" parameter
+   REALTYPE, intent(in) :: h(0:N)
+      !! layer thickness (m)
+   integer,  intent(in) :: Bcup
+      !! type of upper BC
+   integer,  intent(in) :: Bcdw
+      !! type of lower BC
+   REALTYPE, intent(in) :: Yup
+      !! value of upper BC
+   REALTYPE, intent(in) :: Ydw
+      !! value of lower BC
+   REALTYPE                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y
+   REALTYPE, intent(in) :: Lsour(0:N)
+      !! linear source term (treated implicitly)
+   REALTYPE, intent(in) :: Qsour(0:N)
+      !! constant source term (treated explicitly)
+   REALTYPE, intent(inout) :: Y(0:N)
+      !! Physical quantity Y
 !
-! !INPUT PARAMETERS:
-
-!  number of vertical layers
-   integer,  intent(in)                :: N
-
-!  time step (s)
-   REALTYPE, intent(in)                :: dt
-
-!  "implicitness" parameter
-   REALTYPE, intent(in)                :: cnpar
-
-!  layer thickness (m)
-   REALTYPE, intent(in)                :: h(0:N)
-
-!  type of upper BC
-   integer,  intent(in)                :: Bcup
-
-!  type of lower BC
-   integer,  intent(in)                :: Bcdw
-
-!  value of upper BC
-   REALTYPE, intent(in)                :: Yup
-
-!  value of lower BC
-   REALTYPE, intent(in)                :: Ydw
-
-!  diffusivity of Y
-!   REALTYPE, intent(in)                :: nuY(0:N)
-   REALTYPE                            :: nuY(0:N) ! Bug fix Georg Umgiesser
-
-!  linear source term
-!  (treated implicitly)
-   REALTYPE, intent(in)                :: Lsour(0:N)
-
-!  constant source term
-!  (treated explicitly)
-   REALTYPE, intent(in)                :: Qsour(0:N)
-
-
-! !INPUT/OUTPUT PARAMETERS:
-   REALTYPE, intent(inout)             :: Y(0:N)
-!
-! !REVISION HISTORY:
-!  Original author(s): Lars Umlauf
-!
-!EOP
-!
-! !LOCAL VARIABLES:
    integer                   :: i
    REALTYPE                  :: a,c,l
-!
-!-----------------------------------------------------------------------
-!BOC
-!
 !  in case of two layers set nuY
 
+!------------------------------------------------------------------------
    if( N .eq. 2 ) then ! Bug fix Georg Umgiesser
       nuY(0) = nuY(1)
       nuY(N) = nuY(1)
@@ -138,8 +107,5 @@
 
    return
    end subroutine diff_face
-!EOC
 
-!-----------------------------------------------------------------------
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
-!-----------------------------------------------------------------------
