@@ -34,7 +34,6 @@
    integer                   :: rc
    LEVEL1 'init_tridiagonal'
 
-!------------------------------------------------------------------------
    allocate(au(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating au)'
    au = _ZERO_
@@ -69,7 +68,7 @@
    !! diagonal is stored on `bu`, the upper diagonal on `au`, and the
    !! lower diagonal on `cu`, the right hand side is stored on `du`.
    !! The method used here is the simplified Gauss elimination, also called
-   !! \emph{Thomas algorithm}.
+   !! *Thomas algorithm*.
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -87,7 +86,6 @@
 !
    integer                   :: i
 
-!------------------------------------------------------------------------
    ru(lt)=au(lt)/bu(lt)
    qu(lt)=du(lt)/bu(lt)
 
@@ -119,7 +117,6 @@
 
    LEVEL1 'clean_tridiagonal'
 
-!------------------------------------------------------------------------
    if (allocated(au)) deallocate(au)
 
    if (allocated(bu)) deallocate(bu)

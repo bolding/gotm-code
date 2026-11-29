@@ -5,21 +5,20 @@
    !!
    !! This subroutine solves the one-dimensional diffusion equation
    !! including source terms,
-   !! \begin{equation}
-   !!
+   !! \[
    !! dY/dt
    !! = d/dz \left( \nu_Y dY/dz \right)
    !! - \frac{1}{\tau_R}(Y-Y_{obs})
    !! + Y L_{\text{sour}} + Q_{\text{sour}}
    !! ,
-   !! \end{equation}
+   !! \]
    !! for al variables defined at the centers of the grid cells, and
-   !! a diffusion coefficient $\nu_Y$ defined at the faces.
-   !! Relaxation with time scale $\tau_R$ towards observed values
-   !! $Y_{\text{obs}}$ is possible. $L_{\text{sour}}$ specifies a
-   !! linear source term, and $Q_{\text{sour}}$ a constant source term.
+   !! a diffusion coefficient \(\nu_Y\) defined at the faces.
+   !! Relaxation with time scale \(\tau_R\) towards observed values
+   !! \(Y_{\text{obs}}\) is possible. \(L_{\text{sour}}\) specifies a
+   !! linear source term, and \(Q_{\text{sour}}\) a constant source term.
    !! Central differences are used to discretize the problem
-   !! as discussed in Sec. SectionNumericsMean. The diffusion term,
+   !! as discussed in the numerics section of the mean flow chapter of the GOTM manual. The diffusion term,
    !! the linear source term, and the linear part arising from the
    !! relaxation term are treated
    !! with an implicit method, whereas the constant source term is treated
@@ -29,7 +28,7 @@
    !! of the upper and lower boundary conditions, which can be either
    !! Dirichlet or Neumann-type. `Bcup` and `Bcdw` must have integer
    !! values corresponding to the parameters `Dirichlet` and `Neumann`
-   !! defined in the module `util`, see Sec. sec:utils.
+   !! defined in the module [[util]].
    !! `Yup` and `Ydw` are the values of the boundary conditions at
    !! the surface and the bottom. Depending on the values of `Bcup` and
    !! `Bcdw`, they represent either fluxes or prescribed values.
@@ -39,7 +38,7 @@
    !! boundary fluxes, the source term linearisation according to
    !! [Patankar (1980)](../page/bibliography.html#Patankar80) is applied.
    !!
-   !! Note that fluxes \emph{entering} a boundary cell are counted positive
+   !! Note that fluxes *entering* a boundary cell are counted positive
    !! by convention. The lower and upper position for prescribing these fluxes
    !! are located at the lowest und uppermost grid faces with index "0" and
    !! index "N", respectively. If values are prescribed, they are located at
@@ -89,7 +88,6 @@
    REALTYPE                  :: a,c,l
 !  set up matrix
 
-!------------------------------------------------------------------------
    do i=2,N-1
       c     = 2.0d0*dt*nuY(i)  /(h(i)+h(i+1))/h(i)
       a     = 2.0d0*dt*nuY(i-1)/(h(i)+h(i-1))/h(i)

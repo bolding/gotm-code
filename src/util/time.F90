@@ -38,7 +38,7 @@
    integer, public                     :: jul1,secs1
    integer, public                     :: jul2,secs2
 !
-! !PRIVATE DATA MEMBERS:
+!  private data members
    logical                   :: HasRealTime
    integer                   :: jul0,secs0
 !
@@ -55,7 +55,7 @@
 
    ! Arguments
    integer(kind=timestepkind), intent(inout) :: MinN,MaxN
-      !! `MinN`: Input/output argument `MinN`; `MaxN`: Input/output argument `MaxN`
+      !! First (`MinN`) and last (`MaxN`) time step number
 !
    integer(kind=timestepkind) :: nsecs
    integer                    :: ndays
@@ -63,7 +63,6 @@
    LEVEL1 'init_time'
 !  Calculate MaxN -> MinN is 1 if not changed by HotStart
 
-!------------------------------------------------------------------------
    MinN = 1
    LEVEL2 'Time step:      ',timestep,' seconds'
    LEVEL2 'Time format:    ',timefmt
@@ -120,7 +119,7 @@
    !! Convert true Julian day to calendar date
    !!
    !! Converts a Julian day to a calendar date --- year, month and day.
-   !! Based on a similar routine in \emph{Numerical Recipes}.
+   !! Based on a similar routine in *Numerical Recipes*.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -134,7 +133,6 @@
    integer                   :: ja,jb,jc,jd,je
    REAL                      :: x
 
-!------------------------------------------------------------------------
    if(julian .ge. IGREG ) then
       x = ((julian-1867216)-0.25)/36524.25
       ja = julian+1+int(x)-int(0.25*x)
@@ -161,7 +159,7 @@
    !! Convert a calendar date to true Julian day
    !!
    !! Converts a calendar date to a Julian day.
-   !! Based on a similar routine in \emph{Numerical Recipes}.
+   !! Based on a similar routine in *Numerical Recipes*.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -174,7 +172,6 @@
    integer, PARAMETER        :: IGREG=15+31*(10+12*1582)
    integer                   :: ja,jy,jm
 
-!------------------------------------------------------------------------
    jy = yyyy
    if(jy .lt. 0) jy = jy+1
    if (mm .gt. 2) then
@@ -212,7 +209,6 @@
    integer(kind=timestepkind) :: nsecs
    integer                    :: yyyy,mm,dd,jd_firstjan
 
-!------------------------------------------------------------------------
    nsecs = nint(n*timestep,kind=timestepkind) + secs0
    fsecs = n*timestep + secs0
    julianday    = jul0 + nsecs/86400
@@ -247,7 +243,6 @@
    character                 :: c1,c2,c3,c4
    integer                   :: yy,mm,dd,hh,min,ss
 
-!------------------------------------------------------------------------
    read(timestr,'(i4,a1,i2,a1,i2,1x,i2,a1,i2,a1,i2)')  &
                           yy,c1,mm,c2,dd,hh,c3,min,c4,ss
    call julian_day(yy,mm,dd,jul)
@@ -276,7 +271,6 @@
 !
    integer                   :: ss,min,hh,dd,mm,yy
 
-!------------------------------------------------------------------------
    hh   = secs/3600
    min  = (secs-hh*3600)/60
    ss   = secs - 3600*hh - 60*min
@@ -317,9 +311,8 @@
    subroutine sunrise_sunset(latitude,declination,sunrise,sunset)
    !! Return the times of sunrise and sunset
    !!
-   !! This functions returns the time difference between two
-   !! dates in seconds. The dates are given as Julian day and seconds
-   !! of that day.
+   !! This routine returns the times of sunrise and sunset (in hours)
+   !! computed from the latitude and the solar declination.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -328,12 +321,11 @@
 
    ! Arguments
    REALTYPE, intent(in) :: latitude,declination
-      !! `latitude`; `declination`
+      !! Latitude (`latitude`) and solar declination (`declination`) (degrees)
    REALTYPE, intent(out) :: sunrise,sunset
-      !! `sunrise`; `sunset`
+      !! Time of sunrise (`sunrise`) and sunset (`sunset`) (hours)
    REALTYPE                  :: omega,hour
 
-!------------------------------------------------------------------------
    omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
    hour  = omega*180/3.141516/15.
    sunrise = 12. - hour
@@ -342,7 +334,7 @@
    end subroutine  sunrise_sunset
 
    logical function in_time_interval(j1,s1,j,s,j2,s2)
-   !! in_interval()
+   !! Check if a time is within a given time interval
    !!
    !! ### Authors
    !! - 22Nov Author name Initial code

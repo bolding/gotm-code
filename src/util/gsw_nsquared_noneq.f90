@@ -1,7 +1,5 @@
-!==========================================================================
 !KBpure subroutine gsw_nsquared_noneq (sa, ct, p, lat, n2, p_target)
 subroutine gsw_nsquared_noneq (sa, ct, p, lat, n2, p_target)
-!==========================================================================
 !
 !  Calculates the buoyancy frequency squared (N^2)(i.e. the Brunt-Vaisala 
 !  frequency squared) at the mid pressure from the equation,
@@ -20,7 +18,6 @@ subroutine gsw_nsquared_noneq (sa, ct, p, lat, n2, p_target)
 !  lat      : latitude                  (a profile (length nz))   [deg N]
 !  n2       : Brunt-Vaisala Frequency squared  (length nz-1)      [s^-2]
 !  p_target : Target pressure between p grid   (length nz-1)      [dbar]
-!--------------------------------------------------------------------------
 
 use gsw_mod_toolbox, only : gsw_grav, gsw_rho_alpha_beta
 
@@ -83,4 +80,3 @@ deallocate (rho_mid, alpha_mid, beta_mid, grav_local)
 return
 end subroutine
 
-!--------------------------------------------------------------------------

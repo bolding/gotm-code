@@ -39,7 +39,6 @@
    REALTYPE                  :: a,c,l
 !  in case of two layers set nuY
 
-!------------------------------------------------------------------------
    if( N .eq. 2 ) then ! Bug fix Georg Umgiesser
       nuY(0) = nuY(1)
       nuY(N) = nuY(1)
