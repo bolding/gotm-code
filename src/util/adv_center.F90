@@ -44,7 +44,6 @@
 #ifdef DEBUG
    integer, save :: Ncall = 0
 
-!------------------------------------------------------------------------
    Ncall = Ncall+1
    write(*,*) 'adv_center # ',Ncall
 #endif
@@ -189,9 +188,9 @@
    IMPLICIT NONE
 
    integer,intent(in) :: scheme
-      !! Input argument `scheme`
+      !! type of advection scheme
    REALTYPE,intent(in) :: cfl,fuu,fu,fd
-      !! Input argument: `cfl`, `fuu`, `fu`, `fd`
+      !! Courant number (`cfl`), and the upstream (`fuu`), central (`fu`) and downstream (`fd`) values
 #define _TWO_ 2.0d0
    REALTYPE,parameter :: one3rd=_ONE_/3
    REALTYPE,parameter :: one6th=_ONE_/6
@@ -200,7 +199,6 @@
 #ifdef DEBUG
    integer, save :: Ncall = 0
 
-!------------------------------------------------------------------------
    Ncall = Ncall+1
    write(*,*) 'adv_reconstruct # ',Ncall
 #endif

@@ -17,19 +17,18 @@
    integer,  intent(in) :: cols
       !! Number of columns
    REALTYPE, intent(in) :: obs_z(0:N),obs_prof(0:N,cols)
-      !! `obs_z`; `obs_prof`
+      !! Vertical positions of the observations (`obs_z`) and observed profiles (`obs_prof`)
    integer,  intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: model_z(0:nlev)
-      !! Input argument `model_z`
+      !! Vertical positions of the model grid
    REALTYPE, intent(out) :: model_prof(0:nlev,cols)
-      !! Output argument `model_prof`
+      !! Profiles interpolated to the model grid
 !
    integer                   :: i,j,ii
    REALTYPE                  :: rat
 !  Set surface values to uppermost input value
 
-!------------------------------------------------------------------------
    do i=nlev,1,-1
       if(model_z(i) .ge. obs_z(N)) then
          do j=1,cols

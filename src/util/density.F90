@@ -2,24 +2,23 @@
    MODULE density
    !! density --- the equation of state
    !!
-   !! Computes the density, $<\rho>$, and buoyancy from the
-   !! salinity, $S$, the temperature, $\Theta$, and the thermodynamic
-   !! pressure, $P$, according to an \emph{equation of state},
-   !! \begin{equation}
-   !!
-   !! <\rho> = \hat{\rho} (S,\Theta,P)
+   !! Computes the density, \(\langle\rho\rangle\), and buoyancy from the
+   !! salinity, \(S\), the temperature, \(\Theta\), and the thermodynamic
+   !! pressure, \(P\), according to an *equation of state*,
+   !! \[
+   !! \langle\rho\rangle = \hat{\rho} (S,\Theta,P)
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! The following remark on the thermodynamic interpretation of
-   !! density, temperature, and pressure is useful here.  If $\Theta$ is
-   !! identified with the in-situ temperature, and $P$ with the in-situ
-   !! pressure, then $<\rho>$ will be the in-situ density.  On the
-   !! other hand, if $P$ is identified with the surface pressure, and
-   !! $\Theta$ with the potential temperature, the same equation of
-   !! state, Eq. (DefEOS), will yield $<\rho>$ as the potential
+   !! density, temperature, and pressure is useful here.  If \(\Theta\) is
+   !! identified with the in-situ temperature, and \(P\) with the in-situ
+   !! pressure, then \(\langle\rho\rangle\) will be the in-situ density.  On the
+   !! other hand, if \(P\) is identified with the surface pressure, and
+   !! \(\Theta\) with the potential temperature, the same equation of
+   !! state (the equation above) will yield \(\langle\rho\rangle\) as the potential
    !! density. Note that the quantity `sigma_t` found in the GOTM output
-   !! is simply computed from  $<\rho>$ - 1000 kg m$^{-3}$, and may
+   !! is simply computed from  \(\langle\rho\rangle\) - 1000 kg m\(^{-3}\), and may
    !! therefore adopt different meanings.
    !!
    !!
@@ -28,17 +27,16 @@
    !! are implemented.
    !!
    !! Modes:
-   !! \begin{enumerate}
-   !! \item The UNESCO equation of state according to [Fofonoff and Millard (1983)](../page/bibliography.html#FofonoffMillard83)
-   !! \item The [Jackett et al. (2005)](../page/bibliography.html#JACKETTea05) equation of state
-   !! \end{enumerate}
+   !!
+   !! 1. The UNESCO equation of state according to [Fofonoff and Millard (1983)](../page/bibliography.html#FofonoffMillard83)
+   !! 2. The [Jackett et al. (2005)](../page/bibliography.html#JACKETTea05) equation of state
+   !!
    !! Methods:
-   !! \begin{enumerate}
-   !! \item the full equation of state --- including pressure effects
-   !! \item the full equation of state --- without pressure effects
-   !! \item the linearised equation of state
-   !! \item a general linear form of the equation of state
-   !! \end{enumerate}
+   !!
+   !! 1. the full equation of state --- including pressure effects
+   !! 2. the full equation of state --- without pressure effects
+   !! 3. the linearised equation of state
+   !! 4. a general linear form of the equation of state
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -58,7 +56,7 @@
    contains
 
    subroutine init_density(nlev)
-   !! Configuring `eqstate`
+   !! Initialise the equation of state and allocate memory
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Jorn Bruggeman
@@ -71,7 +69,6 @@
 
    integer :: rc
 
-!------------------------------------------------------------------------
    select case (density_method)
       case(1) ! use gsw_rho(S,T,p) - default p=0
          cp      =  gsw_cp0
@@ -136,7 +133,6 @@
       !! Shear production of TKE (m^2/s^3)
       !! pressure at cell centers [dbar]
    REALTYPE, intent(in), dimension(0:nlev) :: pi
-      !! Input argument `pi`
       !! pressure at cell interfaces [dbar]
 
 
@@ -169,22 +165,20 @@
    elemental REALTYPE function get_rho(S,T,p)
    !! Compute in-situ or potential density
    !!
-   !! Compute in-situ density $\rho$ or potential density $\rho_p$  based on absolute salinity, conservative temperature,
+   !! Compute in-situ density \(\rho\) or potential density \(\rho_p\)  based on absolute salinity, conservative temperature,
    !! and in case - in-situ - the optional parameter pressure.
    !! There are three options at the moment
-   !! \begin{enumerate}
-   !! \item Compute $\rho$ from the full TEOS-10 equation of state
-   !! \item Compute $\rho$ from a linear equation of state:
-   !! \begin{equation}
    !!
-   !! \frac{\rho}{\rho_0} = 1 - \text`alpha` (T - T_0) + \text`beta` (S - S_0)
-   !! ,
-   !! \end{equation}
-   !! where  `rho0`, `alpha`, `beta` are computed from TEOS-10 for user-spezified values of
-   !! `T0`,  `S0`,  and `p0`.
-   !! \item  Compute $rho$ from the above linear equation of state for user-specified  values of `rho0`,
-   !! `alpha`, and  `beta`.
-   !! \end{enumerate}
+   !! 1. Compute \(\rho\) from the full TEOS-10 equation of state
+   !! 2. Compute \(\rho\) from a linear equation of state:
+   !!    \[
+   !!    \frac{\rho}{\rho_0} = 1 - \alpha (T - T_0) + \beta (S - S_0)
+   !!    ,
+   !!    \]
+   !!    where  `rho0`, `alpha`, `beta` are computed from TEOS-10 for user-spezified values of
+   !!    `T0`,  `S0`,  and `p0`.
+   !! 3. Compute \(\rho\) from the above linear equation of state for user-specified  values of `rho0`,
+   !!    `alpha`, and  `beta`.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

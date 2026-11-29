@@ -6,12 +6,12 @@
     !!
     !! This subroutine computes the buoyancy fluxes that are due
     !! to
-    !! \begin{enumerate}
-    !! \item the surface heat flux,
-    !! \item the surface salinity flux caused by the value of
-    !! P-E (precipitation-evaporation),
-    !! \item and the short wave radiative flux.
-    !! \end{enumerate}
+    !!
+    !! 1. the surface heat flux,
+    !! 2. the surface salinity flux caused by the value of
+    !!    P-E (precipitation-evaporation),
+    !! 3. and the short wave radiative flux.
+    !!
     !! Additionally, it outputs the temperature flux (`tFlux`)
     !! corresponding to the surface heat flux, the salinity flux
     !! (`sFlux`)  corresponding to the value P-E, and the profile
@@ -38,28 +38,27 @@
   REALTYPE, intent(in) :: gravity
      !! Gravitational acceleration (m/s^2)
   REALTYPE, intent(in) :: swf,shf,ssf
-     !! Input argument: `swf`, `shf`, `ssf`
+     !! Surface water flux (`swf`), heat flux (`shf`) and salinity flux (`ssf`)
   REALTYPE, intent(in) :: Tsrf
-     !! Input argument `Tsrf`
+     !! Surface temperature
   REALTYPE, intent(in) :: Ssrf
-     !! Input argument `Ssrf`
+     !! Surface salinity
   REALTYPE, intent(in) :: rad(0:nlev)
      !! Penetrating short-wave radiation profile (W/m^2)
   REALTYPE, intent(out) :: tFlux,sFlux
-     !! `tFlux`; `sFlux`
+     !! Surface temperature flux (`tFlux`) and salinity flux (`sFlux`)
   REALTYPE, intent(out) :: btFlux,bsFlux
-     !! `btFlux`; `bsFlux`
+     !! Surface buoyancy fluxes due to temperature (`btFlux`) and salinity (`bsFlux`)
   REALTYPE, intent(out) :: tRad(0:nlev)
-     !! Output argument `tRad`
+     !! Profile of the radiative temperature flux
   REALTYPE, intent(out) :: bRad(0:nlev)
-     !! Output argument `bRad`
+     !! Profile of the radiative buoyancy flux
 !
    integer                   :: i
    REALTYPE                  :: alpha0,beta0
 
    ! alpha, beta at surface
 
-!------------------------------------------------------------------------
    alpha0  = get_alpha(Ssrf,Tsrf,_ZERO_)
    beta0   = get_beta(Ssrf,Tsrf,_ZERO_)
 

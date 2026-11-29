@@ -4,22 +4,22 @@
    !!
    !! Here a Lagrangian particle random walk for spatially
    !! inhomogeneous turbulence according to [Visser (1997)](../page/bibliography.html#Visser1997) is implemented.
-   !! With the random walk, the particle $i$ is moved from the vertical
-   !! position $z_i^n$ to $z_i^{n+1}$ according to the following algorithm:
-   !! \begin{equation}
+   !! With the random walk, the particle \(i\) is moved from the vertical
+   !! position \(z_i^n\) to \(z_i^{n+1}\) according to the following algorithm:
+   !! \[
    !! \begin{array}{rcl}
    !! z_i^{n+1} &=&
-   !! z^n_i + \partial_z \nu_t (z^n_i)\Delta t \ \\
+   !! z^n_i + \partial_z \nu_t (z^n_i)\Delta t \ \\[0pt]
    !! &+&
    !! R \left\{2 r^{-1} \nu_t (z^n_i + \frac12  \partial_z \nu_t (z^n_i)\Delta t)
    !! \Delta t\right\}^{1/2},
    !! \end{array}
-   !! \end{equation}
-   !! where $R$ is a random process with $\langle R \rangle =0$ (zero mean) and
-   !! and the variance $\langle R^2 \rangle=r$.
+   !! \]
+   !! where \(R\) is a random process with \(\langle R \rangle =0\) (zero mean) and
+   !! and the variance \(\langle R^2 \rangle=r\).
    !! Set `visc_corr=.true.` for
    !! evaluating eddy viscosity in a semi-implicit way. A background viscosity
-   !! (`visc_back`) may be set. The variance $r$ of the random walk scheme
+   !! (`visc_back`) may be set. The variance \(r\) of the random walk scheme
    !! (`rnd_var`) has to be set manually as well here.
    !!
    !! ### Authors
@@ -33,19 +33,19 @@
    REALTYPE, intent(in) :: dt
       !! Time step (s)
    REALTYPE, intent(in) :: zlev(0:nlev)
-      !! Input argument `zlev`
+      !! Vertical positions of the layer interfaces (m)
    REALTYPE, intent(in) :: nuh(0:nlev)
       !! Turbulent diffusivity of heat (m^2/s)
    REALTYPE, intent(in) :: w
       !! Wind speed magnitude (m/s)
    integer, intent(in) :: npar
-      !! Input argument `npar`
+      !! Number of particles
    logical, intent(in) :: active(npar)
-      !! Flag: active
+      !! Flag for each particle: active or not
    integer, intent(inout) :: zi(npar)
       !! Height of layer interfaces above bottom (m)
    REALTYPE, intent(inout) :: zp(npar)
-      !! Input/output argument `zp`
+      !! Vertical positions of the particles (m)
    integer            :: i,n
    REALTYPE           :: rnd(npar),rnd_var_inv
    REALTYPE,parameter :: visc_back=0.e-6,rnd_var=0.333333333
@@ -53,7 +53,6 @@
    REALTYPE           :: visc,rat,dt_inv,zloc
    logical,parameter  :: visc_corr=.false.
 
-!------------------------------------------------------------------------
    dt_inv=1./dt
    rnd_var_inv=1./rnd_var
 
