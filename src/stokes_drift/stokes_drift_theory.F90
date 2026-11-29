@@ -1,6 +1,6 @@
 #include"cppdefs.h"
    subroutine stokes_drift_theory(nlev,z,zi,u10,v10,gravity)
-   !! stokes_drift_theory
+   !! Stokes drift profile from surface wind (theory-wave approximation)
    !!
    !! Calculate the Stokes drift profile from surface wind using the 'theory-wave'
    !! approximation described in Li et al., 2017.
@@ -39,7 +39,6 @@
    vs0%value = _ZERO_
    ds%value = _ZERO_
 
-!------------------------------------------------------------------------
    wind_speed = sqrt(u10**2+v10**2)
 
    if (wind_speed .gt. _ZERO_) then
@@ -71,7 +70,7 @@
    end subroutine stokes_drift_theory
 
    subroutine stokes_drift_theory_srf(u10,z_srf,gravity,us0_to_u10,stokes_srf)
-   !! stokes_drift_theory_srf
+   !! Surface-layer averaged Stokes drift from surface wind (theory-wave approximation)
    !!
    !! Return the Stokes drift averaged over the surface layer
    !!
@@ -89,15 +88,14 @@
    REALTYPE, intent(in) :: z_srf
       !! depth of  the layer for averaging (m)
    REALTYPE, intent(in) :: gravity
-      !! gravity
+      !! Gravitational acceleration (m/s^2)
    REALTYPE, intent(in) :: us0_to_u10
       !! ratio of surface Stokes drift to U10
    REALTYPE, intent(out) :: stokes_srf
-      !! Output argument `stokes_srf`
+      !! Stokes drift averaged over the surface layer (m/s)
    REALTYPE, parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
 
-!------------------------------------------------------------------------
    u19p5_to_u10 = 1.075, &
    ! ratio of mean frequency to peak frequency for
    ! Pierson-Moskowitz spectrum (Webb, 2011)

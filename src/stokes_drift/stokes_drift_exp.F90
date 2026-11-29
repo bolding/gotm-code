@@ -1,6 +1,6 @@
 #include"cppdefs.h"
    subroutine stokes_drift_exp(nlev,z,zi)
-   !! stokes_drift_exp
+   !! Stokes drift profile assuming an exponential decay with depth
    !!
    !! Calculate the Stokes drift profile from surface Stokes drift and the
    !! Stokes penetration depth, assuming exponential profile.
@@ -28,7 +28,6 @@
    vsprof%data = _ZERO_
 !  Stokes drift averaged over the grid cell, z(0) is not used
 
-!------------------------------------------------------------------------
    do k=1,nlev
       dz = zi(k)-zi(k-1)
       kdz = 0.5*dz/ds%value

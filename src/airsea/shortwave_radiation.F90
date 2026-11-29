@@ -6,17 +6,17 @@
    !! solar zenith angle, year day, longitude, latitude, and fractional cloud cover.
    !! No corrections for albedo - must be done by calls to `albedo_water()` and
    !! if ice is included `albedo_ice()`.
-   !! The basic formula for the short-wave radiation at the surface, $Q_s$,
+   !! The basic formula for the short-wave radiation at the surface, \(Q_s\),
    !! has been taken from [Rosati and Miyakoda (1988)](../page/bibliography.html#RosatiMiyacoda88), who adapted the work
    !! of [Reed (1977)](../page/bibliography.html#Reed77) and [Simpson and Paulson (1999)](../page/bibliography.html#SimpsonPaulson99):
    !!
-   !! \begin{equation}
+   !! \[
    !! Q_s=Q_{tot} (1-0.62 C + 0.0019 \beta) (1-\alpha),
-   !! \end{equation}
+   !! \]
    !!
    !! with the total radiation reaching the surface under clear skies,
-   !! $Q_{tot}$, the fractional cloud cover, $C$, the solar noon altitude,
-   !! $\beta$, and the albedo, $\alpha$.
+   !! \(Q_{tot}\), the fractional cloud cover, \(C\), the solar noon altitude,
+   !! \(\beta\), and the albedo, \(\alpha\).
    !! This piece of code has been taken the MOM-I (Modular Ocean Model)
    !! version at the INGV (Istituto Nazionale di Geofisica e Vulcanologia,
    !! see `http://www.bo.ingv.it/`).
@@ -31,7 +31,7 @@
    integer, intent(in) :: yday
       !! Year day (1–365/366)
    REALTYPE, intent(in) :: dlon,dlat
-      !! `dlon`; `dlat`
+      !! Longitude and latitude (degrees)
    REALTYPE, intent(in) :: cloud
       !! Cloud cover fraction (0–1)
    REALTYPE, parameter       :: pi=3.14159265358979323846

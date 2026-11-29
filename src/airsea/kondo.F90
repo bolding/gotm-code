@@ -8,29 +8,29 @@
    !! humidity (either directly given or recalculated from the
    !! wet bulb or the dew point temperature),
    !! this routine first computes the transfer coefficients for the surface
-   !! momentum flux vector, $(\tau_x^s,\tau_y^s)$ ($c_{dd}$),
-   !! the latent heat flux, $Q_e$, ($c_{ed}$)
-   !! and the sensible heat flux, $Q_h$,
-   !! ($c_{hd}$) heat flux according to the [Kondo (1975)](../page/bibliography.html#Kondo75)
+   !! momentum flux vector, \((\tau_x^s,\tau_y^s)\) (\(c_{dd}\)),
+   !! the latent heat flux, \(Q_e\), (\(c_{ed}\))
+   !! and the sensible heat flux, \(Q_h\),
+   !! (\(c_{hd}\)) heat flux according to the [Kondo (1975)](../page/bibliography.html#Kondo75)
    !! bulk formulae. Afterwards, these fluxes are calculated according
    !! to the following formulae:
    !!
-   !! \begin{equation}
+   !! \[
    !! \begin{array}{rcl}
-   !! \tau_x^s &=& c_{dd} \rho_a W_x W \ \\
-   !! \tau_y^s &=& c_{dd} \rho_a W_y W \ \\
-   !! Q_e &=& c_{ed} L \rho_a W (q_s-q_a) \ \\
-   !! Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
+   !! \tau_x^s &=& c_{dd} \rho_a W_x W
+   !! \\ \tau_y^s &=& c_{dd} \rho_a W_y W
+   !! \\ Q_e &=& c_{ed} L \rho_a W (q_s-q_a)
+   !! \\ Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !!
-   !! with the air density $\rho_a$, the wind speed at 10 m, $W$,
-   !! the $x$- and the $y$-component of the wind velocity vector,
-   !! $W_x$ and $W_y$, respectively, the specific evaporation heat of sea water,
-   !! $L$, the specific saturation humidity, $q_s$, the actual
-   !! specific humidity $q_a$, the specific heat capacity of air at constant
-   !! pressure, $C_{pa}$, the sea surface temperature, $T_w$ and the
-   !! dry air temperature, $T_a$.
+   !! with the air density \(\rho_a\), the wind speed at 10 m, \(W\),
+   !! the \(x\)- and the \(y\)-component of the wind velocity vector,
+   !! \(W_x\) and \(W_y\), respectively, the specific evaporation heat of sea water,
+   !! \(L\), the specific saturation humidity, \(q_s\), the actual
+   !! specific humidity \(q_a\), the specific heat capacity of air at constant
+   !! pressure, \(C_{pa}\), the sea surface temperature, \(T_w\) and the
+   !! dry air temperature, \(T_a\).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard and Karsten Bolding
@@ -89,7 +89,6 @@
    REALTYPE                  :: tmp,rainfall,cd_rain
    REALTYPE, parameter       :: eps=1.0e-12
 
-!------------------------------------------------------------------------
    w = sqrt(u10*u10+v10*v10)
    L = (2.5-0.00234*sst)*1.e6
 

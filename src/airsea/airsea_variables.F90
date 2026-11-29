@@ -29,7 +29,7 @@
    REALTYPE, public, target            :: ta              ! 2m air temperature (degree_Celsius)
    logical, public                     :: rain_impact
    logical, public                     :: calc_evaporation
-   ! Albedo !! !PUBLIC DEFINED PARAMETERS:
+   ! Albedo
    integer, public,  parameter         :: CONST=0
    integer, public,  parameter         :: PAYNE=1
    integer, public,  parameter         :: COGLEY=2

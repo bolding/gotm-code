@@ -101,74 +101,74 @@
    !! from `gotm.yaml` and opens relevant files.
    !! These parameters are:
    !!
-   !! \begin{tabular}{ll}
-   !! `calc_fluxes`     & `.true.`: Sensible, latent and longwave-radiation are calculated by    \\
-   !! & means of bulk formulae. In this case, `meteo_file` must be      \\
-   !! & given and `hum_method` must be specified.                         \\
-   !! & `.false.`: Surface fluxes and solar radiation are prescribed.      \\
-   !! `fluxes_method`   & Select which parameterisation to use for latent and sensible fluxes:   \\
-   !! & 1: Kondo (1975)                                                        \\
-   !! & 2: Fairall et al. (1996)                                               \\
-   !! `longwave_radiation_method`   & Select which parameterisation to use:                        \\
-   !! & 3: Clark et al. (1974)                                                 \\
-   !! & 4: Hastenrath and Lamb (1978)                                          \\
-   !! & 5: Bignami et al. (1995)                                               \\
-   !! & 6: Berliandand Berliand (1952)                                         \\
-   !! & 7: Josey et al. (2003) - 1                                         \\
-   !! & 8: Josey et al. (2003) - 2                                         \\
-   !! `meteo_file`      & file with meteo data (for `calc_fluxes=.true.`) with            \\
-   !! & date: `yyyy-mm-dd hh:mm:ss`                                        \\
-   !! & $x$-component of wind (10 m) in m\,s$^{-1}$                            \\
-   !! & $y$-component of wind (10 m) in m\,s$^{-1}$                            \\
-   !! & air pressure (2 m) in hectopascal                                      \\
-   !! & dry air temperature (2 m) in Celsius                                   \\
-   !! & rel. hum. in \% or wet bulb temp. in C or dew point temp. in C         \\
-   !! & cloud cover in 1/10                                                    \\
-   !! & Example:                                                               \\
-   !! & `1998-01-01 00:00:00    6.87  10.95 1013.0   6.80   73.2   0.91`   \\
-   !! `hum_method`        & 1: relative humidity in \% given as 7. column in `meteo_file`        \\
-   !! & 2: wet bulb temperature in Celsius given as 7. column in `meteo_file`  \\
-   !! & 3: dew point temperature in Celsius given as 7. column in `meteo_file` \\
-   !! & 4: specific humidity in kg\,kg$^{-1}$ given as 7. column in `meteo_file` \\
-   !! `heat_method`     & 0: heat flux not prescribed                                            \\
-   !! & 1: constant value for short wave radiation (`const_swr`)        \\
-   !! &    and surface heat flux (`const_qh`)                           \\
-   !! & 2: `swr`, `heat` are read from `heatflux_file`          \\
-   !! `rain_impact`     & `.true.`: include sensible- and momentum-flux from precipitation   \\
-   !! `calc_evaporation`& `.true.`: calculate evaporation/condensation (m/s)                 \\
-   !! `swr_method`      & 1: constant value for short wave radiation (`const_swr`)        \\
-   !! & 2: read short wave radiation from file                                 \\
-   !! & 3: Solar radiation is calculated from time, longitude, latitude,       \\
-   !! & and cloud cover.                                                       \\
-   !! `albedo_method`    & 0=const, 1=Payne, 2=Cogley \\
-   !! `const_albedo`     & used if {tt albedo_method}=0 - must be <= 1.0    \\
-   !! `const_swr`       & constant value for short wave radiation in W\,m$^{-2}$                 \\
-   !! & (always positive)                                                      \\
-   !! `swr_file`        & file with short wave radiation in W\,m$^{-2}$                          \\
-   !! `swr_factor`      & scales data read from file to  W\,m$^{-2}$ - defaults to 1             \\
-   !! `shf_factor`      & scales surface heat fluxes - defaults to 1                             \\
-   !! `const_heat `     & constant value for surface heat flux in  W\,m$^{-2}$                   \\
-   !! & (negative for heat loss)                                               \\
-   !! `heatflux_file`   & file with date and `heat` in W\,m$^{-2}$                           \\
-   !! `momentum_method` & 0: momentum flux not prescribed                                        \\
-   !! & 1: constant momentum fluxes `const_tx`, `const_tx` given \\
-   !! & 2: surface momentum fluxes given from file `momentumflux_file`  \\
-   !! `const_tx`        & $x$-component of constant surface momentum flux in N\,m$^{-2}$         \\
-   !! `const_ty`        & $y$-component of constant surface momentum flux in N\,m$^{-2}$         \\
-   !! `momentumflux_file` & File with date, `tx` and `ty` given                          \\
-   !! `precip_method`   & 0: precipitation not included == precip=0.                             \\
-   !! & 1: constant value for precipitation in  m\,s$^{-1}$                    \\
-   !! & 2: values for precipitation read from file `precip_file`         \\
-   !! `const_precip`    & value for precip in m\,s$^{-1}$                                        \\
-   !! `precip_file`     & file with date and `precip` in m\,s$^{-1}$                         \\
-   !! `precip_factor`   & scales data read from file to  m\,s$^{-1}$ - defaults to 1             \\
-   !! `sst_method`      & 0: no independent SST observation is read from file                    \\
-   !! & 2: independent SST observation is read from file, only for output      \\
-   !! `sst_file`        & file with date and SST (sea surface temperature) in Celsius            \\
-   !! `sss_method`      & 0: no independent SSS observation is read from file                    \\
-   !! & 2: independent SSS observation is read from file, only for output      \\
-   !! `sss_file`        & file with date and SSS (sea surface salinity) in psu                   \\
-   !! \end{tabular}
+   !! | Parameter | Description |
+   !! |-----------|-------------|
+   !! | `calc_fluxes` | `.true.`: Sensible, latent and longwave-radiation are calculated by |
+   !! |  | means of bulk formulae. In this case, `meteo_file` must be |
+   !! |  | given and `hum_method` must be specified. |
+   !! |  | `.false.`: Surface fluxes and solar radiation are prescribed. |
+   !! | `fluxes_method` | Select which parameterisation to use for latent and sensible fluxes: |
+   !! |  | 1: Kondo (1975) |
+   !! |  | 2: Fairall et al. (1996) |
+   !! | `longwave_radiation_method` | Select which parameterisation to use: |
+   !! |  | 3: Clark et al. (1974) |
+   !! |  | 4: Hastenrath and Lamb (1978) |
+   !! |  | 5: Bignami et al. (1995) |
+   !! |  | 6: Berliandand Berliand (1952) |
+   !! |  | 7: Josey et al. (2003) - 1 |
+   !! |  | 8: Josey et al. (2003) - 2 |
+   !! | `meteo_file` | file with meteo data (for `calc_fluxes=.true.`) with |
+   !! |  | date: `yyyy-mm-dd hh:mm:ss` |
+   !! |  | \(x\)-component of wind (10 m) in \(\mathrm{m\,s^{-1}}\) |
+   !! |  | \(y\)-component of wind (10 m) in \(\mathrm{m\,s^{-1}}\) |
+   !! |  | air pressure (2 m) in hectopascal |
+   !! |  | dry air temperature (2 m) in Celsius |
+   !! |  | rel. hum. in % or wet bulb temp. in C or dew point temp. in C |
+   !! |  | cloud cover in 1/10 |
+   !! |  | Example: |
+   !! |  | `1998-01-01 00:00:00    6.87  10.95 1013.0   6.80   73.2   0.91` |
+   !! | `hum_method` | 1: relative humidity in % given as 7. column in `meteo_file` |
+   !! |  | 2: wet bulb temperature in Celsius given as 7. column in `meteo_file` |
+   !! |  | 3: dew point temperature in Celsius given as 7. column in `meteo_file` |
+   !! |  | 4: specific humidity in \(\mathrm{kg\,kg^{-1}}\) given as 7. column in `meteo_file` |
+   !! | `heat_method` | 0: heat flux not prescribed |
+   !! |  | 1: constant value for short wave radiation (`const_swr`) |
+   !! |  | and surface heat flux (`const_qh`) |
+   !! |  | 2: `swr`, `heat` are read from `heatflux_file` |
+   !! | `rain_impact` | `.true.`: include sensible- and momentum-flux from precipitation |
+   !! | `calc_evaporation` | `.true.`: calculate evaporation/condensation (m/s) |
+   !! | `swr_method` | 1: constant value for short wave radiation (`const_swr`) |
+   !! |  | 2: read short wave radiation from file |
+   !! |  | 3: Solar radiation is calculated from time, longitude, latitude, |
+   !! |  | and cloud cover. |
+   !! | `albedo_method` | 0=const, 1=Payne, 2=Cogley |
+   !! | `const_albedo` | used if `albedo_method`=0 - must be <= 1.0 |
+   !! | `const_swr` | constant value for short wave radiation in \(\mathrm{W\,m^{-2}}\) |
+   !! |  | (always positive) |
+   !! | `swr_file` | file with short wave radiation in \(\mathrm{W\,m^{-2}}\) |
+   !! | `swr_factor` | scales data read from file to  \(\mathrm{W\,m^{-2}}\) - defaults to 1 |
+   !! | `shf_factor` | scales surface heat fluxes - defaults to 1 |
+   !! | `const_heat ` | constant value for surface heat flux in  \(\mathrm{W\,m^{-2}}\) |
+   !! |  | (negative for heat loss) |
+   !! | `heatflux_file` | file with date and `heat` in \(\mathrm{W\,m^{-2}}\) |
+   !! | `momentum_method` | 0: momentum flux not prescribed |
+   !! |  | 1: constant momentum fluxes `const_tx`, `const_tx` given |
+   !! |  | 2: surface momentum fluxes given from file `momentumflux_file` |
+   !! | `const_tx` | \(x\)-component of constant surface momentum flux in \(\mathrm{N\,m^{-2}}\) |
+   !! | `const_ty` | \(y\)-component of constant surface momentum flux in \(\mathrm{N\,m^{-2}}\) |
+   !! | `momentumflux_file` | File with date, `tx` and `ty` given |
+   !! | `precip_method` | 0: precipitation not included == precip=0. |
+   !! |  | 1: constant value for precipitation in  \(\mathrm{m\,s^{-1}}\) |
+   !! |  | 2: values for precipitation read from file `precip_file` |
+   !! | `const_precip` | value for precip in \(\mathrm{m\,s^{-1}}\) |
+   !! | `precip_file` | file with date and `precip` in \(\mathrm{m\,s^{-1}}\) |
+   !! | `precip_factor` | scales data read from file to  \(\mathrm{m\,s^{-1}}\) - defaults to 1 |
+   !! | `sst_method` | 0: no independent SST observation is read from file |
+   !! |  | 2: independent SST observation is read from file, only for output |
+   !! | `sst_file` | file with date and SST (sea surface temperature) in Celsius |
+   !! | `sss_method` | 0: no independent SSS observation is read from file |
+   !! |  | 2: independent SSS observation is read from file, only for output |
+   !! | `sss_file` | file with date and SSS (sea surface salinity) in psu |
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -180,7 +180,6 @@
    class (type_gotm_settings), pointer :: branch, twig, leaf
    LEVEL1 'init_airsea_yaml'
 
-!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('surface')
 
    twig => branch%get_typed_child('fluxes', 'heat and momentum fluxes')
@@ -242,78 +241,12 @@
    end subroutine init_airsea_yaml
 
    subroutine post_init_airsea(lat,lon)
-   !! Initialise the air--sea interaction module
+   !! Complete the initialisation of the air--sea interaction module
    !!
-   !! This routine initialises the air-sea module by reading various variables
-   !! from the `gotm.yaml` and opens relevant files.
-   !! These parameters are:
-   !!
-   !! \begin{tabular}{ll}
-   !! `calc_fluxes`     & `.true.`: Sensible, latent and longwave-radiation are calculated by    \\
-   !! & means of bulk formulae. In this case, `meteo_file` must be      \\
-   !! & given and `hum_method` must be specified.                         \\
-   !! & `.false.`: Surface fluxes and solar radiation are prescribed.      \\
-   !! `fluxes_method`   & Select which parameterisation to use for latent and sensible fluxes:   \\
-   !! & 1: Kondo (1975)                                                        \\
-   !! & 2: Fairall et al. (1996)                                               \\
-   !! `longwave_radiation_method`   & Select which parameterisation to use:                        \\
-   !! & 1: Clark et al. (1974)                                                 \\
-   !! & 2: Hastenrath and Lamb (1978)                                          \\
-   !! & 3: Bignami et al. (1995)                                               \\
-   !! & 4: Berliandand Berliand (1952)                                         \\
-   !! `meteo_file`      & file with meteo data (for `calc_fluxes=.true.`) with            \\
-   !! & date: `yyyy-mm-dd hh:mm:ss`                                        \\
-   !! & $x$-component of wind (10 m) in m\,s$^{-1}$                            \\
-   !! & $y$-component of wind (10 m) in m\,s$^{-1}$                            \\
-   !! & air pressure (2 m) in hectopascal                                      \\
-   !! & dry air temperature (2 m) in Celsius                                   \\
-   !! & rel. hum. in \% or wet bulb temp. in C or dew point temp. in C         \\
-   !! & cloud cover in 1/10                                                    \\
-   !! & Example:                                                               \\
-   !! & `1998-01-01 00:00:00    6.87  10.95 1013.0   6.80   73.2   0.91`   \\
-   !! `hum_method`        & 1: relative humidity in \% given as 7. column in `meteo_file`        \\
-   !! & 2: wet bulb temperature in Celsius given as 7. column in `meteo_file`  \\
-   !! & 3: dew point temperature in Celsius given as 7. column in `meteo_file` \\
-   !! & 4: specific humidity in kg\,kg$^{-1}$ given as 7. column in `meteo_file` \\
-   !! `heat_method`     & 0: heat flux not prescribed                                            \\
-   !! & 1: constant value for short wave radiation (`const_swr`)        \\
-   !! &    and surface heat flux (`const_qh`)                           \\
-   !! & 2: `swr`, `heat` are read from `heatflux_file`          \\
-   !! `rain_impact`     & `.true.`: include sensible- and momentum-flux from precipitation   \\
-   !! `calc_evaporation`& `.true.`: calculate evaporation/condensation (m/s)                 \\
-   !! `swr_method`      & 1: constant value for short wave radiation (`const_swr`)        \\
-   !! & 2: read short wave radiation from file                                 \\
-   !! & 3: Solar radiation is calculated from time, longitude, latitude,       \\
-   !! & and cloud cover.                                                       \\
-   !! `albedo_method`    & 0=const, 1=Payne, 2=Cogley \\
-   !! `const_albedo`     & used if {tt albedo_method}=0 - must be <= 1.0    \\
-   !! `const_swr`       & constant value for short wave radiation in W\,m$^{-2}$                 \\
-   !! & (always positive)                                                      \\
-   !! `swr_file`        & file with short wave radiation in W\,m$^{-2}$                          \\
-   !! `swr_factor`      & scales data read from file to  W\,m$^{-2}$ - defaults to 1             \\
-   !! `shf_factor`      & scales surface heat fluxes - defaults to 1                             \\
-   !! `const_heat `     & constant value for surface heat flux in  W\,m$^{-2}$                   \\
-   !! & (negative for heat loss)                                               \\
-   !! `heatflux_file`   & file with date and `heat` in W\,m$^{-2}$                           \\
-   !! `momentum_method` & 0: momentum flux not prescribed                                        \\
-   !! & 1: constant momentum fluxes `const_tx`, `const_tx` given \\
-   !! & 2: surface momentum fluxes given from file `momentumflux_file`  \\
-   !! `const_tx`        & $x$-component of constant surface momentum flux in N\,m$^{-2}$         \\
-   !! `const_ty`        & $y$-component of constant surface momentum flux in N\,m$^{-2}$         \\
-   !! `momentumflux_file` & File with date, `tx` and `ty` given                          \\
-   !! `precip_method`   & 0: precipitation not included == precip=0.                             \\
-   !! & 1: constant value for precipitation in  m\,s$^{-1}$                    \\
-   !! & 2: values for precipitation read from file `precip_file`         \\
-   !! `const_precip`    & value for precip in m\,s$^{-1}$                                        \\
-   !! `precip_file`     & file with date and `precip` in m\,s$^{-1}$                         \\
-   !! `precip_factor`   & scales data read from file to  m\,s$^{-1}$ - defaults to 1             \\
-   !! `sst_method`      & 0: no independent SST observation is read from file                    \\
-   !! & 2: independent SST observation is read from file, only for output      \\
-   !! `sst_file`        & file with date and SST (sea surface temperature) in Celsius            \\
-   !! `sss_method`      & 0: no independent SSS observation is read from file                    \\
-   !! & 2: independent SSS observation is read from file, only for output      \\
-   !! `sss_file`        & file with date and SSS (sea surface salinity) in psu                   \\
-   !! \end{tabular}
+   !! This routine initialises the module variables, stores the provided
+   !! longitude and latitude and registers the meteorological and flux
+   !! inputs that are needed for the configured methods.
+   !! The configuration parameters are read by [[init_airsea_yaml]].
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -322,13 +255,12 @@
 
    ! Arguments
    REALTYPE, intent(in) :: lat,lon
-      !! `lat`; `lon`
+      !! latitude and longitude (degrees)
    LEVEL1 'post_init_airsea'
 
 #ifndef INTERPOLATE_METEO
 !  Ensure that variables with the "save" attribute will be initialized later on.
 
-!------------------------------------------------------------------------
    init_saved_vars = .true.
 #endif
 
@@ -473,17 +405,16 @@
    end subroutine post_init_airsea
 
    subroutine surface_fluxes(surface_temp,sensible,latent,longwave_radiation)
-   !! surface_fluxes
+   !! Compute surface heat fluxes for a given surface temperature
 
    IMPLICIT NONE
 
    ! Arguments
    REALTYPE, intent(in) :: surface_temp
-      !! Input argument `surface_temp`
+      !! sea surface temperature (degC)
    REALTYPE, intent(out) :: sensible,latent,longwave_radiation
-      !! Output argument: `sensible`, `latent`, `longwave_radiation`
+      !! sensible and latent heat flux and net longwave radiation (W/m^2)
 
-!------------------------------------------------------------------------
    call set_sst(surface_temp)
    call flux_from_meteo(mjul,msecs)
    sensible = qh
@@ -525,7 +456,6 @@
    REALTYPE        :: albedo_water
    logical         :: have_zenith_angle
 
-!------------------------------------------------------------------------
    have_zenith_angle = .false.
    if (fluxes_method /= 0) then
 !     Calculate bulk fluxes from meteorological conditions and surface state (sst,ssu,ssv).
@@ -579,7 +509,6 @@
 
 #ifndef INTERPOLATE_METEO
 
-!------------------------------------------------------------------------
    if (fluxes_method /= 0) close(meteo_unit)
 #endif
 
@@ -593,14 +522,14 @@
    !! in  `meteo_file` the
    !! fluxes of heat and momentum, and the net
    !! longwave radiation by calling the routines `humidity`,
-   !! `longwave_radiation` and `airsea_fluxes`, see sections
-   !! Sec. sec:humidity, Sec. sec:back-rad, and Sec. sec:airsea-fluxes,
+   !! `longwave_radiation` and `airsea_fluxes`, see
+   !! [[humidity]], [[longwave_radiation]], and [[airsea_fluxes]],
    !! a wrapper routine for using the bulk fomulae from either [Kondo (1975)](../page/bibliography.html#Kondo75)
    !! or [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a). Afterwards, the airsea fluxes
    !! are interpolated to the actual time step of GOTM. Finally, the
    !! incoming short-wave radiation is calculated by using the interpolated
    !! cloud cover and the actual UTC time of GOTM, see the routine
-   !! `short_wave_radiation` described in Sec. sec:swr.
+   !! [[shortwave_radiation]].
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -629,7 +558,6 @@
    REALTYPE                  :: ta_k,tw,tw_k
 #ifndef INTERPOLATE_METEO
 
-!------------------------------------------------------------------------
    if (init_saved_vars) then
       meteo_jul2  = 0
       meteo_secs2 = 0
@@ -784,7 +712,6 @@
    REALTYPE, intent(in) :: dt
       !! Time step (s)
 
-!------------------------------------------------------------------------
    int_precip= int_precip + dt*precip_input%value
    int_evap  = int_evap   + dt*evap
    int_fwf   = int_precip + int_evap
@@ -808,9 +735,8 @@
 
    ! Arguments
    REALTYPE, intent(in) :: temp
-      !! Input argument `temp`
+      !! simulated sea surface temperature (degC)
 
-!------------------------------------------------------------------------
    sst = temp
    return
    end subroutine set_sst
@@ -829,9 +755,8 @@
 
    ! Arguments
    REALTYPE, intent(in) :: uvel,vvel
-      !! `uvel`; `vvel`
+      !! simulated sea surface velocity components (m/s)
 
-!------------------------------------------------------------------------
    if (ssuv_method.ne.0) then
       ssu = uvel
       ssv = vvel
