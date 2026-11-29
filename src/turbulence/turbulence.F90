@@ -196,17 +196,17 @@
    contains
 
    subroutine init_turbulence_nml(namlst,fn,nlev)
-   !! Initialise the turbulence module
+   !! Initialise the turbulence module from namelists
    !!
    !! Initialises all turbulence related stuff. This routine reads a number
    !! of namelists and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
-   !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
+   !! great detail in [[generate_model]] and [[analyse_model]], respectively.
    !! The former function computes the model coefficients for the generic two-equation
    !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
-   !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
-   !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
+   !! like the von Kármán constant, \(\kappa\), the decay rate in homogeneous
+   !! turbulence, \(d\), the steady-state Richardson number, \(Ri_{st}\),
    !! and many others. The latter function does the inverse:
    !! it computes the physically motivated quantities from the model constants
    !! of any model currently available in GOTM.
@@ -255,7 +255,6 @@
                             numiw,nuhiw,numshear
    LEVEL1 'init_turbulence_nml'
 
-!------------------------------------------------------------------------
    a1 = _ZERO_
    a2 = _ZERO_
    a3 = _ZERO_
@@ -440,17 +439,17 @@
  end subroutine init_turbulence_nml
 
    subroutine init_turbulence_yaml(branch)
-   !! Initialise the turbulence module
+   !! Initialise the turbulence module from the YAML configuration
    !!
    !! Initialises all turbulence related stuff. This routine reads a number
    !! of namelists and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
-   !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
+   !! great detail in [[generate_model]] and [[analyse_model]], respectively.
    !! The former function computes the model coefficients for the generic two-equation
    !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
-   !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
-   !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
+   !! like the von Kármán constant, \(\kappa\), the decay rate in homogeneous
+   !! turbulence, \(d\), the steady-state Richardson number, \(Ri_{st}\),
    !! and many others. The latter function does the inverse:
    !! it computes the physically motivated quantities from the model constants
    !! of any model currently available in GOTM.
@@ -474,7 +473,6 @@
    integer                            :: rc
    LEVEL1 'init_turbulence_yaml'
 
-!------------------------------------------------------------------------
    call branch%get(turb_method, 'turb_method', 'turbulence closure', &
                    options=(/option(no_model, 'constant nuh and num', 'no_model'), option(first_order, 'first-order', 'first_order'), option(second_order, 'second-order', 'second_order'), option(100, 'cvmix', 'cvmix')/),default=second_order)
    call branch%get(tke_method, 'tke_method', 'turbulent kinetic energy equation', &
@@ -675,17 +673,17 @@
  end subroutine init_turbulence_yaml
 
    subroutine post_init_turbulence(nlev)
-   !! Initialise the turbulence module
+   !! Allocate memory and set up the turbulence model after configuration
    !!
    !! Initialises all turbulence related stuff. This routine reads a number
    !! of namelists and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
-   !! great detail in Sec. sec:generate and Sec. sec:analyse, respectively.
+   !! great detail in [[generate_model]] and [[analyse_model]], respectively.
    !! The former function computes the model coefficients for the generic two-equation
    !! model (see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)) from physically motivated quantities
-   !! like the von K{\'a}rm{\'a}n constant, $\kappa$, the decay rate in homogeneous
-   !! turbulence, $d$, the steady-state Richardson number, $Ri_{st}$,
+   !! like the von Kármán constant, \(\kappa\), the decay rate in homogeneous
+   !! turbulence, \(d\), the steady-state Richardson number, \(Ri_{st}\),
    !! and many others. The latter function does the inverse:
    !! it computes the physically motivated quantities from the model constants
    !! of any model currently available in GOTM.
@@ -708,7 +706,6 @@
 
 #if 0
 
-!------------------------------------------------------------------------
    a1 = _ZERO_
    a2 = _ZERO_
    a3 = _ZERO_
@@ -941,11 +938,13 @@
    subroutine init_scnd(scnd_coeff)
    !! Initialize the second-order model
    !!
-   !! This subroutine computes the $a_i$'s defined in Eq. (bASM) and
-   !! the $a_bi$'s defined in Eq. (gammaASM) from the model parameters
-   !! of the pressure redistribution models Eq. (Phi) and Eq. (Phib).
+   !! This subroutine computes the \(a_i\)'s defined in the algebraic model
+   !! for the Reynolds stress anisotropy and
+   !! the \(a_bi\)'s defined in the algebraic model for the turbulent heat flux
+   !! from the model parameters
+   !! of the pressure redistribution models for the Reynolds stresses and the heat flux.
    !! Parameter sets from different authors are converted to the GOTM
-   !! notation according to the relations discussed in Sec. sec:parameterConversion.
+   !! notation according to the parameter conversion relations given in the GOTM manual.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -954,7 +953,7 @@
 
    ! Arguments
    integer, intent(in) :: scnd_coeff
-      !! Input argument `scnd_coeff`
+      !! Selector for the set of second-order model coefficients
    REALTYPE,  parameter                :: cc1GL78     =  3.6000
    REALTYPE,  parameter                :: cc2GL78     =  0.8000
    REALTYPE,  parameter                :: cc3GL78     =  1.2000
@@ -1041,7 +1040,6 @@
    REALTYPE,  parameter                :: cttCCH02    =  0.8200
 !
 
-!------------------------------------------------------------------------
    select case (scnd_coeff)
    case (LIST)
       !  do nothing, parameters are read from namelist
@@ -1171,8 +1169,8 @@
    !!
    !! Computes the parameters of an instance of the "generic" two-equation
    !! model according to the specifications set in `gotmturb.nml`. This model
-   !! solves Eq. (tkeA) for the $k$ and Eq. (generic) for the generic length-scale
-   !! defined in Sec. sec:genericeq together with an Algebraic Stress Model. For several
+   !! solves the TKE equation (see [[tkeeq]]) for \(k\) and the generic length-scale
+   !! equation (see [[genericeq]]) together with an Algebraic Stress Model. For several
    !! simple turbulent flows, analytical solutions of this models exist and
    !! can be used to calibrate the model coefficients. The method is described
    !! in great detail in [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003). Also users that are
@@ -1182,80 +1180,77 @@
    !!
    !! After the call to `generate_model()`, all parameters of the generic
    !! two-equation model are known. The user has full
-   !! control over specific  properties of the resulting model (see Sec. sec:genericeq).
+   !! control over specific  properties of the resulting model (see [[genericeq]]).
    !!
    !! In the following sections, the effects of model parameters on the behaviour of
    !! two-equation models in specific situations are briefly reviewed. For a more
    !! in-depth discussion, see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
    !!
    !!
-   !! { The logarithmic boundary layer}
+   !! #### The logarithmic boundary layer
    !!
    !!
-   !! In the logarithmic boundary layer one has $P=\epsilon$ and
-   !! $k\propto u^2_*$ by defintion. Under these conditions it is easy
-   !! to show that a solution of Eq. (tkeA) is
-   !! \begin{equation}
-   !!
+   !! In the logarithmic boundary layer one has \(P=\epsilon\) and
+   !! \(k\propto u^2_*\) by defintion. Under these conditions it is easy
+   !! to show that a solution of the TKE equation (see [[tkeeq]]) is
+   !! \[
    !! k = \dfrac{u_*^2}{(c_\mu^0)^2}
    !! ,
-   !! \end{equation}
-   !! and a solution of Eq. (generic) can only be obtained if the condition
-   !! \begin{equation}
-   !!
+   !! \]
+   !! and a solution of the generic length-scale equation (see [[genericeq]]) can only be obtained if the condition
+   !! \[
    !! \sigma_\psi = \dfrac{n^2 \kappa^2}{(c_\mu^0)^2 (c_{\psi 2}-c_{\psi 1})}
-   !! \end{equation}
-   !! is satisfied. Eq. (kLog) can be conveniently used to obtain boundary conditions
-   !! for $k$, whereas Eq. (psiLog) yields for example the value for the turbulent
-   !! Schmidt-number $\sigma_\psi$ as a function of the von K{\'a}rm{\'a}n constant
+   !! \]
+   !! is satisfied. The first of these two relations can be conveniently used to obtain boundary conditions
+   !! for \(k\), whereas the second yields for example the value for the turbulent
+   !! Schmidt-number \(\sigma_\psi\) as a function of the von Kármán constant
    !! (provided, of course, that the other constants are known). The
-   !! value of the von K{\'a}rm{\'a}n constant is usually assumed to be
-   !! $\kappa \approx 0.4$.
+   !! value of the von Kármán constant is usually assumed to be
+   !! \(\kappa \approx 0.4\).
    !!
    !!
-   !! { Decay of homogeneous turbulence}
+   !! #### Decay of homogeneous turbulence
    !!
    !!
    !! Another example of a simple but fundamental turbulent situation is the
    !! temporal decay of isotropic, homogeneous turbulence (approximated by
    !! the spatial decay of turbulence behind grids in laboratory settings).
-   !! At large times, $t$, data from many experiments are well described by
+   !! At large times, \(t\), data from many experiments are well described by
    !! a power law of the form
-   !! \begin{equation}
-   !!
+   !! \[
    !! \frac{k}{k_0} = A \left( \frac{t}{\tau_0} \right)^d
    !! ,
-   !! \end{equation}
-   !! with constant $A$ and initial values of the kinetic energy, $k_0$, and
-   !! the {\it eddy turnover time}, $\tau_0$. The decay rates, $d$, have
+   !! \]
+   !! with constant \(A\) and initial values of the kinetic energy, \(k_0\), and
+   !! the *eddy turnover time*, \(\tau_0\). The decay rates, \(d\), have
    !! been thoroughly documented. Experiments ([Bradshaw (1975)](../page/bibliography.html#Bradshaw75),
    !! [Townsend (1976)](../page/bibliography.html#Townsend76), [Domaradzki and Mellor (1984)](../page/bibliography.html#DomaradzkiMellor84), [Mohamed and Larue (1990)](../page/bibliography.html#Mohamed90))
-   !! suggest that $d$ is in the range $-1.3 < d < -1$.  DNS, generally
+   !! suggest that \(d\) is in the range \(-1.3 < d < -1\).  DNS, generally
    !! conducted at low Reynolds numbers, produce consistently higher values.
-   !! For example, [Briggs et al. (1996)](../page/bibliography.html#Briggsetal96) obtain a value near $-1.5$ from their
+   !! For example, [Briggs et al. (1996)](../page/bibliography.html#Briggsetal96) obtain a value near \(-1.5\) from their
    !! DNS.
    !!
-   !! In homogeneous decaying turbulence, Eq. (tkeA) and Eq. (generic) reduce
+   !! In homogeneous decaying turbulence, the equations for \(k\) and \(\psi\) reduce
    !! to a balance between the rate and dissipation terms, respectively. The
    !! coupled system of ordinary differential equations can be solved for
-   !! given initial values $k_0$ and $\psi_0$ (see e.g. [Wilcox (1998)](../page/bibliography.html#Wilcox98)).
-   !! The solution can be shown to reduce to Eq. (decay) at large times.
-   !! Then, the decay exponent, $d$, is determined by
-   !! \begin{equation}
-   !!
+   !! given initial values \(k_0\) and \(\psi_0\) (see e.g. [Wilcox (1998)](../page/bibliography.html#Wilcox98)).
+   !! The solution can be shown to reduce to the power law above at large times.
+   !! Then, the decay exponent, \(d\), is determined by
+   !! \[
    !! d = - \frac{2n}{2m+n-2c_{\psi 2}}
    !! ,
-   !! \end{equation}
-   !! and thus depends only on the exponents $m$ and $n$ defined in Eq. (psi_l) and
-   !! the model constant $c_{\psi 2}$. For given exponents $m$ and $n$, the
-   !! experimental values of $d$ can be used to derive the value of the
-   !! model constant $c_{\psi 2}$.
-   !! Note, that the predicted decay rate, $d$, is
+   !! \]
+   !! and thus depends only on the exponents \(m\) and \(n\) defined in the definition
+   !! of \(\psi\) (see [[genericeq]]) and
+   !! the model constant \(c_{\psi 2}\). For given exponents \(m\) and \(n\), the
+   !! experimental values of \(d\) can be used to derive the value of the
+   !! model constant \(c_{\psi 2}\).
+   !! Note, that the predicted decay rate, \(d\), is
    !! completely independent of the ASM (or the stability functions in other
    !! words).
    !!
    !!
-   !! { Homogeneous turbulent shear-flows}
+   !! #### Homogeneous turbulent shear-flows
    !!
    !!
    !! A natural extension of decaying homogeneous turbulence is the
@@ -1266,7 +1261,7 @@
    !! and the destabilizing action of shear can be isolated. Thus, it is not
    !! surprising that this interesting special case of turbulence has
    !! been explored extensively by laboratory experiments
-   !! ([@TavoularisCorrsin81a,TavoularisCorrsin81b],
+   !! (Tavoularis and Corrsin (1981a, 1981b),
    !! [Tavoularis and Karnik (1989)](../page/bibliography.html#TavoularisKarnik89), [Rohr et al. (1988)](../page/bibliography.html#Rohretal88)), by Direct Numerical
    !! Simulation ([Gerz et al. (1989)](../page/bibliography.html#Gerzetal89), [Holt et al. (1991)](../page/bibliography.html#Holtetal92),
    !! [Jacobitz et al. (1997)](../page/bibliography.html#Jacobitzetal97), [Shih et al. (2000)](../page/bibliography.html#Shihetal2000)) and by Large-Eddy
@@ -1277,22 +1272,21 @@
    !! In the context of the generic two-equation model, this turbulent flow
    !! is mathematically established by neglecting the turbulent transport
    !! terms and the advective part of the material time derivative. Then,
-   !! Eq. (tkeA) and Eq. (generic) reduce to a set of ordinary differential
+   !! the equations for \(k\) and \(\psi\) reduce to a set of ordinary differential
    !! equations. Using the chain rule of differentiation, the relation
-   !! \begin{equation}
-   !!
-   !! \frac{1}{l} \deriv{l}{t} =
-   !! \frac{1}{n} \frac{1}{\psi} \deriv{\psi}{t} -
-   !! \frac{m}{n} \frac{1}{k}    \deriv{k}{t}
-   !! \end{equation}
-   !! for the mixing length, $l$, follows immediately from Eq. (psi_l). With
-   !! Eq. (GE_l_chain_rule), the generic model expressed by Eq. (tkeA) and
-   !! Eq. (generic) can be used to derive an evolution equation for the
-   !! integral length scale, $l$,
-   !! \begin{equation}
-   !!
+   !! \[
+   !! \frac{1}{l} \dfrac{\text{d} l}{\text{d} t} =
+   !! \frac{1}{n} \frac{1}{\psi} \dfrac{\text{d} \psi}{\text{d} t} -
+   !! \frac{m}{n} \frac{1}{k}    \dfrac{\text{d} k}{\text{d} t}
+   !! \]
+   !! for the mixing length, \(l\), follows immediately from the definition of
+   !! \(\psi\) (see [[genericeq]]). With
+   !! this relation, the generic model expressed by the equations for \(k\) and
+   !! \(\psi\) can be used to derive an evolution equation for the
+   !! integral length scale, \(l\),
+   !! \[
    !! \begin{array}{rcl}
-   !! \dfrac{1}{l} \deriv{l}{t}
+   !! \dfrac{1}{l} \dfrac{\text{d} l}{\text{d} t}
    !! &=&
    !! - \left( \dfrac{1}{n} c_{\psi_2} - \dfrac{m}{n}  \right) \dfrac{\epsilon}{k}
    !! \\[5mm]
@@ -1304,25 +1298,24 @@
    !! \right)
    !! .
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !!
    !! [Tennekes (1989)](../page/bibliography.html#Tennekes89) derived an equation similar to
-   !! Eq. (GE_length_homogeneous), however only for the special case of the
-   !! $k$-$\epsilon$ model applied to unstratified flows, and stated that
-   !! \emph{`on dimensional grounds, $l$ cannot depend upon the shear because the
-   !! shear is homogeneous and cannot impose a length scale'}. This argument
+   !! the equation above, however only for the special case of the
+   !! \(k\)-\(\epsilon\) model applied to unstratified flows, and stated that
+   !! *"on dimensional grounds, \(l\) cannot depend upon the shear because the
+   !! shear is homogeneous and cannot impose a length scale"*. This argument
    !! requires immediately
-   !! \begin{equation}
-   !!
+   !! \[
    !! c_{\psi 1} = m
    !! ,
-   !! \end{equation}
+   !! \]
    !! which is used in the subroutine to determine the model parameter
-   !! $c_{\psi 1}$. A more detailed discussion of this method is given
+   !! \(c_{\psi 1}\). A more detailed discussion of this method is given
    !! in [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
    !!
    !!
-   !! { Shear-free turbulence, wave-breaking}
+   !! #### Shear-free turbulence, wave-breaking
    !!
    !!
    !! The first step in understanding the behaviour of two-equation models
@@ -1336,89 +1329,84 @@
    !! see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !!
    !! All grid stirring experiments confirmed a power
-   !! law for the decay of $k$ and a linear increase of the length scale, $l$,
+   !! law for the decay of \(k\) and a linear increase of the length scale, \(l\),
    !! according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! k = K (z+z_0)^\alpha , l = L(z+z_0)
    !! ,
-   !! \end{equation}
-   !! where $K$, $L$, and $z_0$ are constants, and the source of turbulence
-   !! has been assumed to be at $z=0$.  In these experiments, $z_0 = l / L$
-   !! at $z=0$ is not related to any kind of surface roughness length.
+   !! \]
+   !! where \(K\), \(L\), and \(z_0\) are constants, and the source of turbulence
+   !! has been assumed to be at \(z=0\).  In these experiments, \(z_0 = l / L\)
+   !! at \(z=0\) is not related to any kind of surface roughness length.
    !! Rather, it is connected to the length scale of injected turbulence,
    !! uniquely determined by the spectral properties of turbulence
    !! at the source. Experiments suggest that the decay rate for the
-   !! turbulent kinetic energy is likely to be in the range $-3<\alpha<-2$. The
-   !! value of $L$, i.e. the slope of the turbulent length scale, $l$,
+   !! turbulent kinetic energy is likely to be in the range \(-3<\alpha<-2\). The
+   !! value of \(L\), i.e. the slope of the turbulent length scale, \(l\),
    !! was found to be consistently smaller than in wall-bounded shear flows,
-   !! $L < \kappa \approx 0.4$, see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
+   !! \(L < \kappa \approx 0.4\), see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !!
    !! In stationary, shear-free, unstratified turbulence, the generic model
    !! simplifies to a balance between the turbulent transport terms and the
-   !! dissipative terms in Eq. (tkeA) and Eq. (generic). Using the definition
-   !! of $\psi$ in Eq. (psi_l) and the scaling for the rate of
-   !! dissipation, Eq. (epsilon), the transport and dissipation of $k$ and
-   !! $\psi$ are balanced according to
-   !! \begin{equation}
+   !! dissipative terms in the equations for \(k\) and \(\psi\). Using the definition
+   !! of \(\psi\) (see [[genericeq]]) and the scaling for the rate of
+   !! dissipation (see [[tkeeq]]), the transport and dissipation of \(k\) and
+   !! \(\psi\) are balanced according to
+   !! \[
    !! \begin{array}{rcl}
-   !!
-   !! \frstderiv{z} \left( \dfrac{c_\mu}{\sigma_k^{\psi}}
-   !! k^{\frac{1}{2}} l  \deriv{k}{z} \right)
+   !! \dfrac{\text{d}}{\text{d} z} \left( \dfrac{c_\mu}{\sigma_k^{\psi}}
+   !! k^{\frac{1}{2}} l  \dfrac{\text{d} k}{\text{d} z} \right)
    !! &=&
    !! (c_\mu^0)^3 \dfrac{k^{\frac{3}{2}}}{l}
    !! ,  \\[5mm]
-   !! \frstderiv{z} \left( \dfrac{c_\mu}{\sigma_{\psi}}
-   !! k^{\frac{1}{2}} l  \frstderiv{z} \left(  (c_\mu^0)^p k^m l^n \right) \right)
+   !! \dfrac{\text{d}}{\text{d} z} \left( \dfrac{c_\mu}{\sigma_{\psi}}
+   !! k^{\frac{1}{2}} l  \dfrac{\text{d}}{\text{d} z} \left(  (c_\mu^0)^p k^m l^n \right) \right)
    !! &=&
    !! c_{\psi 2} (c_\mu^0)^{p+3} k^{m+\frac{1}{2}} l^{n-1}
    !! .
    !! \end{array}
-   !! \end{equation}
-   !! Note, that in shear-free turbulence, the shear-number defined in
-   !! Eq. (alphaMN) is $\alpha_M=0$ by
+   !! \]
+   !! Note, that in shear-free turbulence, the shear-number \(\alpha_M\)
+   !! is \(\alpha_M=0\) by
    !! definition, and stability functions always reduce to a constant which
-   !! is, however, different from the constant $c_\mu^0$ approached in the
-   !! logarithmic boundary layer, see Sec. sec:computeCmu.
+   !! is, however, different from the constant \(c_\mu^0\) approached in the
+   !! logarithmic boundary layer, see [[compute_cm0]].
    !!
    !! For the solution of this non-linear system , we inserted the
-   !! expressions Eq. (power_law) in Eq. (GE_shear_free). From Eq. (epsilon) and
-   !! Eq. (nu), power-laws follow then also for $\epsilon = E(z+z_0)^\beta$
-   !! and $\nu_t = N (z+z_0)^\gamma$.
+   !! power-law expressions for \(k\) and \(l\) given above into this system. From the
+   !! scaling for the rate of dissipation and the Kolmogorov-Prandtl relation for
+   !! the eddy viscosity, power-laws follow then also for \(\epsilon = E(z+z_0)^\beta\)
+   !! and \(\nu_t = N (z+z_0)^\gamma\).
    !!
-   !! Inserting Eq. (power_law) into Eq. (GE_shear_free)$_1$ yields the
+   !! Inserting the power laws into the first equation of this system yields the
    !! equation
-   !! \begin{equation}
-   !!
+   !! \[
    !! (\alpha L)^2 = \frac{2}{3}   (c_\mu^0)^2 R \, \sigma_k^\psi
    !! ,
-   !! \end{equation}
-   !! where the constant ratio $R=c_\mu^0/c_\mu$ follows uniquely from the
-   !! respective ASM.  The power-law Eq. (power_law) can also be inserted in
-   !! Eq. (GE_shear_free)$_2$ to yield
-   !! \begin{equation}
-   !!
+   !! \]
+   !! where the constant ratio \(R=c_\mu^0/c_\mu\) follows uniquely from the
+   !! respective ASM.  The power laws can also be inserted in
+   !! the second equation of the system to yield
+   !! \[
    !! \left( \alpha m + n \right) \left( \left( \dfrac{1}{2}
    !! + m \right) \alpha + n \right) L^2
    !! =
    !! \left(c_\mu^0 \right)^2 R \, \sigma_\psi  c_{\psi 2}
    !! .
-   !! \end{equation}
+   !! \]
    !!
-   !! We note that with the help of Eq. (d) and Eq. (c_psi1), the
-   !! relation Eq. (psiLog) can be rewritten as
-   !! \begin{equation}
-   !!
+   !! We note that with the help of the relations for \(d\) and \(c_{\psi 1}\) derived above, the
+   !! log-layer relation for \(\sigma_\psi\) can be rewritten as
+   !! \[
    !! \sigma_\psi = \frac{2 \kappa^2 d}{(c_\mu^0)^2 (d+2)} n
    !! .
-   !! \end{equation}
-   !! Expressing now $\sigma_\psi$ with Eq. (psiLog2) and $c_{\psi 2}$ with the help
-   !! of Eq. (d) on the right hand side of Eq. (GE_alphaL_2),
-   !! an equation expressing the exponent $m$ in terms of
-   !! $n$ (or vice-versa) can be obtained. The result for $n$ can be written
+   !! \]
+   !! Expressing now \(\sigma_\psi\) with this relation and \(c_{\psi 2}\) with the help
+   !! of the relation for \(d\) on the right hand side of the second power-law relation above,
+   !! an equation expressing the exponent \(m\) in terms of
+   !! \(n\) (or vice-versa) can be obtained. The result for \(n\) can be written
    !! as
-   !! \begin{equation}
-   !!
+   !! \[
    !! \begin{array}{rcl}
    !! n &=& - \dfrac{1}{4 (2+d) (\kappa^2 R - L^2)}
    !! \Bigg(
@@ -1431,45 +1419,40 @@
    !! \right)
    !! .
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !!
-   !! After assigning appropriate values for the von K{\'a}rm{\'a}n
-   !! constant, $\kappa$, the decay coefficient of homogeneous turbulence,
-   !! $d$, the spatial decay rate, $\alpha$, and the slope, $L$, an infinite
-   !! number of pairs of $m$ and $n$ satisfying Eq. (GE_n) can be derived.
+   !! After assigning appropriate values for the von Kármán
+   !! constant, \(\kappa\), the decay coefficient of homogeneous turbulence,
+   !! \(d\), the spatial decay rate, \(\alpha\), and the slope, \(L\), an infinite
+   !! number of pairs of \(m\) and \(n\) satisfying the equation above can be derived.
    !! Each corresponds to a different two-equation model.  Some example are
-   !! given in \tab{tab:alphaL} (see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003)).
+   !! given in the table below (see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003)).
    !!
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{ccccccc}
-   !! $\alpha$   &   $L$    &    $m$    &    $n$    &    $c_{\psi 2}$   &   $\sigma_k^\psi$   &     $\sigma_\psi$     \\[2mm] \hline
-   !! $-2.0$    &  $0.20$   &  $1.00$   &  $-0.67$  &      $1.22$       &       $0.80$        &          $1.07$       \\
-   !! $-2.0$    &  $0.20$   &  $2.00$   &  $-1.09$  &      $2.36$       &       $0.80$        &          $1.75$       \\[2mm]
-   !! %      $-2.5$    &  $0.20$   &  $0.92$   &  $-1.00$  &      $1.27$       &       $1.25$        &          $1.60$       \\
-   !! $-2.5$    &  $0.20$   &  $1.00$   &  $-1.05$  &      $1.35$       &       $1.25$        &          $1.68$       \\
-   !! $-2.5$    &  $0.20$   &  $2.00$   &  $-1.74$  &      $2.58$       &       $1.25$        &          $2.78$       \\
-   !! %      $-2.5$    &  $0.25$   &  $0.19$   &  $-1.00$  &      $0.52$       &       $1.95$        &          $1.60$       \\
-   !! \end{tabular}
-   !! \caption{ Some parameter sets for the generic model with $\kappa = 0.4$,
-   !! $d = -1.2$, $(c_\mu^0)^2=0.3$, $c_{\psi_1}=m$ and obeying the log-layer
-   !! compatibility relation Eq. (psiLog2).}
-   !! \end{center}
-   !! \end{table}
+   !! | \(\alpha\) | \(L\)  | \(m\)  | \(n\)   | \(c_{\psi 2}\) | \(\sigma_k^\psi\) | \(\sigma_\psi\) |
+   !! |-----------:|-------:|-------:|--------:|---------------:|------------------:|----------------:|
+   !! | \(-2.0\)   | \(0.20\) | \(1.00\) | \(-0.67\) | \(1.22\) | \(0.80\) | \(1.07\) |
+   !! | \(-2.0\)   | \(0.20\) | \(2.00\) | \(-1.09\) | \(2.36\) | \(0.80\) | \(1.75\) |
+   !! | \(-2.5\)   | \(0.20\) | \(1.00\) | \(-1.05\) | \(1.35\) | \(1.25\) | \(1.68\) |
+   !! | \(-2.5\)   | \(0.20\) | \(2.00\) | \(-1.74\) | \(2.58\) | \(1.25\) | \(2.78\) |
+   !!
+   !! Some parameter sets for the generic model with \(\kappa = 0.4\),
+   !! \(d = -1.2\), \((c_\mu^0)^2=0.3\), \(c_{\psi_1}=m\) and obeying the log-layer
+   !! compatibility relation for \(\sigma_\psi\) given above.
+   !!
    !! Even though each line in this table represents a different
    !! two-equation model with completely different model constants, each of
-   !! the two groups of models (with $\alpha=-2.0$ and $\alpha=-2.5$,
-   !! respectively) { performs completely identical in all situations
-   !! discussed until here.} Thus, the generic model allows for the
+   !! the two groups of models (with \(\alpha=-2.0\) and \(\alpha=-2.5\),
+   !! respectively) *performs completely identical in all situations
+   !! discussed until here.* Thus, the generic model allows for the
    !! formulation of groups of two-equation models with fully controlled
    !! properties from the outset. As discussed by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003),
    !! one more constraint is necessary to obtain the final values of all
-   !! parameters, including the exponents $m$ and $n$. These authors suggested
-   !! that the first line in \tab{tab:alphaL} yields a model with excellent
+   !! parameters, including the exponents \(m\) and \(n\). These authors suggested
+   !! that the first line in the table above yields a model with excellent
    !! properties in all flows they considered.
    !!
    !!
-   !! { Mixed layer deepening}
+   !! #### Mixed layer deepening
    !!
    !!
    !! The correct prediction of mixed layer deepening into a stratified
@@ -1483,41 +1466,40 @@
    !! turbulence models.
    !!
    !! In particular, it has been shown by [Burchard and Bolding (2001)](../page/bibliography.html#BurchardBolding2001) for the
-   !! $k$-$\epsilon$ model of [Rodi (1987)](../page/bibliography.html#Rodi87), by [Burchard (2001)](../page/bibliography.html#Burchard2001c) for the
-   !! $q^2 l$ model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82), and by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)
-   !! for the $k$-$\omega$ model of [Wilcox (1988)](../page/bibliography.html#Wilcox88) that, remarkably, the mixed
+   !! \(k\)-\(\epsilon\) model of [Rodi (1987)](../page/bibliography.html#Rodi87), by [Burchard (2001)](../page/bibliography.html#Burchard2001c) for the
+   !! \(q^2 l\) model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82), and by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003)
+   !! for the \(k\)-\(\omega\) model of [Wilcox (1988)](../page/bibliography.html#Wilcox88) that, remarkably, the mixed
    !! layer depth predicted by these models depends almost exclusively on
-   !! the value of the Richardson number, $Ri=N^2/M^2$, computed in a {
-   !! homogeneous}, stratified shear-flow in steady-state. This value is
-   !! usually referred to as the steady-state Richardson number, $Ri_{st}$
+   !! the value of the Richardson number, \(Ri=N^2/M^2\), computed in a
+   !! *homogeneous*, stratified shear-flow in steady-state. This value is
+   !! usually referred to as the steady-state Richardson number, \(Ri_{st}\)
    !! ([Rohr et al. (1988)](../page/bibliography.html#Rohretal88), [Kaltenbach et al. (1994)](../page/bibliography.html#Kaltenbachetal94), [Jacobitz et al. (1997)](../page/bibliography.html#Jacobitzetal97),
    !! [Shih et al. (2000)](../page/bibliography.html#Shihetal2000)).
    !!
    !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) showed that in the context of models considered
    !! in GOTM, the steady-state Richardson number is determined by the
    !! relation
-   !! \begin{equation}
-   !!
+   !! \[
    !! Ri_{st}=\dfrac{c_\mu}{{c_\mu}'} \dfrac{c_{\psi 2} - c_{\psi 1}}{c_{\psi 2} - c_{\psi 3}}
    !! .
-   !! \end{equation}
-   !! Since it is well-known that, with the equilibrium assumption $P+G=\epsilon$,
-   !! stability functions reduce to functions of $Ri$ only
-   !! ([Mellor and Yamada (1974)](../page/bibliography.html#MellorYamada74), [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88)), Eq. (Ri_st) is a
-   !! non-linear equation for the model constant $c_{\psi 3}$ for given
-   !! $Ri_{st}$. Note, that the structure parameters, $m$ and $n$, do not
-   !! appear in Eq. (Ri_st). This implies that the type of the two-equation
+   !! \]
+   !! Since it is well-known that, with the equilibrium assumption \(P+G=\epsilon\),
+   !! stability functions reduce to functions of \(Ri\) only
+   !! ([Mellor and Yamada (1974)](../page/bibliography.html#MellorYamada74), [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88)), this relation is a
+   !! non-linear equation for the model constant \(c_{\psi 3}\) for given
+   !! \(Ri_{st}\). Note, that the structure parameters, \(m\) and \(n\), do not
+   !! appear in this relation. This implies that the type of the two-equation
    !! model is irrelevant for the prediction of the mixed layer depth, as
-   !! long as Eq. (Ri_st) is fulfilled for identical $Ri_{st}$. Numerical
-   !! examples with very different values of $m$ and $n$ confirmed indeed
-   !! that the mixed layer depth only depends on $Ri_{st}$.
+   !! long as this relation is fulfilled for identical \(Ri_{st}\). Numerical
+   !! examples with very different values of \(m\) and \(n\) confirmed indeed
+   !! that the mixed layer depth only depends on \(Ri_{st}\).
    !! The experiment of [Kato and Phillips (1969)](../page/bibliography.html#KatoPhillips69) could almost perfectly be
-   !! reproduced, provided the parameter $c_{\psi 3}$ was chosen to
-   !! correspond to $Ri_{st}\approx0.25$, see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
+   !! reproduced, provided the parameter \(c_{\psi 3}\) was chosen to
+   !! correspond to \(Ri_{st}\approx0.25\), see [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !! Note, that in instable
-   !! situations, a different value of the parameter $c_{\psi 3}$ needs to
+   !! situations, a different value of the parameter \(c_{\psi 3}\) needs to
    !! be used. This does not cause a discontinuity in the model because the
-   !! buoyancy term in Eq. (generic) is zero at the transition.  An
+   !! buoyancy term in the generic length-scale equation is zero at the transition.  An
    !! evaluation of the length-scale equations in convective flows, however,
    !! is intimately related to the third-order modelling of the triple
    !! correlation terms, a topic outside the scope of this documentation.
@@ -1532,7 +1514,6 @@
    REALTYPE, external         ::  compute_cpsi3,compute_rist
 ! do some checks
 
-!------------------------------------------------------------------------
    if (tke_method.ne.tke_keps) then
       STDERR 'The generic scale equation should be used only'
       STDERR 'in connection with the dynamic equation for'
@@ -1639,23 +1620,23 @@
    !! This routine analyses all models in GOTM for their physical properties
    !! implied by chosen model parameters. These results can be displayed by
    !! calling the internal routine `report_model()`, also defined in the
-   !! `turbulence` module (see Sec. sec:report).
+   !! `turbulence` module (see [[report_model]]).
    !!
    !! In most cases, the relations connecting model parameters and physical
-   !! properties have already been derived in Sec. sec:generate:
-   !! the von K{\'a}rm{\'a}n constant, $\kappa$, follows from Eq. (psiLog),
-   !! the decay rate in homogeneous turbulence , $d$, from Eq. (d), and
-   !! the steady-state Richardson-number from Eq. (Ri_st). These relations have
-   !! been obtained in "generic" form (see Sec. sec:genericeq), but relations
-   !! for specific models, like the $k$-$\epsilon$ model or the $k$-$\omega$ model,
-   !! can be derived by simply adopting the parameters compiled in \tab{tab:psi} and
-   !! \tab{tab:constants} in Sec. sec:genericeq.
+   !! properties have already been derived in [[generate_model]]:
+   !! the von Kármán constant, \(\kappa\), follows from the log-layer relation for \(\sigma_\psi\),
+   !! the decay rate in homogeneous turbulence , \(d\), from the relation for \(d\), and
+   !! the steady-state Richardson-number from the relation for \(Ri_{st}\). These relations have
+   !! been obtained in "generic" form (see [[genericeq]]), but relations
+   !! for specific models, like the \(k\)-\(\epsilon\) model or the \(k\)-\(\omega\) model,
+   !! can be derived by simply adopting the exponents and model constants
+   !! compiled in the tables in [[genericeq]].
    !!
-   !! The decay rates $\alpha$ and $L$ in shear-free turbulence follow from
-   !! the physically meaningful roots of Eq. (GE_alphaL_1) and Eq. (GE_alphaL_2),
+   !! The decay rates \(\alpha\) and \(L\) in shear-free turbulence follow from
+   !! the physically meaningful roots of the two power-law relations for shear-free
+   !! turbulence derived in [[generate_model]],
    !! which are
-   !! \begin{equation}
-   !!
+   !! \[
    !! \begin{array}{rcl}
    !! \alpha
    !! &=& -
@@ -1671,27 +1652,25 @@
    !! \right)^\frac{1}{2}
    !! ,
    !! \end{array}
-   !! \end{equation}
-   !! where it should be recalled that $R=c_\mu^0/c_\mu$.
-   !! For the standard models (without ASM), $R=1$ may be assumed. Then,
-   !! with the values from \tab{tab:psi} and \tab{tab:constants},
-   !! solutions for the $k$-$\epsilon$ model of [Rodi (1987)](../page/bibliography.html#Rodi87),
-   !! and the $k$-$\omega$ model of [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) can be directly
+   !! \]
+   !! where it should be recalled that \(R=c_\mu^0/c_\mu\).
+   !! For the standard models (without ASM), \(R=1\) may be assumed. Then,
+   !! with the values from the tables in [[genericeq]],
+   !! solutions for the \(k\)-\(\epsilon\) model of [Rodi (1987)](../page/bibliography.html#Rodi87),
+   !! and the \(k\)-\(\omega\) model of [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) can be directly
    !! recovered as special cases of this equation.
    !!
    !! Due to its wall-functions, the model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) described
-   !! in Sec. sec:lengthscaleeq requires a slightly more complicated
-   !! analysis. For this model, the von K{\'a}rm{\'a}n constant is computed
+   !! in [[lengthscaleeq]] requires a slightly more complicated
+   !! analysis. For this model, the von Kármán constant is computed
    !! according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! \kappa = \sqrt{\dfrac{E_2 - E_1 + 1}{S_l B_1}}
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! The decay rates in shear-free turbulence can be shown to be
-   !! \begin{equation}
-   !!
+   !! \[
    !! \begin{array}{rcl}
    !! \alpha
    !! &=& \dfrac{5 \kappa B_1^{\frac{1}{2}} S_l
@@ -1706,9 +1685,9 @@
    !! \right)^\frac{1}{2}
    !! ,
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !! where we introduced the abbreviation
-   !! \begin{equation}
+   !! \[
    !! \begin{array}{rcl}
    !! {\cal N}
    !! &=&
@@ -1718,41 +1697,43 @@
    !! + B_1 \kappa^2 S_l (S_l + 12 S_q )\right)^\frac{1}{2}
    !! .
    !! \end{array}
-   !! \end{equation}
-   !! These equations replace Eq. (GE_alphaL) for the model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82).
+   !! \]
+   !! These equations replace the first set of decay rates given above for the model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82).
    !! Decay-rates for this model do not at all depend on the stability
-   !! functions. However, they depend on the parameter $E_2$ of the
+   !! functions. However, they depend on the parameter \(E_2\) of the
    !! wall-functions. This parameter, however, has been derived for
    !! wall-bounded shear flows, and it is not very plausible to find it in an
-   !! expression for \emph{shear-free} flows.
+   !! expression for *shear-free* flows.
    !!
    !! The routine `analyse_model()` works also for one-equation models,
-   !! where the length-scale, $l$, is prescribed by an analytical expression
-   !! (see Sec. sec:algebraiclength).  However, some attention has to be paid
+   !! where the length-scale, \(l\), is prescribed by an analytical expression
+   !! (see [[algebraiclength]]).  However, some attention has to be paid
    !! in interpreting the results. First, it is clear that these models cannot
    !! predict homogeneous turbulence, simply because all formulations rely on
    !! some type of modified boundary layer expressions for the length-scale.
-   !! This impies that a well-defined decay rate, $d$, and a steady-state
-   !! Richardson-number, $Ri_{st}$, cannot be computed. Second, the von
-   !! K{\'a}rm{\'a}n constant, $\kappa$, does not follow from Eq. (psiLog) or
-   !! Eq. (kappaMY), because $\kappa$ now relates directly to
+   !! This impies that a well-defined decay rate, \(d\), and a steady-state
+   !! Richardson-number, \(Ri_{st}\), cannot be computed. Second, the von
+   !! Kármán constant, \(\kappa\), does not follow from the log-layer relation for
+   !! \(\sigma_\psi\) (see [[generate_model]]) or from the relation for \(\kappa\) of the
+   !! Mellor-Yamada model given above, because \(\kappa\) now relates directly to
    !! the prescribed slope of the length-scale close to the bottom or the surface.
-   !! Third, in shear-free flows, Eq. (GE_alphaL)$_1$ or Eq. (MY_alphaL)$_1$ remain
+   !! Third, in shear-free flows, the expressions for \(\alpha\) given above
+   !! (generic and Mellor-Yamada model) remain
    !! valid, provided the planar source of the spatially decaying turbulence
-   !! is located at $z=0$. Then, the slope of the length-scale, $L$,
-   !! defined in Eq. (power_law) can be identified with the prescribed slope,
-   !! $\kappa$, and Eq. (GE_alphaL)$_1$ or Eq. (MY_alphaL)$_1$ are identical
+   !! is located at \(z=0\). Then, the slope of the length-scale, \(L\),
+   !! defined in the shear-free power laws (see [[generate_model]]) can be identified
+   !! with the prescribed slope, \(\kappa\), and these expressions for \(\alpha\) are identical
    !! to the solutions suggested by [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94).
    !!
    !! In this context, it should be pointed out that the
    !! shear-free solutions also have a
    !! direct relation to an important oceanic situation. If the planar
-   !! source of turbulence is assumed to be located at $z=0$,
+   !! source of turbulence is assumed to be located at \(z=0\),
    !! and if the injected turbulence is identified with turbulence caused
-   !! by breaking surface-waves, then it can be shown that Eq. (GE_alphaL)
-   !! or Eq. (MY_alphaL) are valid in a thin boundary layer adjacent to the
+   !! by breaking surface-waves, then it can be shown that the shear-free decay rates
+   !! given above are valid in a thin boundary layer adjacent to the
    !! suface. Further below, to classical law of the wall determines the
-   !! flow, see [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94) and cite{Umlaufetal2003}.
+   !! flow, see [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94) and [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -1764,7 +1745,6 @@
    REALTYPE, external         :: compute_cpsi3,compute_rist
 !  compute the basic properties of all models available
 
-!------------------------------------------------------------------------
    select case(len_scale_method)
    case(Parabolic)
 
@@ -1994,7 +1974,6 @@
 
 ! Report on the properties of each model
 
-!------------------------------------------------------------------------
    select case(len_scale_method)
       case(Parabolic)
          LEVEL2 ' '
@@ -2237,37 +2216,42 @@
    !! The variable `turb_method` determines the essential structure
    !! of the calls in `do_turbulence()`. At the moment, the following
    !! model types are available:
-   !! \begin{itemize}
-   !! \item `turb_method = 1` corresponds to a purely algebraic description
-   !! of the turbulent diffusivities.
-   !! \item  `turb_method = 2` corresponds to models computing the diffusivities
-   !! from the TKE and the turbulent length scale according to Eq. (nu). TKE and length scale
-   !! are computed from dynamic PDEs or algebraic relations, an empirical (i.e. not
-   !! derived from a second-order model) stability function is used, see
-   !! Sec. sec:stabilityFunctions.
-   !! \item  `turb_method = 3` corresponds to a second-order model for the turbulent
-   !! fluxes.
-   !! \end{itemize}
+   !!
+   !! - `turb_method = 1` corresponds to a purely algebraic description
+   !!   of the turbulent diffusivities.
+   !! - `turb_method = 2` corresponds to models computing the diffusivities
+   !!   from the TKE and the turbulent length scale according to the
+   !!   Kolmogorov-Prandtl relation. TKE and length scale
+   !!   are computed from dynamic PDEs or algebraic relations, an empirical (i.e. not
+   !!   derived from a second-order model) stability function is used, see
+   !!   [[stabilityfunctions]].
+   !! - `turb_method = 3` corresponds to a second-order model for the turbulent
+   !!   fluxes.
    !!
    !! The second-order models fall into different categories, depending on the
    !! value of `second_method`. These models, discussed in detail
-   !! in Sec. sec:EASM, are listed in the following.
-   !! \begin{itemize}
-   !! \item `second_method = 1` corresponds to algebraic quasi-equilibrium models
-   !! with scaling in the spirit of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88), see Sec. sec:cmueD.
-   !! \item  `second_method = 2` corresponds to algebraic models
-   !! assuming $P_b=\epsilon_b$, and hence using Eq. (Tequilibrium). Furthermore,
-   !! full equilibrium $P+G=\epsilon$ and $P_b=\epsilon_b$ is assumed for the
-   !! computation of ${\cal N}$ and ${\cal N}_b$ in Eq. (NandNb), see Sec. sec:cmueC
-   !! \item  `second_method = 3` corresponds to algebraic models assuming
-   !! full equilibrium $P+G=\epsilon$ and $P_b=\epsilon_b$ for the
-   !! computation of ${\cal N}$ and ${\cal N}_b$ in Eq. (NandNb). Now, however,
-   !! also an equation for (half) the buoyancy variance $k_b$ is solved,
-   !! leading to the appearance of the counter-gradient term in Eq. (b13), see Sec. sec:cmueB.
-   !! This model is not yet fully tested and therefore not available.
-   !! \end{itemize}
+   !! in the section on explicit models for vertical shear and stratification
+   !! in the GOTM manual, are listed in the following.
+   !!
+   !! - `second_method = 1` corresponds to algebraic quasi-equilibrium models
+   !!   with scaling in the spirit of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88), see [[cmue_d]].
+   !! - `second_method = 2` corresponds to algebraic models
+   !!   assuming \(P_b=\epsilon_b\), and hence using the equilibrium expression
+   !!   \(\overline{T} = r \gamma_3 \overline{N}^2\). Furthermore,
+   !!   full equilibrium \(P+G=\epsilon\) and \(P_b=\epsilon_b\) is assumed for the
+   !!   computation of the non-linear terms \({\cal N}\) and \({\cal N}_b\) of the
+   !!   algebraic stress model, see [[cmue_c]]
+   !! - `second_method = 3` corresponds to algebraic models assuming
+   !!   full equilibrium \(P+G=\epsilon\) and \(P_b=\epsilon_b\) for the
+   !!   computation of the non-linear terms \({\cal N}\) and \({\cal N}_b\) of the
+   !!   algebraic stress model. Now, however,
+   !!   also an equation for (half) the buoyancy variance \(k_b\) is solved,
+   !!   leading to the appearance of the counter-gradient term \(\Gamma\) in the
+   !!   solution for the vertical buoyancy flux, see [[cmue_b]].
+   !!   This model is not yet fully tested and therefore not available.
+   !!
    !! Depending on the values of `kb_method` and `epsb_method`, different
-   !! algebraic or differential equations for $k_b$ and $\epsilon_b$ are solved for
+   !! algebraic or differential equations for \(k_b\) and \(\epsilon_b\) are solved for
    !! `second_method = 3,4`.
    !!
    !! ### Authors
@@ -2441,10 +2425,10 @@
    !!
    !! Based on user input, this routine calls the appropriate routines for
    !! calculating the turbulent kinetic energy. The user has the choice
-   !! between an algebraic equation described in Sec. sec:tkealgebraic, and two
+   !! between an algebraic equation described in [[tkealgebraic]], and two
    !! versions of the dynamic transport equation of the TKE described
-   !! in Sec. sec:tkeeq and Sec. sec:q2over2eq. The former uses
-   !! $k$-$\epsilon$ notation, the latter the notation of
+   !! in [[tkeeq]] and [[q2over2eq]]. The former uses
+   !! \(k\)-\(\epsilon\) notation, the latter the notation of
    !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82). Apart from this, both equations
    !! are identical and update the vectors `tke` and `tkeo`, which
    !! is the value of the tke at the old time step.
@@ -2474,7 +2458,6 @@
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
-!------------------------------------------------------------------------
    select case (tke_method)
       case(tke_local_eq)
          ! use algebraic length scale equation
@@ -2496,10 +2479,10 @@
    !!
    !! Based on the value of `kb_method`,
    !! this routine calls the appropriate routines for
-   !! calculating (half) the buoyancy variance $k_b$ defined in Eq. (defkb).
+   !! calculating (half) the buoyancy variance \(k_b\) defined as \(k_b = \langle b'^2 \rangle/2\).
    !! The user has the choice between a simple algebraic expression,
-   !! described in Sec. sec:kbalgebraic, and
-   !! a dynamic equation for $k_b$, described in Sec. sec:kbeq.
+   !! described in [[kbalgebraic]], and
+   !! a dynamic equation for \(k_b\), described in [[kbeq]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -2526,7 +2509,6 @@
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
-!------------------------------------------------------------------------
    select case (kb_method)
       case(kb_algebraic)
          call kbalgebraic(nlev)
@@ -2552,17 +2534,17 @@
  !!
  !! Based on the value of `len_scale_method`,
  !! this routine calls the appropriate routines for
- !! calculating the turbulent length-scale, $l$, and the rate of
- !! dissipation, $\epsilon$.  The user has the choice
- !! between several algebraic equations described in Sec. sec:algebraiclength,
+ !! calculating the turbulent length-scale, \(l\), and the rate of
+ !! dissipation, \(\epsilon\).  The user has the choice
+ !! between several algebraic equations described in [[algebraiclength]],
  !! and several differential transport equations for a length-scale
  !! determining variable. At the moment, GOTM implements equations
- !! for the rate of dissipation, described in Sec. sec:dissipationeq,
- !! for the Mellor-Yamada model described in Sec. sec:lengthscaleeq, and
+ !! for the rate of dissipation, described in [[dissipationeq]],
+ !! for the Mellor-Yamada model described in [[lengthscaleeq]], and
  !! for the generic scale formulated by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003) and described
- !! in Sec. sec:genericeq. This last transport equation generalises all of the
- !! previously mentioned models. For example, the $k$-$\epsilon$ model
- !! and the $k$-$\omega$ model  can be recovered as special cases of the
+ !! in [[genericeq]]. This last transport equation generalises all of the
+ !! previously mentioned models. For example, the \(k\)-\(\epsilon\) model
+ !! and the \(k\)-\(\omega\) model  can be recovered as special cases of the
  !! generic equation, see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
  !!
  !! ### Authors
@@ -2592,7 +2574,6 @@
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
-!------------------------------------------------------------------------
    select case(len_scale_method)
       case(diss_eq)
          call dissipationeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
@@ -2617,9 +2598,9 @@
    !!
    !! Based on the value of `epsb_method`,
    !! this routine calls the appropriate routines for
-   !! calculating the molecular destruction rate of $k_b$, defined in Eq. (kbeq).
+   !! calculating the molecular destruction rate of \(k_b\), \(\epsilon_b\), appearing in the \(k_b\)-equation (see [[kbeq]]).
    !! Presently, only a simple algebraic expression,
-   !! described in Sec. sec:epsbalgebraic, is available in GOTM.
+   !! described in [[epsbalgebraic]], is available in GOTM.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -2646,7 +2627,6 @@
    REALTYPE, intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
-!------------------------------------------------------------------------
    select case (epsb_method)
       case(epsb_algebraic)
 
@@ -2677,14 +2657,17 @@
    !! Update diffusivities (Kolmogorov-Prandtl relation)
    !!
    !! Eddy viscosity and diffusivity are calculated by means of the relation of
-   !! Kolmogorov and Prandtl from the updated values of $k$, $l$ and the
-   !! stability functions according to Eq. (nu). In addition, the counter-gradient
-   !! term $\tilde{\Gamma}_B = \epsilon \Gamma$ is updated, see Eq. (Db) and Eq. (nuke).
+   !! Kolmogorov and Prandtl from the updated values of \(k\), \(l\) and the
+   !! stability functions according to \(\nu_t = c_\mu k^{1/2} l\), \(\nu^B_t = c_\mu' k^{1/2} l\).
+   !! In addition, the counter-gradient
+   !! term \(\tilde{\Gamma}_B = \epsilon \Gamma\) is updated, see the definitions of
+   !! the turbulent diffusivities and the counter-gradient term in the
+   !! explicit algebraic stress models in the GOTM manual.
    !!
    !! Note, that this routine relies on the fact that the lowest and
-   !! uppermost values of the stability functions and of $k$, $l$, and $\Gamma$
+   !! uppermost values of the stability functions and of \(k\), \(l\), and \(\Gamma\)
    !! have been computed using the correct boundary conditions. No
-   !! special treatment of $\nu_t$, $\nu^B_t$, and $\tilde{\Gamma}_B$
+   !! special treatment of \(\nu_t\), \(\nu^B_t\), and \(\tilde{\Gamma}_B\)
    !! at the boundaries is processed.
    !!
    !! ### Authors
@@ -2701,7 +2684,6 @@
 
 !  update the turbulent diffusivities
 
-!------------------------------------------------------------------------
    do i=0,nlev
       x        =  sqrt(tke(i))*L(i)
 !     momentum
@@ -2722,16 +2704,17 @@
    !! Update stability functions
    !!
    !! Based on the user's specifications in `gotmtub.nml`, this internal
-   !! routine selects the desired stability functions defined in Eq. (nu).
-   !! These simple functions depend on $\alpha_M$ and $\alpha_N$ defined
-   !! in Eq. (alphaMN), which are in most cases only used to compute the
+   !! routine selects the desired stability functions \(c_\mu\) and \(c_\mu'\)
+   !! appearing in the Kolmogorov-Prandtl relation (see [[kolpran]]).
+   !! These simple functions depend on the shear and buoyancy numbers
+   !! \(\alpha_M = k^2 M^2/\epsilon^2\) and \(\alpha_N = k^2 N^2/\epsilon^2\),
+   !! which are in most cases only used to compute the
    !! Richardson-number
-   !! \begin{equation}
-   !!
+   !! \[
    !! Ri = \dfrac{\alpha_N}{\alpha_M}
    !! .
-   !! \end{equation}
-   !! A description of individual stability functions starts from Sec. sec:cmueMA.
+   !! \]
+   !! A description of individual stability functions starts from [[cmue_ma]].
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bollding, Lars Umlauf
@@ -2743,7 +2726,6 @@
       !! Number of vertical layers
 !
 
-!------------------------------------------------------------------------
    select case(stab_method)
       case(Constant)
          cmue1=cm0_fix
@@ -2776,58 +2758,59 @@
    subroutine compute_cm0(turb_method,stab_method,scnd_method)
    !! Compute special values of stability functions
    !!
-   !! Computes the values of the stability function $c_\mu$ defined
-   !! in Eq. (nu) in the logarithmic boundary-layer, $c_\mu^0$, and in
-   !! shear-free, spatially decaying turbulence, $c_\mu^\text{sf}$ (see
-   !! Sec. sec:analyse).
+   !! Computes the values of the stability function \(c_\mu\) (see [[kolpran]])
+   !! in the logarithmic boundary-layer, \(c_\mu^0\), and in
+   !! shear-free, spatially decaying turbulence, \(c_\mu^\text{sf}\) (see
+   !! [[analyse_model]]).
    !!
-   !! $c_\mu^0$ is the value of $c_\mu$  in unstratified
+   !! \(c_\mu^0\) is the value of \(c_\mu\)  in unstratified
    !! equilibrium flows, i.e. in the logarithmic wall region. It can be obtained
-   !! from the relation $P=\epsilon$, according to Eq. (PeVertical)
-   !! written in the form
-   !! \begin{equation}
-   !!
+   !! from the relation \(P=\epsilon\), using the production-to-dissipation
+   !! ratio for vertical shear,
+   !! \[
    !! \dfrac{P}{\epsilon} = \hat{c}_\mu \alpha_M = 1
    !! .
-   !! \end{equation}
-   !! In unstratified flows, $\hat{c}_\mu$
-   !! only depends on $\alpha_M$ (see \sects{sec:cmueA}{sec:cmueC}),
-   !! and Eq. (PeEquilibrium) is a polynomial equation for the value of
-   !! $\alpha_M$ in equilibrium. Its solution is
-   !! \begin{equation}
-   !!
+   !! \]
+   !! In unstratified flows, \(\hat{c}_\mu\)
+   !! only depends on \(\alpha_M\) (see [[cmue_a]], [[cmue_b]] and [[cmue_c]]),
+   !! and the equation above is a polynomial equation for the value of
+   !! \(\alpha_M\) in equilibrium. Its solution is
+   !! \[
    !! \alpha_M  = \dfrac{3 {\cal N}^2}{a_2^2 - 3 a_3^2 + 3 a_1 {\cal N}}
    !! ,
-   !! \end{equation}
-   !! where, according to Eq. (NandNb) in equilibrium ${\cal N} = (c_1 + c^*_1)/2$.
+   !! \]
+   !! where, according to the definition of \({\cal N}\) in the algebraic stress
+   !! model, in equilibrium \({\cal N} = (c_1 + c^*_1)/2\).
    !! The value of the stability function in equilibrium follows directly from
-   !! Eq. (PeEquilibrium),
-   !! \begin{equation}
-   !!
+   !! the equation for \(P/\epsilon\) above,
+   !! \[
    !! \hat{c}_\mu^0  = \dfrac{a_2^2 - 3 a_3^2 + 3 a_1 {\cal N}}{3 {\cal N}^2}
    !! .
-   !! \end{equation}
-   !! Note that $\hat{c}_\mu^0 = (c_\mu^0)^4$ according to Eq. (cmuConversion).
+   !! \]
+   !! Note that \(\hat{c}_\mu^0 = (c_\mu^0)^4\) according to the conversion
+   !! relation \(\hat{c}_\mu = (c^0_\mu)^3 c_\mu\).
    !!
    !! Algebraic Stress Models exhibit an interesting behaviour in unstratified,
    !! shear-free turbulence. Clearly, in the absence of shear, these models predict
-   !! isotropic turbulence, $b_{ij} = 0$, according to Eq. (bASM). This is a direct consequence of the
-   !! assumption Eq. (Rodi), implying an infinitely small return-to-isotropy time scale.
-   !! Formally, however, the limit of the stability function $\hat{c}_\mu$ for
-   !! $\alpha_M  \rightarrow 0$ follows from Eq. (b13) and the definitions
-   !! given in \sects{sec:cmueA}{sec:cmueC}. The limiting value is
-   !! \begin{equation}
-   !!
+   !! isotropic turbulence, \(b_{ij} = 0\), according to the algebraic equation for
+   !! the anisotropy tensor \(b_{ij}\). This is a direct consequence of the
+   !! weak-equilibrium assumption used to derive the algebraic stress model,
+   !! implying an infinitely small return-to-isotropy time scale.
+   !! Formally, however, the limit of the stability function \(\hat{c}_\mu\) for
+   !! \(\alpha_M  \rightarrow 0\) follows from the solution of the algebraic stress
+   !! model and the definitions
+   !! given in [[cmue_a]], [[cmue_b]] and [[cmue_c]]. The limiting value is
+   !! \[
    !! \lim_{\alpha_M \rightarrow 0} \hat{c}_\mu = \hat{c}_\mu^\text{sf}  = \dfrac{a_1}{{\cal N}}
    !! ,
-   !! \end{equation}
-   !! where, according to Eq. (NandNb), one has either ${\cal N} = c_1/2-1$ or
-   !! ${\cal N} = (c_1 + c^*_1)/2$,
-   !! see Sec. sec:cmueA and Sec. sec:cmueC, respectively.
+   !! \]
+   !! where, according to the definition of \({\cal N}\), one has either \({\cal N} = c_1/2-1\) or
+   !! \({\cal N} = (c_1 + c^*_1)/2\),
+   !! see [[cmue_a]] and [[cmue_c]], respectively.
    !! The above limit corresponds to nearly isotropic turbulence supporting a very
    !! small momentum flux caused by a very small shear.
-   !! Note that $\hat{c}_\mu^\text{sf} = (c_\mu^0)^3 c_\mu^\text{sf}$ according to
-   !! Eq. (cmuConversion).
+   !! Note that \(\hat{c}_\mu^\text{sf} = (c_\mu^0)^3 c_\mu^\text{sf}\) according to
+   !! the conversion relation \(\hat{c}_\mu = (c^0_\mu)^3 c_\mu\).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -2836,15 +2819,14 @@
 
    ! Arguments
    integer, intent(in) :: turb_method
-      !! Method selector for turb
+      !! Type of turbulence closure (`turb_method`)
    integer, intent(in) :: stab_method
-      !! Method selector for stab
+      !! Type of stability function (`stab_method`)
    integer, intent(in) :: scnd_method
-      !! Method selector for scnd
+      !! Type of second-order model (`scnd_method`)
 !
      REALTYPE                :: a1,a3,N
 
-!------------------------------------------------------------------------
      if (turb_method.eq.first_order) then
 
         select case(stab_method)
@@ -2889,17 +2871,17 @@
    !! Compute the surface proximity function
    !!
    !! Compute the surface proximity function (SPF) used the second moment
-   !! closure model of Langmuir turbulence \citep{Harcourt2015}. SPF is defined
-   !! as $\mathrm{SPF} = 1-f_z^S$, where
-   !! \begin{equation}
+   !! closure model of Langmuir turbulence (Harcourt (2015)). SPF is defined
+   !! as \(\mathrm{SPF} = 1-f_z^S\), where
+   !! \[
    !! f_z^S=1+\tanh\left(C_l^S z/l^S\right),
-   !! \end{equation}
-   !! with $C_l^S=0.25$. The length scale $l^S$ is an average of the dissipation
+   !! \]
+   !! with \(C_l^S=0.25\). The length scale \(l^S\) is an average of the dissipation
    !! length scale weighted by positive CL vortex production,
-   !! \begin{equation}
+   !! \[
    !! l^S=\langle l \rangle_{P^S>0}\equiv\frac{\int l P^S_+ dz}{\int P^S_+ dz}
-   !! \end{equation}
-   !! where $P^S_+=\max(0,P^S)$.
+   !! \]
+   !! where \(P^S_+=\max(0,P^S)\).
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
@@ -2910,7 +2892,7 @@
    integer,  intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: depth
-      !! Input argument `depth`
+      !! Water depth (m)
    REALTYPE, intent(in) :: h(0:nlev)
       !! Layer thickness (m)
 !
@@ -2921,7 +2903,6 @@
 
    ! find the length scale
 
-!------------------------------------------------------------------------
    lS = _ZERO_
    znrm = _ZERO_
    do i=1,nlev-1
@@ -2951,78 +2932,74 @@
 
 
    REALTYPE function k_bc(bc,type,zi,z0,u_tau)
- !! Boundary conditons for the k-equation (k-epsilon style)
+ !! Boundary conditions for the k-equation (k-epsilon style)
  !!
  !! Computes prescribed and flux boundary conditions for  the transport
- !! equation Eq. (tkeA). The formal parameter `bc` determines
+ !! equation for the TKE (see [[tkeeq]]). The formal parameter `bc` determines
  !! whether `Dirichlet` or `Neumann`-type boundary conditions
  !! are computed. Depending on the physical properties of the
  !! boundary-layer, the parameter `type` relates either to a `visous`,
  !! a `logarithmic`, or an `injection`-type boundary-layer.
  !! In the latter case, the flux of TKE caused by breaking surface waves
  !! has to be specified. Presently, there is only one possibility
- !! to do so implemented in GOTM. It is described in Sec. sec:fkCraig.
+ !! to do so implemented in GOTM. It is described in [[fk_craig]].
  !! All parameters that determine the boundary layer have to be
  !! set in `gotmturb.nml`.
  !!
- !! Note that  in this section, for brevity, $z$ denotes the distance
- !! from the wall (or the surface), and \emph{not} the standard
+ !! Note that  in this section, for brevity, \(z\) denotes the distance
+ !! from the wall (or the surface), and *not* the standard
  !! coordinate of the same name used in GOTM.
  !!
  !!
- !! { Viscous boundary-layers}
+ !! #### Viscous boundary-layers
  !!
  !!
  !! This type is not implemented yet in GOTM.
  !!
  !!
- !! { Logarithmic boundary-layers}
+ !! #### Logarithmic boundary-layers
  !!
  !!
- !! The Dirichlet (prescribed) boundary condition follows from Eq. (kLog) as
- !! \begin{equation}
- !!
+ !! The Dirichlet (prescribed) boundary condition follows from the log-layer
+ !! solution for \(k\) (see [[generate_model]]) as
+ !! \[
  !! k= \dfrac{u_*^2}{(c_\mu^0)^2}
  !! .
- !! \end{equation}
+ !! \]
  !!
  !! The Neumann (flux) boundary condition can be derived from
- !! the constancy of  $k$ in the logarithmic region. This fact
+ !! the constancy of  \(k\) in the logarithmic region. This fact
  !! can be written as
- !! \begin{equation}
- !!
+ !! \[
  !! F_k = - \dfrac{\nu_t}{\sigma_k} dk/dz = 0
  !! .
- !! \end{equation}
+ !! \]
  !!
  !!
- !! { Shear-free boundary-layers with injection of TKE}
+ !! #### Shear-free boundary-layers with injection of TKE
  !!
  !!
  !! The Dirichlet (prescribed) boundary condition follows simply
- !! from the power-law in Eq. (power_law),
- !! \begin{equation}
- !!
+ !! from the power-law for shear-free turbulence (see [[generate_model]]),
+ !! \[
  !! k= K (z+z_0)^\alpha
  !! .
- !! \end{equation}
+ !! \]
  !!
  !! The Neumann (flux) boundary condition can be written as
- !! \begin{equation}
- !!
+ !! \[
  !! F_k = - \dfrac{\nu_t}{\sigma_k} dk/dz =
  !! - \dfrac{c_\mu}{\sigma_k} K^\frac{3}{2} L \alpha (z+z_0)^{\frac{3}{2} \alpha}
  !! ,
- !! \end{equation}
- !! which follows immediately from Eq. (power_law) and the expression for
- !! the turbulent diffusivity, Eq. (nu). The parameter $K$ can be determined
- !! from an evaluation of Eq. (KE_k_wave_Neumann) at $z=0$. The result is
- !! \begin{equation}
- !!
+ !! \]
+ !! which follows immediately from the power law and the expression for
+ !! the turbulent diffusivity (see [[kolpran]]). The parameter \(K\) can be determined
+ !! from an evaluation of the flux condition above at \(z=0\). The result is
+ !! \[
  !! K = \left( -\dfrac{\sigma_k}{c_\mu \alpha L} F_k \right)^\frac{2}{3} \dfrac{1}{z_0^\alpha}
  !! ,
- !! \end{equation}
- !! where the specification of the flux $F_k$ and the value of $z_0$ have to be
+ !! \]
+ !! where the specification of the flux \(F_k\) and the value of \(z_0\) have to be
  !! determined from a suitable model of the wave breaking process.
  !!
  !! ### Authors
@@ -3083,80 +3060,76 @@
    end function k_bc
 
    REALTYPE function  q2over2_bc(bc,type,zi,z0,u_tau)
-   !! Boundary conditons for the k-equation (Mellor-Yamada style)
+   !! Boundary conditions for the k-equation (Mellor-Yamada style)
    !!
    !! Computes prescribed and flux boundary conditions for  the transport
-   !! equation Eq. (tkeB). The formal parameter `bc` determines
+   !! equation for \(q^2/2\) (see [[q2over2eq]]). The formal parameter `bc` determines
    !! whether `Dirichlet` or `Neumann`-type boundary conditions
    !! are computed. Depending on the physical properties of the
    !! boundary-layer, the parameter `type` relates either to a `visous`,
    !! a `logarithmic`, or an `injection`-type boundary-layer.
    !! In the latter case, the flux of TKE caused by breaking surface waves
    !! has to be specified. Presently, there is only one possibility
-   !! to do so implemented in GOTM. It is described in Sec. sec:fkCraig.
+   !! to do so implemented in GOTM. It is described in [[fk_craig]].
    !! All parameters that determine the boundary layer have to be
    !! set in `gotmturb.nml`.
    !!
-   !! Note that  in this section, for brevity, $z$ denotes the distance
-   !! from the wall (or the surface), and \emph{not} the standard
+   !! Note that  in this section, for brevity, \(z\) denotes the distance
+   !! from the wall (or the surface), and *not* the standard
    !! coordinate of the same name used in GOTM.
    !!
    !!
-   !! { Viscous boundary-layers}
+   !! #### Viscous boundary-layers
    !!
    !!
    !! This type is not implemented yet in GOTM.
    !!
    !!
-   !! { Logarithmic boundary-layers}
+   !! #### Logarithmic boundary-layers
    !!
    !!
-   !! The Dirichlet (prescribed) boundary condition follows from Eq. (kLog)
-   !! and Eq. (B1) as
-   !! \begin{equation}
-   !!
+   !! The Dirichlet (prescribed) boundary condition follows from the log-layer
+   !! solution for \(k\) (see [[generate_model]])
+   !! and the definition of \(B_1\) (see [[q2over2eq]]) as
+   !! \[
    !! q^2/2= \dfrac{u_*^2 B_1^\frac{2}{3}}{2}
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! The Neumann (flux) boundary condition can be derived from
-   !! the constancy of  $q^2/2$ in the logarithmic region. This fact
+   !! the constancy of  \(q^2/2\) in the logarithmic region. This fact
    !! can be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! F_q = - S_q q l dk/dz = 0
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !!
-   !! { Shear-free boundary-layers with injection of TKE}
+   !! #### Shear-free boundary-layers with injection of TKE
    !!
    !!
    !! The Dirichlet (prescribed) boundary condition follows simply
-   !! from the power-law in Eq. (power_law),
-   !! \begin{equation}
-   !!
+   !! from the power-law for shear-free turbulence (see [[generate_model]]),
+   !! \[
    !! \frac{q^2}{2} = k = K (z+z_0)^\alpha
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! The Neumann (flux) boundary condition can be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! F_q = - S_q q l dk/dz =
    !! - \sqrt{2} S_q  K^\frac{3}{2} \alpha L (z+ z_0)^{\frac{3}{2} \alpha}
    !! ,
-   !! \end{equation}
-   !! which follows immediately from Eq. (power_law).
-   !! The parameter $K$ can be determined
-   !! from an evaluation of Eq. (MY_k_wave_Neumann) at $z=0$. The result is
-   !! \begin{equation}
-   !!
+   !! \]
+   !! which follows immediately from the power law.
+   !! The parameter \(K\) can be determined
+   !! from an evaluation of the flux condition above at \(z=0\). The result is
+   !! \[
    !! K = \left( - \dfrac{F_q}{\sqrt{2} S_q \alpha L} \right)^\frac{2}{3}
    !! \dfrac{1}{z_0^\alpha}
    !! ,
-   !! \end{equation}
-   !! where the specification of the flux $F_q$ and the value of $z_0$ have to be
+   !! \]
+   !! where the specification of the flux \(F_q\) and the value of \(z_0\) have to be
    !! determined from a suitable model of the wave breaking process.
    !!
    !! ### Authors
@@ -3215,7 +3188,7 @@
    end function q2over2_bc
 
    REALTYPE function  epsilon_bc(bc,type,zi,ki,z0,u_tau)
-   !! Boundary conditons for the epsilon-equation
+   !! Boundary conditions for the epsilon-equation
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -3271,7 +3244,7 @@
 
 
    REALTYPE function  omega_bc(bc,type,zi,ki,z0,u_tau)
-   !! Boundary conditons for the epsilon-equation
+   !! Boundary conditions for the omega-equation
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -3327,7 +3300,7 @@
     
 
    REALTYPE function  psi_bc(bc,type,zi,ki,z0,u_tau)
-   !! Boundary conditons for the psi-equation
+   !! Boundary conditions for the psi-equation
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -3386,79 +3359,75 @@
    end function psi_bc
 
    REALTYPE function  q2l_bc(bc,type,zi,ki,z0,u_tau)
-   !! Boundary conditons for the q2l-equation
+   !! Boundary conditions for the q2l-equation
    !!
    !! Computes prescribed and flux boundary conditions for  the transport
-   !! equation Eq. (MY). The formal parameter `bc` determines
+   !! equation for \(q^2 l\) (see [[lengthscaleeq]]). The formal parameter `bc` determines
    !! whether `Dirichlet` or `Neumann`-type boundary conditions
    !! are computed. Depending on the physical properties of the
    !! boundary-layer, the parameter `type` relates either to a `visous`,
    !! a `logarithmic`, or an `injection`-type boundary-layer.
    !! In the latter case, the flux of TKE caused by breaking surface waves
    !! has to be specified. Presently, there is only one possibility
-   !! to do so implemented in GOTM. It is described in Sec. sec:fkCraig.
+   !! to do so implemented in GOTM. It is described in [[fk_craig]].
    !! All parameters that determine the boundary layer have to be
    !! set in `gotmturb.nml`.
    !!
-   !! Note that  in this section, for brevity, $z$ denotes the distance
-   !! from the wall (or the surface), and \emph{not} the standard
+   !! Note that  in this section, for brevity, \(z\) denotes the distance
+   !! from the wall (or the surface), and *not* the standard
    !! coordinate of the same name used in GOTM.
    !!
    !!
-   !! { Viscous boundary-layers}
+   !! #### Viscous boundary-layers
    !!
    !!
    !! This type is not implemented yet in GOTM.
    !!
    !!
-   !! { Logarithmic boundary-layers}
+   !! #### Logarithmic boundary-layers
    !!
    !!
    !! The Dirichlet (prescribed) boundary conditions can be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! q^2 l = 2 \kappa k (z+z_0)
    !! ,
-   !! \end{equation}
-   !! where we used the law-of-the-wall relation $l=\kappa(z+z_0)$.
+   !! \]
+   !! where we used the law-of-the-wall relation \(l=\kappa(z+z_0)\).
    !!
    !! Neumann (flux) boundary condition can be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! F_l = - S_l q l dq^2 l/dz
    !! = - 2 \sqrt{2} S_l \kappa^2 k^\frac{3}{2} (z+z_0)
-   !! \end{equation}
-   !! by inserting $l=\kappa(z+z_0)$ ($q$ is constant in the log-layer).
-   !! Note, that in Eq. (MY_q2l_Dirichlet) and
-   !! Eq. (MY_q2l_Neumann), we use `ki`, the value of $k$ at the current time
+   !! \]
+   !! by inserting \(l=\kappa(z+z_0)\) (\(q\) is constant in the log-layer).
+   !! Note, that in these two boundary conditions,
+   !! we use `ki`, the value of \(k\) at the current time
    !! step, to compute the boundary conditions. By means of
-   !! Eq. (kLog), it would have been also possible to express the boundary
-   !! conditions in terms of the friction velocity, $u_*$. This, however,
+   !! the log-layer solution for \(k\) (see [[generate_model]]), it would have been also possible to express the boundary
+   !! conditions in terms of the friction velocity, \(u_*\). This, however,
    !! causes numerical difficulties in case of a stress-free surface
    !! boundary-layer as for example in the pressure-driven open channel
    !! flow.
    !!
    !!
-   !! { Shear-free boundary-layers with injection of TKE}
+   !! #### Shear-free boundary-layers with injection of TKE
    !!
    !!
    !! The Dirichlet (prescribed) boundary condition follows simply
-   !! from the power-law Eq. (power_law), yielding
-   !! \begin{equation}
-   !!
+   !! from the power-law for shear-free turbulence (see [[generate_model]]), yielding
+   !! \[
    !! q^2 l = 2 K  L (z+z_0)^{\alpha + 1}
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! Neumann (flux) boundary condition is
-   !! \begin{equation}
-   !!
+   !! \[
    !! F_l = - S_l q l dq^2 l/dz =
    !! - 2 \sqrt{2} S_l  (\alpha+1) K^\frac{3}{2}  L^2 (z+ z_0)^{\frac{3}{2} \alpha + 1}
    !! ,
-   !! \end{equation}
-   !! which follows from Eq. (power_law). The parameter $K$ is
-   !! computed as described in the context of Eq. (MY_K).
+   !! \]
+   !! which follows from the power law. The parameter \(K\) is
+   !! computed as described in [[q2over2_bc]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -3527,7 +3496,6 @@
 
    LEVEL2 'de-allocating turbulence memory ...'
 
-!------------------------------------------------------------------------
    if (allocated(tke)) deallocate(tke)
    if (allocated(tkeo)) deallocate(tkeo)
    if (allocated(eps)) deallocate(eps)
@@ -3582,7 +3550,6 @@
 
    IMPLICIT NONE
 
-!------------------------------------------------------------------------
    if (turb_method.eq.100) return
 
    LEVEL1 'State of turbulence module:'
