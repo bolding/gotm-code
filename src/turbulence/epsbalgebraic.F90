@@ -2,15 +2,15 @@
    subroutine epsbalgebraic(nlev)
    !! The algebraic epsilonb-equation
    !!
-   !! The algebraic equation for $\epsilon_b$, the molecular rate of
-   !! destruction of buoyancy variance, see Eq. (kbeq), simply assumes a
-   !! constant time scale ratio $r=c_b$, see Eq. (DefR). From
+   !! The algebraic equation for \(\epsilon_b\), the molecular rate of
+   !! destruction of buoyancy variance, see [[kbeq]], simply assumes a
+   !! constant time scale ratio \(r=c_b\), where \(r\) is the ratio of the dissipation time scales
+   !! of \(k_b\) and \(k\). From
    !! this assumption, it follows immediately that
-   !! \begin{equation}
-   !!
+   !! \[
    !! \epsilon_b = \dfrac{1}{c_b} \dfrac{\epsilon}{k} k_b
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -26,7 +26,6 @@
   REALTYPE                             :: one_over_ctt
   integer                              :: i
 
-!------------------------------------------------------------------------
   one_over_ctt=1.0D0/ctt
 
   do i=0,nlev

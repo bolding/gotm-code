@@ -3,58 +3,54 @@
    !! Update turbulence production
    !!
    !! This subroutine calculates the production terms of turbulent kinetic
-   !! energy as defined in Eq. (PandG) and the production of buoyancy
-   !! variance as defined in Eq. (Pbvertical).
+   !! energy as defined in [[tkeeq]] and the production of buoyancy
+   !! variance as defined in [[kbeq]].
    !! The Eulerian shear-production is computed according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! P = \nu_t (M^2 + \alpha_w N^2) + \nu^S_t S_c^2
    !! ,
-   !! \end{equation}
-   !! with the turbulent diffusivity of momentum, $\nu_t$, defined in
-   !! Eq. (nu). The shear-frequency, $M$, is discretised as described
-   !! in Sec. sec:shear.
-   !! The term multiplied by $\alpha_w$ traces back to
+   !! \]
+   !! with the turbulent diffusivity of momentum, \(\nu_t\), defined in
+   !! terms of the stability function \(c_\mu\). The shear-frequency, \(M\), is discretised as described
+   !! in [[shear]].
+   !! The term multiplied by \(\alpha_w\) traces back to
    !! a parameterisation of breaking internal waves suggested by
    !! [Mellor (1989)](../page/bibliography.html#Mellor89).
    !! The turbulent momentum fluxes due to Stokes velocities induce the
    !! Stokes-Eulerian cross-shear term
-   !! $S_c^2 = \frac{\partial u}{\partial z}\frac{\partial u_s}{\partial z} + \frac{\partial v}{\partial z}\frac{\partial v_s}{\partial z}$
-   !! with corresponding diffusivity $\nu^S_t$, and the additional
+   !! \(S_c^2 = \frac{\partial u}{\partial z}\frac{\partial u_s}{\partial z} + \frac{\partial v}{\partial z}\frac{\partial v_s}{\partial z}\)
+   !! with corresponding diffusivity \(\nu^S_t\), and the additional
    !! Stokes shear-production
-   !! \begin{equation}
-   !!
+   !! \[
    !! P_s = \nu_t S_c^2 + \nu^S_t S_s^2
-   !! \end{equation}
+   !! \]
    !! with squared Stokes shear
-   !! $S_s^2 = \frac{\partial u_s}{\partial z}^2 + \frac{\partial v_s}{\partial z}^2$.
-   !! $X_P$ is an extra production term, connected for
+   !! \(S_s^2 = \frac{\partial u_s}{\partial z}^2 + \frac{\partial v_s}{\partial z}^2\).
+   !! \(X_P\) is an extra production term, connected for
    !! example with turbulence production caused by sea-grass, see
-   !! Eq. (sgProduction) in  Sec. sec:seagrass. `xP` is an `optional`
+   !! the definition of the seagrass production term in the `seagrass` module. `xP` is an `optional`
    !! argument in the FORTRAN code.
    !!
-   !! Similarly, according to Eq. (PeVertical), the buoyancy production
+   !! Similarly, for vertical stratification, the buoyancy production
    !! is computed from the expression
-   !! \begin{equation}
-   !!
+   !! \[
    !! G=-\nu^B_t N^2 + \tilde{\Gamma}_B
    !! ,
-   !! \end{equation}
-   !! with the turbulent diffusivity, $\nu^B_t$, defined in
-   !! Eq. (nu). The second term in Eq. (computeG) represents the non-local
-   !! buoyancy flux. The buoyancy-frequency, $N$, is discretised as described
-   !! in Sec. sec:stratification.
+   !! \]
+   !! with the turbulent diffusivity, \(\nu^B_t\), defined in
+   !! terms of the stability function \(c'_\mu\). The second term in the equation above represents the non-local
+   !! buoyancy flux. The buoyancy-frequency, \(N\), is discretised as described
+   !! in [[stratification]].
    !!
    !! The production of buoyancy variance by vertical meanflow gradients follows
-   !! from Eq. (PeVertical) and Eq. (computeG)
-   !! \begin{equation}
-   !!
+   !! from the expression for \(G\) above
+   !! \[
    !! P_b = -G N^2
    !! .
-   !! \end{equation}
-   !! Thus, according to the definition of the potential energy Eq. (defkb),
-   !! the buoyancy production $G$ describes the conversion between turbulent
-   !! kinetic and potential energy in Eq. (tkeA) and Eq. (kbeq), respectively.
+   !! \]
+   !! Thus, according to the definition of the turbulent potential energy, \(E_p = k_b/N^2\),
+   !! the buoyancy production \(G\) describes the conversion between turbulent
+   !! kinetic and potential energy in the equations for \(k\) and \(k_b\) (see [[tkeeq]] and [[kbeq]]), respectively.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard
@@ -81,7 +77,6 @@
    REALTYPE                      :: alpha_eff
    integer                       :: i
 
-!------------------------------------------------------------------------
    alpha_eff=_ZERO_
    if (iw_model.eq.1) then
       alpha_eff=alpha

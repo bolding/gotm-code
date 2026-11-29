@@ -3,57 +3,54 @@
 
    !! The dynamic k-equation
    !!
-   !! The transport equation for the turbulent kinetic energy, $k$,
+   !! The transport equation for the turbulent kinetic energy, \(k\),
    !! follows immediately from the contraction of the Reynolds-stress
    !! tensor. In the case of a Boussinesq-fluid, this equation can
    !! be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{k}
    !! =
    !! {\cal D}_k +  P + G + P_x + P_s - \epsilon
    !! ,
-   !! \end{equation}
-   !! where $\dot{k}$ denotes the material derivative of $k$. $P$ and $G$ are
-   !! the production of $k$ by mean shear and buoyancy, respectively, and
-   !! $\epsilon$ the rate of dissipation.
-   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
-   !! and $P_x$ accounts for extra turbulence production.
-   !! ${\cal D}_k$ represents the sum of
+   !! \]
+   !! where \(\dot{k}\) denotes the material derivative of \(k\). \(P\) and \(G\) are
+   !! the production of \(k\) by mean shear and buoyancy, respectively, and
+   !! \(\epsilon\) the rate of dissipation.
+   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! and \(P_x\) accounts for extra turbulence production.
+   !! \({\cal D}_k\) represents the sum of
    !! the viscous and turbulent transport terms.
-   !! For horizontally homogeneous flows, the transport term ${\cal D}_k$
-   !! appearing in Eq. (tkeA) is presently expressed by a simple
+   !! For horizontally homogeneous flows, the transport term \({\cal D}_k\)
+   !! appearing in the first equation above is presently expressed by a simple
    !! gradient formulation,
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_k = d/dz \left( \dfrac{\nu_t}{\sigma_k} dk/dz \right)
    !! ,
-   !! \end{equation}
-   !! where $\sigma_k$ is the constant Schmidt-number for $k$.
+   !! \]
+   !! where \(\sigma_k\) is the constant Schmidt-number for \(k\).
    !!
    !! In horizontally homogeneous flows, the shear and the buoyancy
-   !! production, $P$ and $G$, can be written as
-   !! \begin{equation}
-   !!
+   !! production, \(P\) and \(G\), can be written as
+   !! \[
    !! \begin{array}{rcl}
    !! P &=& - <u'w'> dU/dz - <v'w'> dV/dz  , \\[3mm]
    !! G &=&  <w'b'>                                               ,
    !! \end{array}
-   !! \end{equation}
-   !! see Eq. (PG). Their computation is discussed in Sec. sec:production.
+   !! \]
+   !! which follows from the general definitions of the shear and buoyancy production.
+   !! Their computation is discussed in [[production]].
    !!
-   !! The rate of dissipation, $\epsilon$, can be either obtained directly
+   !! The rate of dissipation, \(\epsilon\), can be either obtained directly
    !! from its parameterised transport equation as discussed in
-   !! Sec. sec:dissipationeq, or from any other model yielding
-   !! an appropriate description of the dissipative length-scale, $l$.
-   !! Then, $\epsilon$ follows from the well-known cascading relation
+   !! [[dissipationeq]], or from any other model yielding
+   !! an appropriate description of the dissipative length-scale, \(l\).
+   !! Then, \(\epsilon\) follows from the well-known cascading relation
    !! of turbulence,
-   !! \begin{equation}
-   !!
+   !! \[
    !! \epsilon = (c_\mu^0)^3 \frac{k^{\frac{3}{2}}}{l}
    !! ,
-   !! \end{equation}
-   !! where $c_\mu^0$ is a constant of the model.
+   !! \]
+   !! where \(c_\mu^0\) is a constant of the model.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding)
@@ -89,7 +86,6 @@
 
    integer                   :: i
 
-!------------------------------------------------------------------------
    tkeo=tke
 
    do i=1,nlev-1

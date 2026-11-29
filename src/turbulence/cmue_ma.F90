@@ -5,7 +5,7 @@
    !! This subroutine computes the stability functions
    !! according to [Munk and Anderson (1948)](../page/bibliography.html#MunkAnderson48). These are expressed
    !! by the empirical relations
-   !! \begin{equation}
+   !! \[
    !! \begin{array}{ll}
    !! c_{\mu} = c_\mu^0                          ,             \\[3mm]
    !! c_{\mu}'= \dfrac{c_{\mu}}{Pr_t^0} \,
@@ -13,10 +13,10 @@
    !! c_{\mu}'= c_{\mu}                          , &  Ri  <   0
    !! ,
    !! \end{array}
-   !! \end{equation}
-   !! where where $Ri$ is the gradient Richardson-number and $Pr_t^0$
-   !! is the turbulent Prandtl-number for $Ri \rightarrow 0$. $Pr_t^0$
-   !! and the fixed value $c_\mu^0$ have to be set in `gotm.yaml`.
+   !! \]
+   !! where where \(Ri\) is the gradient Richardson-number and \(Pr_t^0\)
+   !! is the turbulent Prandtl-number for \(Ri \rightarrow 0\). \(Pr_t^0\)
+   !! and the fixed value \(c_\mu^0\) have to be set in `gotm.yaml`.
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -33,7 +33,6 @@
    integer                   :: i
    REALTYPE                  :: Ri,Prandtl
 
-!------------------------------------------------------------------------
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1e-8)   ! Gradient Richardson number
       if (Ri.ge.1e-10) then

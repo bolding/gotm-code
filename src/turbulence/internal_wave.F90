@@ -5,26 +5,27 @@
    !! Imposes eddy viscosity and diffusivity characteristic
    !! of internal wave activity and shear instability when there is extinction
    !! of turbulence as suggested by [Kantha and Clayson (1994)](../page/bibliography.html#KanthaClayson94).
-   !! In this case, the new values of $\nu_t$ and $\nu'_t=\nu^B_t$,
-   !! defined in Eq. (fluxes),
+   !! In this case, the new values of \(\nu_t\) and \(\nu'_t=\nu^B_t\),
+   !! the turbulent diffusivities of momentum and buoyancy,
    !! are used instead of those computed with the model.
    !!
    !! When k is small (extinction of turbulence, diagnosed by
-   !! $k<$`klimiw`),
-   !! $\nu_t$ and $\nu'_t$ are set to empirical values typical
+   !! \(k<\)`klimiw`),
+   !! \(\nu_t\) and \(\nu'_t\) are set to empirical values typical
    !! in the presence of internal wave activity (IW) and shear
    !! instability (SI). This model is described by
-   !! \begin{equation}
+   !! \[
    !! \nu_t = \nu_t^{IW}  + \nu_t^{SI}      ,
    !! \nu'_t= \nu'^{IW}_t + \nu'^{SI}_t     ,
-   !! \end{equation}
+   !! \]
    !! where
-   !! \begin{equation}
+   !! \[
    !! \nu_t^{IW}  =         10^{-4}          ,
    !! \nu'^{IW}_t = 5 \cdot 10^{-5}          .
-   !! \end{equation}
+   !! \]
    !! The "SI" parts are functions of the Richardson number according to
-   !! \begin{eqnarray}
+   !! \[
+   !! \begin{array}{rcl}
    !! \nu_t^{SI} = \nu'^{SI}_t = 0              ,
    !! & R_i>0.7 , \\[4mm]
    !! \nu_t^{SI} = \nu'^{SI}_t = 5 \cdot 10^{-3} \left( 1-\left(\frac {R_i}
@@ -33,8 +34,9 @@
    !! \nu_t^{SI} = \nu'^{SI}_t = 5 \cdot 10^{-3} ,
    !! & R_i < 0
    !! .
-   !! \end{eqnarray}
-   !! The unit of all diffusivities is m$^2$s$^{-1}$.
+   !! \end{array}
+   !! \]
+   !! The unit of all diffusivities is m\(^2\)s\(^{-1}\).
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal
@@ -56,7 +58,6 @@
    REALTYPE              :: rich2,pot,x
    integer               :: i
 
-!------------------------------------------------------------------------
    if (iw_model.eq.2) then
       rich2 = rich_cr*rich_cr
       do i=1,nlev-1

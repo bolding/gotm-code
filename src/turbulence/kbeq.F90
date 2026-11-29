@@ -4,34 +4,32 @@
    !! The dynamic kb-equation
    !!
    !! The transport equation for (half the) buoyancy variance,
-   !! $k_b=<b'^2>/2$,
+   !! \(k_b=<b'^2>/2\),
    !! follows from the equation for the buoyancy fluctations (see [Sander (1998)](../page/bibliography.html#Sander98a)).
    !! In the case of a Boussinesq-fluid, this equation can
    !! be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{k_b}
    !! =
    !! {\cal D}_b +  P_b - \epsilon_b
    !! ,
-   !! \end{equation}
-   !! where $\dot{k_b}$ denotes the material derivative of $k_b$. $P_b$ is
-   !! the production of $k_b$ be mean density gradients,  and
-   !! $\epsilon_b$ the rate of molecular destruction. ${\cal D}_b$ represents
+   !! \]
+   !! where \(\dot{k_b}\) denotes the material derivative of \(k_b\). \(P_b\) is
+   !! the production of \(k_b\) be mean density gradients,  and
+   !! \(\epsilon_b\) the rate of molecular destruction. \({\cal D}_b\) represents
    !! the sum of the viscous and turbulent transport terms. It is presently
    !! evaluated with a simple down gradient model in GOTM.
    !!
    !! The production of buoyancy variance by the vertical density gradient
    !! is
-   !! \begin{equation}
-   !!
+   !! \[
    !! P_b = - <w'b'> dB/dz = -<w'b'> N^2
    !! .
-   !! \end{equation}
-   !! Its computation is discussed in Sec. sec:production.
+   !! \]
+   !! Its computation is discussed in [[production]].
    !!
-   !! The rate of molecular destruction, $\epsilon_b$,  can be computed
-   !! from either a transport equation or a algebraic expression, Sec. sec:updateEpsb.
+   !! The rate of molecular destruction, \(\epsilon_b\),  can be computed
+   !! from either a transport equation or a algebraic expression, see [[do_epsb]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -67,7 +65,6 @@
    integer                   :: i
 !  compute diffusivity
 
-!------------------------------------------------------------------------
    avh = nuh
 
    do i=1,nlev-1

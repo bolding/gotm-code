@@ -5,116 +5,98 @@
    !!
    !! This model has been formulated by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003),
    !! who introduced a "generic" variable,
-   !! \begin{equation}
-   !!
+   !! \[
    !! \psi = (c_\mu^0)^p k^m l^n
    !! ,
-   !! \end{equation}
-   !! where $k$ is the turbulent kinetic energy computed from Eq. (tkeA) and
-   !! $l$ is the dissipative length-scale defined in Eq. (epsilon).
-   !! For appropriate choices of the exponents $p$, $m$, and $n$, the variable
-   !! $\psi$ can be directly identified with the classic length-scale determining
-   !! variables like the rate of dissipation, $\epsilon$, or the product
-   !! $kl$ used by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) (see Sec. sec:lengthscaleeq
-   !! and Sec. sec:dissipationeq).
-   !! Some examples are compiled in \tab{tab:psi}.
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{clccc}
-   !! $\psi$     & two-equation model by:      &  $p$   & $m$           & $n$    \\[2mm]  \hline
-   !! $\omega$   & [Wilcox (1988)](../page/bibliography.html#Wilcox88)             &  $-1$ & $\frac{1}{2}$  & $-1$   \\[1mm]
-   !! $k l$      & [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82)       &  $0$  & $1$            & $1$    \\[1mm]
-   !! $\epsilon$ & [Rodi (1987)](../page/bibliography.html#Rodi87)               &  $3$  & $\frac{3}{2}$  & $-1$   \\[1mm]
-   !! $k \tau$   & [Zeierman and Wolfshtein (1986)](../page/bibliography.html#ZeiermanWolfshtein86) &  $-3$ & $\frac{1}{2}$  & $1$    \\
-   !! \end{tabular}
-   !! \caption{Exponents $p$, $n$, $m$ defined in  Eq. (psi_l), and
+   !! \]
+   !! where \(k\) is the turbulent kinetic energy computed from the TKE equation, see [[tkeeq]], and
+   !! \(l\) is the dissipative length-scale defined by the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
+   !! For appropriate choices of the exponents \(p\), \(m\), and \(n\), the variable
+   !! \(\psi\) can be directly identified with the classic length-scale determining
+   !! variables like the rate of dissipation, \(\epsilon\), or the product
+   !! \(kl\) used by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) (see [[lengthscaleeq]]
+   !! and [[dissipationeq]]).
+   !! Some examples are compiled in the following table, which shows the exponents
+   !! \(p\), \(n\), \(m\) defined in the equation above, and
    !! their relation to the variable of the second equation in some well-known
-   !! two-equation models.}
-   !! \end{center}
-   !! \end{table}
+   !! two-equation models:
    !!
-   !! The transport equation for $\psi$ can written as
-   !! \begin{equation}
+   !! | \(\psi\) | two-equation model by: | \(p\) | \(m\) | \(n\) |
+   !! |---|---|---|---|---|
+   !! | \(\omega\) | [Wilcox (1988)](../page/bibliography.html#Wilcox88) | \(-1\) | \(\frac{1}{2}\) | \(-1\) |
+   !! | \(k l\) | [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) | \(0\) | \(1\) | \(1\) |
+   !! | \(\epsilon\) | [Rodi (1987)](../page/bibliography.html#Rodi87) | \(3\) | \(\frac{3}{2}\) | \(-1\) |
+   !! | \(k \tau\) | [Zeierman and Wolfshtein (1986)](../page/bibliography.html#ZeiermanWolfshtein86) | \(-3\) | \(\frac{1}{2}\) | \(1\) |
    !!
+   !! The transport equation for \(\psi\) can written as
+   !! \[
    !! \dot{\psi} = {\cal D}_\psi
    !! + \frac{\psi}{k} (  c_{\psi_1} P + c_{\psi_3} G
    !! + c_{\psi x} P_x
    !! + c_{\psi 4} P_s
    !! - c_{\psi 2} \epsilon )
    !! ,
-   !! \end{equation}
-   !! where $\dot{\psi}$ denotes the material derivative of $\psi$,
+   !! \]
+   !! where \(\dot{\psi}\) denotes the material derivative of \(\psi\),
    !! see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
-   !! The production terms $P$ and $G$ follow from Eq. (PandG).
-   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
-   !! and $P_x$ accounts for extra turbulence production.
-   !! ${\cal D}_\psi$ represents the sum of the viscous and turbulent
+   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
+   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! and \(P_x\) accounts for extra turbulence production.
+   !! \({\cal D}_\psi\) represents the sum of the viscous and turbulent
    !! transport terms. The rate of dissipation can computed by solving
-   !! Eq. (psi_l) for $l$ and inserting the result into Eq. (epsilon).
+   !! the definition of \(\psi\) for \(l\) and inserting the result into the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
    !!
-   !! For horizontally homogeneous flows, the transport terms ${\cal D}_\psi$
-   !! appearing in Eq. (generic) are expressed by a simple
+   !! For horizontally homogeneous flows, the transport terms \({\cal D}_\psi\)
+   !! appearing in the \(\psi\)-equation above are expressed by a simple
    !! gradient formulation,
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_\psi = d/dz
    !! \left( \dfrac{\nu_t}{\sigma_\psi} d\psi/dz \right)
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! For appropriate choices of the parameters, most of the classic transport
-   !! equations can be directly recovered from the generic equation Eq. (generic).
+   !! equations can be directly recovered from the generic equation for \(\psi\).
    !! An example is the transport equation for the inverse turbulent time scale,
-   !! $\omega \propto \epsilon / k$, which has been formulated by [Wilcox (1988)](../page/bibliography.html#Wilcox88)
+   !! \(\omega \propto \epsilon / k\), which has been formulated by [Wilcox (1988)](../page/bibliography.html#Wilcox88)
    !! and extended to buoyancy affected flows by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003). The precise
-   !! definition of $\omega$ follows from \tab{tab:psi}, and its transport
+   !! definition of \(\omega\) follows from the first table above, and its transport
    !! equation can be written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{\omega}
    !! =
    !! {\cal D}_\omega
    !! + \frac{\omega}{k} (  c_{\omega_1} P + c_{\omega_3} G
    !! - c_{\omega 2} \epsilon )
    !! ,
-   !! \end{equation}
-   !! which is clearly a special case of Eq. (generic). Model constants for this
-   !! and other traditional models are given in \tab{tab:constants}.
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{lccccccc}
-   !! & $c_\mu^0$
-   !! & $\sigma_k^\psi$
-   !! & $\sigma_\psi$
-   !! & $c_{\psi 1}$
-   !! & $c_{\psi 2}$
-   !! & $c_{\psi 3}$  \\[2mm] \hline
-   !! $k$-$\epsilon$,  [Rodi (1987)](../page/bibliography.html#Rodi87)             :
-   !! & $0.5477$ & $1.0$  &  $1.3$  & $1.44$  & $1.92$  & (see eq. (Ri_st)) \\[1mm]
-   !! $k$-$kl$,       [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82)      :
-   !! & $0.5544$ & $1.96$ &  $1.96$ & $0.9$   & $0.5$   & $0.9$ &    \\[1mm]
-   !! $k$-$\omega$,   [Wilcox (1988)](../page/bibliography.html#Wilcox88)            :
-   !! & $0.5477$ & $2$    &  $2$    & $0.555$ & $0.833$ & (see eq. (Ri_st)) \\[1mm]
-   !! $k$-$\tau$     [Zeierman and Wolfshtein (1986)](../page/bibliography.html#ZeiermanWolfshtein86):
-   !! & $0.5477$ & $1.46$ &  $10.8$ & $0.173$ & $0.225$ & (---)      \\
-   !! \end{tabular}
-   !! \caption{ Model constants of some standard models,
-   !! converted to the notation used here. The Schmidt-numbers for the model of
+   !! \]
+   !! which is clearly a special case of the generic equation. Model constants for this
+   !! and other traditional models, converted to the notation used here, are given in
+   !! the following table:
+   !!
+   !! |  | \(c_\mu^0\) | \(\sigma_k^\psi\) | \(\sigma_\psi\) | \(c_{\psi 1}\) | \(c_{\psi 2}\) | \(c_{\psi 3}\) |
+   !! |---|---|---|---|---|---|---|
+   !! | \(k\)-\(\epsilon\), [Rodi (1987)](../page/bibliography.html#Rodi87) | \(0.5477\) | \(1.0\) | \(1.3\) | \(1.44\) | \(1.92\) | (see below) |
+   !! | \(k\)-\(kl\), [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) | \(0.5544\) | \(1.96\) | \(1.96\) | \(0.9\) | \(0.5\) | \(0.9\) |
+   !! | \(k\)-\(\omega\), [Wilcox (1988)](../page/bibliography.html#Wilcox88) | \(0.5477\) | \(2\) | \(2\) | \(0.555\) | \(0.833\) | (see below) |
+   !! | \(k\)-\(\tau\), [Zeierman and Wolfshtein (1986)](../page/bibliography.html#ZeiermanWolfshtein86) | \(0.5477\) | \(1.46\) | \(10.8\) | \(0.173\) | \(0.225\) | (---) |
+   !!
+   !! Where \(c_{\psi 3}\) is marked "see below", it follows from the steady-state Richardson number condition, see [[generate_model]].
+   !! The Schmidt-numbers for the model of
    !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) are valid only in the logarithmic boundary-layer,
-   !! because the diffusion models Eq. (diffusionMYTKE) and Eq. (diffusionMYlength)
-   !! are slightly different from Eq. (diffusionTKE) and Eq. (diffusionGeneric).
-   !! There is no indication that one class of  diffusion models is superior.}
-   !! \end{center}
-   !! \end{table}
+   !! because the diffusion models of [[q2over2eq]] and [[lengthscaleeq]]
+   !! are slightly different from those of [[tkeeq]] and of the \(\psi\)-equation above.
+   !! There is no indication that one class of  diffusion models is superior.
+   !!
    !! Apart from having to code only one equation to recover all of the
    !! traditional models, the main advantage of the generic equation is its
    !! flexibility. After choosing meaningful values for physically relevant
-   !! parameters like  the von K{\'a}rm{\'a}n constant, $\kappa$, the temporal
-   !! decay rate for homogeneous turbulence, $d$, some parameters related to
+   !! parameters like  the von Kármán constant, \(\kappa\), the temporal
+   !! decay rate for homogeneous turbulence, \(d\), some parameters related to
    !! breaking surface waves, etc, a two-equation model can be generated,
    !! which has exactly the required properties. This is discussed in
    !! great detail in  [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003). All algorithms have been
-   !! implemented in GOTM and are described in Sec. sec:generate.
+   !! implemented in GOTM and are described in [[generate_model]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf and Hans Burchard
@@ -158,7 +140,6 @@
 
 !  compute some parameters
 
-!------------------------------------------------------------------------
    exp1 = 3.0 + gen_p/gen_n
    exp2 = 1.5 + gen_m/gen_n
    exp3 =       - 1.0/gen_n

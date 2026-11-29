@@ -3,11 +3,10 @@
 
    !! The dynamic epsilon-equation
    !!
-   !! The $k$-$\epsilon$ model in its form suggested by [Rodi (1987)](../page/bibliography.html#Rodi87) has been
+   !! The \(k\)-\(\epsilon\) model in its form suggested by [Rodi (1987)](../page/bibliography.html#Rodi87) has been
    !! implemented in GOTM.
    !! In this model, the rate of dissipation is balanced according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{\epsilon}
    !! =
    !! {\cal D}_\epsilon
@@ -16,45 +15,38 @@
    !! + c_{\epsilon 4} P_s
    !! - c_{\epsilon 2} \epsilon )
    !! ,
-   !! \end{equation}
-   !! where $\dot{\epsilon}$ denotes the material derivative of $\epsilon$.
-   !! The production terms $P$ and $G$ follow from Eq. (PandG).
-   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
-   !! and $P_x$ accounts for extra turbulence production.
-   !! ${\cal D}_\epsilon$ represents the sum of the viscous and turbulent
+   !! \]
+   !! where \(\dot{\epsilon}\) denotes the material derivative of \(\epsilon\).
+   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
+   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! and \(P_x\) accounts for extra turbulence production.
+   !! \({\cal D}_\epsilon\) represents the sum of the viscous and turbulent
    !! transport terms.
    !!
-   !! For horizontally homogeneous flows, the transport term ${\cal D}_\epsilon$
-   !! appearing in Eq. (dissipation) is presently expressed by a simple
+   !! For horizontally homogeneous flows, the transport term \({\cal D}_\epsilon\)
+   !! appearing in the first equation above is presently expressed by a simple
    !! gradient formulation,
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_\epsilon = d/dz
    !! \left( \dfrac{\nu_t}{\sigma_\epsilon} d\epsilon/dz \right)
    !! ,
-   !! \end{equation}
-   !! where $\sigma_\epsilon$ is the constant Schmidt-number for $\epsilon$.
+   !! \]
+   !! where \(\sigma_\epsilon\) is the constant Schmidt-number for \(\epsilon\).
    !!
    !! It should be pointed out that not all authors retain the buoyancy term
-   !! in Eq. (dissipation), see e.g. [Gibson and Launder (1976)](../page/bibliography.html#GibsonLaunder76).  Similar to the
+   !! in the \(\epsilon\)-equation, see e.g. [Gibson and Launder (1976)](../page/bibliography.html#GibsonLaunder76).  Similar to the
    !! model of [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82), [Craft et al. (1996)](../page/bibliography.html#Craftetal96a) set
-   !! $c_{\epsilon 1}=c_{\epsilon 3}$.
-   !! However, in both cases, the $k$-$\epsilon$ model cannot
+   !! \(c_{\epsilon 1}=c_{\epsilon 3}\).
+   !! However, in both cases, the \(k\)-\(\epsilon\) model cannot
    !! predict a proper state of full equilibrium in stratified flows at a
    !! predefined value of the Richardson number (see
-   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and discussion around Eq. (Ri_st)). Model constants are
-   !! summarised in \tab{tab:KE_constants}.
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{cccccc}
-   !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\epsilon$
-   !! & $c_{\epsilon 1}$ & $c_{\epsilon 2}$  \\[1mm] \hline
-   !! [Rodi (1987)](../page/bibliography.html#Rodi87) & $0.5577$ & $1.0$ &  $1.3$ & $1.44$ & $1.92$ \\
-   !! \end{tabular}
-   !! \caption{ Constants appearing in
-   !! Eq. (dissipation) and Eq. (epsilon).}
-   !! \end{center}
-   !! \end{table}
+   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and discussion of the steady-state Richardson number in [[generate_model]]).
+   !! Model constants appearing in the \(\epsilon\)-equation and in the cascading
+   !! relation for \(\epsilon\) (see [[tkeeq]]) are summarised in the following table:
+   !!
+   !! |  | \(c_\mu^0\) | \(\sigma_k\) | \(\sigma_\epsilon\) | \(c_{\epsilon 1}\) | \(c_{\epsilon 2}\) |
+   !! |---|---|---|---|---|---|
+   !! | [Rodi (1987)](../page/bibliography.html#Rodi87) | \(0.5577\) | \(1.0\) | \(1.3\) | \(1.44\) | \(1.92\) |
    !!
    !! At the end of this routine the length-scale can be constrained according to a
    !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
@@ -100,7 +92,6 @@
 !  Determination of the turbulent Schmidt number for the Craig & Banner (1994)
 !  parameterisation for breaking surface waves suggested by Burchard (2001):
 
-!------------------------------------------------------------------------
    if (sig_peps) then          ! With wave breaking
       sig_eff(nlev)=sig_e0
       do i=1,nlev-1

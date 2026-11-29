@@ -3,25 +3,25 @@
    !! The quasi-equilibrium stability functions
    !!
    !! This subroutine updates the explicit solution of
-   !! Eq. (bijVertical) and Eq. (giVertical) under the same assumptions
-   !! as those discussed in Sec. sec:cmueC. Now, however, an additional
-   !! equilibrium assumption is invoked. With the help of Eq. (PeVertical),
+   !! the algebraic equations for the Reynolds stress anisotropies and the buoyancy
+   !! fluxes under the same assumptions as those discussed in [[cmue_c]]. Now, however, an additional
+   !! equilibrium assumption is invoked. With the help of the production-to-dissipation ratios for vertical shear and
+   !! stratification,
    !! one can write the equilibrium condition for the TKE as
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dfrac{P+G}{\epsilon} =
    !! \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
    !! - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
    !! ,
-   !! \end{equation}
-   !! where Eq. (alphaIdentities) has been used. This is an implicit relation
-   !! to determine $\alpha_M$ as a function of $\alpha_N$.
-   !! With the definitions given in Sec. sec:cmueC, it turns out that
-   !! $\alpha_M(\alpha_N)$ is a quadratic polynomial that is easily solved.
-   !! The resulting value for $\alpha_M$ is substituted into the stability
-   !! functions described in Sec. sec:cmueC. For negative $\alpha_N$
-   !! (convection) the shear number $\alpha_M$ computed in this way may
-   !! become negative. The value of $\alpha_N$ is limited such that this
+   !! \]
+   !! where the identities given in [[alpha_mnb]] have been used. This is an implicit relation
+   !! to determine \(\alpha_M\) as a function of \(\alpha_N\).
+   !! With the definitions given in [[cmue_c]], it turns out that
+   !! \(\alpha_M(\alpha_N)\) is a quadratic polynomial that is easily solved.
+   !! The resulting value for \(\alpha_M\) is substituted into the stability
+   !! functions described in [[cmue_c]]. For negative \(\alpha_N\)
+   !! (convection) the shear number \(\alpha_M\) computed in this way may
+   !! become negative. The value of \(\alpha_N\) is limited such that this
    !! does not happen, see [Umlauf and Burchard (2005)](../page/bibliography.html#UmlaufBurchard2005a).
    !!
    !! ### Authors
@@ -51,7 +51,6 @@
      REALTYPE                ::   asMax,asMaxNum,asMaxDen
      REALTYPE                ::   anMin,anMinNum,anMinDen
 
-!------------------------------------------------------------------------
      N    =   0.5*cc1
      Nt   =   ct1
 

@@ -3,90 +3,95 @@
    !! Some algebraic length-scale relations
    !!
    !! This subroutine computes the vertical profile of the turbulent
-   !! scale $l$ from different types of analytical expressions. These
+   !! scale \(l\) from different types of analytical expressions. These
    !! range from simple geometrical forms to more complicated expressions
    !! taking into account the effects of stratification and shear. The
    !! users can select their method in the input file `gotm.yaml`.
-   !! For convenience, we define here $d_b$ and $d_s$ as the distance
+   !! For convenience, we define here \(d_b\) and \(d_s\) as the distance
    !! from the bottom and the surface, respectively. The water
-   !! depth is then given by $H=d_b+d_s$, and $z_0^b$ and
-   !! $z_0^s$ are the repective roughness lengths. With these
+   !! depth is then given by \(H=d_b+d_s\), and \(z_0^b\) and
+   !! \(z_0^s\) are the repective roughness lengths. With these
    !! abbreviations, the expressions implemented in GOTM are as follows.
-   !! \begin{enumerate}
-   !! \item The parabolic profile is defined according to
-   !! \begin{equation}
-   !! l=\kappa \frac{(d_s+z_0^s) (d_b+z_0^b)}
-   !! {d_s+d_b+z_0^b+z_0^s}
-   !! ,
-   !! \end{equation}
-   !! where it should be noted that only for large water depth
-   !! this equation converges to $\kappa(z+z_0)$ near the bottom
-   !! or near the surface.
-   !! \item The triangular profile is defined according to
-   !! \begin{equation}
-   !! l = \kappa \, \min(d_s+z_0^s,d_b+z_0^b)
-   !! ,
-   !! \end{equation}
-   !! which converges always to $\kappa(z+z_0)$ near the bottom
-   !! or near the surface.
-   !! \item A distorted parabola can be constructed by
-   !! using a slightly modified form of the equation
-   !! used by [Xing and Davies (1995)](../page/bibliography.html#XingDavies95),
-   !! \begin{equation}
-   !! l = \kappa \frac{(d_s+z_0^s)(d_b^\text{Xing}+z_0^b)}
-   !! {d_s+d_b^\text{Xing}+z_0^s+z_0^b}
-   !! ,
-   !! d_b^\text{Xing} =
-   !! d_b \exp{\left(-\beta \frac{d_b}{H} \right)}
-   !! ,
-   !! \end{equation}
-   !! where it should be noted that only for large water depth
-   !! this equation converges to $\kappa(z+z_0)$ near the bottom
-   !! or near the surface. The constant $\beta$ is a form parameter
-   !! determining the distortion of the profile. Currently we use
-   !! $\beta = 2$ in GOTM.
-   !! \item A distorted parabola can be constructed by
-   !! using a slightly modified form of the equation
-   !! used by [Robert and Ouellet (1987)](../page/bibliography.html#RobertOuellet87),
-   !! \begin{equation}
-   !! l = \kappa (d_b+z_0^b)
-   !! \sqrt{1-\frac{d_b-z_0^s}{H}}
-   !! ,
-   !! \end{equation}
-   !! where it should be noted that only for large water depth
-   !! this equation converges to $\kappa(z+z_0)$ near the bottom.
-   !! Near the surface, the slope of $l$ is always different from
-   !! the law of the wall, a fact that becomes important when model
-   !! solutions for the case of breaking waves are computed, see
-   !! Sec. sec:analyse.
-   !! \item Also the famous formula of [Blackadar (1962)](../page/bibliography.html#Blackadar62) is based on
-   !! a parabolic shape, extended by an extra length--scale $l_a$.
-   !! Using the form of [Luyten et al. (1996)](../page/bibliography.html#Luytenetal96), the algebraic relation
-   !! is expressed by
-   !! \begin{equation}
-   !! l = \left( \frac{1}{\kappa (d_s+z_0^s)}
-   !! +\frac{1}{\kappa (d_b+z_0^b)}
-   !! +\dfrac{1}{l_a} \right)
-   !! ,
-   !! \end{equation}
-   !! where
-   !! \begin{equation}
-   !! l_a = \gamma_0 \frac{\int_{-H}^\eta k^\frac{1}{2} z dz}
-   !! {\int_{-H}^\eta k^\frac{1}{2} dz}
-   !! \end{equation}
-   !! is the natural kinetic energy scale resulting from the
-   !! first moment of the rms turbulent velocity. The constant
-   !! $\gamma_0$ usually takes the value $\gamma_0 = 0.2$.
-   !! It should be noted that this expression for $l$
-   !! converges to $\kappa(z+z_0)$ at the surface and the bottom
-   !! only for large water depth, and when $l_a$ plays only a
-   !! minor role.
-   !! \end{enumerate}
-   !! After the length--scale has been computed, it is optionally
+   !!
+   !! 1. The parabolic profile is defined according to
+   !!    \[
+   !!    l=\kappa \frac{(d_s+z_0^s) (d_b+z_0^b)}
+   !!    {d_s+d_b+z_0^b+z_0^s}
+   !!    ,
+   !!    \]
+   !!    where it should be noted that only for large water depth
+   !!    this equation converges to \(\kappa(z+z_0)\) near the bottom
+   !!    or near the surface.
+   !!
+   !! 2. The triangular profile is defined according to
+   !!    \[
+   !!    l = \kappa \, \min(d_s+z_0^s,d_b+z_0^b)
+   !!    ,
+   !!    \]
+   !!    which converges always to \(\kappa(z+z_0)\) near the bottom
+   !!    or near the surface.
+   !!
+   !! 3. A distorted parabola can be constructed by
+   !!    using a slightly modified form of the equation
+   !!    used by [Xing and Davies (1995)](../page/bibliography.html#XingDavies95),
+   !!    \[
+   !!    l = \kappa \frac{(d_s+z_0^s)(d_b^\text{Xing}+z_0^b)}
+   !!    {d_s+d_b^\text{Xing}+z_0^s+z_0^b}
+   !!    ,
+   !!    d_b^\text{Xing} =
+   !!    d_b \exp{\left(-\beta \frac{d_b}{H} \right)}
+   !!    ,
+   !!    \]
+   !!    where it should be noted that only for large water depth
+   !!    this equation converges to \(\kappa(z+z_0)\) near the bottom
+   !!    or near the surface. The constant \(\beta\) is a form parameter
+   !!    determining the distortion of the profile. Currently we use
+   !!    \(\beta = 2\) in GOTM.
+   !!
+   !! 4. A distorted parabola can be constructed by
+   !!    using a slightly modified form of the equation
+   !!    used by [Robert and Ouellet (1987)](../page/bibliography.html#RobertOuellet87),
+   !!    \[
+   !!    l = \kappa (d_b+z_0^b)
+   !!    \sqrt{1-\frac{d_b-z_0^s}{H}}
+   !!    ,
+   !!    \]
+   !!    where it should be noted that only for large water depth
+   !!    this equation converges to \(\kappa(z+z_0)\) near the bottom.
+   !!    Near the surface, the slope of \(l\) is always different from
+   !!    the law of the wall, a fact that becomes important when model
+   !!    solutions for the case of breaking waves are computed, see
+   !!    [[analyse_model]].
+   !!
+   !! 5. Also the famous formula of [Blackadar (1962)](../page/bibliography.html#Blackadar62) is based on
+   !!    a parabolic shape, extended by an extra length-scale \(l_a\).
+   !!    Using the form of [Luyten et al. (1996)](../page/bibliography.html#Luytenetal96), the algebraic relation
+   !!    is expressed by
+   !!    \[
+   !!    l = \left( \frac{1}{\kappa (d_s+z_0^s)}
+   !!    +\frac{1}{\kappa (d_b+z_0^b)}
+   !!    +\dfrac{1}{l_a} \right)
+   !!    ,
+   !!    \]
+   !!    where
+   !!    \[
+   !!    l_a = \gamma_0 \frac{\int_{-H}^\eta k^\frac{1}{2} z dz}
+   !!    {\int_{-H}^\eta k^\frac{1}{2} dz}
+   !!    \]
+   !!    is the natural kinetic energy scale resulting from the
+   !!    first moment of the rms turbulent velocity. The constant
+   !!    \(\gamma_0\) usually takes the value \(\gamma_0 = 0.2\).
+   !!    It should be noted that this expression for \(l\)
+   !!    converges to \(\kappa(z+z_0)\) at the surface and the bottom
+   !!    only for large water depth, and when \(l_a\) plays only a
+   !!    minor role.
+   !!
+   !! After the length-scale has been computed, it is optionally
    !! limited by the method suggested by [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This
    !! option can be activated in `gotm.yaml` by setting
    !! `length_lim = .true.` The rate of dissipation is computed
-   !! according to Eq. (epsilon).
+   !! according to the cascading relation
+   !! \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
@@ -116,7 +121,6 @@
    REALTYPE                :: Lcrit,L_min
 ! distance from bottom and surface initialised
 
-!------------------------------------------------------------------------
    db=_ZERO_
    ds=_ZERO_
 ! parabolic shape

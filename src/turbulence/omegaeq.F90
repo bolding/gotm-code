@@ -1,13 +1,12 @@
 #include"cppdefs.h"
    subroutine omegaeq(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
 
-   !! The dynamic epsilon-equation
+   !! The dynamic omega-equation
    !!
-   !! The $k$-$\omega$ model described by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) solves
+   !! The \(k\)-\(\omega\) model described by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) solves
    !! a transport equation for the inverse turbulence time scale,
-   !! $ \omega = (c_\mu^0)^4 \varepsilon /k$, of the following form:
-   !! \begin{equation}
-   !!
+   !! \( \omega = (c_\mu^0)^4 \varepsilon /k\), of the following form:
+   !! \[
    !! \dot{\omega}
    !! =
    !! {\cal D}_\omega
@@ -16,40 +15,34 @@
    !! + c_{\omega 4} P_s
    !! - c_{\omega 2} \varepsilon )
    !! ,
-   !! \end{equation}
-   !! where $\dot{\omega}$ denotes the material derivative of $\omega$.
-   !! The production terms $P$ and $G$ follow from Eq. (PandG).
-   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
-   !! and $P_x$ accounts for extra turbulence production.
-   !! ${\cal D}_\omega$ represents the sum of the viscous and turbulent
+   !! \]
+   !! where \(\dot{\omega}\) denotes the material derivative of \(\omega\).
+   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
+   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! and \(P_x\) accounts for extra turbulence production.
+   !! \({\cal D}_\omega\) represents the sum of the viscous and turbulent
    !! transport terms.
    !!
-   !! For horizontally homogeneous flows, the transport term ${\cal D}_\omega$
-   !! appearing in Eq. (dissipation) is presently expressed by a simple
+   !! For horizontally homogeneous flows, the transport term \({\cal D}_\omega\)
+   !! appearing in the first equation above is presently expressed by a simple
    !! gradient formulation,
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_\omega = d/dz
    !! \left( \dfrac{\nu_t}{\sigma_\omega} d\omega/dz \right)
    !! ,
-   !! \end{equation}
-   !! where $\sigma_\omega$ is the constant Schmidt-number for $\omega$.
+   !! \]
+   !! where \(\sigma_\omega\) is the constant Schmidt-number for \(\omega\).
    !!
-   !! Model constants are summarized in \tab{tab:KW_constants}. Similar
-   !! to the two-equations models, the model parameter $c_{omega 3}$
+   !! Model constants are summarized in the table below. Similar
+   !! to the two-equations models, the model parameter \(c_{\omega 3}\)
    !! determines the value of the stationory Richardson number. It is
-   !! computed numerically by solving Eq. (Ri_st).
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{cccccc}
-   !! & $c_\mu^0$ & $\sigma_k$  & $\sigma_\omega$
-   !! & $c_{\omega 1}$ & $c_{\omega 2}$  \\[1mm] \hline
-   !! [Rodi (1987)](../page/bibliography.html#Rodi87) & $0.55$ & $2.0$ &  $2.0$ & $0.56$ & $0.83$ \\
-   !! \end{tabular}
-   !! \caption{ Constants appearing in
-   !! Eq. (omega) and Eq. (diffusionOmega).}
-   !! \end{center}
-   !! \end{table}
+   !! computed numerically by solving the steady-state Richardson number condition, see [[generate_model]].
+   !!
+   !! Constants appearing in the two equations above:
+   !!
+   !! |  | \(c_\mu^0\) | \(\sigma_k\) | \(\sigma_\omega\) | \(c_{\omega 1}\) | \(c_{\omega 2}\) |
+   !! |---|---|---|---|---|---|
+   !! | [Rodi (1987)](../page/bibliography.html#Rodi87) | \(0.55\) | \(2.0\) | \(2.0\) | \(0.56\) | \(0.83\) |
    !!
    !! At the end of this routine the length-scale can be constrained according to a
    !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
@@ -95,7 +88,6 @@
    integer                   :: i
 !  re-construct omega at "old" timestep
 
-!------------------------------------------------------------------------
    do i=0,nlev
       omega(i) = 1./cm0 * tkeo(i)**0.5 / L(i)
    end do

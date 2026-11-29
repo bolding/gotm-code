@@ -4,60 +4,54 @@
    !! The dynamic q2l-equation
    !!
    !! Following suggestions of [Rotta (1951)](../page/bibliography.html#Rotta51a), [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82)
-   !! proposed an equation for the product $q^2 l$ expressed by
-   !! \begin{equation}
-   !!
+   !! proposed an equation for the product \(q^2 l\) expressed by
+   !! \[
    !! \dot{\overline{q^2 l}}
    !! = {\cal D}_l + l ( E_1  P + E_3 G + E_x P_x + E_6 P_s - E_2  F \epsilon )
    !! ,
-   !! \end{equation}
-   !! where $\dot{\overline{q^2 l}}$ denotes the material derivative of $q^2 l$.
-   !! The production terms $P$ and $G$ follow from Eq. (PandG).
-   !! $P_s$ is Stokes shear production defined in Eq. (computePs)
-   !! and $P_x$ accounts for extra turbulence production.
-   !! $\epsilon$
-   !! can be computed either directly from Eq. (epsilonMY), or from Eq. (epsilon)
-   !! with the help Eq. (B1).
+   !! \]
+   !! where \(\dot{\overline{q^2 l}}\) denotes the material derivative of \(q^2 l\).
+   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
+   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! and \(P_x\) accounts for extra turbulence production.
+   !! \(\epsilon\)
+   !! can be computed either directly from the Mellor-Yamada relation \(\epsilon = q^3/(B_1 l)\),
+   !! see [[q2over2eq]], or from the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]],
+   !! with the help of the relation between \(B_1\) and \(c_\mu^0\) given in [[q2over2eq]].
    !!
-   !! The so-called wall function, $F$, appearing in Eq. (MY) is defined by
-   !! \begin{equation}
-   !!
+   !! The so-called wall function, \(F\), appearing in the equation above is defined by
+   !! \[
    !! F = 1 + E_2 \left( \dfrac{l}{\kappa {\cal L}_z} \right)^2
    !! ,
-   !! \end{equation}
-   !! $\kappa$ being the von K{\'a}rm{\'a}n constant and ${\cal L}_z$ some
+   !! \]
+   !! \(\kappa\) being the von Kármán constant and \({\cal L}_z\) some
    !! measure for the distance from the wall. Different possiblities
-   !! for  ${\cal L}_z$ are implemented in GOTM, which can be activated
+   !! for  \({\cal L}_z\) are implemented in GOTM, which can be activated
    !! be setting the parameter `MY_length` in `gotm.yaml` to
    !! appropriate values. Close to the wall, however, one always has
-   !! ${\cal L}_z= \overline{z}$, where $\overline{z}$ is the distance from
+   !! \({\cal L}_z= \overline{z}\), where \(\overline{z}\) is the distance from
    !! the wall.
    !!
-   !! For horizontally homogeneous flows, the transport term ${\cal D}_l$
-   !! appearing in Eq. (MY) is expressed by a simple gradient formulation,
-   !! \begin{equation}
-   !!
+   !! For horizontally homogeneous flows, the transport term \({\cal D}_l\)
+   !! appearing in the \(q^2 l\)-equation is expressed by a simple gradient formulation,
+   !! \[
    !! {\cal D}_l = d/dz \left( q l S_l dq^2 l/dz \right)
    !! ,
-   !! \end{equation}
-   !! where $S_l$ is a constant of the model. The values for the model
+   !! \]
+   !! where \(S_l\) is a constant of the model. The values for the model
    !! constants recommended by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) are displayed in
-   !! \tab{tab:MY_constants}. They can be set in `gotm.yaml`. Note,
-   !! that the parameter $E_3$ in stably stratifed flows is in principle
+   !! the table below. They can be set in `gotm.yaml`. Note,
+   !! that the parameter \(E_3\) in stably stratifed flows is in principle
    !! a function of the so-called steady state Richardson-number,
    !! as discussed by [Burchard (2001)](../page/bibliography.html#Burchard2001c), see discussion in the context
-   !! of Eq. (Ri_st).
-   !! \begin{table}[ht]
-   !! \begin{center}
-   !! \begin{tabular}{ccccccc}
-   !! & $B_1$  & $S_q$ & $S_l$ & $E_1$ & $E_2$ & $E_3$    \\[1mm]
-   !! \hline
-   !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) & $16.6$ & $0.2$ & $0.2$ & $1.8$ & $1.33$ & $1.8$\\
-   !! \end{tabular}
-   !! \caption{ Constants appearing in Eq. (MY)
-   !! and Eq. (epsilonMY)}
-   !! \end{center}
-   !! \end{table}
+   !! of the steady-state Richardson number condition, see [[generate_model]].
+   !!
+   !! Constants appearing in the \(q^2 l\)-equation and in the relation
+   !! \(\epsilon = q^3/(B_1 l)\) (see [[q2over2eq]]):
+   !!
+   !! |  | \(B_1\) | \(S_q\) | \(S_l\) | \(E_1\) | \(E_2\) | \(E_3\) |
+   !! |---|---|---|---|---|---|---|
+   !! | [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) | \(16.6\) | \(0.2\) | \(0.2\) | \(1.8\) | \(1.33\) | \(1.8\) |
    !!
    !! At the end of this routine the length-scale can be constrained according to a
    !! suggestion of [Galperin et al. (1988)](../page/bibliography.html#Galperinetal88). This feature is optional and can be activated
@@ -109,7 +103,6 @@
 
 ! compute lower bound for length scale
 
-!------------------------------------------------------------------------
   l_min = cde*k_min**1.5/eps_min
 
 !  some quantities in Mellor-Yamada notation
