@@ -31,6 +31,8 @@
    public init_turbulence,post_init_turbulence,do_turbulence
    public k_bc,q2over2_bc,epsilon_bc,omega_bc,psi_bc,q2l_bc
    public clean_turbulence
+   public type_turbulence_state, get_turbulence_state, set_turbulence_state
+   public clone_turbulence_state, free_turbulence_state
 #ifdef _PRINTSTATE_
    public print_state_turbulence
 #endif
@@ -40,28 +42,79 @@
       module procedure init_turbulence_yaml
    end interface
 
-   REALTYPE, public, dimension(:), allocatable, target :: tke,eps,omega,L !! TKE, rate of dissipation, omega, turbulent length-scale
-   REALTYPE, public, dimension(:), allocatable, target   :: tkeo !! TKE at old time level
-   REALTYPE, public, dimension(:), allocatable   :: kb,epsb !! buoyancy variance and its destruction
-   REALTYPE, public, dimension(:), allocatable   :: P,B,Pb !! shear and buoyancy production of tke and buoyancy variance
-   REALTYPE, public, dimension(:), allocatable   :: Px !! extra production term
-   REALTYPE, public, dimension(:), allocatable   :: PSTK !! Stokes production
-   REALTYPE, public, dimension(:), allocatable, target :: num !! turbulent diffusivities of momentum, temperature, salinity
-   REALTYPE, public, dimension(:), allocatable, target :: nuh
-   REALTYPE, public, dimension(:), allocatable         :: nus
-   REALTYPE, public, dimension(:), allocatable         :: nucl !! turbulent eddy coefficient for momentum flux down Stokes gradient in second moment closures with Craik-Leibovich vortex force in the algebraic Reynolds stress and flux models.
-   REALTYPE, public, dimension(:), allocatable   :: gamu,gamv !! non-local fluxes of momentum
-   REALTYPE, public, dimension(:), allocatable   :: gamb,gamh,gams !! non-local fluxes of buoyancy, temperature, salinity
-   REALTYPE, public, dimension(:), allocatable   :: cmue1,cmue2, cmue3 !! non-dimensional  stability functions
-   REALTYPE, public, dimension(:), allocatable   :: sq_var, sl_var !! spatially varying sq and sl for q2over2 and lengthscale
-   REALTYPE, public, dimension(:), allocatable   :: gam !! non-dimensional counter-gradient term
-   REALTYPE, public, dimension(:), allocatable   :: as,an,at !! alpha_M, alpha_N, and alpha_B
-   REALTYPE, public, dimension(:), allocatable   :: av,aw !! alpha_V, alpha_W dimensionless Stokes-Eulerian cross-shear and Stokes shear^2
-   REALTYPE, public, dimension(:), allocatable   :: SPF !! surface proximity function
-   REALTYPE, public, dimension(:), allocatable   :: r !! time scale ratio r
-   REALTYPE, public, dimension(:), allocatable   :: Rig !! the gradient Richardson number
-   REALTYPE, public, dimension(:), allocatable   :: xRf !! the flux Richardson number
-   REALTYPE, public, dimension(:), allocatable   :: uu,vv,ww !! turbulent velocity variances
+   REALTYPE, public, dimension(:), pointer, contiguous :: tke => null(), eps => null(), omega => null(), L => null() !! TKE, rate of dissipation, omega, turbulent length-scale
+   REALTYPE, public, dimension(:), pointer, contiguous   :: tkeo => null() !! TKE at old time level
+   REALTYPE, public, dimension(:), pointer, contiguous   :: kb => null(), epsb => null() !! buoyancy variance and its destruction
+   REALTYPE, public, dimension(:), pointer, contiguous   :: P => null(), B => null(), Pb => null() !! shear and buoyancy production of tke and buoyancy variance
+   REALTYPE, public, dimension(:), pointer, contiguous   :: Px => null() !! extra production term
+   REALTYPE, public, dimension(:), pointer, contiguous   :: PSTK => null() !! Stokes production
+   REALTYPE, public, dimension(:), pointer, contiguous :: num => null() !! turbulent diffusivities of momentum, temperature, salinity
+   REALTYPE, public, dimension(:), pointer, contiguous :: nuh => null()
+   REALTYPE, public, dimension(:), pointer, contiguous         :: nus => null()
+   REALTYPE, public, dimension(:), pointer, contiguous         :: nucl => null() !! turbulent eddy coefficient for momentum flux down Stokes gradient in second moment closures with Craik-Leibovich vortex force in the algebraic Reynolds stress and flux models.
+   REALTYPE, public, dimension(:), pointer, contiguous   :: gamu => null(), gamv => null() !! non-local fluxes of momentum
+   REALTYPE, public, dimension(:), pointer, contiguous   :: gamb => null(), gamh => null(), gams => null() !! non-local fluxes of buoyancy, temperature, salinity
+   REALTYPE, public, dimension(:), pointer, contiguous   :: cmue1 => null(), cmue2 => null(), cmue3 => null() !! non-dimensional  stability functions
+   REALTYPE, public, dimension(:), pointer, contiguous   :: sq_var => null(), sl_var => null() !! spatially varying sq and sl for q2over2 and lengthscale
+   REALTYPE, public, dimension(:), pointer, contiguous   :: gam => null() !! non-dimensional counter-gradient term
+   REALTYPE, public, dimension(:), pointer, contiguous   :: as => null(), an => null(), at => null() !! alpha_M, alpha_N, and alpha_B
+   REALTYPE, public, dimension(:), pointer, contiguous   :: av => null(), aw => null() !! alpha_V, alpha_W dimensionless Stokes-Eulerian cross-shear and Stokes shear^2
+   REALTYPE, public, dimension(:), pointer, contiguous   :: SPF => null() !! surface proximity function
+   REALTYPE, public, dimension(:), pointer, contiguous   :: r => null() !! time scale ratio r
+   REALTYPE, public, dimension(:), pointer, contiguous   :: Rig => null() !! the gradient Richardson number
+   REALTYPE, public, dimension(:), pointer, contiguous   :: xRf => null() !! the flux Richardson number
+   REALTYPE, public, dimension(:), pointer, contiguous   :: uu => null(), vv => null(), ww => null() !! turbulent velocity variances
+
+   type type_turbulence_state
+      !! The state of the turbulence model in one water column: the arrays that
+      !! change during a simulation. Configuration and model constants (the scalars
+      !! of this module) are shared by all columns.
+      !!
+      !! The module-level arrays (`tke`, `eps`, `num`, ...) point to the arrays of the
+      !! *current* state, so existing code that uses them works unchanged. Several
+      !! columns are run by making each column's state current before its step
+      !! ([[set_turbulence_state]]); this re-points the arrays, it copies nothing.
+      REALTYPE, dimension(:), pointer, contiguous :: tke => null()
+      REALTYPE, dimension(:), pointer, contiguous :: eps => null()
+      REALTYPE, dimension(:), pointer, contiguous :: omega => null()
+      REALTYPE, dimension(:), pointer, contiguous :: L => null()
+      REALTYPE, dimension(:), pointer, contiguous :: tkeo => null()
+      REALTYPE, dimension(:), pointer, contiguous :: kb => null()
+      REALTYPE, dimension(:), pointer, contiguous :: epsb => null()
+      REALTYPE, dimension(:), pointer, contiguous :: P => null()
+      REALTYPE, dimension(:), pointer, contiguous :: B => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Pb => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Px => null()
+      REALTYPE, dimension(:), pointer, contiguous :: PSTK => null()
+      REALTYPE, dimension(:), pointer, contiguous :: num => null()
+      REALTYPE, dimension(:), pointer, contiguous :: nuh => null()
+      REALTYPE, dimension(:), pointer, contiguous :: nus => null()
+      REALTYPE, dimension(:), pointer, contiguous :: nucl => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gamu => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gamv => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gamb => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gamh => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gams => null()
+      REALTYPE, dimension(:), pointer, contiguous :: cmue1 => null()
+      REALTYPE, dimension(:), pointer, contiguous :: cmue2 => null()
+      REALTYPE, dimension(:), pointer, contiguous :: cmue3 => null()
+      REALTYPE, dimension(:), pointer, contiguous :: sq_var => null()
+      REALTYPE, dimension(:), pointer, contiguous :: sl_var => null()
+      REALTYPE, dimension(:), pointer, contiguous :: gam => null()
+      REALTYPE, dimension(:), pointer, contiguous :: as => null()
+      REALTYPE, dimension(:), pointer, contiguous :: an => null()
+      REALTYPE, dimension(:), pointer, contiguous :: at => null()
+      REALTYPE, dimension(:), pointer, contiguous :: av => null()
+      REALTYPE, dimension(:), pointer, contiguous :: aw => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SPF => null()
+      REALTYPE, dimension(:), pointer, contiguous :: r => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Rig => null()
+      REALTYPE, dimension(:), pointer, contiguous :: xRf => null()
+      REALTYPE, dimension(:), pointer, contiguous :: uu => null()
+      REALTYPE, dimension(:), pointer, contiguous :: vv => null()
+      REALTYPE, dimension(:), pointer, contiguous :: ww => null()
+   end type type_turbulence_state
+
    REALTYPE, public                              :: cm0,cmsf,cde,rcm, b1 !! some additional constants
    REALTYPE, public                              :: Prandtl0 !! Prandtl-number in neutrally stratified flow
    REALTYPE, public                              :: craig_m,sig_e0 !! parameters for wave-breaking
@@ -3496,44 +3549,44 @@
 
    LEVEL2 'de-allocating turbulence memory ...'
 
-   if (allocated(tke)) deallocate(tke)
-   if (allocated(tkeo)) deallocate(tkeo)
-   if (allocated(eps)) deallocate(eps)
-   if (allocated(L)) deallocate(L)
-   if (allocated(kb)) deallocate(kb)
-   if (allocated(epsb)) deallocate(epsb)
-   if (allocated(P)) deallocate(P)
-   if (allocated(B)) deallocate(B)
-   if (allocated(Pb)) deallocate(Pb)
-   if (allocated(Px)) deallocate(Px)
-   if (allocated(PSTK)) deallocate(PSTK)
-   if (allocated(num)) deallocate(num)
-   if (allocated(nuh)) deallocate(nuh)
-   if (allocated(nus)) deallocate(nus)
-   if (allocated(nucl)) deallocate(nucl)
-   if (allocated(gamu)) deallocate(gamu)
-   if (allocated(gamv)) deallocate(gamv)
-   if (allocated(gamb)) deallocate(gamb)
-   if (allocated(gamh)) deallocate(gamh)
-   if (allocated(gams)) deallocate(gams)
-   if (allocated(cmue1)) deallocate(cmue1)
-   if (allocated(cmue2)) deallocate(cmue2)
-   if (allocated(cmue3)) deallocate(cmue3)
-   if (allocated(sq_var)) deallocate(sq_var)
-   if (allocated(sl_var)) deallocate(sl_var)
-   if (allocated(gam)) deallocate(gam)
-   if (allocated(an)) deallocate(an)
-   if (allocated(as)) deallocate(as)
-   if (allocated(at)) deallocate(at)
-   if (allocated(av)) deallocate(av)
-   if (allocated(aw)) deallocate(aw)
-   if (allocated(SPF)) deallocate(SPF)
-   if (allocated(r)) deallocate(r)
-   if (allocated(Rig)) deallocate(Rig)
-   if (allocated(xRf)) deallocate(xRf)
-   if (allocated(uu)) deallocate(uu)
-   if (allocated(vv)) deallocate(vv)
-   if (allocated(ww)) deallocate(ww)
+   if (associated(tke)) deallocate(tke)
+   if (associated(tkeo)) deallocate(tkeo)
+   if (associated(eps)) deallocate(eps)
+   if (associated(L)) deallocate(L)
+   if (associated(kb)) deallocate(kb)
+   if (associated(epsb)) deallocate(epsb)
+   if (associated(P)) deallocate(P)
+   if (associated(B)) deallocate(B)
+   if (associated(Pb)) deallocate(Pb)
+   if (associated(Px)) deallocate(Px)
+   if (associated(PSTK)) deallocate(PSTK)
+   if (associated(num)) deallocate(num)
+   if (associated(nuh)) deallocate(nuh)
+   if (associated(nus)) deallocate(nus)
+   if (associated(nucl)) deallocate(nucl)
+   if (associated(gamu)) deallocate(gamu)
+   if (associated(gamv)) deallocate(gamv)
+   if (associated(gamb)) deallocate(gamb)
+   if (associated(gamh)) deallocate(gamh)
+   if (associated(gams)) deallocate(gams)
+   if (associated(cmue1)) deallocate(cmue1)
+   if (associated(cmue2)) deallocate(cmue2)
+   if (associated(cmue3)) deallocate(cmue3)
+   if (associated(sq_var)) deallocate(sq_var)
+   if (associated(sl_var)) deallocate(sl_var)
+   if (associated(gam)) deallocate(gam)
+   if (associated(an)) deallocate(an)
+   if (associated(as)) deallocate(as)
+   if (associated(at)) deallocate(at)
+   if (associated(av)) deallocate(av)
+   if (associated(aw)) deallocate(aw)
+   if (associated(SPF)) deallocate(SPF)
+   if (associated(r)) deallocate(r)
+   if (associated(Rig)) deallocate(Rig)
+   if (associated(xRf)) deallocate(xRf)
+   if (associated(uu)) deallocate(uu)
+   if (associated(vv)) deallocate(vv)
+   if (associated(ww)) deallocate(ww)
    LEVEL2 'done.'
 
    return
@@ -3613,6 +3666,320 @@
    end subroutine print_state_turbulence
 #endif
 
+
+
+   subroutine get_turbulence_state(state)
+   !! Store the current state (the arrays the module-level names point to) in `state`
+
+   IMPLICIT NONE
+
+   type (type_turbulence_state), intent(inout) :: state
+      !! Receives pointers to the current arrays
+   state%tke => tke
+   state%eps => eps
+   state%omega => omega
+   state%L => L
+   state%tkeo => tkeo
+   state%kb => kb
+   state%epsb => epsb
+   state%P => P
+   state%B => B
+   state%Pb => Pb
+   state%Px => Px
+   state%PSTK => PSTK
+   state%num => num
+   state%nuh => nuh
+   state%nus => nus
+   state%nucl => nucl
+   state%gamu => gamu
+   state%gamv => gamv
+   state%gamb => gamb
+   state%gamh => gamh
+   state%gams => gams
+   state%cmue1 => cmue1
+   state%cmue2 => cmue2
+   state%cmue3 => cmue3
+   state%sq_var => sq_var
+   state%sl_var => sl_var
+   state%gam => gam
+   state%as => as
+   state%an => an
+   state%at => at
+   state%av => av
+   state%aw => aw
+   state%SPF => SPF
+   state%r => r
+   state%Rig => Rig
+   state%xRf => xRf
+   state%uu => uu
+   state%vv => vv
+   state%ww => ww
+   end subroutine get_turbulence_state
+
+   subroutine set_turbulence_state(state)
+   !! Make `state` the current state: the module-level arrays point to its arrays
+
+   IMPLICIT NONE
+
+   type (type_turbulence_state), intent(in) :: state
+      !! State of the column to work on
+   tke => state%tke
+   eps => state%eps
+   omega => state%omega
+   L => state%L
+   tkeo => state%tkeo
+   kb => state%kb
+   epsb => state%epsb
+   P => state%P
+   B => state%B
+   Pb => state%Pb
+   Px => state%Px
+   PSTK => state%PSTK
+   num => state%num
+   nuh => state%nuh
+   nus => state%nus
+   nucl => state%nucl
+   gamu => state%gamu
+   gamv => state%gamv
+   gamb => state%gamb
+   gamh => state%gamh
+   gams => state%gams
+   cmue1 => state%cmue1
+   cmue2 => state%cmue2
+   cmue3 => state%cmue3
+   sq_var => state%sq_var
+   sl_var => state%sl_var
+   gam => state%gam
+   as => state%as
+   an => state%an
+   at => state%at
+   av => state%av
+   aw => state%aw
+   SPF => state%SPF
+   r => state%r
+   Rig => state%Rig
+   xRf => state%xRf
+   uu => state%uu
+   vv => state%vv
+   ww => state%ww
+   end subroutine set_turbulence_state
+
+   subroutine clone_turbulence_state(src, dst)
+   !! Create the state of a new column as a copy of `src` (e.g. the state right
+   !! after initialisation); `dst` gets its own arrays
+
+   IMPLICIT NONE
+
+   type (type_turbulence_state), intent(in)    :: src
+      !! State to copy
+   type (type_turbulence_state), intent(inout) :: dst
+      !! New state (its arrays are allocated here)
+   if (associated(src%tke)) then
+      allocate(dst%tke(lbound(src%tke,1):ubound(src%tke,1)))
+      dst%tke = src%tke
+   end if
+   if (associated(src%eps)) then
+      allocate(dst%eps(lbound(src%eps,1):ubound(src%eps,1)))
+      dst%eps = src%eps
+   end if
+   if (associated(src%omega)) then
+      allocate(dst%omega(lbound(src%omega,1):ubound(src%omega,1)))
+      dst%omega = src%omega
+   end if
+   if (associated(src%L)) then
+      allocate(dst%L(lbound(src%L,1):ubound(src%L,1)))
+      dst%L = src%L
+   end if
+   if (associated(src%tkeo)) then
+      allocate(dst%tkeo(lbound(src%tkeo,1):ubound(src%tkeo,1)))
+      dst%tkeo = src%tkeo
+   end if
+   if (associated(src%kb)) then
+      allocate(dst%kb(lbound(src%kb,1):ubound(src%kb,1)))
+      dst%kb = src%kb
+   end if
+   if (associated(src%epsb)) then
+      allocate(dst%epsb(lbound(src%epsb,1):ubound(src%epsb,1)))
+      dst%epsb = src%epsb
+   end if
+   if (associated(src%P)) then
+      allocate(dst%P(lbound(src%P,1):ubound(src%P,1)))
+      dst%P = src%P
+   end if
+   if (associated(src%B)) then
+      allocate(dst%B(lbound(src%B,1):ubound(src%B,1)))
+      dst%B = src%B
+   end if
+   if (associated(src%Pb)) then
+      allocate(dst%Pb(lbound(src%Pb,1):ubound(src%Pb,1)))
+      dst%Pb = src%Pb
+   end if
+   if (associated(src%Px)) then
+      allocate(dst%Px(lbound(src%Px,1):ubound(src%Px,1)))
+      dst%Px = src%Px
+   end if
+   if (associated(src%PSTK)) then
+      allocate(dst%PSTK(lbound(src%PSTK,1):ubound(src%PSTK,1)))
+      dst%PSTK = src%PSTK
+   end if
+   if (associated(src%num)) then
+      allocate(dst%num(lbound(src%num,1):ubound(src%num,1)))
+      dst%num = src%num
+   end if
+   if (associated(src%nuh)) then
+      allocate(dst%nuh(lbound(src%nuh,1):ubound(src%nuh,1)))
+      dst%nuh = src%nuh
+   end if
+   if (associated(src%nus)) then
+      allocate(dst%nus(lbound(src%nus,1):ubound(src%nus,1)))
+      dst%nus = src%nus
+   end if
+   if (associated(src%nucl)) then
+      allocate(dst%nucl(lbound(src%nucl,1):ubound(src%nucl,1)))
+      dst%nucl = src%nucl
+   end if
+   if (associated(src%gamu)) then
+      allocate(dst%gamu(lbound(src%gamu,1):ubound(src%gamu,1)))
+      dst%gamu = src%gamu
+   end if
+   if (associated(src%gamv)) then
+      allocate(dst%gamv(lbound(src%gamv,1):ubound(src%gamv,1)))
+      dst%gamv = src%gamv
+   end if
+   if (associated(src%gamb)) then
+      allocate(dst%gamb(lbound(src%gamb,1):ubound(src%gamb,1)))
+      dst%gamb = src%gamb
+   end if
+   if (associated(src%gamh)) then
+      allocate(dst%gamh(lbound(src%gamh,1):ubound(src%gamh,1)))
+      dst%gamh = src%gamh
+   end if
+   if (associated(src%gams)) then
+      allocate(dst%gams(lbound(src%gams,1):ubound(src%gams,1)))
+      dst%gams = src%gams
+   end if
+   if (associated(src%cmue1)) then
+      allocate(dst%cmue1(lbound(src%cmue1,1):ubound(src%cmue1,1)))
+      dst%cmue1 = src%cmue1
+   end if
+   if (associated(src%cmue2)) then
+      allocate(dst%cmue2(lbound(src%cmue2,1):ubound(src%cmue2,1)))
+      dst%cmue2 = src%cmue2
+   end if
+   if (associated(src%cmue3)) then
+      allocate(dst%cmue3(lbound(src%cmue3,1):ubound(src%cmue3,1)))
+      dst%cmue3 = src%cmue3
+   end if
+   if (associated(src%sq_var)) then
+      allocate(dst%sq_var(lbound(src%sq_var,1):ubound(src%sq_var,1)))
+      dst%sq_var = src%sq_var
+   end if
+   if (associated(src%sl_var)) then
+      allocate(dst%sl_var(lbound(src%sl_var,1):ubound(src%sl_var,1)))
+      dst%sl_var = src%sl_var
+   end if
+   if (associated(src%gam)) then
+      allocate(dst%gam(lbound(src%gam,1):ubound(src%gam,1)))
+      dst%gam = src%gam
+   end if
+   if (associated(src%as)) then
+      allocate(dst%as(lbound(src%as,1):ubound(src%as,1)))
+      dst%as = src%as
+   end if
+   if (associated(src%an)) then
+      allocate(dst%an(lbound(src%an,1):ubound(src%an,1)))
+      dst%an = src%an
+   end if
+   if (associated(src%at)) then
+      allocate(dst%at(lbound(src%at,1):ubound(src%at,1)))
+      dst%at = src%at
+   end if
+   if (associated(src%av)) then
+      allocate(dst%av(lbound(src%av,1):ubound(src%av,1)))
+      dst%av = src%av
+   end if
+   if (associated(src%aw)) then
+      allocate(dst%aw(lbound(src%aw,1):ubound(src%aw,1)))
+      dst%aw = src%aw
+   end if
+   if (associated(src%SPF)) then
+      allocate(dst%SPF(lbound(src%SPF,1):ubound(src%SPF,1)))
+      dst%SPF = src%SPF
+   end if
+   if (associated(src%r)) then
+      allocate(dst%r(lbound(src%r,1):ubound(src%r,1)))
+      dst%r = src%r
+   end if
+   if (associated(src%Rig)) then
+      allocate(dst%Rig(lbound(src%Rig,1):ubound(src%Rig,1)))
+      dst%Rig = src%Rig
+   end if
+   if (associated(src%xRf)) then
+      allocate(dst%xRf(lbound(src%xRf,1):ubound(src%xRf,1)))
+      dst%xRf = src%xRf
+   end if
+   if (associated(src%uu)) then
+      allocate(dst%uu(lbound(src%uu,1):ubound(src%uu,1)))
+      dst%uu = src%uu
+   end if
+   if (associated(src%vv)) then
+      allocate(dst%vv(lbound(src%vv,1):ubound(src%vv,1)))
+      dst%vv = src%vv
+   end if
+   if (associated(src%ww)) then
+      allocate(dst%ww(lbound(src%ww,1):ubound(src%ww,1)))
+      dst%ww = src%ww
+   end if
+   end subroutine clone_turbulence_state
+
+   subroutine free_turbulence_state(state)
+   !! Release the arrays of a state created by [[clone_turbulence_state]]. Do not
+   !! free the current state; make another state current first.
+
+   IMPLICIT NONE
+
+   type (type_turbulence_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%tke)) deallocate(state%tke)
+   if (associated(state%eps)) deallocate(state%eps)
+   if (associated(state%omega)) deallocate(state%omega)
+   if (associated(state%L)) deallocate(state%L)
+   if (associated(state%tkeo)) deallocate(state%tkeo)
+   if (associated(state%kb)) deallocate(state%kb)
+   if (associated(state%epsb)) deallocate(state%epsb)
+   if (associated(state%P)) deallocate(state%P)
+   if (associated(state%B)) deallocate(state%B)
+   if (associated(state%Pb)) deallocate(state%Pb)
+   if (associated(state%Px)) deallocate(state%Px)
+   if (associated(state%PSTK)) deallocate(state%PSTK)
+   if (associated(state%num)) deallocate(state%num)
+   if (associated(state%nuh)) deallocate(state%nuh)
+   if (associated(state%nus)) deallocate(state%nus)
+   if (associated(state%nucl)) deallocate(state%nucl)
+   if (associated(state%gamu)) deallocate(state%gamu)
+   if (associated(state%gamv)) deallocate(state%gamv)
+   if (associated(state%gamb)) deallocate(state%gamb)
+   if (associated(state%gamh)) deallocate(state%gamh)
+   if (associated(state%gams)) deallocate(state%gams)
+   if (associated(state%cmue1)) deallocate(state%cmue1)
+   if (associated(state%cmue2)) deallocate(state%cmue2)
+   if (associated(state%cmue3)) deallocate(state%cmue3)
+   if (associated(state%sq_var)) deallocate(state%sq_var)
+   if (associated(state%sl_var)) deallocate(state%sl_var)
+   if (associated(state%gam)) deallocate(state%gam)
+   if (associated(state%as)) deallocate(state%as)
+   if (associated(state%an)) deallocate(state%an)
+   if (associated(state%at)) deallocate(state%at)
+   if (associated(state%av)) deallocate(state%av)
+   if (associated(state%aw)) deallocate(state%aw)
+   if (associated(state%SPF)) deallocate(state%SPF)
+   if (associated(state%r)) deallocate(state%r)
+   if (associated(state%Rig)) deallocate(state%Rig)
+   if (associated(state%xRf)) deallocate(state%xRf)
+   if (associated(state%uu)) deallocate(state%uu)
+   if (associated(state%vv)) deallocate(state%vv)
+   if (associated(state%ww)) deallocate(state%ww)
+   end subroutine free_turbulence_state
 
  end module turbulence
 

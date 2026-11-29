@@ -42,6 +42,9 @@ jobs:
       - name: Build unit tests
         if: matrix.variant != 'libraries-only'
         run: cmake --build build --target gotm_tests
+      - name: Several turbulence columns in one process
+        if: matrix.variant != 'libraries-only' && matrix.os != 'windows-latest'
+        run: ./build/tests/test_turbulence_columns
       - name: Verify source directory is clean
         run: test -z "$(git status --porcelain)"
 

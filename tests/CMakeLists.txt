@@ -25,7 +25,12 @@ add_executable(test_time EXCLUDE_FROM_ALL
               )
 target_link_libraries(test_time PRIVATE util)
 
-add_custom_target(gotm_tests)
-add_dependencies(gotm_tests test_airsea test_albedo test_time)
+add_executable(test_turbulence_columns EXCLUDE_FROM_ALL
+               test_turbulence_columns.F90
+              )
+target_link_libraries(test_turbulence_columns PRIVATE turbulence util yaml)
 
-set_property(TARGET gotm_tests test_airsea test_albedo test_bulk test_time PROPERTY FOLDER tests)
+add_custom_target(gotm_tests)
+add_dependencies(gotm_tests test_airsea test_albedo test_time test_turbulence_columns)
+
+set_property(TARGET gotm_tests test_airsea test_albedo test_bulk test_time test_turbulence_columns PROPERTY FOLDER tests)
