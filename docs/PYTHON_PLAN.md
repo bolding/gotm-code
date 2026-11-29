@@ -37,7 +37,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 3 | Python road: configuration (`gotm.Config`), input files read by Python, output written by Python (`python_io=True`, `gotm-py run --python-io`) | done, all cases bit-identical; 1.5x the Fortran run time |
 | 4 | Components for new functionality | waiting (user's decision) |
 | 5a | Complete clean-up: simulations in sequence in one process; `gotm.ensemble` | done, verified on all cases |
-| 5b | Several columns at the same time in one process (option B, derived types) | in progress: turbulence and meanflow done; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW) done; next density, stokes_drift, diagnostics, observations; airsea after the shared air-sea package work (other session) |
+| 5b | Several columns at the same time in one process (option B, derived types) | in progress: turbulence, meanflow, density, diagnostics done; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW) done; the rest needs the design below |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 | last | Documentation cleanup (list below) | at the very end |
@@ -90,6 +90,40 @@ that always switched vertical advection off, and these are the two cases that
 prescribe a vertical velocity from file. Found by bisection from a2f3be2d (both
 fine). Not fixed here; `tools/regression.py compare` now warns when a reference
 run blew up.
+
+## Phase 5b, remaining part: design (2026-11-29)
+
+Pattern used so far (turbulence, meanflow, density, diagnostics): the variables
+that change during a run live in `type_<module>_state`; module-level names are
+pointers into the current state (arrays: contiguous pointers; scalars: pointers
+initialised to `default_<module>_state`), so all existing code and the library
+API are unchanged; `set_/clone_/free_<module>_state` per module. Single runs are
+bit-identical and as fast as before.
+
+What remains is of a different kind, and needs these decisions:
+
+1. **Inputs** (`observations`, `stokes_drift`, `airsea`): their state is mostly
+   input objects (`type_scalar_input`/`type_profile_input`), and the input
+   manager's file readers keep pointers to them. Per column, this means an input
+   manager per column: the file lists of `input.F90` move into a
+   `type_input_manager`, and the input objects into the module states. On the
+   Python road the readers are already per simulation (Python objects); there the
+   per-column part is only the Fortran objects they write into.
+2. **Driver** (`gotm.F90`): one `type_column` that bundles the module states, and
+   `select_column(col)` that sets them all; `initialize_gotm` split into the shared
+   part (configuration, read once) and the per-column part (allocation, initial
+   state), so that N columns can share one configuration or have their own.
+3. **Output**: the field manager registers the default state's arrays. Per column,
+   either one field manager per column, or (simpler) output only on the Python road,
+   where the writer reads the current column's arrays after `select_column`.
+4. **FABM** keeps its own state (its own design question); CVMix, seagrass and STIM
+   follow the pattern above.
+5. **Threads and GPU**: the current-state pointers allow one column at a time per
+   process. Explicit passing of the state into the hot routines (`do_turbulence`
+   and below first) is the next step for threads and GPUs.
+
+Order: airsea after the shared air-sea package has landed (other session); then
+the input manager (1), the driver (2), output (3).
 
 ## Phase 5b: several columns at once (B chosen)
 
