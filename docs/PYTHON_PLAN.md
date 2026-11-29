@@ -128,6 +128,12 @@ output into `docs/_build/html/fortran`.
 
 ## Final step: documentation cleanup (at the very end)
 
+**Mechanical part done 2026-11-29** (items 2, 4-7 below; six agents, one branch
+per directory, merged; code verified unchanged and all cases bit-identical).
+Their findings for the review are in `docs/DOC_REVIEW_NOTES.md`. Note for future
+edits: a comment line ending in a backslash is joined with the next line by cpp
+(FORD and the compiler); end display rows with `\\[0pt]`.
+
 Decided 2026-11-29: all documentation is cleaned in one pass at the end of the
 project. Numbers are from 2026-11-29 (`src/` and `python/`, 284 routines).
 

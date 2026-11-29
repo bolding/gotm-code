@@ -9,7 +9,7 @@
    !! \begin{array}{ll}
    !! c_{\mu} = c_\mu^0                          ,             \\[3mm]
    !! c_{\mu}'= \dfrac{c_{\mu}}{Pr_t^0} \,
-   !! \dfrac{(1+10 Ri)^{1/2}}{(1+3.33 Ri)^{3/2}} , &  Ri \geq 0 \\
+   !! \dfrac{(1+10 Ri)^{1/2}}{(1+3.33 Ri)^{3/2}} , &  Ri \geq 0 \\[0pt]
    !! c_{\mu}'= c_{\mu}                          , &  Ri  <   0
    !! ,
    !! \end{array}

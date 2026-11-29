@@ -1411,7 +1411,7 @@
    !! n &=& - \dfrac{1}{4 (2+d) (\kappa^2 R - L^2)}
    !! \Bigg(
    !! 4 d \kappa^2 R \,  m - (1+4m) (2+d) \alpha L^2
-   !! \\
+   !! \\[0pt]
    !! &+&
    !! \left.  \sqrt{ 8 m (1+2m) (2+d)^2 (\kappa^2 R - L^2) \alpha^2 L^2
    !! + \Big( - 4 d \kappa^2 R  m + (2+d) (1+4m) \alpha L^2   \Big)^2
@@ -1676,7 +1676,7 @@
    !! &=& \dfrac{5 \kappa B_1^{\frac{1}{2}} S_l
    !! + \left( 12 E_2 \left( 2 S_l - S_q \right)
    !! +  B_1 \kappa^2 S_l \left(S_l + 12 S_q \right) \right)^{\frac{1}{2}}}{
-   !! 3 \kappa B_1^{\frac{1}{2}} (S_q - 2 S_l)  }  \\
+   !! 3 \kappa B_1^{\frac{1}{2}} (S_q - 2 S_l)  }  \\[0pt]
    !! L
    !! &=&
    !! \kappa \left(

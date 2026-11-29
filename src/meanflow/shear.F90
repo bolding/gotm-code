@@ -26,14 +26,14 @@
    !! \phantom{+}   \frac{\nu_{j+1/2}}{2}
    !! \frac{\sigma \left(\hat U_{j+1}-\hat U_j\right)\left(\hat U_{j+1}-U_j\right)+
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(U_{j+1}-\hat U_j\right)}
-   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\
+   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\[0pt]
    !! &&
    !! \displaystyle
    !! +
    !! \frac{\nu_{j-1/2}}{2}\frac{\sigma \left(\hat U_{j}-\hat U_{j-1}\right)
    !! \left(U_{j}-\hat U_{j-1}\right)+
    !! (1-\sigma)\left(U_{j}-U_{j-1}\right)\left(\hat U_{j}-U_{j-1}\right)}
-   !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)} \ \\
+   !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)} \ \\[0pt]
    !! & = &
    !! \displaystyle
    !! P_{j+1/2}^l + P_{j-1/2}^u,
@@ -56,13 +56,13 @@
    !! \displaystyle
    !! \left( dU/dz \right)^2 & \approx &
    !! \displaystyle
-   !! \frac{P_{j+1/2}}{\nu_{j+1/2}} \ \\
+   !! \frac{P_{j+1/2}}{\nu_{j+1/2}} \ \\[0pt]
    !! &=&
    !! \displaystyle
    !! \phantom{+}   \frac12\frac{\sigma \left(\hat U_{j+1}-\hat U_j\right)
    !! \left(\hat U_{j+1}-U_j\right)+
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(U_{j+1}-\hat U_j\right)}
-   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\
+   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\[0pt]
    !! &&
    !! \displaystyle
    !! +
