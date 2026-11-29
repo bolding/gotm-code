@@ -11,6 +11,7 @@
    IMPLICIT NONE
 
    private
+   public set_meanflow_state, clone_meanflow_state, free_meanflow_state
    public init_meanflow, post_init_meanflow, clean_meanflow
 #ifdef _PRINTSTATE_
    public print_state_meanflow
@@ -19,29 +20,86 @@
    interface init_meanflow
       module procedure init_meanflow_yaml
    end interface
-   logical, public                              :: grid_ready
-   REALTYPE, public, dimension(:), allocatable, target  :: ga,z,zi,h,ho !! coordinate z, layer thicknesses
-   REALTYPE, public, target  :: zeta=_ZERO_ !! the sea surface elevation
-   REALTYPE, public, dimension(:), allocatable, target  :: u,v,w !! the velocity components
-   REALTYPE, public, dimension(:), allocatable  :: uo,vo !! velocity at old time step
-   REALTYPE, public, dimension(:), allocatable, target  :: T,S !! potential temperature, salinity T -> Tc - conservative temperature, S -> Sa - absolute salinity
-   REALTYPE, public, dimension(:), allocatable, target  :: Tp,Sp !! Tp - potential temperature, Sp - practical salinity
-   REALTYPE, public, dimension(:), allocatable, target  :: Ti !! Ti - in-situ temperature
-   REALTYPE, public, dimension(:), allocatable, target  :: Tobs, Sobs !! Tobs, Sobs - observed profiles as conservative and absolute values
-   REALTYPE, public, dimension(:), allocatable  :: NN,NNT,NNS !! boyancy frequency squared (total, from temperature only, from salinity only)
-   REALTYPE, public, dimension(:), allocatable  :: SS,SSU,SSV !! shear-frequency squared (total, from u only, from v only)
-   REALTYPE, public, dimension(:), allocatable  :: SSCSTK, SSSTK !! Stokes-Eulerian cross-shear and Stokes shear squared
-   REALTYPE, public, dimension(:), allocatable  :: buoy,rad,xP !! buoyancy, short-wave radiation, extra production of tke by see-grass etc
-   REALTYPE, public, dimension(:), allocatable  :: avh !! a dummy array (most often used for diffusivities)
-   REALTYPE, public, dimension(:), allocatable  :: fric,drag !! extra friction terms due to e.g. seagrass
-   REALTYPE, public, dimension(:), allocatable, target  :: bioshade !! shading in the water column
+   type, public :: type_meanflow_state
+      !! The state of the mean flow in one water column: the arrays and scalars that
+      !! change during a simulation. Configuration (the other variables of this
+      !! module) is shared by all columns.
+      !!
+      !! The module-level names (`u`, `T`, `zeta`, `u_taus`, ...) point into the
+      !! *current* state, so existing code works unchanged; [[set_meanflow_state]]
+      !! makes another column's state current (it re-points, it copies nothing).
+      REALTYPE, dimension(:), pointer, contiguous :: ga => null()
+      REALTYPE, dimension(:), pointer, contiguous :: z => null()
+      REALTYPE, dimension(:), pointer, contiguous :: zi => null()
+      REALTYPE, dimension(:), pointer, contiguous :: h => null()
+      REALTYPE, dimension(:), pointer, contiguous :: ho => null()
+      REALTYPE, dimension(:), pointer, contiguous :: u => null()
+      REALTYPE, dimension(:), pointer, contiguous :: v => null()
+      REALTYPE, dimension(:), pointer, contiguous :: w => null()
+      REALTYPE, dimension(:), pointer, contiguous :: uo => null()
+      REALTYPE, dimension(:), pointer, contiguous :: vo => null()
+      REALTYPE, dimension(:), pointer, contiguous :: T => null()
+      REALTYPE, dimension(:), pointer, contiguous :: S => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Tp => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Sp => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Ti => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Tobs => null()
+      REALTYPE, dimension(:), pointer, contiguous :: Sobs => null()
+      REALTYPE, dimension(:), pointer, contiguous :: NN => null()
+      REALTYPE, dimension(:), pointer, contiguous :: NNT => null()
+      REALTYPE, dimension(:), pointer, contiguous :: NNS => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SS => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SSU => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SSV => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SSCSTK => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SSSTK => null()
+      REALTYPE, dimension(:), pointer, contiguous :: buoy => null()
+      REALTYPE, dimension(:), pointer, contiguous :: rad => null()
+      REALTYPE, dimension(:), pointer, contiguous :: xP => null()
+      REALTYPE, dimension(:), pointer, contiguous :: avh => null()
+      REALTYPE, dimension(:), pointer, contiguous :: fric => null()
+      REALTYPE, dimension(:), pointer, contiguous :: drag => null()
+      REALTYPE, dimension(:), pointer, contiguous :: bioshade => null()
+      logical :: grid_ready = .false.
+      REALTYPE :: zeta = _ZERO_
+      logical :: friction_first_call = .true.
+      REALTYPE :: z0b = _ZERO_
+      REALTYPE :: z0s = _ZERO_
+      REALTYPE :: za = _ZERO_
+      REALTYPE :: u_taub = _ZERO_
+      REALTYPE :: u_taubo = _ZERO_
+      REALTYPE :: u_taus = _ZERO_
+      REALTYPE :: taub = _ZERO_
+      REALTYPE :: depth = _ZERO_
+      REALTYPE :: runtimeu = _ZERO_
+      REALTYPE :: runtimev = _ZERO_
+   end type type_meanflow_state
+
+   type (type_meanflow_state), public, target, save :: default_meanflow_state
+      !! The state used by a single simulation (and the initial current state)
+
+   logical, public, pointer :: grid_ready => default_meanflow_state%grid_ready
+   REALTYPE, public, dimension(:), pointer, contiguous  :: ga => null(), z => null(), zi => null(), h => null(), ho => null() !! coordinate z, layer thicknesses
+   REALTYPE, public, pointer :: zeta => default_meanflow_state%zeta !! the sea surface elevation
+   REALTYPE, public, dimension(:), pointer, contiguous  :: u => null(), v => null(), w => null() !! the velocity components
+   REALTYPE, public, dimension(:), pointer, contiguous  :: uo => null(), vo => null() !! velocity at old time step
+   REALTYPE, public, dimension(:), pointer, contiguous  :: T => null(), S => null() !! potential temperature, salinity T -> Tc - conservative temperature, S -> Sa - absolute salinity
+   REALTYPE, public, dimension(:), pointer, contiguous  :: Tp => null(), Sp => null() !! Tp - potential temperature, Sp - practical salinity
+   REALTYPE, public, dimension(:), pointer, contiguous  :: Ti => null() !! Ti - in-situ temperature
+   REALTYPE, public, dimension(:), pointer, contiguous  :: Tobs => null(), Sobs => null() !! Tobs, Sobs - observed profiles as conservative and absolute values
+   REALTYPE, public, dimension(:), pointer, contiguous  :: NN => null(), NNT => null(), NNS => null() !! boyancy frequency squared (total, from temperature only, from salinity only)
+   REALTYPE, public, dimension(:), pointer, contiguous  :: SS => null(), SSU => null(), SSV => null() !! shear-frequency squared (total, from u only, from v only)
+   REALTYPE, public, dimension(:), pointer, contiguous  :: SSCSTK => null(), SSSTK => null() !! Stokes-Eulerian cross-shear and Stokes shear squared
+   REALTYPE, public, dimension(:), pointer, contiguous  :: buoy => null(), rad => null(), xP => null() !! buoyancy, short-wave radiation, extra production of tke by see-grass etc
+   REALTYPE, public, dimension(:), pointer, contiguous  :: avh => null() !! a dummy array (most often used for diffusivities)
+   REALTYPE, public, dimension(:), pointer, contiguous  :: fric => null(), drag => null() !! extra friction terms due to e.g. seagrass
+   REALTYPE, public, dimension(:), pointer, contiguous  :: bioshade => null() !! shading in the water column
 #ifndef _ICE_
    REALTYPE, public  :: Hice !! fake ice thickness - switch between 0 and 1 - see temperature.F90
 #endif
    REALTYPE, public                    :: h0b !! the 'meanflow' configuration
    logical,  public                    :: calc_bottom_stress
-   logical,  public                    :: friction_first_call = .true.
-      !! True until the first call of friction(); reset by clean_meanflow
+   logical, public, pointer :: friction_first_call => default_meanflow_state%friction_first_call !! True until the first call of friction()
    REALTYPE, public                    :: z0s_min
    logical,  public                    :: charnock
    REALTYPE, public                    :: charnock_val
@@ -65,13 +123,18 @@
    REALTYPE, public                    :: avmolS
    integer,  public                    :: MaxItz0b
    logical,  public                    :: no_shear
-   REALTYPE, public                    :: z0b,z0s,za !! the roughness lengths
+   REALTYPE, public, pointer :: z0b => default_meanflow_state%z0b !! bottom roughness length
+   REALTYPE, public, pointer :: z0s => default_meanflow_state%z0s !! surface roughness length
+   REALTYPE, public, pointer :: za => default_meanflow_state%za !! roughness caused by suspended sediment
    REALTYPE, public                    :: cori !! the coriolis parameter
-   REALTYPE, public                    :: u_taub,u_taubo,u_taus !! the friction velocities
-   REALTYPE, public, target            :: taub !! bottom stress
+   REALTYPE, public, pointer :: u_taub => default_meanflow_state%u_taub !! bottom friction velocity
+   REALTYPE, public, pointer :: u_taubo => default_meanflow_state%u_taubo !! bottom friction velocity, old time step
+   REALTYPE, public, pointer :: u_taus => default_meanflow_state%u_taus !! surface friction velocity
+   REALTYPE, public, pointer :: taub => default_meanflow_state%taub !! bottom stress
    REALTYPE, public, target            :: depth0 !! other stuff
-   REALTYPE, public, target            :: depth
-   REALTYPE, public                    :: runtimeu, runtimev
+   REALTYPE, public, pointer :: depth => default_meanflow_state%depth !! water depth
+   REALTYPE, public, pointer :: runtimeu => default_meanflow_state%runtimeu
+   REALTYPE, public, pointer :: runtimev => default_meanflow_state%runtimev
 
    contains
 
@@ -303,6 +366,40 @@
    if (rc /= 0) STOP 'init_meanflow: Error allocating (bioshade)'
    bioshade = _ONE_
 
+   ! The arrays just allocated belong to the default state
+   default_meanflow_state%ga => ga
+   default_meanflow_state%z => z
+   default_meanflow_state%zi => zi
+   default_meanflow_state%h => h
+   default_meanflow_state%ho => ho
+   default_meanflow_state%u => u
+   default_meanflow_state%v => v
+   default_meanflow_state%w => w
+   default_meanflow_state%uo => uo
+   default_meanflow_state%vo => vo
+   default_meanflow_state%T => T
+   default_meanflow_state%S => S
+   default_meanflow_state%Tp => Tp
+   default_meanflow_state%Sp => Sp
+   default_meanflow_state%Ti => Ti
+   default_meanflow_state%Tobs => Tobs
+   default_meanflow_state%Sobs => Sobs
+   default_meanflow_state%NN => NN
+   default_meanflow_state%NNT => NNT
+   default_meanflow_state%NNS => NNS
+   default_meanflow_state%SS => SS
+   default_meanflow_state%SSU => SSU
+   default_meanflow_state%SSV => SSV
+   default_meanflow_state%SSCSTK => SSCSTK
+   default_meanflow_state%SSSTK => SSSTK
+   default_meanflow_state%buoy => buoy
+   default_meanflow_state%rad => rad
+   default_meanflow_state%xP => xP
+   default_meanflow_state%avh => avh
+   default_meanflow_state%fric => fric
+   default_meanflow_state%drag => drag
+   default_meanflow_state%bioshade => bioshade
+
    LEVEL2 'done.'
    return
    end subroutine post_init_meanflow
@@ -322,40 +419,47 @@
 
    LEVEL2 'de-allocation meanflow memory ...'
 
-   if (allocated(ga)) deallocate(ga)
-   if (allocated(z)) deallocate(z)
-   if (allocated(zi)) deallocate(zi)
-   if (allocated(h)) deallocate(h)
-   if (allocated(ho)) deallocate(ho)
-   if (allocated(u)) deallocate(u)
-   if (allocated(uo)) deallocate(uo)
-   if (allocated(v)) deallocate(v)
-   if (allocated(vo)) deallocate(vo)
-   if (allocated(w)) deallocate(w)
-   if (allocated(fric)) deallocate(fric)
-   if (allocated(drag)) deallocate(drag)
-   if (allocated(T)) deallocate(T)
-   if (allocated(Tp)) deallocate(Tp)
-   if (allocated(Ti)) deallocate(Ti)
-   if (allocated(S)) deallocate(S)
-   if (allocated(Sp)) deallocate(Sp)
-   if (allocated(NN)) deallocate(NN)
-   if (allocated(NNT)) deallocate(NNT)
-   if (allocated(NNS)) deallocate(NNS)
-   if (allocated(SS)) deallocate(SS)
-   if (allocated(SSU)) deallocate(SSU)
-   if (allocated(SSV)) deallocate(SSV)
-   if (allocated(SSCSTK)) deallocate(SSCSTK)
-   if (allocated(SSSTK)) deallocate(SSSTK)
-   if (allocated(xP)) deallocate(xP)
-   if (allocated(buoy)) deallocate(buoy)
-   if (allocated(rad)) deallocate(rad)
-   if (allocated(avh)) deallocate(avh)
-   if (allocated(bioshade)) deallocate(bioshade)
-   if (allocated(Tobs)) deallocate(Tobs)
-   friction_first_call = .true.
-   zeta = _ZERO_
-   if (allocated(Sobs)) deallocate(Sobs)
+   ! Work on the default state (the arrays of other states are freed with
+   ! free_meanflow_state)
+   call set_meanflow_state(default_meanflow_state)
+
+   if (associated(ga)) deallocate(ga)
+   if (associated(z)) deallocate(z)
+   if (associated(zi)) deallocate(zi)
+   if (associated(h)) deallocate(h)
+   if (associated(ho)) deallocate(ho)
+   if (associated(u)) deallocate(u)
+   if (associated(uo)) deallocate(uo)
+   if (associated(v)) deallocate(v)
+   if (associated(vo)) deallocate(vo)
+   if (associated(w)) deallocate(w)
+   if (associated(fric)) deallocate(fric)
+   if (associated(drag)) deallocate(drag)
+   if (associated(T)) deallocate(T)
+   if (associated(Tp)) deallocate(Tp)
+   if (associated(Ti)) deallocate(Ti)
+   if (associated(S)) deallocate(S)
+   if (associated(Sp)) deallocate(Sp)
+   if (associated(NN)) deallocate(NN)
+   if (associated(NNT)) deallocate(NNT)
+   if (associated(NNS)) deallocate(NNS)
+   if (associated(SS)) deallocate(SS)
+   if (associated(SSU)) deallocate(SSU)
+   if (associated(SSV)) deallocate(SSV)
+   if (associated(SSCSTK)) deallocate(SSCSTK)
+   if (associated(SSSTK)) deallocate(SSSTK)
+   if (associated(xP)) deallocate(xP)
+   if (associated(buoy)) deallocate(buoy)
+   if (associated(rad)) deallocate(rad)
+   if (associated(avh)) deallocate(avh)
+   if (associated(bioshade)) deallocate(bioshade)
+   if (associated(Tobs)) deallocate(Tobs)
+   if (associated(Sobs)) deallocate(Sobs)
+
+   ! Back to the initial state (nullified arrays, initial scalar values), so that
+   ! a next simulation in the same process starts as the first did
+   default_meanflow_state = type_meanflow_state()
+   call set_meanflow_state(default_meanflow_state)
    LEVEL2 'done.'
 
    return
@@ -375,32 +479,32 @@
    LEVEL1 'State of meanflow module:'
    LEVEL2 'grid_ready',grid_ready
 
-   if (allocated(ga))  LEVEL2 'ga',ga
-   if (allocated(z))   LEVEL2 'z',z
-   if (allocated(h))   LEVEL2 'h',h
-   if (allocated(ho))  LEVEL2 'ho',ho
-   if (allocated(u))   LEVEL2 'u',u
-   if (allocated(v))   LEVEL2 'v',v
-   if (allocated(w))   LEVEL2 'w',w
-   if (allocated(uo))  LEVEL2 'uo',uo
-   if (allocated(vo))  LEVEL2 'vo',vo
-   if (allocated(T))   LEVEL2 'T',t
-   if (allocated(S))   LEVEL2 'S',s
-   if (allocated(NN))  LEVEL2 'NN',NN
-   if (allocated(NNT)) LEVEL2 'NNT',NNT
-   if (allocated(NNS)) LEVEL2 'NNS',NNS
-   if (allocated(SS))  LEVEL2 'SS',SS
-   if (allocated(SSU)) LEVEL2 'SSU',SSU
-   if (allocated(SSV)) LEVEL2 'SSV',SSV
-   if (allocated(SSCSTK)) LEVEL2 'SSCSTK',SSCSTK
-   if (allocated(SSSTK)) LEVEL2 'SSSTK',SSSTK
-   if (allocated(buoy)) LEVEL2 'buoy',buoy
-   if (allocated(rad)) LEVEL2 'rad',rad
-   if (allocated(xp))  LEVEL2 'xP',xP
-   if (allocated(avh)) LEVEL2 'avh',avh
-   if (allocated(fric)) LEVEL2 'fric',fric
-   if (allocated(drag)) LEVEL2 'drag',drag
-   if (allocated(bioshade)) LEVEL2 'bioshade',bioshade
+   if (associated(ga))  LEVEL2 'ga',ga
+   if (associated(z))   LEVEL2 'z',z
+   if (associated(h))   LEVEL2 'h',h
+   if (associated(ho))  LEVEL2 'ho',ho
+   if (associated(u))   LEVEL2 'u',u
+   if (associated(v))   LEVEL2 'v',v
+   if (associated(w))   LEVEL2 'w',w
+   if (associated(uo))  LEVEL2 'uo',uo
+   if (associated(vo))  LEVEL2 'vo',vo
+   if (associated(T))   LEVEL2 'T',t
+   if (associated(S))   LEVEL2 'S',s
+   if (associated(NN))  LEVEL2 'NN',NN
+   if (associated(NNT)) LEVEL2 'NNT',NNT
+   if (associated(NNS)) LEVEL2 'NNS',NNS
+   if (associated(SS))  LEVEL2 'SS',SS
+   if (associated(SSU)) LEVEL2 'SSU',SSU
+   if (associated(SSV)) LEVEL2 'SSV',SSV
+   if (associated(SSCSTK)) LEVEL2 'SSCSTK',SSCSTK
+   if (associated(SSSTK)) LEVEL2 'SSSTK',SSSTK
+   if (associated(buoy)) LEVEL2 'buoy',buoy
+   if (associated(rad)) LEVEL2 'rad',rad
+   if (associated(xp))  LEVEL2 'xP',xP
+   if (associated(avh)) LEVEL2 'avh',avh
+   if (associated(fric)) LEVEL2 'fric',fric
+   if (associated(drag)) LEVEL2 'drag',drag
+   if (associated(bioshade)) LEVEL2 'bioshade',bioshade
 
    LEVEL2 'meanflow configuration',                 &
       h0b,z0s_min,charnock,charnock_val,ddu,ddl,    &
@@ -418,6 +522,258 @@
    end subroutine print_state_meanflow
 #endif
 
+
+
+   subroutine set_meanflow_state(state)
+   !! Make `state` the current mean flow state: the module-level names point to its
+   !! arrays and scalars. `state` must be a target that outlives its use (e.g.
+   !! [[default_meanflow_state]], or a state that was allocated).
+
+   IMPLICIT NONE
+
+   type (type_meanflow_state), target, intent(inout) :: state
+      !! State of the column to work on
+   ga => state%ga
+   z => state%z
+   zi => state%zi
+   h => state%h
+   ho => state%ho
+   u => state%u
+   v => state%v
+   w => state%w
+   uo => state%uo
+   vo => state%vo
+   T => state%T
+   S => state%S
+   Tp => state%Tp
+   Sp => state%Sp
+   Ti => state%Ti
+   Tobs => state%Tobs
+   Sobs => state%Sobs
+   NN => state%NN
+   NNT => state%NNT
+   NNS => state%NNS
+   SS => state%SS
+   SSU => state%SSU
+   SSV => state%SSV
+   SSCSTK => state%SSCSTK
+   SSSTK => state%SSSTK
+   buoy => state%buoy
+   rad => state%rad
+   xP => state%xP
+   avh => state%avh
+   fric => state%fric
+   drag => state%drag
+   bioshade => state%bioshade
+   grid_ready => state%grid_ready
+   zeta => state%zeta
+   friction_first_call => state%friction_first_call
+   z0b => state%z0b
+   z0s => state%z0s
+   za => state%za
+   u_taub => state%u_taub
+   u_taubo => state%u_taubo
+   u_taus => state%u_taus
+   taub => state%taub
+   depth => state%depth
+   runtimeu => state%runtimeu
+   runtimev => state%runtimev
+   end subroutine set_meanflow_state
+
+   subroutine clone_meanflow_state(src, dst)
+   !! Create the state of a new column as a copy of `src` (e.g. the state right
+   !! after initialisation); `dst` gets its own arrays
+
+   IMPLICIT NONE
+
+   type (type_meanflow_state), intent(in)    :: src
+      !! State to copy
+   type (type_meanflow_state), intent(inout) :: dst
+      !! New state (its arrays are allocated here)
+   if (associated(src%ga)) then
+      allocate(dst%ga(lbound(src%ga,1):ubound(src%ga,1)))
+      dst%ga = src%ga
+   end if
+   if (associated(src%z)) then
+      allocate(dst%z(lbound(src%z,1):ubound(src%z,1)))
+      dst%z = src%z
+   end if
+   if (associated(src%zi)) then
+      allocate(dst%zi(lbound(src%zi,1):ubound(src%zi,1)))
+      dst%zi = src%zi
+   end if
+   if (associated(src%h)) then
+      allocate(dst%h(lbound(src%h,1):ubound(src%h,1)))
+      dst%h = src%h
+   end if
+   if (associated(src%ho)) then
+      allocate(dst%ho(lbound(src%ho,1):ubound(src%ho,1)))
+      dst%ho = src%ho
+   end if
+   if (associated(src%u)) then
+      allocate(dst%u(lbound(src%u,1):ubound(src%u,1)))
+      dst%u = src%u
+   end if
+   if (associated(src%v)) then
+      allocate(dst%v(lbound(src%v,1):ubound(src%v,1)))
+      dst%v = src%v
+   end if
+   if (associated(src%w)) then
+      allocate(dst%w(lbound(src%w,1):ubound(src%w,1)))
+      dst%w = src%w
+   end if
+   if (associated(src%uo)) then
+      allocate(dst%uo(lbound(src%uo,1):ubound(src%uo,1)))
+      dst%uo = src%uo
+   end if
+   if (associated(src%vo)) then
+      allocate(dst%vo(lbound(src%vo,1):ubound(src%vo,1)))
+      dst%vo = src%vo
+   end if
+   if (associated(src%T)) then
+      allocate(dst%T(lbound(src%T,1):ubound(src%T,1)))
+      dst%T = src%T
+   end if
+   if (associated(src%S)) then
+      allocate(dst%S(lbound(src%S,1):ubound(src%S,1)))
+      dst%S = src%S
+   end if
+   if (associated(src%Tp)) then
+      allocate(dst%Tp(lbound(src%Tp,1):ubound(src%Tp,1)))
+      dst%Tp = src%Tp
+   end if
+   if (associated(src%Sp)) then
+      allocate(dst%Sp(lbound(src%Sp,1):ubound(src%Sp,1)))
+      dst%Sp = src%Sp
+   end if
+   if (associated(src%Ti)) then
+      allocate(dst%Ti(lbound(src%Ti,1):ubound(src%Ti,1)))
+      dst%Ti = src%Ti
+   end if
+   if (associated(src%Tobs)) then
+      allocate(dst%Tobs(lbound(src%Tobs,1):ubound(src%Tobs,1)))
+      dst%Tobs = src%Tobs
+   end if
+   if (associated(src%Sobs)) then
+      allocate(dst%Sobs(lbound(src%Sobs,1):ubound(src%Sobs,1)))
+      dst%Sobs = src%Sobs
+   end if
+   if (associated(src%NN)) then
+      allocate(dst%NN(lbound(src%NN,1):ubound(src%NN,1)))
+      dst%NN = src%NN
+   end if
+   if (associated(src%NNT)) then
+      allocate(dst%NNT(lbound(src%NNT,1):ubound(src%NNT,1)))
+      dst%NNT = src%NNT
+   end if
+   if (associated(src%NNS)) then
+      allocate(dst%NNS(lbound(src%NNS,1):ubound(src%NNS,1)))
+      dst%NNS = src%NNS
+   end if
+   if (associated(src%SS)) then
+      allocate(dst%SS(lbound(src%SS,1):ubound(src%SS,1)))
+      dst%SS = src%SS
+   end if
+   if (associated(src%SSU)) then
+      allocate(dst%SSU(lbound(src%SSU,1):ubound(src%SSU,1)))
+      dst%SSU = src%SSU
+   end if
+   if (associated(src%SSV)) then
+      allocate(dst%SSV(lbound(src%SSV,1):ubound(src%SSV,1)))
+      dst%SSV = src%SSV
+   end if
+   if (associated(src%SSCSTK)) then
+      allocate(dst%SSCSTK(lbound(src%SSCSTK,1):ubound(src%SSCSTK,1)))
+      dst%SSCSTK = src%SSCSTK
+   end if
+   if (associated(src%SSSTK)) then
+      allocate(dst%SSSTK(lbound(src%SSSTK,1):ubound(src%SSSTK,1)))
+      dst%SSSTK = src%SSSTK
+   end if
+   if (associated(src%buoy)) then
+      allocate(dst%buoy(lbound(src%buoy,1):ubound(src%buoy,1)))
+      dst%buoy = src%buoy
+   end if
+   if (associated(src%rad)) then
+      allocate(dst%rad(lbound(src%rad,1):ubound(src%rad,1)))
+      dst%rad = src%rad
+   end if
+   if (associated(src%xP)) then
+      allocate(dst%xP(lbound(src%xP,1):ubound(src%xP,1)))
+      dst%xP = src%xP
+   end if
+   if (associated(src%avh)) then
+      allocate(dst%avh(lbound(src%avh,1):ubound(src%avh,1)))
+      dst%avh = src%avh
+   end if
+   if (associated(src%fric)) then
+      allocate(dst%fric(lbound(src%fric,1):ubound(src%fric,1)))
+      dst%fric = src%fric
+   end if
+   if (associated(src%drag)) then
+      allocate(dst%drag(lbound(src%drag,1):ubound(src%drag,1)))
+      dst%drag = src%drag
+   end if
+   if (associated(src%bioshade)) then
+      allocate(dst%bioshade(lbound(src%bioshade,1):ubound(src%bioshade,1)))
+      dst%bioshade = src%bioshade
+   end if
+   dst%grid_ready = src%grid_ready
+   dst%zeta = src%zeta
+   dst%friction_first_call = src%friction_first_call
+   dst%z0b = src%z0b
+   dst%z0s = src%z0s
+   dst%za = src%za
+   dst%u_taub = src%u_taub
+   dst%u_taubo = src%u_taubo
+   dst%u_taus = src%u_taus
+   dst%taub = src%taub
+   dst%depth = src%depth
+   dst%runtimeu = src%runtimeu
+   dst%runtimev = src%runtimev
+   end subroutine clone_meanflow_state
+
+   subroutine free_meanflow_state(state)
+   !! Release the arrays of a state created by [[clone_meanflow_state]]. Do not free
+   !! the current state; make another state current first.
+
+   IMPLICIT NONE
+
+   type (type_meanflow_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%ga)) deallocate(state%ga)
+   if (associated(state%z)) deallocate(state%z)
+   if (associated(state%zi)) deallocate(state%zi)
+   if (associated(state%h)) deallocate(state%h)
+   if (associated(state%ho)) deallocate(state%ho)
+   if (associated(state%u)) deallocate(state%u)
+   if (associated(state%v)) deallocate(state%v)
+   if (associated(state%w)) deallocate(state%w)
+   if (associated(state%uo)) deallocate(state%uo)
+   if (associated(state%vo)) deallocate(state%vo)
+   if (associated(state%T)) deallocate(state%T)
+   if (associated(state%S)) deallocate(state%S)
+   if (associated(state%Tp)) deallocate(state%Tp)
+   if (associated(state%Sp)) deallocate(state%Sp)
+   if (associated(state%Ti)) deallocate(state%Ti)
+   if (associated(state%Tobs)) deallocate(state%Tobs)
+   if (associated(state%Sobs)) deallocate(state%Sobs)
+   if (associated(state%NN)) deallocate(state%NN)
+   if (associated(state%NNT)) deallocate(state%NNT)
+   if (associated(state%NNS)) deallocate(state%NNS)
+   if (associated(state%SS)) deallocate(state%SS)
+   if (associated(state%SSU)) deallocate(state%SSU)
+   if (associated(state%SSV)) deallocate(state%SSV)
+   if (associated(state%SSCSTK)) deallocate(state%SSCSTK)
+   if (associated(state%SSSTK)) deallocate(state%SSSTK)
+   if (associated(state%buoy)) deallocate(state%buoy)
+   if (associated(state%rad)) deallocate(state%rad)
+   if (associated(state%xP)) deallocate(state%xP)
+   if (associated(state%avh)) deallocate(state%avh)
+   if (associated(state%fric)) deallocate(state%fric)
+   if (associated(state%drag)) deallocate(state%drag)
+   if (associated(state%bioshade)) deallocate(state%bioshade)
+   end subroutine free_meanflow_state
 
    end module meanflow
 

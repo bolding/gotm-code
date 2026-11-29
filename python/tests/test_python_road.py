@@ -53,8 +53,8 @@ def _compare(a, b):
     return regression.compare_files(a, b, 0.0, 0.0)
 
 
-@pytest.mark.skipif(not (CASES / "nns_seasonal").is_dir() or not EXE.exists(), reason="needs gotm-cases and the executable")
-@pytest.mark.parametrize("case", ["nns_seasonal", "liverpool_bay"])
+@pytest.mark.skipif(not (CASES / "gotland").is_dir() or not EXE.exists(), reason="needs gotm-cases and the executable")
+@pytest.mark.parametrize("case", ["gotland", "liverpool_bay"])
 def test_python_road_bit_identical(case, tmp_path):
     # Cases with time series and profile inputs read from file
     fortran, python = tmp_path / "fortran", tmp_path / "python"

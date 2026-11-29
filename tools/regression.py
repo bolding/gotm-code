@@ -123,6 +123,21 @@ def compare_files(ref: Path, new: Path, rtol: float, atol: float):
     return problems
 
 
+def invalid_reference(path: Path):
+    """Names of model state variables that are mostly NaN in a reference file (a run
+    that blew up: comparing NaN with NaN proves nothing)."""
+    import netCDF4
+
+    bad = []
+    with netCDF4.Dataset(path) as nc:
+        for name in ("temp", "salt", "u", "v"):
+            if name in nc.variables:
+                x = np.ma.filled(nc.variables[name][...].astype(float), np.nan)
+                if x.size and np.isnan(x).mean() > 0.5:
+                    bad.append(name)
+    return bad
+
+
 def cmd_compare(args):
     ref, new = Path(args.ref), Path(args.new)
     nfail = 0
@@ -138,6 +153,9 @@ def cmd_compare(args):
                 print(f"  {label}: MISSING")
                 nfail += 1
                 continue
+            invalid = invalid_reference(reffile)
+            if invalid:
+                print(f"  {label}: WARNING: the reference run blew up ({', '.join(invalid)} mostly NaN)")
             problems = compare_files(reffile, newfile, args.rtol, args.atol)
             if problems:
                 nfail += 1
