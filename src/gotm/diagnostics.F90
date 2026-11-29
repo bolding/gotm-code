@@ -16,11 +16,32 @@
 
    private
    public init_diagnostics, do_diagnostics, clean_diagnostics
-   REALTYPE, public                    :: ekin,epot,eturb
-   REALTYPE                            :: epot0
-   REALTYPE, public, allocatable       :: taux(:),tauy(:)
+   public set_diagnostics_state, clone_diagnostics_state, free_diagnostics_state
+   type, public :: type_diagnostics_state
+      !! The state of the diagnostics in one water column: the variables that change during a
+      !! simulation. Configuration (the other variables of this module) is shared.
+      !! The module-level names point into the *current* state, so existing code works
+      !! unchanged; [[set_diagnostics_state]] makes another column's state current.
+      REALTYPE, dimension(:), pointer, contiguous :: taux => null()
+      REALTYPE, dimension(:), pointer, contiguous :: tauy => null()
+      REALTYPE :: ekin = _ZERO_
+      REALTYPE :: epot = _ZERO_
+      REALTYPE :: eturb = _ZERO_
+      REALTYPE :: epot0 = _ZERO_
+      REALTYPE :: mld_surf = _ZERO_
+      REALTYPE :: mld_bott = _ZERO_
+   end type type_diagnostics_state
+
+   type (type_diagnostics_state), public, target, save :: default_diagnostics_state
+      !! The state used by a single simulation (and the initial current state)
+   REALTYPE, public, pointer :: ekin => default_diagnostics_state%ekin
+   REALTYPE, public, pointer :: epot => default_diagnostics_state%epot
+   REALTYPE, public, pointer :: eturb => default_diagnostics_state%eturb
+   REALTYPE, pointer :: epot0 => default_diagnostics_state%epot0
+   REALTYPE, public, dimension(:), pointer, contiguous :: taux => null(), tauy => null()
    integer, public                     :: mld_method=2
-   REALTYPE, public                    :: mld_surf,mld_bott
+   REALTYPE, public, pointer :: mld_surf => default_diagnostics_state%mld_surf
+   REALTYPE, public, pointer :: mld_bott => default_diagnostics_state%mld_bott
    REALTYPE                            :: diff_k = 1e-05
    REALTYPE                            :: Ri_crit = 0.5
 
@@ -48,6 +69,10 @@
    allocate(tauy(0:nlev),stat=rc)
    if (rc /= 0) stop 'diagnostics: Error allocating (tauy)'
    tauy = _ZERO_
+
+   ! The arrays just allocated belong to the default state
+   default_diagnostics_state%taux => taux
+   default_diagnostics_state%tauy => tauy
 
    return
    end subroutine init_diagnostics
@@ -156,21 +181,74 @@
 
    IMPLICIT NONE
 
-   if (allocated(taux)) deallocate(taux)
-   if (allocated(tauy)) deallocate(tauy)
+   call set_diagnostics_state(default_diagnostics_state)
+   if (associated(taux)) deallocate(taux)
+   if (associated(tauy)) deallocate(tauy)
 
-   ! Back to the values at program start, so that a next simulation in the same
-   ! process (Python front end) starts from the same state as the first
-   ekin = _ZERO_
-   epot = _ZERO_
-   eturb = _ZERO_
-   epot0 = _ZERO_
-   mld_surf = _ZERO_
-   mld_bott = _ZERO_
+   ! Back to the initial state, so that a next simulation in the same process
+   ! starts as the first did
+   default_diagnostics_state = type_diagnostics_state()
+   call set_diagnostics_state(default_diagnostics_state)
 
    return
    end subroutine clean_diagnostics
 
+
+
+   subroutine set_diagnostics_state(state)
+   !! Make `state` the current state: the module-level names point to its variables.
+   !! `state` must be a target that outlives its use.
+
+   IMPLICIT NONE
+
+   type (type_diagnostics_state), target, intent(inout) :: state
+      !! State of the column to work on
+   taux => state%taux
+   tauy => state%tauy
+   ekin => state%ekin
+   epot => state%epot
+   eturb => state%eturb
+   epot0 => state%epot0
+   mld_surf => state%mld_surf
+   mld_bott => state%mld_bott
+   end subroutine set_diagnostics_state
+
+   subroutine clone_diagnostics_state(src, dst)
+   !! Create the state of a new column as a copy of `src`; `dst` gets its own arrays
+
+   IMPLICIT NONE
+
+   type (type_diagnostics_state), intent(in)    :: src
+      !! State to copy
+   type (type_diagnostics_state), intent(inout) :: dst
+      !! New state (its arrays are allocated here)
+   if (associated(src%taux)) then
+      allocate(dst%taux(lbound(src%taux,1):ubound(src%taux,1)))
+      dst%taux = src%taux
+   end if
+   if (associated(src%tauy)) then
+      allocate(dst%tauy(lbound(src%tauy,1):ubound(src%tauy,1)))
+      dst%tauy = src%tauy
+   end if
+   dst%ekin = src%ekin
+   dst%epot = src%epot
+   dst%eturb = src%eturb
+   dst%epot0 = src%epot0
+   dst%mld_surf = src%mld_surf
+   dst%mld_bott = src%mld_bott
+   end subroutine clone_diagnostics_state
+
+   subroutine free_diagnostics_state(state)
+   !! Release the arrays of a state created by [[clone_diagnostics_state]] (not the
+   !! current state)
+
+   IMPLICIT NONE
+
+   type (type_diagnostics_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%taux)) deallocate(state%taux)
+   if (associated(state%tauy)) deallocate(state%tauy)
+   end subroutine free_diagnostics_state
 
    end module diagnostics
 

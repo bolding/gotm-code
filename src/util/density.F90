@@ -46,10 +46,25 @@
    private
 
    public init_density, do_density, get_rho, get_alpha, get_beta, clean_density
+   public set_density_state, clone_density_state, free_density_state
    integer, public :: density_method
    REALTYPE, public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
-   REALTYPE, public, allocatable :: alpha(:), beta(:)
-   REALTYPE, public, allocatable :: rho(:), rho_p(:)
+   type, public :: type_density_state
+      !! The state of the equation of state (density, expansion coefficients) in one water column: the variables that change during a
+      !! simulation. Configuration (the other variables of this module) is shared.
+      !! The module-level names point into the *current* state, so existing code works
+      !! unchanged; [[set_density_state]] makes another column's state current.
+      REALTYPE, dimension(:), pointer, contiguous :: alpha => null()
+      REALTYPE, dimension(:), pointer, contiguous :: beta => null()
+      REALTYPE, dimension(:), pointer, contiguous :: rho => null()
+      REALTYPE, dimension(:), pointer, contiguous :: rho_p => null()
+
+   end type type_density_state
+
+   type (type_density_state), public, target, save :: default_density_state
+      !! The state used by a single simulation (and the initial current state)
+   REALTYPE, public, dimension(:), pointer, contiguous :: alpha => null(), beta => null()
+   REALTYPE, public, dimension(:), pointer, contiguous :: rho => null(), rho_p => null()
    REALTYPE :: rhob
    integer, parameter :: rk = kind(_ONE_)
 
@@ -110,6 +125,12 @@
    allocate(rho_p(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (rho_p)'  
    rho_p = _ZERO_
+
+   ! The arrays just allocated belong to the default state
+   default_density_state%alpha => alpha
+   default_density_state%beta => beta
+   default_density_state%rho => rho
+   default_density_state%rho_p => rho_p
 
    LEVEL2 'done.'
    end subroutine init_density
@@ -258,13 +279,75 @@
 
    subroutine clean_density()
 
-   if (allocated(alpha)) deallocate(alpha)
-   if (allocated(beta)) deallocate(beta)
-   if (allocated(rho)) deallocate(rho)
-   if (allocated(rho_p)) deallocate(rho_p)
+   call set_density_state(default_density_state)
+   if (associated(alpha)) deallocate(alpha)
+   if (associated(beta)) deallocate(beta)
+   if (associated(rho)) deallocate(rho)
+   if (associated(rho_p)) deallocate(rho_p)
+   ! Back to the initial state, so that a next simulation in the same process
+   ! starts as the first did
+   default_density_state = type_density_state()
+   call set_density_state(default_density_state)
 
    end subroutine clean_density
 
+
+
+   subroutine set_density_state(state)
+   !! Make `state` the current state: the module-level names point to its variables.
+   !! `state` must be a target that outlives its use.
+
+   IMPLICIT NONE
+
+   type (type_density_state), target, intent(inout) :: state
+      !! State of the column to work on
+   alpha => state%alpha
+   beta => state%beta
+   rho => state%rho
+   rho_p => state%rho_p
+   end subroutine set_density_state
+
+   subroutine clone_density_state(src, dst)
+   !! Create the state of a new column as a copy of `src`; `dst` gets its own arrays
+
+   IMPLICIT NONE
+
+   type (type_density_state), intent(in)    :: src
+      !! State to copy
+   type (type_density_state), intent(inout) :: dst
+      !! New state (its arrays are allocated here)
+   if (associated(src%alpha)) then
+      allocate(dst%alpha(lbound(src%alpha,1):ubound(src%alpha,1)))
+      dst%alpha = src%alpha
+   end if
+   if (associated(src%beta)) then
+      allocate(dst%beta(lbound(src%beta,1):ubound(src%beta,1)))
+      dst%beta = src%beta
+   end if
+   if (associated(src%rho)) then
+      allocate(dst%rho(lbound(src%rho,1):ubound(src%rho,1)))
+      dst%rho = src%rho
+   end if
+   if (associated(src%rho_p)) then
+      allocate(dst%rho_p(lbound(src%rho_p,1):ubound(src%rho_p,1)))
+      dst%rho_p = src%rho_p
+   end if
+
+   end subroutine clone_density_state
+
+   subroutine free_density_state(state)
+   !! Release the arrays of a state created by [[clone_density_state]] (not the
+   !! current state)
+
+   IMPLICIT NONE
+
+   type (type_density_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%alpha)) deallocate(state%alpha)
+   if (associated(state%beta)) deallocate(state%beta)
+   if (associated(state%rho)) deallocate(state%rho)
+   if (associated(state%rho_p)) deallocate(state%rho_p)
+   end subroutine free_density_state
 
    end module density
 
