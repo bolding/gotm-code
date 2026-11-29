@@ -5,35 +5,34 @@
    !! This subroutine calculates for each time step new layer thicknesses
    !! in order to fit them to the changing water depth.
    !! Three different grids can be specified:
-   !! \begin{enumerate}
-   !! \item Equidistant grid with possible zooming towards surface and bottom.
-   !! The number of layers, `nlev`, and the zooming factors,
-   !! `ddu`=$d_u$ and  `ddl`=$d_l$,
-   !! are specified in `gotm.yaml`.
-   !! Zooming is applied according to the formula
-   !! \begin{equation}
-   !! \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
-   !! +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
-   !! .
-   !! \end{equation}
-   !! with $\gamma_i$ being the non-dimensional vertical position of the
-   !! $i$-th interface in Eq. (grid).
    !!
-   !! From this formula, the following grids are constructed:
-   !! \begin{itemize}
-   !! \item $d_l=d_u=0$ results in equidistant discretisations.
-   !! \item $d_l>0, d_u=0$ results in zooming near the bottom.
-   !! \item $d_l=0, d_u>0$ results in zooming near the surface.
-   !! \item $d_l>0, d_u>0$ results in double zooming nea both,
-   !! the surface and the bottom.
-   !! \end{itemize}
+   !! 1. Equidistant grid with possible zooming towards surface and bottom.
+   !!     The number of layers, `nlev`, and the zooming factors,
+   !!     `ddu`=\(d_u\) and  `ddl`=\(d_l\),
+   !!     are specified in `gotm.yaml`.
+   !!     Zooming is applied according to the formula
+   !!     \[
+   !!     \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
+   !!     +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
+   !!     .
+   !!     \]
+   !!     with \(\gamma_i\) being the non-dimensional vertical position of the
+   !!     \(i\)-th interface, which defines the layer thicknesses
+   !!     \(h_i=(\gamma_i-\gamma_{i-1})D\) for the water depth \(D\).
    !!
-   !! \item Sigma-layers. The fraction that every layer occupies is
-   !! read-in from file, see `gotm.yaml`.
-   !! \item Cartesian layers. The height of every layer is read in from file,
-   !! see `gotm.yaml`.
-   !! This method is not recommended when a varying sea surface is considered.
-   !! \end{enumerate}
+   !!     From this formula, the following grids are constructed:
+   !!
+   !!     - \(d_l=d_u=0\) results in equidistant discretisations.
+   !!     - \(d_l>0, d_u=0\) results in zooming near the bottom.
+   !!     - \(d_l=0, d_u>0\) results in zooming near the surface.
+   !!     - \(d_l>0, d_u>0\) results in double zooming nea both,
+   !!       the surface and the bottom.
+   !!
+   !! 2. Sigma-layers. The fraction that every layer occupies is
+   !!     read-in from file, see `gotm.yaml`.
+   !! 3. Cartesian layers. The height of every layer is read in from file,
+   !!     see `gotm.yaml`.
+   !!     This method is not recommended when a varying sea surface is considered.
    !!
    !! Furthermore, vertical velocity profiles are calculated here, if
    !! `w_adv_method` is 1 or 2, which has to be chosen in the
@@ -64,7 +63,6 @@
    integer                   :: i,j,nlayers
    integer, parameter        :: grid_unit = 101
 
-!------------------------------------------------------------------------
    if (.not. grid_ready) then ! Build up dimensionless grid (0<=ga<=1)
       select case (grid_method)
       case(0) !Equidistant grid with possible zooming to surface and bottom

@@ -3,21 +3,19 @@
    !! The U-momentum equation
    !!
    !! This subroutine computes the transport of momentum in
-   !! $x$-direction according to
-   !! \begin{equation}
-   !!
+   !! \(x\)-direction according to
+   !! \[
    !! \dot{U}
    !! = {\cal D}_U
    !! - g d\zeta/dx + \int_z^{\zeta} dB/dx \,dz'
    !! - \frac{1}{\tau^U_R}(U-U_{obs})-C_f U \sqrt{U^2+V^2}
    !! ,
-   !! \end{equation}
-   !! where $\dot{U}$ denotes the material derivative of $U$, $\zeta$
-   !! the free surface elevation and $B$ the mean buoyancy defined
-   !! in  Eq. (DefBuoyancy). ${\cal D}_U$ is the sum of the turbulent
+   !! \]
+   !! where \(\dot{U}\) denotes the material derivative of \(U\), \(\zeta\)
+   !! the free surface elevation and \(B\) the mean buoyancy defined
+   !! in [[stratification]]. \({\cal D}_U\) is the sum of the turbulent
    !! and viscous transport terms modelled according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_U
    !! = d/dz
    !! \left(
@@ -25,36 +23,36 @@
    !! - \tilde{\Gamma}_U
    !! \right)
    !! .
-   !! \end{equation}
-   !! In this equation, $\nu_t$ and $\nu$ are the turbulent and
+   !! \]
+   !! In this equation, \(\nu_t\) and \(\nu\) are the turbulent and
    !! molecular diffusivities of momentum, respectively, and
-   !! $\tilde{\Gamma}_U$ denotes the non-local flux of momentum,
-   !! see Sec. sec:turbulenceIntro.
+   !! \(\tilde{\Gamma}_U\) denotes the non-local flux of momentum,
+   !! see the description of the turbulence model.
    !!
    !! Coriolis rotation is accounted for as described in
-   !! Sec. sec:coriolis.
+   !! [[coriolis]].
    !! The external pressure gradient (second term on right hand side)
    !! is applied here only if surface slopes are
    !! directly given. Otherwise, the gradient is computed as
-   !! described in Sec. sec:extpressure, see [Burchard (1999)](../page/bibliography.html#Burchard99).
+   !! described in [[external_pressure]], see [Burchard (1999)](../page/bibliography.html#Burchard99).
    !! The internal pressure gradient (third
    !! term on right hand side) is calculated in `intpressure.F90`, see
-   !! Sec. sec:intpressure.
+   !! [[internal_pressure]].
    !! The fifth term on the right hand side allows for nudging the velocity
-   !! to observed profiles with the relaxation time scale $\tau^U_R$.
+   !! to observed profiles with the relaxation time scale \(\tau^U_R\).
    !! This is useful for initialising
    !! velocity profiles in case of significant inertial oscillations.
    !! Bottom friction is implemented implicitly using the fourth term
    !! on the right hand side. Implicit friction may  be
    !! applied on all levels in order to allow for inner friction terms such
-   !! as seagrass friction (see Sec. sec:seagrass).
+   !! as seagrass friction (see the seagrass module).
    !!
-   !! Diffusion is numerically treated implicitly, see equations Eq. (sigmafirst)-
-   !! Eq. (sigmalast).
+   !! Diffusion is numerically treated implicitly, see the
+   !! semi-implicit discretisation of the diffusion equation described in the GOTM manual.
    !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
    !! Vertical advection is included, and it must be non-conservative,
    !! which is ensured by setting the local variable `adv_mode=0`,
-   !! see section sec:advectionMean on page .
+   !! see [[adv_center]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
@@ -105,7 +103,6 @@
    REALTYPE                  :: URelaxTau(0:nlev)
 !  save old value
 
-!------------------------------------------------------------------------
    uo = u
 
 !  set boundary conditions

@@ -3,21 +3,19 @@
    !! The V-momentum equation
    !!
    !! This subroutine computes the transport of momentum in
-   !! $y$-direction according to
-   !! \begin{equation}
-   !!
+   !! \(y\)-direction according to
+   !! \[
    !! \dot{V}
    !! = {\cal D}_V
    !! - g d\zeta/dy + \int_z^{\zeta} dB/dy \,dz'
    !! - \frac{1}{\tau^V_R}(V-V_{obs})-C_f V \sqrt{U^2+V^2}
    !! ,
-   !! \end{equation}
-   !! where $\dot{V}$ denotes the material derivative of $V$, $\zeta$
-   !! the free surface elevation and $B$ the mean buoyancy defined
-   !! in  Eq. (DefBuoyancy). ${\cal D}_V$ is the sum of the turbulent
+   !! \]
+   !! where \(\dot{V}\) denotes the material derivative of \(V\), \(\zeta\)
+   !! the free surface elevation and \(B\) the mean buoyancy defined
+   !! in [[stratification]]. \({\cal D}_V\) is the sum of the turbulent
    !! and viscous transport terms modelled according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_V
    !! = d/dz
    !! \left(
@@ -25,15 +23,15 @@
    !! - \tilde{\Gamma}_V
    !! \right)
    !! .
-   !! \end{equation}
-   !! In this equation, $\nu_t$ and $\nu$ are the turbulent and
+   !! \]
+   !! In this equation, \(\nu_t\) and \(\nu\) are the turbulent and
    !! molecular diffusivities of momentum, respectively, and
-   !! $\tilde{\Gamma}_V$ denotes the non-local flux of momentum,
-   !! see Sec. sec:turbulenceIntro.
+   !! \(\tilde{\Gamma}_V\) denotes the non-local flux of momentum,
+   !! see the description of the turbulence model.
    !!
    !! Coriolis rotation is accounted for as described in
-   !! Sec. sec:coriolis. All other terms are completely analogous
-   !! to those described in Sec. sec:uequation.
+   !! [[coriolis]]. All other terms are completely analogous
+   !! to those described in [[uequation]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
@@ -84,7 +82,6 @@
    REALTYPE                  :: VRelaxTau(0:nlev)
 !  save old value
 
-!------------------------------------------------------------------------
    vo = v
 
 !  set boundary conditions

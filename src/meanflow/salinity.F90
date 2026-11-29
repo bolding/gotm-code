@@ -3,55 +3,53 @@
    !! The salinity equation
    !!
    !! This subroutine computes the balance of salinity in the form
-   !! \begin{equation}
-   !!
+   !! \[
    !! \dot{S}
    !! = {\cal D}_S
    !! - \frac{1}{\tau^S_R}(S-S_{obs})
    !! ,
-   !! \end{equation}
-   !! where $\dot{S}$ denotes the material derivative of the salinity $S$, and
-   !! ${\cal D}_S$ is the sum of the turbulent and viscous transport
+   !! \]
+   !! where \(\dot{S}\) denotes the material derivative of the salinity \(S\), and
+   !! \({\cal D}_S\) is the sum of the turbulent and viscous transport
    !! terms modelled according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal D}_S
    !! = d/dz
    !! \left(
    !! \left( \nu^S_t + \nu^S \right) dS/dz - \tilde{\Gamma}_S
    !! \right)
    !! .
-   !! \end{equation}
-   !! In this equation, $\nu^S_t$ and $\nu^S$ are the turbulent and
+   !! \]
+   !! In this equation, \(\nu^S_t\) and \(\nu^S\) are the turbulent and
    !! molecular diffusivities of salinity, respectively,
-   !! and $\tilde{\Gamma}_S$
-   !! denotes the non-local flux of salinity, see
-   !! Sec. sec:turbulenceIntro. In the current version of GOTM,
-   !! we set $\nu^S_t = \nu^\Theta_t$ for simplicity.
+   !! and \(\tilde{\Gamma}_S\)
+   !! denotes the non-local flux of salinity, see the description of the
+   !! turbulence model. In the current version of GOTM,
+   !! we set \(\nu^S_t = \nu^\Theta_t\) for simplicity.
    !!
    !! Horizontal advection is optionally
    !! included  (see `gotm.yaml`) by means of prescribed
-   !! horizontal gradients $\partial_xS$ and $\partial_yS$ and
-   !! calculated horizontal mean velocities $U$ and $V$.
-   !! Relaxation with the time scale $\tau^S_R$
+   !! horizontal gradients \(\partial_xS\) and \(\partial_yS\) and
+   !! calculated horizontal mean velocities \(U\) and \(V\).
+   !! Relaxation with the time scale \(\tau^S_R\)
    !! towards a precribed (changing in time)
-   !! profile $S_{obs}$ is possible.
+   !! profile \(S_{obs}\) is possible.
    !! Inner sources or sinks are not considered.
    !! The surface freshwater flux is given by means of the precipitation
-   !! - evaporation data read in as $P-E$ through the `airsea.nml` namelist:
-   !! \begin{equation}
-   !!
+   !! - evaporation data read in as \(P-E\) through the `airsea.nml` namelist:
+   !! \[
    !! {\cal D}_S =  S (P-E),
    !! \qquad \mbox{at } z=\zeta,
-   !! \end{equation}
-   !! with $P-E$ given as a velocity (note that ${\cal D}_S$ is the flux in the
-   !! direction of $z$, and thus positive for a \emph{loss} of salinity) .
+   !! \]
+   !! with \(P-E\) given as a velocity (note that \({\cal D}_S\) is the flux in the
+   !! direction of \(z\), and thus positive for a *loss* of salinity) .
    !! Diffusion is numerically treated implicitly,
-   !! see equations (sigmafirst)-(sigmalast).
+   !! see the semi-implicit discretisation of the diffusion equation
+   !! described in the GOTM manual.
    !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
    !! Vertical advection is included, and it must be non-conservative,
    !! which is ensured by setting the local variable `adv_mode=0`,
-   !! see section sec:advectionMean on page .
+   !! see [[adv_center]].
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -94,7 +92,6 @@
    REALTYPE                  :: Qsour(0:nlev)
 !  set boundary conditions
 
-!------------------------------------------------------------------------
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
    DiffSup        = -sflux
