@@ -6,7 +6,7 @@
    !! air temperature, as well as the saturation specific humidty and the
    !! specific humidity. For the latter, four methods are implemented,
    !! and the method has to be chosen in the `gotm.yaml`
-   !! as parameter `hum_method`, see Sec. sec:init-air-sea for details.
+   !! as parameter `hum_method`, see [[init_airsea_yaml]] for details.
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
@@ -20,7 +20,7 @@
    integer, intent(in) :: hum_method
       !! Humidity calculation method selector
    REALTYPE, intent(in) :: hum,airp,tw,ta
-      !! `hum`; `airp`: Atmospheric pressure (Pa); `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K)
+      !! `hum`: Humidity (metric selected by `hum_method`); `airp`: Atmospheric pressure (Pa); `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K)
    REALTYPE, parameter       :: a1=6.107799961 !! Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
    REALTYPE, parameter       :: a2=4.436518521e-1
    REALTYPE, parameter       :: a3=1.428945805e-2
@@ -31,7 +31,6 @@
    REALTYPE        :: rh,twet,twet_k,dew,dew_k
 !  saturation vapor pressure - using SST
 
-!------------------------------------------------------------------------
    es = a1 +tw*(a2+tw*(a3+tw*(a4+tw*(a5+tw*(a6+tw*a7)))))
    es = es * 100.0 ! Conversion millibar --> Pascal
 

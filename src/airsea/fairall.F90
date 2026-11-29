@@ -2,10 +2,10 @@
    subroutine fairall(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
    !! Heat and momentum fluxes according to Fairall et al.
    !!
-   !! The surface momentum flux vector, $(\tau_x^s,\tau_y^s)$,
-   !! in [N\,m$^{-2}$],
-   !! the latent heat flux, $Q_e$,
-   !! and the sensible heat flux, $Q_h$, both in [W\,m$^{-2}$]
+   !! The surface momentum flux vector, \((\tau_x^s,\tau_y^s)\),
+   !! in [\(\mathrm{N\,m^{-2}}\)],
+   !! the latent heat flux, \(Q_e\),
+   !! and the sensible heat flux, \(Q_h\), both in [\(\mathrm{W\,m^{-2}}\)]
    !! are calculated here according to the [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a) bulk
    !! formulae, which are build on the Liu-Katsaros-Businger
    !! ([Liu et al. (1979)](../page/bibliography.html#Liuetal79)) method.
@@ -14,7 +14,7 @@
    !!
    !! The air temperature `airt` and the sea surface temperature
    !! `sst` may be given in Kelvin or Celsius:
-   !! if they are $>$ 100 - Kelvin is assumed.
+   !! if they are \(>\) 100 - Kelvin is assumed.
    !!
    !! This piece of code has been adapted from the COARE code originally
    !! written by David Rutgers and Frank Bradley - see
@@ -96,7 +96,6 @@
    REALTYPE                  :: rainfall
    REALTYPE, parameter       :: eps=1.0e-12
 
-!------------------------------------------------------------------------
    evap = _ZERO_
    w = sqrt(u10*u10+v10*v10)
 
@@ -266,7 +265,6 @@
    end subroutine fairall
 
    function psi(iflag, ZoL)
-!=======================================================================
 !                                                                      !
 !  This function evaluates the stability function, PSI, for wind       !
 !  speed (iflag=1) or for air temperature and moisture (iflag=2)       !
@@ -279,7 +277,6 @@
 !        water vapor including the molecular constraints at            !
 !        the interface, J. Atmos. Sci, 36, 1722-1735.                  !
 !                                                                      !
-!=======================================================================
 !
       REALTYPE  :: psi
 !
@@ -287,10 +284,10 @@
 !
    ! Arguments
    integer,  intent(in) :: iflag
-      !! Integer flag
+      !! 1: stability function for wind speed, 2: for air temperature and moisture
 
    REALTYPE, intent(in) :: ZoL
-      !! Input argument `ZoL`
+      !! Stability parameter z/L
 !
 !  Local variable declarations.
 !

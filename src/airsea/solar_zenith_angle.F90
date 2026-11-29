@@ -15,7 +15,7 @@
    REALTYPE, intent(in) :: hh
       !! Hour (0–23)
    REALTYPE, intent(in) :: dlon,dlat
-      !! `dlon`; `dlat`
+      !! Longitude and latitude (degrees)
    REALTYPE, parameter       :: pi=3.14159265358979323846
    REALTYPE, parameter       :: deg2rad=pi/180.
    REALTYPE, parameter       :: rad2deg=180./pi

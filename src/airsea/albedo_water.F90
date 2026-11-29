@@ -44,7 +44,7 @@
    !! Albedo over water asccording to Payne(1972)
    !!
    !! The albedo monthly values from [Payne (1972)](../page/bibliography.html#Payne72) are given  here
-   !! as means of the values between at 30$^{\circ}$ N and 40$^{\circ}$ N
+   !! as means of the values between at 30\(^{\circ}\) N and 40\(^{\circ}\) N
    !! for the Atlantic Ocean (hence the same latitudinal band of the
    !! Mediterranean Sea).
    !! Linear interpolation is done in latitude - time variation is included
@@ -95,7 +95,7 @@
    REALTYPE, intent(in) :: zen
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yd
-      !! Input argument `yd`
+      !! Year day
    REALTYPE, parameter       :: a1(12,10) = reshape( &
       (/1.   ,1.   ,0.301,0.293,0.171,0.148,0.160,0.246,0.342,1.   ,1.   ,1.   ,  & !! Maybe 0.293 should be changed to 0.239 to give a smooth curve - KB 2015-05-06 From Table 5 in Cogley 1979
         1.   ,0.301,0.319,0.225,0.16 ,0.131,0.145,0.206,0.294,0.305,1.   ,1.   ,  &

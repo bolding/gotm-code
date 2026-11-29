@@ -57,7 +57,6 @@
    class (type_gotm_settings), pointer :: branch, twig
    LEVEL1 'init_stokes_drift_yaml'
 
-!------------------------------------------------------------------------
    branch => settings_store%get_typed_child('waves/stokes_drift', 'observed/prescribed Stokes drift', display=display_advanced)
    call branch%get(us0, 'us0', 'surface Stokes drift in West-East direction', 'm/s',                &
                    method_off=NOTHING, method_constant=CONSTANT, method_file=FROMFILE, default=0._rk)
@@ -113,7 +112,6 @@
 
    ! surface Stokes drift
 
-!------------------------------------------------------------------------
    call register_input(us0)
    call register_input(vs0)
    ! Stokes drift profile
@@ -160,7 +158,7 @@
    end subroutine post_init_stokes_drift
 
    subroutine do_stokes_drift(nlev,z,zi,gravity,u10,v10)
-   !! do_stokes_drift
+   !! Calculate the Stokes drift profile
    !!
    !! A wrapper for all the subroutines to calculate the Stokes drift profile.
    !!
@@ -191,7 +189,6 @@
 
    ! Stokes drift profile
 
-!------------------------------------------------------------------------
    select case (usprof%method)
       case (EXPONENTIAL)
          call stokes_drift_exp(nlev,z,zi)
@@ -246,13 +243,13 @@
       !! Height of layer interfaces above bottom (m)
    ! significant wave height (m)
    REALTYPE, intent(in) :: hsw
-      !! Input argument `hsw`
+      !! Significant wave height (m)
    ! friction velocity (m/s)
    REALTYPE, intent(in) :: u_taus
       !! Surface friction velocity (m/s)
    ! boundary layer depth (m)
    REALTYPE, intent(in) :: hbl
-      !! Input argument `hbl`
+      !! Boundary layer depth (m)
    ! 10-meter wind (m/s)
    REALTYPE, intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
@@ -265,7 +262,6 @@
 
 !  magnitude of surface Stokes drift
 
-!------------------------------------------------------------------------
    us_srf = sqrt(us0%value**2.+vs0%value**2.)
 
 !  surface layer
