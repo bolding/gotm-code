@@ -29,7 +29,7 @@
    contains
 
    subroutine init_input_netcdf(n)
-   !! Initialize input
+   !! Initialise the NetCDF input module
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
@@ -45,7 +45,7 @@
    end subroutine init_input_netcdf
 
    subroutine open_restart(fn)
-   !!
+   !! Open the NetCDF restart file
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
 
@@ -59,7 +59,7 @@
    end subroutine open_restart
 
    subroutine close_restart()
-   !!
+   !! Close the NetCDF restart file
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
 
@@ -70,7 +70,7 @@
    end subroutine close_restart
 
    subroutine check_restart_time(var_name)
-   !!
+   !! Check that the time in the restart file matches the start time
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
 
@@ -108,7 +108,7 @@
    end subroutine check_restart_time
 
    subroutine read_restart_data(var_name,allow_missing_variable,data_0d,data_1d)
-   !!
+   !! Read a scalar or profile variable from the restart file
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
 

@@ -44,7 +44,6 @@
 #ifdef _FABM_
    LEVEL0 'FABM:    ',fabm_commit_id,' (',fabm_branch_name,' branch)'
 
-!------------------------------------------------------------------------
    call fabm_initialize_library()
    version => first_module_version
    do while (associated(version))

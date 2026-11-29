@@ -40,7 +40,6 @@
       !! Number of vertical layers
    integer                   :: rc
 
-!------------------------------------------------------------------------
    epot0=epot
 
    allocate(taux(0:nlev),stat=rc)
@@ -84,7 +83,6 @@
 
 !  gradient Richardson number
 
-!------------------------------------------------------------------------
    Rig  = NN/(SS  + 1.E-10)
 
    select case(mld_method)
@@ -158,7 +156,6 @@
 
    IMPLICIT NONE
 
-!------------------------------------------------------------------------
    if (allocated(taux)) deallocate(taux)
    if (allocated(tauy)) deallocate(tauy)
 

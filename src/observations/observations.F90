@@ -5,13 +5,13 @@
    !! This module provides the necessary subroutines for communicating
    !! "observations" to GOTM.
    !! The module operates according to the general philosophy used in GOTM,
-   !! i.e. it provides `init_observ\-ations()` to be called in the overall
+   !! i.e. it provides `init_observations()` to be called in the overall
    !! initialisation routine and `get_all_obs()` to be called in the time
    !! loop to actually obtain the "observations".
    !! In addition to these subroutines the module also provides two routines
    !! for reading scalar-type observations and profile-type observations.
    !! Each observation has a date stamp with the format `yyyy-mm-dd hh:dd:mm`.
-   !! The module uses the `time` module (see Sec. sec:time)
+   !! The module uses the `time` module (see [[time]])
    !! to convert the time string to the
    !! internal time representation of GOTM.
    !! Profiles are interpolated to the actual GOTM model grid.
@@ -133,7 +133,6 @@
    class (type_gotm_settings), pointer :: branch, twig, leaf, leaf2
    LEVEL1 'init_observations_yaml'
 
-!------------------------------------------------------------------------
    call settings_store%get(tprof_input, 'temperature', 'temperature profile used for initialization and optionally relaxation', 'Celsius', &
                    extra_options=(/option(ANALYTICAL_OFFSET + TWO_LAYERS, 'two layers with linear gradient in between', 'two_layer'), option(ANALYTICAL_OFFSET + CONST_NN, 'from salinity and buoyancy frequency', 'buoyancy')/), default=0._rk, method_off=NOTHING, method_constant=ANALYTICAL_OFFSET + CONST_PROF, pchild=branch)
    call branch%get(initial_temperature_type, 'type', 'temperature measure', &
@@ -309,7 +308,7 @@
    end subroutine init_observations_yaml
 
    subroutine post_init_observations(depth,nlev,z,zi,h,gravity)
-   !! Initialise the observation module
+   !! Allocate the observation arrays and set up the relaxation time profiles
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -318,7 +317,7 @@
 
    ! Arguments
    REALTYPE, intent(in) :: depth
-      !! Input argument `depth`
+      !! Water depth (m)
    integer, intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: z(0:nlev)
@@ -335,7 +334,6 @@
 
    LEVEL2 'allocation observation memory..'
 
-!------------------------------------------------------------------------
    allocate(idpdx(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (idpdx)'
    idpdx = _ZERO_
@@ -496,7 +494,7 @@
    end subroutine post_init_observations
 
    subroutine get_all_obs(julday,secs,nlev,z)
-   !! get_all_obs
+   !! Update all observations
    !!
    !! During the time integration this subroutine is called each time step
    !! to update all 'observation'. The routine is basically a wrapper
@@ -522,7 +520,6 @@
    REALTYPE, intent(in) :: z(:)
       !! Height of layer centres above bottom (m)
 
-!------------------------------------------------------------------------
    if (dpdx_input%method==ANALYTICAL) then
 !     Analytical prescription of tides
       dpdx_input%value = AmpMu*sin(2*pi*(fsecs-PhaseMu)/PeriodM)    &
@@ -560,7 +557,6 @@
 
    LEVEL2 'de-allocate observation memory ...'
 
-!------------------------------------------------------------------------
    if (allocated(idpdx)) deallocate(idpdx)
    if (allocated(idpdy)) deallocate(idpdy)
    if (allocated(SRelaxTau)) deallocate(SRelaxTau)
@@ -582,7 +578,6 @@
 
    LEVEL1 'State of observations module:'
 
-!------------------------------------------------------------------------
    if (allocated(sprof  )) LEVEL2 'sprof',sprof
    if (allocated(tprof  )) LEVEL2 'tprof',tprof
    if (allocated(o2_prof)) LEVEL2 'o2_prof',o2_prof
