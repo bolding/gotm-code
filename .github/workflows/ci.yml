@@ -84,9 +84,46 @@ jobs:
           git -C ../base submodule update --init --recursive
           cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
           cmake --build build-base --parallel
-      - name: Run cases
+      - name: Run cases (resolute needs STIM, which the default build does not include)
         run: |
-          python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm out-base
-          python tools/regression.py run --cases ../gotm-cases --exe build/gotm out-new
+          python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm --skip resolute out-base
+          python tools/regression.py run --cases ../gotm-cases --exe build/gotm --skip resolute out-new
       - name: Compare (bit for bit)
         run: python tools/regression.py compare out-base out-new
+
+  python:
+    name: Python ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: gotm
+          conda-remove-defaults: "true"
+      - name: Clone gotm-cases
+        run: git clone --depth 1 https://github.com/gotm-model/cases.git ../gotm-cases
+      - name: Build Fortran executable (for the bit-for-bit test)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+          cmake --build build --parallel
+      - name: Install Python package
+        run: pip install --no-build-isolation -v . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran
+      - name: gotm-py info
+        run: gotm-py info
+      - name: Tests
+        run: python -m pytest -v
+      - name: All cases bit-identical with the executable
+        run: |
+          python tools/regression.py run --cases ../gotm-cases --exe build/gotm --skip resolute out-fortran
+          python tools/regression.py run --cases ../gotm-cases --python --skip resolute out-python
+          python tools/regression.py compare out-fortran out-python

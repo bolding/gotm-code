@@ -1,0 +1,210 @@
+"""The GOTM simulation, driven from Python."""
+
+import datetime
+import logging
+import os
+from pathlib import Path
+from typing import Iterable, Mapping, Optional, Union
+
+import numpy as np
+
+from . import _gotm
+from .component import Component, HookTable
+
+# GOTM keeps its state in Fortran module variables, and its clean-up routines do not
+# release everything: one simulation per process, and no second one after it finished.
+_active = None
+_used = False
+
+
+class Field:
+    """A variable registered by GOTM. :attr:`values` is a view of GOTM's memory."""
+
+    __slots__ = ("name", "units", "long_name", "ndim", "values")
+
+    def __init__(self, name, units, long_name, ndim, values):
+        self.name = name
+        self.units = units
+        self.long_name = long_name
+        self.ndim = ndim
+        self.values = values
+
+    @property
+    def value(self) -> float:
+        """The value of a scalar field."""
+        if self.ndim != 0:
+            raise TypeError(f"{self.name} is a profile, not a scalar; use .values")
+        return float(self.values[0])
+
+    def __repr__(self):
+        shape = "scalar" if self.ndim == 0 else f"{self.values.size} values"
+        return f"<Field {self.name} [{self.units}] {self.long_name}, {shape}>"
+
+
+def _julian_to_datetime(julianday: int, fsecondsofday: float) -> datetime.datetime:
+    # GOTM's julian day: day 2440588 is 1970-01-01
+    epoch = datetime.datetime(1970, 1, 1)
+    return epoch + datetime.timedelta(days=julianday - 2440588, seconds=fsecondsofday)
+
+
+class Simulation:
+    """A GOTM water column, configured by a ``gotm.yaml`` file.
+
+    The numerics run in Fortran, stage by stage, exactly as in the ``gotm``
+    executable; results are bit-identical. Python components can run between the
+    stages (see :mod:`gotm.component`).
+
+    Relative paths in the configuration are resolved against the current working
+    directory, as with the executable. Pass ``workdir`` to change to that directory
+    for the lifetime of the simulation.
+
+    Example::
+
+        sim = gotm.Simulation("gotm.yaml")
+        sim.run()
+
+    or step by step::
+
+        sim = gotm.Simulation("gotm.yaml")
+        sim.start()
+        while sim.advance():
+            print(sim.time, sim["temp"][-1])
+        sim.finish()
+    """
+
+    def __init__(
+        self,
+        yaml_file: Union[str, os.PathLike] = "gotm.yaml",
+        components: Iterable[Component] = (),
+        output_id: str = "",
+        ignore_unknown_config: bool = False,
+        workdir: Optional[Union[str, os.PathLike]] = None,
+        log: Optional[logging.Logger] = None,
+    ):
+        global _active, _used
+        if _used:
+            raise RuntimeError(
+                "Only one GOTM simulation can run per process: GOTM keeps its state in Fortran"
+                " module variables and cannot be initialized a second time. Start a new process"
+                " (e.g. with multiprocessing) for each simulation."
+            )
+        self.log = log or logging.getLogger("gotm")
+        self._components = list(components)
+        self._previous_cwd = None
+        if workdir is not None:
+            self._previous_cwd = os.getcwd()
+            os.chdir(workdir)
+        self.yaml_file = str(yaml_file)
+        if not Path(self.yaml_file).exists():
+            raise FileNotFoundError(f"Configuration file {self.yaml_file} not found in {os.getcwd()}")
+        _active = self
+        _used = True
+        _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config)
+        _gotm.initialize()
+        self.fields: Mapping[str, Field] = {f[0]: Field(*f) for f in _gotm.fields()}
+        self.first_step, self.last_step = _gotm.time_range()
+        self.n = self.first_step - 1  # last completed time step
+        self.hooks: Optional[HookTable] = None
+        self._finished = False
+
+    # ------------------------------------------------------------------
+    def add_component(self, component: Component):
+        """Add a component. Only possible before :meth:`start`."""
+        if self.hooks is not None:
+            raise RuntimeError("Components must be added before start()")
+        self._components.append(component)
+
+    def __getitem__(self, name: str) -> np.ndarray:
+        """The values of a registered variable, as a view of GOTM's memory."""
+        return self.fields[name].values
+
+    def __contains__(self, name: str) -> bool:
+        return name in self.fields
+
+    @property
+    def time(self) -> datetime.datetime:
+        """Current model time."""
+        jul, _, fsecs = _gotm.get_time()
+        return _julian_to_datetime(jul, fsecs)
+
+    @property
+    def nsteps(self) -> int:
+        """Total number of time steps of the simulation."""
+        return self.last_step - self.first_step + 1
+
+    # ------------------------------------------------------------------
+    def start(self):
+        """Freeze the components, call their ``start`` hooks and save the initial state."""
+        if self.hooks is not None:
+            return
+        self.hooks = HookTable(self._components)
+        for f in self.hooks.start:
+            f(self)
+        _gotm.start()
+
+    def advance(self) -> bool:
+        """Take one time step. Returns False (and does nothing) once the simulation is complete."""
+        if self.hooks is None:
+            self.start()
+        if self.n >= self.last_step:
+            return False
+        n = self.n + 1
+        hooks = self.hooks
+        assert hooks is not None
+        for f in hooks.before_step:
+            f(self)
+        _gotm.step_prepare(n)
+        for f in hooks.after_prepare:
+            f(self)
+        _gotm.step_surface()
+        for f in hooks.after_surface:
+            f(self)
+        _gotm.step_meanflow()
+        for f in hooks.after_meanflow:
+            f(self)
+        _gotm.step_biogeochemistry(n)
+        for f in hooks.after_biogeochemistry:
+            f(self)
+        _gotm.step_turbulence()
+        for f in hooks.after_turbulence:
+            f(self)
+        _gotm.step_diagnostics()
+        for f in hooks.after_diagnostics:
+            f(self)
+        _gotm.step_output(n)
+        for f in hooks.after_output:
+            f(self)
+        self.n = n
+        return True
+
+    def run(self, progress: bool = True):
+        """Run to the end and finish."""
+        self.start()
+        report = max(self.nsteps // 10, 1)
+        while self.advance():
+            if progress and (self.n - self.first_step + 1) % report == 0:
+                done = 100 * (self.n - self.first_step + 1) // self.nsteps
+                self.log.info(f"{done:3d} % ({self.time:%Y-%m-%d %H:%M:%S})")
+        self.finish()
+
+    def finish(self):
+        """Call the components' ``finish`` hooks, then close all files and release memory."""
+        global _active
+        if self._finished:
+            return
+        if self.hooks is not None:
+            for f in self.hooks.finish:
+                f(self)
+        self.fields = {}
+        _gotm.finalize()
+        self._finished = True
+        _active = None
+        if self._previous_cwd is not None:
+            os.chdir(self._previous_cwd)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.finish()
+

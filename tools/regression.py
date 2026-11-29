@@ -31,11 +31,11 @@ import numpy as np
 SKIP_DIRS = {".git", ".github", "extern", "scripts", "build"}
 
 
-def find_cases(cases_dir: Path, selected=None):
+def find_cases(cases_dir: Path, selected=None, skip=()):
     cases = sorted(
         p.name
         for p in cases_dir.iterdir()
-        if p.is_dir() and p.name not in SKIP_DIRS and (p / "gotm.yaml").exists()
+        if p.is_dir() and p.name not in SKIP_DIRS and p.name not in skip and (p / "gotm.yaml").exists()
     )
     if selected:
         unknown = set(selected) - set(cases)
@@ -71,7 +71,7 @@ def cmd_run(args):
         command = [sys.executable, "-m", "gotm", "run"]
     else:
         command = [str(Path(args.exe).resolve())]
-    cases = find_cases(cases_dir, args.case)
+    cases = find_cases(cases_dir, args.case, args.skip or ())
     print(f"Running {len(cases)} case(s) with: {' '.join(command)}")
     failed = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -159,6 +159,7 @@ def main():
     p.add_argument("--exe", default="build/gotm")
     p.add_argument("--python", action="store_true", help="use the Python driver (python -m gotm run)")
     p.add_argument("--case", action="append", help="run only this case (repeatable)")
+    p.add_argument("--skip", action="append", help="skip this case (repeatable), e.g. resolute without STIM")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     p.add_argument("--keep-work", action="store_true")
     p.set_defaults(func=cmd_run)

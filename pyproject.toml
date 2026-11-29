@@ -1,0 +1,58 @@
+# Python front end of GOTM. The Fortran executable and libraries are still built
+# with CMake as before; this file only adds the Python package:
+#
+#   pip install --no-build-isolation -e .     (development, rebuilds on import)
+#   pip install .                             (normal install)
+
+[build-system]
+requires = ["scikit-build-core >= 0.10", "numpy >= 2.0", "cython >= 3"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "gotm"
+dynamic = ["version"]
+description = "GOTM, the General Ocean Turbulence Model, with a Python front end"
+readme = "README.md"
+license = { text = "GPL-2.0-or-later" }
+requires-python = ">=3.10"
+authors = [
+  { name = "The GOTM team" },
+]
+dependencies = ["numpy >= 1.23"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Fortran",
+  "License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "netCDF4"]
+docs = ["sphinx", "furo", "ford"]
+
+[project.urls]
+Homepage = "https://gotm.net"
+Repository = "https://github.com/gotm-model/code"
+
+[project.scripts]
+gotm-py = "gotm.cli:main"
+
+[tool.scikit-build]
+cmake.version = ">=3.18"
+cmake.build-type = "Release"
+cmake.define.GOTM_BUILD_PYTHON = "ON"
+build-dir = "build-py"
+# Install only the Python component (not the Fortran executable, libraries and
+# the subprojects' files).
+install.components = ["python"]
+wheel.packages = ["python/gotm"]
+wheel.exclude = ["gotm/*.pyx", "gotm/*.in"]
+editable.verbose = false
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "CMakeLists.txt"
+regex = 'VERSION\s+(?P<value>[0-9]+\.[0-9]+\.[0-9]+)'
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

@@ -11,11 +11,15 @@ else()
    target_compile_definitions(gotm_fabm PRIVATE _CONTIGUOUS_=)
 endif()
 
-add_library(gotm_fabm_io
-            gotm_fabm_input.F90
-)
-target_link_libraries(gotm_fabm_io PRIVATE input_manager gotm_fabm fabm config)
-set_property(TARGET gotm_fabm_io PROPERTY FOLDER gotm)
+if(NOT GOTM_BUILD_LIBRARIES_ONLY)
+   # FABM input handling needs the input manager, which is not part of a
+   # libraries-only build.
+   add_library(gotm_fabm_io
+               gotm_fabm_input.F90
+   )
+   target_link_libraries(gotm_fabm_io PRIVATE input_manager gotm_fabm fabm config)
+   set_property(TARGET gotm_fabm_io PROPERTY FOLDER gotm)
+endif()
 
 install(TARGETS gotm_fabm 
    EXPORT gotmConfig

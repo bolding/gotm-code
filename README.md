@@ -6,6 +6,34 @@ GOTM - the **G**eneral **O**cean **T**urbulence **M**odel is an ambitious name f
 
 Further information about GOTM can be found [here](https://gotm.net).
 
+### Python front end
+
+GOTM can also be run from Python. The numerics are the same Fortran code, run
+stage by stage from a Python time loop; results are bit-identical with the `gotm`
+executable. Python components can act between the stages of each time step.
+
+```
+conda env create -f environment.yml
+conda activate gotm
+pip install --no-build-isolation -e .
+gotm-py run gotm.yaml          # same options as the gotm executable
+```
+
+```python
+import gotm
+
+class SurfaceProbe(gotm.Component):
+    def after_meanflow(self, sim):
+        print(sim.time, sim["temp"][-1])     # views of GOTM's own arrays
+
+sim = gotm.Simulation("gotm.yaml", components=[SurfaceProbe()])
+sim.run()
+```
+
+The Fortran executable and the library-only CMake targets are built exactly as
+before; the Python package is an extension (CMake option `GOTM_BUILD_PYTHON`, set
+by `pip`).
+
 ### Manual build and install
 
 Note these instruction are writen for the development version of GOTM and the cases described below will only work with this version.

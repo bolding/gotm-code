@@ -1,9 +1,13 @@
-add_library(airsea_driver
-   airsea.F90
-)
-target_compile_definitions(airsea_driver PRIVATE GUSTINESS)
-target_link_libraries(airsea_driver PRIVATE util input_manager config airsea)
-set_property(TARGET airsea_driver PROPERTY FOLDER gotm)
+if(NOT GOTM_BUILD_LIBRARIES_ONLY)
+   # The driver needs the input manager and the settings, which are not part of a
+   # libraries-only build; the flux routines (library airsea) are.
+   add_library(airsea_driver
+      airsea.F90
+   )
+   target_compile_definitions(airsea_driver PRIVATE GUSTINESS)
+   target_link_libraries(airsea_driver PRIVATE util input_manager config airsea)
+   set_property(TARGET airsea_driver PROPERTY FOLDER gotm)
+endif()
 
 add_library(airsea
    airsea_fluxes.F90

@@ -13,9 +13,12 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
 # Use solution folders in IDEs
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+option(GOTM_BUILD_PYTHON
+       "Build the Python front end (normally set by pip/scikit-build-core)" OFF)
+
 # Use use position-independent code (-fPIC) everywhere if building shared
-# libraries
-if(BUILD_SHARED_LIBS)
+# libraries or the Python extension
+if(BUILD_SHARED_LIBS OR GOTM_BUILD_PYTHON)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
@@ -166,6 +169,12 @@ else()
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/src/CMakeLists.txt")
+if(GOTM_BUILD_PYTHON)
+  if(GOTM_BUILD_LIBRARIES_ONLY)
+    message(FATAL_ERROR "GOTM_BUILD_PYTHON requires the full model; switch off GOTM_BUILD_LIBRARIES_ONLY.")
+  endif()
+  add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/python" python)
+endif()
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/tests" tests)
 
 include(FeatureSummary)
