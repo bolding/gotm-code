@@ -77,6 +77,7 @@
    use gotm_fabm, only: fabm_airp, fabm_calendar_date, fabm_julianday
    use gotm_fabm_input,only: configure_gotm_fabm_input, init_gotm_fabm_input
 #endif
+   use register_all_variables,only: fixed_grid
 
    IMPLICIT NONE
 
@@ -247,6 +248,9 @@
                    minimum=0._rk, default=0._rk)
    call branch%get(grid_file, 'file', 'path to file with layer thicknesses', &
                    default='')
+   call branch%get(fixed_grid, 'fixed_grid', &
+   'whether the vertical grid is fixed in time (enables static z coordinate in output)', &
+   default=.false.)
 #if 0
    twig => branch%get_child('adaptation')
    call twig%get(c1ad, 'c1ad', 'weighting factor for buoyancy frequency', '-', &
@@ -430,14 +434,6 @@
 !KB      stop  = t2
       LEVEL4 'updated: ',start,' -> ',stop
    end if
-
-!KB - rephrase
-!  zeta is initialized to 0 - but might have been over written by the ice module.
-!  The sea surface elevation (zeta) and vertical advection method (w_adv_method)
-!  will be set by init_observations.
-!  However, before that happens, it is already used in updategrid.
-!  therefore, we set to to a reasonable default here.
-   w_adv_input%method = 0
 
    restart = restart_online .or. restart_offline
    if (restart_online) restart_offline = .false.

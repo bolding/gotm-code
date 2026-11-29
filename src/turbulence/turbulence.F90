@@ -62,9 +62,6 @@
    REALTYPE, public, dimension(:), allocatable   :: Rig !! the gradient Richardson number
    REALTYPE, public, dimension(:), allocatable   :: xRf !! the flux Richardson number
    REALTYPE, public, dimension(:), allocatable   :: uu,vv,ww !! turbulent velocity variances
-# ifdef EXTRA_OUTPUT
-   REALTYPE, public, dimension(:), allocatable   :: turb1,turb2,turb3,turb4,turb5 !! dummies for testing
-# endif
    REALTYPE, public                              :: cm0,cmsf,cde,rcm, b1 !! some additional constants
    REALTYPE, public                              :: Prandtl0 !! Prandtl-number in neutrally stratified flow
    REALTYPE, public                              :: craig_m,sig_e0 !! parameters for wave-breaking
@@ -163,6 +160,7 @@
    integer, parameter, public                    :: Constant=1 !! stability functions
    integer, parameter, public                    :: Munk_Anderson=2
    integer, parameter, public                    :: Schumann_Gerz=3
+   integer, parameter, public                    :: ICON=4 !! ICON stability functions (Brueggemann et al., 2024)
    integer, parameter, public                    :: Parabolic=1 !! method to update length scale
    integer, parameter, public                    :: Triangular=2
    integer, parameter, public                    :: Xing_Davies=3
@@ -484,7 +482,7 @@
    call branch%get(len_scale_method, 'len_scale_method', 'dissipative length scale', &
                    options=(/option(parabolic, 'parabolic', 'parabolic'), option(triangular, 'triangular', 'triangular'), option(Xing_Davies, 'Xing and Davies (1995)', 'Xing_Davies'), option(Robert_Ouellet, 'Robert and Ouellet (1987)', 'Robert_Ouellet'), option(Blackadar, 'Blackadar (two boundaries) (1962)', 'Blackadar'), option(Bougeault_Andre, 'Bougeault and Andre (1986)', 'Bougeault_Andre'), option(diss_eq, 'dynamic dissipation rate equation', 'dissipation'),  option(omega_eq, 'dynamic omega equation', 'omega'), option(length_eq, 'dynamic Mellor-Yamada q^2 l-equation', 'Mellor_Yamada'), option(generic_eq, 'generic length scale (GLS)', 'gls')/),default=diss_eq)
    call branch%get(stab_method, 'stab_method', 'stability functions', &
-                   options=(/option(1, 'constant', 'constant'), option(Munk_Anderson, 'Munk and Anderson (1954)', 'Munk_Anderson'), option(Schumann_Gerz, 'Schumann and Gerz (1995)', 'Schumann_Gerz')/),default=1)
+                   options=(/option(1, 'constant', 'constant'), option(Munk_Anderson, 'Munk and Anderson (1954)', 'Munk_Anderson'), option(Schumann_Gerz, 'Schumann and Gerz (1995)', 'Schumann_Gerz'), option(ICON, 'Brueggemann et al. (2024)', 'ICON')/),default=1)
 
    twig => branch%get_child('bc', 'boundary conditions')
    call twig%get(k_ubc, 'k_ubc', 'upper boundary condition for k-equation', &
@@ -897,30 +895,6 @@
    allocate(ww(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (ww)'
    ww = _ZERO_
-
-# ifdef EXTRA_OUTPUT
-
-   allocate(turb1(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (turb1)'
-   turb1 = _ZERO_
-
-   allocate(turb2(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (turb2)'
-   turb2 = _ZERO_
-
-   allocate(turb3(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (turb3)'
-   turb3 = _ZERO_
-
-   allocate(turb4(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (turb4)'
-   turb4 = _ZERO_
-
-   allocate(turb5(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (turb5)'
-   turb5 = _ZERO_
-
-# endif
 
    LEVEL2 'done.'
 
@@ -2058,10 +2032,10 @@
          LEVEL2 ' '
          LEVEL3 'At the surface:'
          LEVEL3 'spatial decay rate (no shear), alpha =', gen_alpha
-         LEVEL3 'length-scale slope (no shear),    L =', gen_l
+         LEVEL3 'length-scale slope (no shear), L     =', gen_l
          LEVEL2 '--------------------------------------------------------'
          LEVEL2 ' '
-      case(Xing_Davies)
+       case(Xing_Davies)
          LEVEL2 ' '
          LEVEL2 '--------------------------------------------------------'
          LEVEL2 'You are using a one-equation model'
@@ -2778,6 +2752,8 @@
          call cmue_ma(nlev)
       case(Schumann_Gerz)
          call cmue_sg(nlev)
+      case(ICON)
+         call cmue_icon(nlev)
       case default
 
       STDERR '... not a valid stability function'
@@ -2881,6 +2857,9 @@
         case(Schumann_Gerz)
            cm0  = cm0_fix
            cmsf = cm0_fix
+        case(ICON)
+           cm0  = cm0_fix
+           cmsf = cm0_fix           
         case default
 
            STDERR '... not a valid stability function to compute cm0'
@@ -3587,13 +3566,6 @@
    if (allocated(uu)) deallocate(uu)
    if (allocated(vv)) deallocate(vv)
    if (allocated(ww)) deallocate(ww)
-# ifdef EXTRA_OUTPUT
-   if (allocated(turb1)) deallocate(turb1)
-   if (allocated(turb2)) deallocate(turb2)
-   if (allocated(turb3)) deallocate(turb3)
-   if (allocated(turb4)) deallocate(turb4)
-   if (allocated(turb5)) deallocate(turb5)
-# endif
    LEVEL2 'done.'
 
    return
@@ -3630,15 +3602,6 @@
    LEVEL2 'Rig',Rig
    LEVEL2 'xRf',xRf
    LEVEL2 'uu,vv,ww',uu,vv,ww
-
-#ifdef EXTRA_OUTPUT
-   LEVEL2 'turb1',turb1
-   LEVEL2 'turb2',turb2
-   LEVEL2 'turb3',turb3
-   LEVEL2 'turb4',turb4
-   LEVEL2 'turb5',turb5
-#endif
-
    LEVEL2 'cm0,cmsf,cde,rcm, b1',cm0,cmsf,cde,rcm, b1
    LEVEL2 'Prandtl0',Prandtl0
    LEVEL2 'craig_m,sig_e0',craig_m,sig_e0
