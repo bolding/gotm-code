@@ -7,9 +7,11 @@ bit-identical check at the end of every phase.
 
 **Ground rules (decided):**
 
-- The Python front end is an **extension, not a replacement**. The Fortran `gotm`
-  executable and the library-only CMake targets (e.g. `turbulence`) stay, and are
-  built exactly as before.
+- **Two roads.** The Fortran road (the `gotm` executable and the library-only
+  CMake targets) stays exactly as GOTM's users know it. The Python road does
+  everything in Python except the core numerical algorithms (turbulence closures,
+  solvers, advection/diffusion), which it calls in Fortran; those may be looked at
+  later. Both roads give bit-identical results.
 - Built **from the ground up**; the existing `pygotm` (turbulence-only wrapper used
   by pyGETM/MBW) is not used and not touched. The Python package is called `gotm`.
 - Documentation: **FORD** for Fortran, **Sphinx** for Python and the user guide,
@@ -32,9 +34,10 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 1 | scikit-build-core build behind CMake option `GOTM_BUILD_PYTHON`; `gotm` package; `gotm-py` command | done |
 | 2 | Time step split into public stages in `gotm.F90`; Python time loop over them; components with hooks; zero-copy access to all registered fields | done, bit-identical on all cases |
 | docs | Sphinx (`docs/source`) + FORD (`ford/gotm.md`) | done |
-| 3 | Python-side input and output, alongside Fortran's | to discuss |
-| 4 | Components | to discuss |
-| 5 | Model state per column; several models per process | to discuss |
+| 3 | Python road: configuration (`gotm.Config`), input files read by Python, output written by Python (`python_io=True`, `gotm-py run --python-io`) | done, all cases bit-identical; 1.5x the Fortran run time |
+| 4 | Components for new functionality | waiting (user's decision) |
+| 5a | Complete clean-up: simulations in sequence in one process; `gotm.ensemble` | done, verified on all cases |
+| 5b | Several columns at the same time in one process | design decision needed (below) |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 | last | Documentation cleanup (list below) | at the very end |
@@ -79,7 +82,25 @@ hooks a component overrides are called.
   raise exceptions instead.
 - Fields registered with 2D/3D data are not exposed yet (GOTM registers 0D and 1D).
 
-## Phases 3 and following, reframed as extensions (for discussion)
+## Phase 5b: several columns at once (for decision)
+
+Module state (2026-11-29): 538 module variables in 18 modules; `turbulence` 148
+(used by 138 `use` statements), `observations` 84, `meanflow` 73, `airsea_driver`
+45, `gotm_cvmix` 43. Options:
+
+- **A. State swapping.** Generate, per module, routines that copy all module
+  variables to and from a per-column buffer; before a column's step the driver
+  loads that column's state. Mechanical (generated from the declarations), no
+  change to the numerics, Fortran road untouched. Costs a copy of the state per
+  column per step. Gives ensembles and many columns in one process soon.
+- **B. Derived types, module by module.** Move each module's variables into a
+  type and pass it (or a pointer to the current instance) explicitly. The real
+  refactor: cleaner, no copying, needed for threads/GPU; weeks of work, touches
+  most lines that use module variables. Start with `turbulence` (the part 3D hosts
+  and the GPU work need).
+- A first, B later for the hot modules, is possible.
+
+## Phases 3 and following, reframed as extensions (first draft, superseded)
 
 The first draft had Python *take over* configuration, input and output, and move
 FABM out of the Fortran driver. With the Fortran model staying, these become
