@@ -223,3 +223,47 @@ def set_input_function(f):
         gotm_c_set_input_callback(NULL)
     else:
         gotm_c_set_input_callback(<input_callback_t> _input_callback)
+
+
+# ---------------------------------------------------------------------------
+# Turbulence closure for many columns (gotm_capi_turbulence.F90)
+
+cdef extern void gotm_c_turbulence_initialize(int nlev, int ncols, const char* yaml, int nyaml)
+cdef extern void gotm_c_turbulence_array(char name, double** ptr)
+cdef extern void gotm_c_turbulence_step(int ncols, int nlev, double dt, const int* mask, const double* h,
+                                        const double* D, const double* u_taus, const double* u_taub,
+                                        const double* z0s, const double* z0b, const double* NN,
+                                        const double* SS, const double* xP, int has_xp)
+cdef extern void gotm_c_turbulence_finalize()
+
+
+def turbulence_initialize(int nlev, int ncols, str yaml_file=""):
+    cdef bytes y = yaml_file.encode()
+    gotm_c_turbulence_initialize(nlev, ncols, y, len(y))
+
+
+def turbulence_array(str name, int nlev, int ncols):
+    """View (ncols, nlev+1) of the shared array: tke, eps, L, num or nuh."""
+    cdef double* ptr
+    code = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h"}[name]
+    gotm_c_turbulence_array(code[0], &ptr)
+    return np.asarray(<double[:ncols, :nlev + 1]> ptr)
+
+
+def turbulence_step(double dt, const int[::1] mask not None, const double[:, ::1] h not None,
+                    const double[::1] D not None, const double[::1] u_taus not None,
+                    const double[::1] u_taub not None, const double[::1] z0s not None,
+                    const double[::1] z0b not None, const double[:, ::1] NN not None,
+                    const double[:, ::1] SS not None, const double[:, ::1] xP=None):
+    cdef int ncols = h.shape[0], nlev = h.shape[1] - 1
+    cdef const double* pxp = &NN[0, 0]
+    cdef int has_xp = 0
+    if xP is not None:
+        pxp = &xP[0, 0]
+        has_xp = 1
+    gotm_c_turbulence_step(ncols, nlev, dt, &mask[0], &h[0, 0], &D[0], &u_taus[0], &u_taub[0], &z0s[0],
+                           &z0b[0], &NN[0, 0], &SS[0, 0], pxp, has_xp)
+
+
+def turbulence_finalize():
+    gotm_c_turbulence_finalize()

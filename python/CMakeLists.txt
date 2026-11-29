@@ -15,7 +15,7 @@ if(NOT CYTHON_FOUND EQUAL 0)
 endif()
 message(STATUS "Found Cython ${CYTHON_VERSION}")
 
-add_library(gotm_capi STATIC gotm_capi.F90)
+add_library(gotm_capi STATIC gotm_capi.F90 gotm_capi_turbulence.F90)
 target_link_libraries(gotm_capi PUBLIC gotm)
 if(GOTM_USE_FABM)
   target_link_libraries(gotm_capi PUBLIC fabm)

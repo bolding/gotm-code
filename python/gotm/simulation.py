@@ -100,6 +100,10 @@ class Simulation:
         log: Optional[logging.Logger] = None,
     ):
         global _active
+        from . import turbulence as _turbulence
+
+        if _turbulence._active is not None:
+            raise RuntimeError("A gotm.turbulence.Turbulence model is active in this process; finish() it first")
         if _active is not None:
             raise RuntimeError(
                 "Another GOTM simulation is active in this process: GOTM keeps its state in Fortran"
