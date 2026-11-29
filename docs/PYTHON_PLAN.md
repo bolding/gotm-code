@@ -37,6 +37,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 5 | Model state per column; several models per process | to discuss |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
+| last | Documentation cleanup (list below) | at the very end |
 
 Verification: `tools/regression.py` runs every gotm-cases case with a driver and
 compares outputs bit for bit. The baselines from the original code (commit
@@ -125,12 +126,41 @@ had fallen 9 commits behind `master`. Repaired on `fix/ford-docs`:
 FORD configuration: `project.md` at the repository root (`ford/gotm.md` removed),
 output into `docs/_build/html/fortran`.
 
-Remaining work on the comments themselves:
+## Final step: documentation cleanup (at the very end)
 
-- The argument descriptions were generated and some are wrong (e.g. the pressure
-  argument of `get_beta` in `density.F90` is described as "Shear production of
-  TKE"); they need a review, routine by routine.
-- LaTeX remains in many descriptions (`\begin{equation}`, `\begin{enumerate}`,
-  `Eq. (label)` and `Sec. sec:...` references without targets); convert to
-  MathJax/Markdown and real links.
-- Fill in the `ford/pages` user and science pages.
+Decided 2026-11-29: all documentation is cleaned in one pass at the end of the
+project. Numbers are from 2026-11-29 (`src/` and `python/`, 284 routines).
+
+**Fortran comments (FORD)**
+1. Review the generated argument and variable descriptions (about 680 lines);
+   some are wrong (e.g. pressure `p` in `density.F90:get_beta` is "Shear
+   production of TKE"); 22 are only placeholders (`` `lat`; `lon` ``).
+2. Fix copied routine titles: 11 routines are titled "Initialise the FABM driver",
+   3 "Initialize input", 3 "Initialise the turbulence module".
+3. Document the 79 routines without a FORD comment, and the 36 descriptions that
+   say only "TODO".
+4. LaTeX to MathJax/Markdown: about 520 `\begin{...}`/`\end{...}` lines and about
+   250 other LaTeX commands (`\cal`, `\dfrac`, `\emph`, `\item`, ...).
+5. Cross-references without targets: about 210 `Eq. (label)` and 80
+   `Sec. sec:...`; turn into links or plain text.
+6. Citations: about 140 `[@key]` keys; FORD does not resolve them. Choose a
+   solution (a bibliography page generated from `doc/gotm.bib`, or plain
+   author-year text).
+7. Remove the remaining protex leftovers (`src/util/time.F90`) and the about 160
+   `!-----` separator lines; tidy the "Authors" sections.
+
+**FORD project**
+8. `project.md`: review keys (year, license "gpl" vs GPL-2.0-or-later,
+   `docmark_alt`), and write the `ford/pages` user, science and compilation pages
+   (now placeholders, 11 lines in total).
+
+**Python and Sphinx**
+9. Docstrings for all public Python API; a user guide (installation, running,
+   components, examples/notebooks); link Sphinx and FORD both ways.
+
+**Repository documents**
+10. README (badges, build instructions, Python front end), CHANGELOG (merge
+    `BUGS` and `HISTORY`), CONTRIBUTING.
+11. Retire or freeze the protex LaTeX manual (`doc/`, 16 `.tex` files) and its
+    generated files; decide what moves to Sphinx (introductions, cases).
+12. Publish: Read the Docs or GitHub Pages from CI, versioned per release.
