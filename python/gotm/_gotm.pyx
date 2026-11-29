@@ -29,6 +29,7 @@ cdef extern void gotm_c_step_turbulence()
 cdef extern void gotm_c_step_diagnostics()
 cdef extern void gotm_c_step_output(long long n)
 cdef extern void gotm_c_finalize()
+cdef extern void gotm_c_finalize_library()
 cdef extern int gotm_c_field_count()
 cdef extern void gotm_c_field_info(int i, char* name, char* units, char* long_name, int nstr,
                                    int* ndim, int* length, double** ptr)
@@ -104,8 +105,16 @@ def step_output(long long n):
     gotm_c_step_output(n)
 
 
+_finalize_library_registered = False
+
+
 def finalize():
+    global _finalize_library_registered
     gotm_c_finalize()
+    if not _finalize_library_registered:
+        import atexit
+        atexit.register(gotm_c_finalize_library)
+        _finalize_library_registered = True
 
 
 def fields():

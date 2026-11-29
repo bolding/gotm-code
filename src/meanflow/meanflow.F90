@@ -40,6 +40,8 @@
 #endif
    REALTYPE, public                    :: h0b !! the 'meanflow' configuration
    logical,  public                    :: calc_bottom_stress
+   logical,  public                    :: friction_first_call = .true.
+      !! True until the first call of friction(); reset by clean_meanflow
    REALTYPE, public                    :: z0s_min
    logical,  public                    :: charnock
    REALTYPE, public                    :: charnock_val
@@ -350,6 +352,10 @@
    if (allocated(rad)) deallocate(rad)
    if (allocated(avh)) deallocate(avh)
    if (allocated(bioshade)) deallocate(bioshade)
+   if (allocated(Tobs)) deallocate(Tobs)
+   friction_first_call = .true.
+   zeta = _ZERO_
+   if (allocated(Sobs)) deallocate(Sobs)
    LEVEL2 'done.'
 
    return

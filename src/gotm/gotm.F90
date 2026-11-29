@@ -20,7 +20,7 @@
    use diagnostics
    use settings
 
-   use density, only: init_density,do_density
+   use density, only: init_density,do_density,clean_density
    use density, only: density_method,T0,S0,p0,rho0,alpha0,beta0,cp
    use density, only: rho, rho_p
    use meanflow
@@ -1006,6 +1006,10 @@
 #endif
 
    call clean_meanflow()
+
+   call clean_density()
+
+   call clean_stokes_drift()
 
 #ifdef _CVMIX_
    if (turb_method .eq. 100) call clean_cvmix()

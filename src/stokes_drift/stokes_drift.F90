@@ -13,7 +13,7 @@
    IMPLICIT NONE
 
    private
-   public init_stokes_drift, post_init_stokes_drift, do_stokes_drift, &
+   public init_stokes_drift, post_init_stokes_drift, do_stokes_drift, clean_stokes_drift, &
       langmuir_number
 
    interface init_stokes_drift
@@ -335,6 +335,20 @@
    EFactor_RWH16 = min(2.25, _ONE_ + _ONE_/La_SLP_RWH16)
 
    end subroutine langmuir_number
+
+   subroutine clean_stokes_drift()
+   !! Return the surface Stokes drift values to their initial state, so that a next
+   !! simulation in the same process (Python front end) starts as the first did.
+   !! The profiles are reallocated when they are registered again.
+
+   IMPLICIT NONE
+
+   us0%value = _ZERO_
+   vs0%value = _ZERO_
+   ds%value = _ZERO_
+   uwnd%value = _ZERO_
+   vwnd%value = _ZERO_
+   end subroutine clean_stokes_drift
 
 
    end module stokes_drift

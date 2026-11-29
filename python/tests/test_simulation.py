@@ -93,20 +93,31 @@ def test_state_can_be_changed_from_python(couette):
         assert abs(nc["u"][-1, :]).max() == 0.0
 
 
-def test_one_simulation_per_process(couette):
+def test_simulations_in_sequence(couette):
+    # GOTM returns to its initial state on finish(): a second simulation in the same
+    # process gives exactly the same result as the first; two at once are refused.
     out = run_python(
         """
-        import gotm
-        sim = gotm.Simulation("gotm.yaml")
-        sim.finish()
-        try:
-            gotm.Simulation("gotm.yaml")
-        except RuntimeError:
-            print("> refused")
+        import numpy as np, gotm
+        cfg = gotm.Config.load("gotm.yaml")
+        cfg["time/stop"] = "2005-01-01 06:00:00"
+        results = []
+        for i in range(2):
+            sim = gotm.Simulation(cfg, output_id=f"_{i}")
+            try:
+                gotm.Simulation(cfg)
+            except RuntimeError:
+                print("> refused")
+            sim.run(progress=False)
+            results.append((sim["u"].copy() if "u" in sim.fields else None))
         """,
         couette,
     )
-    assert out == ["refused"]
+    assert out == ["refused", "refused"]
+    sys.path.insert(0, str(ROOT / "tools"))
+    import regression
+
+    assert regression.compare_files(couette / "couette_0.nc", couette / "couette_1.nc", 0.0, 0.0) == []
 
 
 @pytest.mark.skipif(not EXE.exists(), reason=f"Fortran executable not found at {EXE}")

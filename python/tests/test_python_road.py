@@ -89,3 +89,24 @@ def test_recorder_and_config_override(tmp_path):
     )
     nsteps, ntime, nlev = map(int, out[0].split())
     assert ntime == nsteps // 60 + 1 and nlev == 100
+
+
+def final_temperature(sim):
+    return sim["temp"].copy()
+
+
+@pytest.mark.skipif(not (CASES / "couette").is_dir(), reason="needs gotm-cases")
+def test_ensemble(tmp_path):
+    from gotm.ensemble import Member, run_ensemble
+
+    work = tmp_path / "couette"
+    shutil.copytree(CASES / "couette", work)
+    members = []
+    for i, stop in enumerate(["2005-01-01 02:00:00", "2005-01-01 04:00:00", "2005-01-01 02:00:00"]):
+        cfg = Config.load(work / "gotm.yaml")
+        cfg["time/stop"] = stop
+        members.append(Member(cfg, workdir=work, output_id=f"_{i}"))
+    temps = run_ensemble(members, processes=2, collect=final_temperature)
+    assert len(temps) == 3 and all(t.size == 100 for t in temps)
+    assert np.array_equal(temps[0], temps[2])  # same configuration, same result
+    assert all((work / f"couette_{i}.nc").exists() for i in range(3))

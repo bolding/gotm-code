@@ -45,7 +45,7 @@
    IMPLICIT NONE
    private
 
-   public init_density, do_density, get_rho, get_alpha, get_beta
+   public init_density, do_density, get_rho, get_alpha, get_beta, clean_density
    integer, public :: density_method
    REALTYPE, public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
    REALTYPE, public, allocatable :: alpha(:), beta(:)

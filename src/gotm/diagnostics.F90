@@ -159,6 +159,15 @@
    if (allocated(taux)) deallocate(taux)
    if (allocated(tauy)) deallocate(tauy)
 
+   ! Back to the values at program start, so that a next simulation in the same
+   ! process (Python front end) starts from the same state as the first
+   ekin = _ZERO_
+   epot = _ZERO_
+   eturb = _ZERO_
+   epot0 = _ZERO_
+   mld_surf = _ZERO_
+   mld_bott = _ZERO_
+
    return
    end subroutine clean_diagnostics
 

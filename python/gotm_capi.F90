@@ -157,11 +157,12 @@
    end subroutine
 
    subroutine gotm_c_finalize() bind(c)
-      !! Finalise GOTM (and FABM) and release the field list
+      !! Finalise GOTM: close files and release memory. The FABM library stays
+      !! initialised (it cannot be initialised twice), so another simulation can
+      !! follow; call gotm_c_finalize_library at the end of the process.
       if (allocated(fields)) deallocate(fields)
       call finalize_gotm()
 #ifdef _FABM_
-      call fabm_finalize_library()
       if (associated(driver)) deallocate(driver)
 #endif
    end subroutine
@@ -354,6 +355,14 @@
          end if
          pnode => pnode%next
       end do
+   end subroutine
+
+   subroutine gotm_c_finalize_library() bind(c)
+      !! Final clean-up at the end of the process (FABM library), as the executable
+      !! does after its run
+#ifdef _FABM_
+      call fabm_finalize_library()
+#endif
    end subroutine
 
    subroutine gotm_c_set_input_callback(f) bind(c)

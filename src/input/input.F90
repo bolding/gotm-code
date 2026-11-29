@@ -216,6 +216,7 @@
 
    call profile_inputs%add(input)
 
+   if (allocated(input%data)) deallocate(input%data)   ! registered before (a previous simulation)
    allocate(input%data(0:nlev))
    if (input%method == input%method_constant) then
       LEVEL2 'Using constant ' // trim(input%name) // ' = ', input%constant_value

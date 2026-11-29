@@ -14,10 +14,10 @@ from .config import Config
 from .input import InputManager, InputVariable
 from .output import OutputManager
 
-# GOTM keeps its state in Fortran module variables, and its clean-up routines do not
-# release everything: one simulation per process, and no second one after it finished.
+# GOTM keeps its state in Fortran module variables: one simulation at a time per
+# process. Simulations can follow each other (finish() returns GOTM to its initial
+# state); use separate processes to run several at once (see gotm.ensemble).
 _active = None
-_used = False
 
 
 class Field:
@@ -96,14 +96,15 @@ class Simulation:
         ignore_unknown_config: bool = False,
         python_io: bool = False,
         workdir: Optional[Union[str, os.PathLike]] = None,
+        config_file_name: Optional[str] = None,
         log: Optional[logging.Logger] = None,
     ):
-        global _active, _used
-        if _used:
+        global _active
+        if _active is not None:
             raise RuntimeError(
-                "Only one GOTM simulation can run per process: GOTM keeps its state in Fortran"
-                " module variables and cannot be initialized a second time. Start a new process"
-                " (e.g. with multiprocessing) for each simulation."
+                "Another GOTM simulation is active in this process: GOTM keeps its state in Fortran"
+                " module variables, so only one can run at a time. Call finish() on it first, or"
+                " use separate processes (gotm.ensemble) to run simulations side by side."
             )
         self.log = log or logging.getLogger("gotm")
         self._components = list(components)
@@ -113,7 +114,7 @@ class Simulation:
             os.chdir(workdir)
         if isinstance(yaml_file, Config):
             self.config = yaml_file
-            self.yaml_file = str(yaml_file.write(self.config_file_name))
+            self.yaml_file = str(yaml_file.write(config_file_name or self.config_file_name))
         else:
             self.yaml_file = str(yaml_file)
             if not Path(self.yaml_file).exists():
@@ -121,7 +122,6 @@ class Simulation:
             #: the configuration (read-only: changing it after initialisation has no effect)
             self.config = Config.load(self.yaml_file)
         _active = self
-        _used = True
         #: True on the Python road: Python reads the input files and writes the output
         self.python_io = python_io
         self.inputs = InputManager()
