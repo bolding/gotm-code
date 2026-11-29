@@ -90,6 +90,9 @@
 !
 ! !PUBLIC MEMBER FUNCTIONS:
    public initialize_gotm, integrate_gotm, finalize_gotm
+   public start_integration
+   public step_prepare, step_surface, step_meanflow, step_biogeochemistry
+   public step_turbulence, step_diagnostics, step_output
 
 !
 ! !DEFINED PARAMETERS:
@@ -697,6 +700,10 @@
 !  \item The results are written to the output files.
 ! \end{enumerate}
 !
+! Each of these is a separate public routine (the stages of a time step,
+! see {\tt step\_prepare()} to {\tt step\_output()}), so that other drivers
+! (e.g.\ the Python front end) can run the same time step stage by stage.
+!
 ! Depending on macros set for the Fortran pre-processor, extra features
 ! like the effects of sea-grass or sediments are considered in this routine
 ! (see \sect{sec:extra}).
@@ -712,21 +719,15 @@
 ! !LOCAL VARIABLES:
    integer(kind=timestepkind):: n
    integer                   :: i=0
-
-   REALTYPE                  :: tFlux,btFlux,sFlux,bsFlux
-   REALTYPE                  :: tRad(0:nlev),bRad(0:nlev)
-
-   REALTYPE                  :: Qsw, Qflux
-   integer                   :: k
-   REALTYPE                  :: La, EFactor
 !-----------------------------------------------------------------------
 !BOC
-   if (i == 0 .and. .not. restart) then
-      LEVEL1 'saving initial conditions'
-      call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
-      STDERR LINE
-      LEVEL1 'integrate_gotm'
-      STDERR LINE
+   if (i == 0) then
+      call start_integration()
+      if (.not. restart) then
+         STDERR LINE
+         LEVEL1 'integrate_gotm'
+         STDERR LINE
+      end if
    end if
    do n=MinN,MaxN
 
@@ -735,87 +736,188 @@
          i = i +10
       end if
 
-!     prepare time and output
-      call update_time(n)
-      call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
+      call step_prepare(n)
+      call step_surface()
+      call step_meanflow()
+      call step_biogeochemistry(n)
+      call step_turbulence()
+      call step_diagnostics()
+      call step_output(n)
 
-!     all observations/data
-      call do_input(julianday,secondsofday,nlev,z)
-      call get_all_obs(julianday,secondsofday,nlev,z)
-      if (ice_model == 0) zeta = zeta_input%value
-      call do_stokes_drift(nlev,z,zi,gravity,u10_input%value,v10_input%value)
+   end do
+   STDERR LINE
 
-!     external forcing
-      if(fluxes_method /= 0) then
-         if(ice_cover .eq. 0) then
-            call set_sst(gsw_t_from_ct(S(nlev), T(nlev), _ZERO_))
-            call set_ssuv(u(nlev),v(nlev))
+   return
+   end subroutine integrate_gotm
+!EOC
+
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Start the integration: save the initial state
+!
+! !INTERFACE:
+   subroutine start_integration()
+!
+! !DESCRIPTION:
+!  Saves the initial conditions to the output files, unless the
+!  simulation starts from a restart file. Call once, after
+!  {\tt initialize\_gotm()} and before the first time step.
+!
+! !USES:
+   IMPLICIT NONE
+!EOP
+!-----------------------------------------------------------------------
+!BOC
+   if (.not. restart) then
+      LEVEL1 'saving initial conditions'
+      call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
+   end if
+   end subroutine start_integration
+!EOC
+
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 1: time, output preparation and input
+!
+! !INTERFACE:
+   subroutine step_prepare(n)
+!
+! !DESCRIPTION:
+!  Updates the model time, prepares the output for this time step and
+!  updates all forcing and observations, including the Stokes drift.
+!
+! !USES:
+   IMPLICIT NONE
+!
+! !INPUT PARAMETERS:
+   integer(kind=timestepkind), intent(in) :: n
+!EOP
+!-----------------------------------------------------------------------
+!BOC
+!  prepare time and output
+   call update_time(n)
+   call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
+
+!  all observations/data
+   call do_input(julianday,secondsofday,nlev,z)
+   call get_all_obs(julianday,secondsofday,nlev,z)
+   if (ice_model == 0) zeta = zeta_input%value
+   call do_stokes_drift(nlev,z,zi,gravity,u10_input%value,v10_input%value)
+   end subroutine step_prepare
+!EOC
+
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 2: surface fluxes
+!
+! !INTERFACE:
+   subroutine step_surface()
+!
+! !DESCRIPTION:
+!  Computes the air-sea (or ice-ocean) fluxes of momentum, heat,
+!  fresh water and salt, and the shortwave radiation entering the water.
+!
+! !USES:
+   IMPLICIT NONE
+!EOP
+!
+! !LOCAL VARIABLES:
+   REALTYPE                  :: Qsw
+!-----------------------------------------------------------------------
+!BOC
+!  external forcing
+   if(fluxes_method /= 0) then
+      if(ice_cover .eq. 0) then
+         call set_sst(gsw_t_from_ct(S(nlev), T(nlev), _ZERO_))
+         call set_ssuv(u(nlev),v(nlev))
 #ifdef _ICE_
-         else
-            call set_sst(Tice_surface) !GSW_KB - check for GSW alternative
-            call set_ssuv(_ZERO_,_ZERO_)
-#endif
-         end if
-      end if
-      call do_airsea(julianday,secondsofday)
-
-#ifdef _ICE_
-      if(ice_cover .eq. 2) then
-         albedo = albedo_ice
-      end if
-#endif
-      I_0%value = I_0%value*(_ONE_-albedo-bio_albedo)
-
-#ifdef _ICE_
-      Qsw = I_0%value
-      call do_ice(h(nlev),dt,u_taus,T(nlev),S(nlev),ta,precip_input%value,Qsw,surface_fluxes)
-#endif
-
-!     reset some quantities
-      if(ice_cover .gt. 0) then
-         shf = _ZERO_
-         heat_input%value = _ZERO_
-         tx = _ZERO_
-         ty = _ZERO_
-#ifdef _ICE_
-         I_0%value = transmissivity*I_0%value
-         swf=melt_rate
-         shf=ocean_ice_heat_flux + rho0*cp*T(nlev)*swf
-         ssf=ocean_ice_salt_flux + S(nlev)*swf
-#endif
       else
-         swf=precip_input%value+evap
-         shf=-heat_input%value ! temperature() changed to positive heat flux upwards (v7)
-         ssf= S(nlev)*swf
-         tx = tx/rho0
-         ty = ty/rho0
+         call set_sst(Tice_surface) !GSW_KB - check for GSW alternative
+         call set_ssuv(_ZERO_,_ZERO_)
+#endif
       end if
+   end if
+   call do_airsea(julianday,secondsofday)
 
-      call integrated_fluxes(dt)
+#ifdef _ICE_
+   if(ice_cover .eq. 2) then
+      albedo = albedo_ice
+   end if
+#endif
+   I_0%value = I_0%value*(_ONE_-albedo-bio_albedo)
 
-!     meanflow integration starts
-      call updategrid(nlev,dt,zeta)
-      call wequation(nlev,dt)
-      call coriolis(nlev,dt)
+#ifdef _ICE_
+   Qsw = I_0%value
+   call do_ice(h(nlev),dt,u_taus,T(nlev),S(nlev),ta,precip_input%value,Qsw,surface_fluxes)
+#endif
 
-!     update velocity
-      call uequation(nlev,dt,cnpar,tx,num, nucl, gamu,ext_press_mode)
-      call vequation(nlev,dt,cnpar,ty,num, nucl, gamv,ext_press_mode)
-      call external_pressure(ext_press_mode,nlev)
-      call internal_pressure(nlev)
-      call friction(nlev,kappa,avmolu,tx,ty,plume_type)
+!  reset some quantities
+   if(ice_cover .gt. 0) then
+      shf = _ZERO_
+      heat_input%value = _ZERO_
+      tx = _ZERO_
+      ty = _ZERO_
+#ifdef _ICE_
+      I_0%value = transmissivity*I_0%value
+      swf=melt_rate
+      shf=ocean_ice_heat_flux + rho0*cp*T(nlev)*swf
+      ssf=ocean_ice_salt_flux + S(nlev)*swf
+#endif
+   else
+      swf=precip_input%value+evap
+      shf=-heat_input%value ! temperature() changed to positive heat flux upwards (v7)
+      ssf= S(nlev)*swf
+      tx = tx/rho0
+      ty = ty/rho0
+   end if
+
+   call integrated_fluxes(dt)
+   end subroutine step_surface
+!EOC
+
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 3: mean flow
+!
+! !INTERFACE:
+   subroutine step_meanflow()
+!
+! !DESCRIPTION:
+!  Updates the grid, the velocities, temperature and salinity, and then
+!  shear, density and stratification.
+!
+! !USES:
+   IMPLICIT NONE
+!EOP
+!-----------------------------------------------------------------------
+!BOC
+!  meanflow integration starts
+   call updategrid(nlev,dt,zeta)
+   call wequation(nlev,dt)
+   call coriolis(nlev,dt)
+
+!  update velocity
+   call uequation(nlev,dt,cnpar,tx,num, nucl, gamu,ext_press_mode)
+   call vequation(nlev,dt,cnpar,ty,num, nucl, gamv,ext_press_mode)
+   call external_pressure(ext_press_mode,nlev)
+   call internal_pressure(nlev)
+   call friction(nlev,kappa,avmolu,tx,ty,plume_type)
 
 #ifdef _SEAGRASS_
-      if(seagrass_calc) call do_seagrass(nlev,dt)
+   if(seagrass_calc) call do_seagrass(nlev,dt)
 #endif
 
-!     update temperature and salinity
-      if (sprof_input%method .ne. 0) then
-         call salinity(nlev,dt,cnpar,swf,ssf,nus,gams)
-      endif
-      if (tprof_input%method .ne. 0) then
-         call temperature(nlev,dt,cnpar,I_0%value,swf,shf,nuh,gamh,rad)
-      endif
+!  update temperature and salinity
+   if (sprof_input%method .ne. 0) then
+      call salinity(nlev,dt,cnpar,swf,ssf,nus,gams)
+   endif
+   if (tprof_input%method .ne. 0) then
+      call temperature(nlev,dt,cnpar,I_0%value,swf,shf,nuh,gamh,rad)
+   endif
 !GSW
    select case (density_method)
       case (1,2,3)
@@ -839,7 +941,7 @@
                   Tobs(1:nlev) = gsw_ct_from_pt(Sobs(1:nlev),tprof_input%data(1:nlev))
                case(3) ! Conservative
                   Tobs(1:nlev) = tprof_input%data(1:nlev)
-         end select
+            end select
          end if
    end select
 !GSW
@@ -848,70 +950,151 @@
    call do_density(nlev,S,T,-z,-zi)
    buoy(1:nlev) = -gravity*(rho_p(1:nlev)-rho0)/rho0
    call stratification(nlev)
+   end subroutine step_meanflow
+!EOC
 
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 4: biogeochemistry and suspended matter
+!
+! !INTERFACE:
+   subroutine step_biogeochemistry(n)
+!
+! !DESCRIPTION:
+!  Updates the biogeochemical models coupled through FABM (and the
+!  suspended particulate matter, if compiled in).
+!
+! !USES:
+   IMPLICIT NONE
+!
+! !INPUT PARAMETERS:
+   integer(kind=timestepkind), intent(in) :: n
+!EOP
+!-----------------------------------------------------------------------
+!BOC
 #ifdef SPM
-      if (spm_calc) then
-         call set_env_spm(nlev,rho0,depth,u_taub,h,u,v,nuh,tx,ty,Hs,Tz,Phiw)
-         call do_spm(nlev,dt)
-      end if
+   if (spm_calc) then
+      call set_env_spm(nlev,rho0,depth,u_taub,h,u,v,nuh,tx,ty,Hs,Tz,Phiw)
+      call do_spm(nlev,dt)
+   end if
 #endif
 #ifdef _FABM_
-      call do_gotm_fabm(nlev,real(n,kind(_ONE_)))
+   call do_gotm_fabm(nlev,real(n,kind(_ONE_)))
 #endif
+   end subroutine step_biogeochemistry
+!EOC
 
-!     compute turbulent mixing
-      select case (turb_method)
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 5: turbulence
+!
+! !INTERFACE:
+   subroutine step_turbulence()
+!
+! !DESCRIPTION:
+!  Computes turbulent mixing with the selected turbulence closure (the
+!  GOTM one-point models, or KPP through CVMix).
+!
+! !USES:
+   IMPLICIT NONE
+!EOP
+!
+! !LOCAL VARIABLES:
+   REALTYPE                  :: tFlux,btFlux,sFlux,bsFlux
+   REALTYPE                  :: tRad(0:nlev),bRad(0:nlev)
+   REALTYPE                  :: La, EFactor
+!-----------------------------------------------------------------------
+!BOC
+!  compute turbulent mixing
+   select case (turb_method)
 #ifdef _CVMIX_
-      ! use KPP implemenatation in CVMix
-      case (100)
+   ! use KPP implemenatation in CVMix
+   case (100)
 
-         ! convert thermodynamic fluxes to what is needed by CVMix
-         call convert_fluxes(nlev,gravity,swf,shf,ssf,rad,T(nlev),S(nlev),tFlux,sFlux,btFlux,bsFlux,tRad,bRad)
+      ! convert thermodynamic fluxes to what is needed by CVMix
+      call convert_fluxes(nlev,gravity,swf,shf,ssf,rad,T(nlev),S(nlev),tFlux,sFlux,btFlux,bsFlux,tRad,bRad)
 
-         ! update Langmuir number
-         call langmuir_number(nlev,zi,Hs_input%value,u_taus,zi(nlev)-zsbl,u10_input%value,v10_input%value)
+      ! update Langmuir number
+      call langmuir_number(nlev,zi,Hs_input%value,u_taus,zi(nlev)-zsbl,u10_input%value,v10_input%value)
 
-         select case(sbl_langmuir_method)
-         case (0)
-            efactor = _ONE_
-            La = _ONE_/SMALL
-         case (1)
-            efactor = EFactor_LWF16
-            La = La_SL
-         case (2)
-            efactor = EFactor_LWF16
-            La = La_SL
-         case (3)
-            efactor = EFactor_RWH16
-            La = La_SLP_RWH16
-         end select
-
-         !  update turbulence parameter from CVMix
-         call do_cvmix(nlev,depth,h,rho_p,u,v,NN,NNT,NNS,SS,            &
-                       u_taus,u_taub,tFlux,btFlux,sFlux,bsFlux,         &
-                       tRad,bRad,cori,efactor,La)
-#endif
-
-      case default
-!        update one-point models
-# ifdef _SEAGRASS_
-         call do_turbulence(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,      &
-                            NN,SS,xP, SSCSTK=SSCSTK, SSSTK=SSSTK)
-# else
-         call do_turbulence(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,      &
-                            NN,SS, SSCSTK=SSCSTK, SSSTK=SSSTK)
-# endif
+      select case(sbl_langmuir_method)
+      case (0)
+         efactor = _ONE_
+         La = _ONE_/SMALL
+      case (1)
+         efactor = EFactor_LWF16
+         La = La_SL
+      case (2)
+         efactor = EFactor_LWF16
+         La = La_SL
+      case (3)
+         efactor = EFactor_RWH16
+         La = La_SLP_RWH16
       end select
 
-      call variances (nlev,SSU,SSV)
-      call do_diagnostics(nlev)
-      call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
+      !  update turbulence parameter from CVMix
+      call do_cvmix(nlev,depth,h,rho_p,u,v,NN,NNT,NNS,SS,            &
+                    u_taus,u_taub,tFlux,btFlux,sFlux,bsFlux,         &
+                    tRad,bRad,cori,efactor,La)
+#endif
 
-   end do
-   STDERR LINE
+   case default
+!     update one-point models
+# ifdef _SEAGRASS_
+      call do_turbulence(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,      &
+                         NN,SS,xP, SSCSTK=SSCSTK, SSSTK=SSSTK)
+# else
+      call do_turbulence(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,      &
+                         NN,SS, SSCSTK=SSCSTK, SSSTK=SSSTK)
+# endif
+   end select
+   end subroutine step_turbulence
+!EOC
 
-   return
-   end subroutine integrate_gotm
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 6: diagnostics
+!
+! !INTERFACE:
+   subroutine step_diagnostics()
+!
+! !DESCRIPTION:
+!  Computes the variances and the diagnostic quantities.
+!
+! !USES:
+   IMPLICIT NONE
+!EOP
+!-----------------------------------------------------------------------
+!BOC
+   call variances (nlev,SSU,SSV)
+   call do_diagnostics(nlev)
+   end subroutine step_diagnostics
+!EOC
+
+!-----------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: Time step stage 7: output
+!
+! !INTERFACE:
+   subroutine step_output(n)
+!
+! !DESCRIPTION:
+!  Saves the state at the end of time step {\tt n} to the output files.
+!
+! !USES:
+   IMPLICIT NONE
+!
+! !INPUT PARAMETERS:
+   integer(kind=timestepkind), intent(in) :: n
+!EOP
+!-----------------------------------------------------------------------
+!BOC
+   call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
+   end subroutine step_output
 !EOC
 
 !-----------------------------------------------------------------------

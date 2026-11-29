@@ -1,5 +1,6 @@
 # Build trees
 build/
+build-*/
 _build/
 bin/
 lib/
