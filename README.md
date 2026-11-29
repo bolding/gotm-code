@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/gotm-model/code.svg?branch=master)](https://travis-ci.org/gotm-model/code)
+[![CI](https://github.com/gotm-model/code/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/code/actions/workflows/ci.yml)
 
 ## What is GOTM?
 

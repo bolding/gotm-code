@@ -1,0 +1,92 @@
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  fortran:
+    name: Fortran ${{ matrix.os }} (${{ matrix.variant }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        variant: [default]
+        include:
+          - os: ubuntu-latest
+            variant: all-options
+            cmake_args: -DGOTM_USE_CVMIX=ON -DGOTM_USE_STIM=ON
+          - os: ubuntu-latest
+            variant: libraries-only
+            cmake_args: -DGOTM_BUILD_LIBRARIES_ONLY=ON
+          - os: ubuntu-latest
+            variant: debug
+            cmake_args: -DCMAKE_BUILD_TYPE=Debug -DCMAKE_Fortran_FLAGS="-fcheck=all -ffpe-trap=invalid,zero,overflow"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: gotm
+          conda-remove-defaults: "true"
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=gfortran ${{ matrix.cmake_args }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Build unit tests
+        if: matrix.variant != 'libraries-only'
+        run: cmake --build build --target gotm_tests
+      - name: Verify source directory is clean
+        run: test -z "$(git status --porcelain)"
+
+  regression:
+    # Runs all gotm-cases with this commit and with the commit it is compared
+    # against (the PR base, or the previous commit on a push) and requires
+    # bit-identical output. Changes that alter results on purpose must say so
+    # in the PR description; this job then fails as expected.
+    name: Regression against base
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: gotm
+          conda-remove-defaults: "true"
+      - name: Clone gotm-cases
+        run: git clone --depth 1 https://github.com/gotm-model/cases.git ../gotm-cases
+      - name: Determine base commit
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "BASE=${{ github.event.pull_request.base.sha }}" >> $GITHUB_ENV
+          else
+            echo "BASE=${{ github.event.before }}" >> $GITHUB_ENV
+          fi
+      - name: Build this commit
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+          cmake --build build --parallel
+      - name: Build base commit
+        run: |
+          git worktree add ../base "$BASE"
+          git -C ../base submodule update --init --recursive
+          cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+          cmake --build build-base --parallel
+      - name: Run cases
+        run: |
+          python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm out-base
+          python tools/regression.py run --cases ../gotm-cases --exe build/gotm out-new
+      - name: Compare (bit for bit)
+        run: python tools/regression.py compare out-base out-new

@@ -1,0 +1,33 @@
+# Contributing to GOTM
+
+## Branches and releases
+
+GOTM has **one trunk**: `master`.
+
+- All work happens on short-lived branches named `feature/<name>` or `fix/<name>`,
+  created from `master` and merged back through a pull request (squash or rebase).
+  When a feature touches several repositories, use the same branch name in each.
+- Releases are tags on `master` (`vMAJOR.MINOR.PATCH`, semantic versioning).
+- A maintenance branch `release/MAJOR.MINOR` is created from a release tag only when
+  a patch release is needed. Nothing is developed there: fixes go to `master`
+  first and are cherry-picked (`git cherry-pick -x`).
+- `master` and `release/*` are protected: pull requests only, CI must pass.
+
+## Results must not change by accident
+
+CI runs every case of [gotm-cases](https://github.com/gotm-model/cases) with your
+branch and with its base and requires **bit-identical** output. Run the same check
+locally:
+
+```
+python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm out-base
+python tools/regression.py run --cases ../gotm-cases --exe build/gotm out-new
+python tools/regression.py compare out-base out-new
+```
+
+If a change alters results on purpose, say so in the pull request and explain why.
+
+## Building
+
+See the [README](README.md). The conda environment in `environment.yml` provides
+the compilers, NetCDF and the Python tools.

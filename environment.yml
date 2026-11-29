@@ -1,9 +1,20 @@
-name: gfortran
+name: gotm
 channels:
   - conda-forge
 dependencies:
-  - python
+  # Fortran build. gfortran is left unpinned on purpose: it must match the
+  # compiler that conda-forge used for netcdf-fortran (netcdf.mod).
   - cmake
   - ninja
-  - gfortran=14
+  - gfortran
   - netcdf-fortran
+  # Python front end and tools
+  - python
+  - numpy
+  - cython
+  - scikit-build-core
+  - xarray
+  - netcdf4
+  - pyyaml
+  - pytest
+  - pip
