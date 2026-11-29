@@ -36,6 +36,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 4 | Components | to discuss |
 | 5 | Model state per column; several models per process | to discuss |
 | 6 | Release: wheels, conda-forge | later |
+| — | FORD doc comments in the Fortran code (convert protex headers) | later |
 
 Verification: `tools/regression.py` runs every gotm-cases case with a driver and
 compares outputs bit for bit. The baselines from the original code (commit
@@ -103,3 +104,22 @@ additions:
    regression check.
 6. **Release.** cibuildwheel wheels, conda-forge recipe, Sphinx + FORD on Read the
    Docs or GitHub Pages.
+
+## Later: FORD doc comments in the Fortran code
+
+FORD currently has little to show beyond names, signatures and call graphs. The
+routines are documented in the old protex style (`!BOP`, `!IROUTINE:`,
+`!DESCRIPTION:`, `!INPUT PARAMETERS:`, ... `!EOP`; 86 files under `src/`), which
+FORD ignores; only about 150 lines use FORD's `!!` docmark.
+
+- Convert the protex headers to FORD comments: `!>` (or `!!` after the statement)
+  for modules and procedures, carrying over `!DESCRIPTION:`, and `!!` on each
+  argument and public variable. The protex blocks follow a fixed layout, so most
+  of this can be done by a script, then reviewed by hand. LaTeX in the
+  descriptions (`{\tt ...}`, `\sect{}`, equations) has to become Markdown/MathJax.
+- Keep `!BOC`/`!EOC` markers out of FORD's way, or remove them once the protex
+  LaTeX manual (`doc/`) is retired.
+- Review `ford/gotm.md` (`docmark_alt: c` looks unintended) and add the
+  `ford/pages` user and science pages.
+- Results do not change (comments only); still run the regression check, since a
+  script edits many files.
