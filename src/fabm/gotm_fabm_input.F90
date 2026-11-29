@@ -87,7 +87,7 @@
          !! Object instance (type_fabm_input_populator)
 
       type (type_key_value_pair),        intent(inout) :: pair
-         !! Input/output argument `pair`
+         !! Configuration key-value pair of the input variable
 
       type (type_input_variable), pointer :: input_variable
       class (type_gotm_settings), pointer :: branch
@@ -135,7 +135,7 @@
    end subroutine fabm_input_create
 
    subroutine init_gotm_fabm_input(nlev,h)
-   !! Initialize input
+   !! Initialise the input of observed FABM variables
    !!
    !! Initialize files with observations on FABM variables.
 

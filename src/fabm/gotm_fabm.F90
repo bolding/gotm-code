@@ -74,7 +74,7 @@
    type (type_bulk_variable_id),      save :: temp_id,salt_id,rho_id,h_id,swr_id,par_id,pres_id,nuh_id
    type (type_horizontal_variable_id),save :: lon_id,lat_id,windspeed_id,par_sf_id,cloud_id,taub_id,swr_sf_id
    integer(8) :: clock_adv,clock_diff,clock_source !! Variables to hold time spent on advection, diffusion, sink/source terms.
-   REALTYPE                  :: cnpar !! !PRIVATE DATA MEMBERS:
+   REALTYPE                  :: cnpar
    integer                   :: w_adv_method,w_adv_discr,ode_method,split_factor,configuration_method
    logical                   :: fabm_calc,repair_state, &
                                 bioshade_feedback,bioalbedo_feedback,biodrag_feedback, &
@@ -123,7 +123,7 @@
 #include "../src/util/ode_solvers_template.F90"
 
    subroutine configure_gotm_fabm(cfg)
-   !! Initialise the FABM driver
+   !! Read the configuration of the GOTM-FABM driver
    !!
    !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
    !!
@@ -192,7 +192,7 @@
    end subroutine configure_gotm_fabm
 
    subroutine gotm_fabm_create_model(namlst)
-   !! Initialise the FABM driver
+   !! Create the FABM model tree
 
    ! Arguments
    integer, intent(in) :: namlst
@@ -231,7 +231,7 @@
    end subroutine
 
    subroutine init_gotm_fabm(nlev,dt,field_manager)
-   !! Initialise the FABM driver
+   !! Initialise the FABM model on the GOTM column and register its variables
    !!
    !! Initializes the GOTM-FABM driver module by reading settings from fabm.yaml.
    !!
@@ -590,7 +590,7 @@
    end subroutine init_var_gotm_fabm
 
    subroutine register_field(field_manager,variable,prefix,dimensions,data0d,data1d,part_of_state,used)
-   !! Initialise the FABM driver
+   !! Register a FABM variable with the field manager
    !!
    !! TODO
    !!
@@ -601,11 +601,11 @@
    class (type_field_manager),     intent(inout) :: field_manager
       !! Manager object (field_manager)
    class (type_external_variable), intent(in) :: variable
-      !! Input argument `variable`
+      !! FABM variable to register
    character(len=*),optional,      intent(in) :: prefix
       !! Name prefix string
    integer,         optional,      intent(in) :: dimensions(:)
-      !! Input argument `dimensions`
+      !! Dimension ids of the field
    REALTYPE,target, optional                     :: data0d, data1d(:)
    logical,         optional,      intent(in) :: part_of_state
       !! Flag: part of state
@@ -624,7 +624,7 @@
    end subroutine register_field
 
    subroutine register_scalar_observation(scalar_id,data)
-   !! Initialise the FABM driver
+   !! Link scalar observed data to a FABM variable
    !!
    !! TODO
    !!
@@ -633,13 +633,13 @@
 
    ! Arguments
    type(type_scalar_variable_id),intent(inout) :: scalar_id
-      !! Input/output argument `scalar_id`
+      !! FABM identifier of the scalar variable
    REALTYPE,target                    :: data
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
 
    subroutine register_bulk_observation(id,data,relax_tau)
-   !! Initialise the FABM driver
+   !! Link observed profile data to a FABM (state) variable
    !!
    !! TODO
    !!
@@ -648,7 +648,7 @@
 
    ! Arguments
    type(type_bulk_variable_id),intent(inout) :: id
-      !! Input/output argument `id`
+      !! FABM identifier of the interior variable
    REALTYPE,target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
    integer                         :: i
    character(len=attribute_length) :: varname
@@ -665,7 +665,7 @@
    end subroutine register_bulk_observation
 
    subroutine register_horizontal_observation(horizontal_id,data,relax_tau)
-   !! Initialise the FABM driver
+   !! Link observed horizontal data to a FABM (bottom state) variable
    !!
    !! TODO
    !!
@@ -675,10 +675,9 @@
    REALTYPE, target                 :: data,relax_tau
    ! Arguments
    type(type_horizontal_variable_id),intent(inout) :: horizontal_id
-      !! Input/output argument `horizontal_id`
+      !! FABM identifier of the horizontal variable
    integer                         :: i
    character(len=attribute_length) :: varname
-!-----------------------------------------------------------------------!
    varname = fabm_get_variable_name(model,horizontal_id)
    do i=1,size(model%bottom_state_variables)
       if (varname==model%bottom_state_variables(i)%name) then
@@ -692,7 +691,7 @@
    end subroutine register_horizontal_observation
 
    subroutine init_gotm_fabm_state(nlev)
-   !! Initialise the FABM driver
+   !! Set the initial state of the FABM variables
    !!
    !! TODO
    !!
@@ -825,15 +824,15 @@
 
    ! Arguments
    REALTYPE, intent(in),target :: latitude,longitude
-      !! `latitude`; `longitude`
+      !! Latitude and longitude (degrees)
    REALTYPE, intent(in) :: dt_
-      !! Input argument `dt_`
+      !! Time step (s)
    integer,  intent(in) :: w_adv_method_,w_adv_ctr_
-      !! `w_adv_method_`; `w_adv_ctr_`
+      !! Vertical advection method; discretisation scheme for vertical advection
    REALTYPE, intent(in),target,dimension(:) _CONTIGUOUS_ :: temp,salt_,rho_,nuh_,h_,w_,bioshade_,z_
-      !! Input argument: `temp`, `salt_`, `rho_`, `nuh_`, `h_`, `w_`, `bioshade_`, `z_`
+      !! Profiles of temperature, salinity, density, diffusivity, layer thickness, vertical velocity, bioshade and depth
    REALTYPE, intent(in),target :: I_0_
-      !! Physical quantity I_0_
+      !! Surface short-wave radiation (W/m^2)
    REALTYPE, intent(in),target :: cloud
       !! Cloud cover fraction (0–1)
    REALTYPE, intent(in),target :: wnd
@@ -845,18 +844,17 @@
    REALTYPE, intent(in),target :: taub
       !! TODO: describe `taub`
    REALTYPE, intent(in),target :: A_
-      !! Physical quantity A_
+      !! Fraction of short-wave radiation in the first absorption band
    REALTYPE, intent(in),target :: g1_
       !! TODO: describe `g1_`
    REALTYPE, intent(in),target :: g2_
       !! TODO: describe `g2_`
    integer,  intent(in),target :: yearday_,secondsofday_
-      !! `yearday_`; `secondsofday_`
+      !! Day of the year; seconds since midnight
    REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
-      !! `SRelaxTau_`; `sProf_`
+      !! Salinity relaxation times (s); salinity relaxation profile
    REALTYPE, intent(in),optional,target :: bio_albedo_,bio_drag_scale_
-      !! `bio_albedo_`; `bio_drag_scale_`
-!-----------------------------------------------------------------------!
+      !! Albedo due to biogeochemistry; scale factor for surface drag due to biogeochemistry
    if (.not. fabm_calc) return
 
    ! Provide pointers to arrays with environmental variables to FABM.
@@ -936,7 +934,6 @@
    integer :: i
    REALTYPE,parameter :: gravity = 9.81_gotmrk
    REALTYPE :: p0
-!-----------------------------------------------------------------------!
    ! Update contiguous arrays with layer heights and diffusivity, needed in calls to adv_center and diff_center.
    curh   = h
    curnuh = nuh
@@ -989,7 +986,7 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE,intent(in),optional :: itime
-      !! Input argument `itime`
+      !! Model time passed to FABM
    integer, parameter        :: adv_mode_0=0
    integer, parameter        :: adv_mode_1=1
    REALTYPE,dimension(0:nlev):: ws1d
@@ -1194,9 +1191,9 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: cc(0:nlev,1:numc)
-      !! Input argument `cc`
+      !! Concentrations of the state variables
    REALTYPE, intent(out) :: rhs(0:nlev,1:numc)
-      !! Output argument `rhs`
+      !! Temporal derivatives of the state variables
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
@@ -1259,9 +1256,9 @@
    integer,  intent(in) :: nlev
       !! Number of vertical layers
    REALTYPE, intent(in) :: cc(0:nlev,1:numc)
-      !! Input argument `cc`
+      !! Concentrations of the state variables
    REALTYPE, intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd
-      !! `pp`; `dd`: Day of month (1–31)
+      !! Production and destruction matrices
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
    n = size(model%state_variables)
@@ -1329,7 +1326,7 @@
    end subroutine light
 
    subroutine save_diagnostics()
-   !! Initialise the FABM driver
+   !! Store or time-integrate the FABM diagnostic variables
    !!
    !! TODO
    !!
@@ -1337,7 +1334,6 @@
    !! - Original author(s): Jorn Bruggeman
 
    integer :: i
-!-----------------------------------------------------------------------!
    ! Time-integrate diagnostic variables defined on horizontal slices, where needed.
    do i=1,size(model%horizontal_diagnostic_variables)
       if (model%horizontal_diagnostic_variables(i)%output==output_instantaneous) then
@@ -1453,7 +1449,7 @@
    end subroutine clean_gotm_fabm
 
    subroutine gotm_driver_fatal_error(self,location,message)
-   !! Initialise the FABM driver
+   !! Report a fatal error from FABM and stop
    !!
    !! TODO
    !!
@@ -1467,13 +1463,12 @@
       !! Source code location identifier
    character(len=*),  intent(in) :: message
       !! Status or error message
-!-----------------------------------------------------------------------!
    FATAL trim(location)//': '//trim(message)
    stop 1
    end subroutine gotm_driver_fatal_error
 
    subroutine gotm_driver_log_message(self,message)
-   !! Initialise the FABM driver
+   !! Write a log message from FABM
    !!
    !! TODO
    !!
@@ -1485,7 +1480,6 @@
       !! Object instance (type_gotm_driver)
    character(len=*),  intent(in) :: message
       !! Status or error message
-!-----------------------------------------------------------------------!
    STDOUT trim(message)
    end subroutine gotm_driver_log_message
 
@@ -1495,7 +1489,7 @@
          !! Number of vertical layers
 
       REALTYPE,intent(out) :: total(:)
-         !! Output argument `total`
+         !! Depth-integrated totals of the conserved quantities
 
       integer :: n
 

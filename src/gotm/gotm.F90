@@ -171,7 +171,6 @@
    LEVEL1 'initialize_gotm'
 #if 0
 
-!------------------------------------------------------------------------
    if (present(t1)) then
       restart_online = .true.
    end if
@@ -655,17 +654,16 @@
    !! the main time-loop inside of which all routines required
    !! during the time step are called. The following main processes are
    !! successively triggered.
-   !! \begin{enumerate}
-   !! \item The model time is updated and the output is prepared.
-   !! \item Air-sea interactions (flux, SST) are computed.
-   !! \item The time step is performed on the mean-flow equations
-   !! (momentum, temperature).
-   !! \item Some quantities related to shear and stratification are updated
-   !! (shear-number, buoyancy frequency, etc).
-   !! \item Turbulence is updated depending on what turbulence closure
-   !! model has been specified by the user.
-   !! \item The results are written to the output files.
-   !! \end{enumerate}
+   !!
+   !! 1. The model time is updated and the output is prepared.
+   !! 2. Air-sea interactions (flux, SST) are computed.
+   !! 3. The time step is performed on the mean-flow equations
+   !!    (momentum, temperature).
+   !! 4. Some quantities related to shear and stratification are updated
+   !!    (shear-number, buoyancy frequency, etc).
+   !! 5. Turbulence is updated depending on what turbulence closure
+   !!    model has been specified by the user.
+   !! 6. The results are written to the output files.
    !!
    !! Each of these is a separate public routine (the stages of a time step,
    !! see `step_prepare()` to `step_output()`), so that other drivers
@@ -673,7 +671,7 @@
    !!
    !! Depending on macros set for the Fortran pre-processor, extra features
    !! like the effects of sea-grass or sediments are considered in this routine
-   !! (see Sec. sec:extra).
+   !! (see the chapter on extra features in the GOTM manual).
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -983,7 +981,7 @@
    !! The run is over --- now clean up.
    !!
    !! This function is just a wrapper for the external routine
-   !! `close_output()` discussed in Sec. sec:output. All open files
+   !! `close_output()` of the output module. All open files
    !! will be closed after this call.
    !!
    !! ### Authors
@@ -993,7 +991,6 @@
 
 #ifdef _PRINTSTATE_
 
-!------------------------------------------------------------------------
    call print_state
 #endif
 
@@ -1063,7 +1060,6 @@
    LEVEL2 'latitude',latitude
    LEVEL2 'longitude',longitude
 
-!------------------------------------------------------------------------
    call print_state_time
    call print_state_meanflow
    call print_state_observations

@@ -142,7 +142,7 @@
       character(len=*), optional, intent(in) :: path
          !! File system path
       REALTYPE,         optional, intent(in) :: constant_value, scale_factor, add_offset
-         !! Input argument: `constant_value`, `scale_factor`, `add_offset`
+         !! Constant value; scale factor and offset applied to the data read
       character(len=*), optional, intent(in) :: name
          !! Name string
 
@@ -185,7 +185,7 @@
 
    ! Arguments
    type (type_profile_input), target, intent(inout) :: input
-      !! Input/output argument `input`
+      !! Input variable to register
 !
    type (type_profile_file), pointer :: file
    if (input%name == '') &
@@ -242,7 +242,7 @@
 
    ! Arguments
    type (type_scalar_input), target, intent(inout) :: input
-      !! Input/output argument `input`
+      !! Input variable to register
 !
    type (type_timeseries_file), pointer :: file
    if (input%name == '') &
@@ -731,7 +731,7 @@
    end subroutine close_input
 
    subroutine read_obs(unit,yy,mm,dd,hh,min,ss,N,obs,ios,line)
-   !! read_obs
+   !! Read one line of scalar observations
    !!
    !! This routine will read all non-profile observations.
    !! The routine allows for reading more than one scalar variable at a time.
@@ -745,17 +745,17 @@
 
    ! Arguments
    integer, intent(in) :: unit
-      !! Input argument `unit`
+      !! Unit number of the input file
    integer, intent(in) :: N
       !! Size or count
    integer, intent(out) :: yy,mm,dd,hh,min,ss
-      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+      !! Date and time of the observation: year, month, day, hour, minute, second
    REALTYPE,intent(out) :: obs(:)
       !! Observed  profile
    integer, intent(out) :: ios
-      !! Output argument `ios`
+      !! I/O status (0 on success)
    integer, intent(inout), optional :: line
-      !! Input/output argument `line`
+      !! Line counter of the input file
 !
    integer                   :: i
    character                 :: c1,c2,c3,c4
@@ -775,7 +775,7 @@
 
    subroutine read_profiles(unit,nlev,cols,yy,mm,dd,hh,min,ss,z, &
                             profiles,lines,ios)
-   !! read_profiles
+   !! Read one profile of observations
    !!
    !! Similar to `read_obs()` but used for reading profiles instead of
    !! scalar data.
@@ -788,7 +788,7 @@
 
    ! Arguments
    integer, intent(in) :: unit
-      !! Input argument `unit`
+      !! Unit number of the input file
    integer, intent(in) :: nlev
       !! Number of vertical layers
    integer, intent(in) :: cols
@@ -796,13 +796,13 @@
    REALTYPE, intent(in) :: z(:)
       !! Height of layer centres above bottom (m)
    integer, intent(inout) :: lines
-      !! Input/output argument `lines`
+      !! Line counter of the input file
    integer, intent(out) :: yy,mm,dd,hh,min,ss
-      !! `yy`; `mm`: Month (1–12); `dd`: Day of month (1–31); `hh`: Hour (0–23); `min`: Minute (0–59); `ss`: Shear frequency squared (1/s^2)
+      !! Date and time of the observation: year, month, day, hour, minute, second
    REALTYPE, intent(out) :: profiles(:,:)
-      !! Output argument `profiles`
+      !! Profiles interpolated to the model grid
    integer, intent(out) :: ios
-      !! Output argument `ios`
+      !! I/O status (0 on success)
 !
    character                 :: c1,c2,c3,c4
    integer                   :: i,j,rc

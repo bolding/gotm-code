@@ -46,7 +46,7 @@ contains
       character(len=*), optional, intent(in) :: long_name
          !! Long descriptive name of the variable
       integer,          optional, intent(in) :: display
-         !! Input argument `display`
+         !! Display level of the setting
       class (type_gotm_settings),  pointer      :: child
 
       class (type_settings),  pointer :: generic_child
@@ -72,26 +72,26 @@ contains
       character(len=*),           intent(in) :: units
          !! Physical units string
       real(rk),          optional,intent(in) :: default
-         !! Input argument `default`
+         !! Default value
       real(rk),          optional,intent(in) :: minimum
-         !! Input argument `minimum`
+         !! Minimum valid value
       real(rk),          optional,intent(in) :: maximum
-         !! Input argument `maximum`
+         !! Maximum valid value
       character(len=*),  optional,intent(in) :: description
          !! Descriptive text
       type (type_option),optional,intent(in) :: extra_options(:)
-         !! Input argument `extra_options`
+         !! Additional method options
       integer,           optional,intent(in) :: method_off, method_constant, method_file
-         !! `method_off`; `method_constant`; `method_file`: File object (method_file)
+         !! Method ids used for off, constant value and file input
       class (type_gotm_settings), optional, pointer :: pchild
       logical,           optional,intent(in) :: treat_as_path
          !! Flag: treat as path
       integer,           optional,intent(in) :: display
-         !! Input argument `display`
+         !! Display level of the setting
       integer,           optional,intent(in) :: default_method
          !! Method selector for default
       integer,           optional,intent(in) :: order
-         !! Input argument `order`
+         !! Position of the setting among its siblings
 
       class (type_settings_node), pointer :: node
 
@@ -110,20 +110,20 @@ contains
       character(len=*),           intent(in) :: units
          !! Physical units string
       real(rk),          optional,intent(in) :: default
-         !! Input argument `default`
+         !! Default value
       real(rk),          optional,intent(in) :: minimum
-         !! Input argument `minimum`
+         !! Minimum valid value
       real(rk),          optional,intent(in) :: maximum
-         !! Input argument `maximum`
+         !! Maximum valid value
       character(len=*),  optional,intent(in) :: description
          !! Descriptive text
       type (type_option),optional,intent(in) :: extra_options(:)
-         !! Input argument `extra_options`
+         !! Additional method options
       integer,           optional,intent(in) :: method_off, method_constant, method_file
-         !! `method_off`; `method_constant`; `method_file`: File object (method_file)
+         !! Method ids used for off, constant value and file input
       class (type_gotm_settings), optional, pointer :: pchild
       integer,           optional,intent(in) :: display
-         !! Input argument `display`
+         !! Display level of the setting
       integer,           optional,intent(in) :: default_method
          !! Method selector for default
 

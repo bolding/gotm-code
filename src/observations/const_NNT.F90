@@ -1,9 +1,10 @@
 #include "cppdefs.h"
    subroutine const_NNT(nlev,z,zi,T_top,S_const,NN,gravity,T)
-   !! const_NNT
+   !! Create a temperature profile with constant buoyancy frequency
    !!
-   !! This routine creates a vertical profile `prof` with value
-   !! `v1`
+   !! This routine creates a vertical temperature profile `T` with the
+   !! surface value `T_top` and a constant buoyancy frequency squared `NN`,
+   !! for constant salinity `S_const`.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -20,15 +21,14 @@
    REALTYPE, intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
    REALTYPE, intent(in) :: T_top,S_const,NN
-      !! `T_top`; `S_const`; `NN`: Buoyancy frequency squared (1/s^2)
+      !! Surface temperature; constant salinity; buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
    REALTYPE, intent(inout) :: T(0:nlev)
-      !! !INOUT PARAMETERS:
+      !! Temperature profile
    integer                             :: i
    REALTYPE                           :: lalpha
 
-!------------------------------------------------------------------------
     T(nlev) = T_top ! must be done here
 
     do i=nlev-1,1,-1

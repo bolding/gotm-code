@@ -1,6 +1,6 @@
 #include "cppdefs.h"
    subroutine analytical_profile(nlev,z,z1,v1,z2,v2,prof)
-   !! analytical_profile
+   !! Create a three-layer analytical profile
    !!
    !! This routine creates a vertical profile `prof` with value
    !! `v1` in a surface layer down to depth `z1` and a bottom
@@ -19,14 +19,13 @@
    REALTYPE, intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
    REALTYPE, intent(in) :: z1,v1,z2,v2
-      !! Input argument: `z1`, `v1`, `z2`, `v2`
+      !! Depth and value at the base of the surface layer; depth and value at the top of the bottom layer
    REALTYPE, intent(out) :: prof(0:nlev)
-      !! Output argument `prof`
+      !! Resulting profile
 !
    integer                   :: i
    REALTYPE                  :: alpha
 
-!------------------------------------------------------------------------
    if (z2-z1 .gt. -1.e-15) then
          alpha = (v2-v1)/(z2-z1+2.e-15)
    else

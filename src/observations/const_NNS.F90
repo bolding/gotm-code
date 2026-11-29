@@ -1,9 +1,10 @@
 #include "cppdefs.h"
    subroutine const_NNS(nlev,z,zi,S_top,T_const,NN,gravity,S)
-   !! const_NNS
+   !! Create a salinity profile with constant buoyancy frequency
    !!
-   !! This routine creates a vertical profile `prof` with value
-   !! `v1`
+   !! This routine creates a vertical salinity profile `S` with the
+   !! surface value `S_top` and a constant buoyancy frequency squared `NN`,
+   !! for constant temperature `T_const`.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -20,15 +21,14 @@
    REALTYPE, intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
    REALTYPE, intent(in) :: S_top,T_const,NN
-      !! `S_top`; `T_const`; `NN`: Buoyancy frequency squared (1/s^2)
+      !! Surface salinity; constant temperature; buoyancy frequency squared (1/s^2)
    REALTYPE, intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
    REALTYPE, intent(inout) :: S(0:nlev)
-      !! !INOUT PARAMETERS:
+      !! Salinity profile
    integer                               :: i
     REALTYPE                             :: lbeta   
 
-!------------------------------------------------------------------------
     S(nlev) = S_top ! must be done here
 
     do i=nlev-1,1,-1

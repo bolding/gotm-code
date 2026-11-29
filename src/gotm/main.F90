@@ -6,8 +6,7 @@
    !! in a modular way, this routine is very short and merely calls internal
    !! routines of other modules. Its main purpose is to update the time and to
    !! call the internal routines `init_gotm()`, `time_loop()`, and
-   !! `clean_up()`, which are defined in the module `gotm` as discussed in
-   !! Sec. sec:gotm.
+   !! `clean_up()`, which are defined in the module [[gotm]].
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -29,7 +28,6 @@
    character(LEN=10)         :: systemtime
    real                      :: t1=-1,t2=-1
 
-!------------------------------------------------------------------------
    call parse_cmdline('gotm')
 
 !  monitor CPU time and report system time and date
