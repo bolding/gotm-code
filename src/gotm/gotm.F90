@@ -120,6 +120,9 @@
    logical, public             :: ignore_unknown_config = .false.
    logical, public             :: generate_restart_file = .false.
    logical, public             :: force_restart_offline = .false.
+   logical, public             :: external_output = .false.
+      !! When true, the Fortran output manager does not write output: another
+      !! driver (the Python front end) does. Default: GOTM writes its output files.
 
    type,extends(type_output_manager_host) :: type_gotm_host
    contains
@@ -721,7 +724,7 @@
 
    if (.not. restart) then
       LEVEL1 'saving initial conditions'
-      call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
+      if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
    end if
    end subroutine start_integration
 
@@ -739,7 +742,7 @@
 
 !  prepare time and output
    call update_time(n)
-   call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
+   if (.not. external_output) call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
 
 !  all observations/data
    call do_input(julianday,secondsofday,nlev,z)
@@ -974,7 +977,7 @@
    integer(kind=timestepkind), intent(in) :: n
       !! Time step number
 
-   call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
+   if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
    end subroutine step_output
 
    subroutine finalize_gotm()

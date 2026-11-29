@@ -127,6 +127,10 @@ jobs:
           python tools/regression.py run --cases ../gotm-cases --exe build/gotm --skip resolute out-fortran
           python tools/regression.py run --cases ../gotm-cases --python --skip resolute out-python
           python tools/regression.py compare out-fortran out-python
+      - name: All cases bit-identical on the Python road (Python input and output)
+        run: |
+          python tools/regression.py run --cases ../gotm-cases --python-io --skip resolute out-road
+          python tools/regression.py compare out-fortran out-road
 
   docs:
     name: Documentation (Sphinx + FORD)

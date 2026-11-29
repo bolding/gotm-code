@@ -20,14 +20,21 @@ configuration. :class:`Recorder` keeps selected variables in memory instead
 """
 
 import datetime
+import math
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence
 
 import numpy as np
 
 from .component import Component
+from .input import julian_day
 
-OUTPUT_LEVEL = {"none": 0, "minimal": 1, "default": 2, "detailed": 3, "debug": 4}
+
+def _julian_seconds(t: datetime.datetime):
+    return julian_day(t.year, t.month, t.day), t.hour * 3600 + t.minute * 60 + t.second
+
+#: flexout output levels (field_manager.F90)
+OUTPUT_LEVEL = {"none": 0, "required": 2, "default": 8, "debug": 32}
 UNITS = ("second", "hour", "day", "month", "year", "dt")
 
 
@@ -39,7 +46,7 @@ def _parse_time(s) -> Optional[datetime.datetime]:
     return datetime.datetime.strptime(str(s), "%Y-%m-%d %H:%M:%S")
 
 
-def select_fields(fields: Mapping[str, "object"], sources: Sequence[Mapping], default_level: int = 2) -> List:
+def select_fields(fields: Mapping[str, "object"], sources: Sequence[Mapping], default_level: int = 8) -> List:
     """Fields selected by ``variables`` entries of an output file (``source`` with
     optional ``name``, ``output_level``, ``prefix``, ``postfix``). Returns a list of
     (output name, field). Explicit names take priority over wildcards."""
@@ -67,7 +74,7 @@ def select_fields(fields: Mapping[str, "object"], sources: Sequence[Mapping], de
             path = getattr(f, "category", "").strip("/")
             if category and not (path == category or path.startswith(category + "/")):
                 continue
-            if getattr(f, "output_level", 2) > level:
+            if getattr(f, "output_level", 8) > level:
                 continue
             chosen.setdefault(prefix + fname + postfix, f)
     return list(chosen.items())
@@ -127,7 +134,8 @@ class NetCDFOutput(Component):
     """
 
     def __init__(self, path, variables: Optional[Sequence[Mapping]] = None, time_unit="day", time_step=1,
-                 time_method="point", time_start=None, time_stop=None, time_reference=None, title="GOTM"):
+                 time_method="point", time_start=None, time_stop=None, time_reference=None, title="GOTM",
+                 levels: Optional[Mapping[str, Mapping[str, int]]] = None):
         self.path = Path(path if str(path).endswith(".nc") else f"{path}.nc")
         self.name = f"output:{self.path.name}"
         self.variables_spec = list(variables or [{"source": "/*"}])
@@ -137,6 +145,9 @@ class NetCDFOutput(Component):
         self.schedule = _Schedule(time_unit, time_step, time_start, time_stop)
         self.time_reference = _parse_time(time_reference)
         self.title = title
+        #: level selection per dimension, as flexout's k_start/k_stop/k_stride (z) and
+        #: k1_start/k1_stop/k1_stride (zi): {"z": {"start": 300}, ...}, 1-based, inclusive
+        self.levels = dict(levels or {})
         self.nc = None
 
     # -- hooks ---------------------------------------------------------
@@ -154,11 +165,16 @@ class NetCDFOutput(Component):
         nc.createDimension("lat", 1)
         nlev = sim["temp"].size if "temp" in sim.fields else None
         dims = {}
+        self.slices = {}
         for _, f in self.items:
             d = getattr(f, "dimension", None) or ("zi" if nlev and f.values.size == nlev + 1 else "z" if f.ndim else None)
             dims[f.name] = d
-            if d and d not in nc.dimensions:
-                nc.createDimension(d, f.values.size)
+            if d and d not in self.slices:
+                sel = self.levels.get(d, {})
+                n = f.values.size
+                start, stop, stride = int(sel.get("start", 1)), int(sel.get("stop", n)), int(sel.get("stride", 1))
+                self.slices[d] = slice(max(start, 1) - 1, stop, stride)
+                nc.createDimension(d, len(range(n)[self.slices[d]]))
         t = nc.createVariable("time", "f8", ("time",))
         t.long_name = "time"
         t.units = f"seconds since {ref:%Y-%m-%d %H:%M:%S}"
@@ -184,13 +200,40 @@ class NetCDFOutput(Component):
         self.acc = [np.zeros(f.values.shape) for _, f in self.vars]
         self.count = 0
         self.record = 0
+        # Records are buffered and written in blocks: writing record by record costs
+        # far more time in netCDF4 than the model itself.
+        self.buffer_time = np.empty(self.buffer_size)
+        self.var_slices = [self.slices[dims[f.name]] if dims[f.name] else slice(None) for _, f in self.vars]
+        self.buffers = [np.empty((self.buffer_size, len(range(f.values.size)[sl])), dtype=np.float32)
+                        for (_, f), sl in zip(self.vars, self.var_slices)]
+        jul, secs = _julian_seconds(ref)
+        self.ref_julian, self.ref_seconds = jul, secs
+        self.nbuffered = 0
         self._save(sim, initial=True)
+
+    #: number of records kept in memory before they are written
+    buffer_size = 256
 
     def after_output(self, sim):
         self._save(sim)
 
+    def _flush(self):
+        n = self.nbuffered
+        if n == 0 or self.nc is None:
+            return
+        r0 = self.record  # records already in the file
+        self.nc["time"][r0 : r0 + n] = self.buffer_time[:n]
+        for (v, _), buf in zip(self.vars, self.buffers):
+            if v.ndim == 4:
+                v[r0 : r0 + n, :, 0, 0] = buf[:n, :]
+            else:
+                v[r0 : r0 + n, 0, 0] = buf[:n, 0]
+        self.record += n
+        self.nbuffered = 0
+
     def finish(self, sim):
         if self.nc is not None:
+            self._flush()
             self.nc.close()
             self.nc = None
 
@@ -206,24 +249,27 @@ class NetCDFOutput(Component):
             self.count += 1
         if not self.schedule.required(t, n):
             return
-        r = self.record
-        assert self.nc is not None
-        self.nc["time"][r] = (t - self.reference).total_seconds()
-        for i, (v, f) in enumerate(self.vars):
+        k = self.nbuffered
+        # as flexout: (julianday - ref)*86400 + secondsofday - ref_seconds + microseconds*1e-6,
+        # with GOTM's int(fsecondsofday) and int(mod(fsecondsofday, 1)*1e6)
+        jul, _, fsecs = sim.julian_time
+        secs = int(fsecs)
+        micro = int(math.fmod(fsecs, 1.0) * 1000000)
+        self.buffer_time[k] = (jul - self.ref_julian) * 86400.0 + secs - self.ref_seconds + micro * 1.0e-6
+        for i, (_, f) in enumerate(self.vars):
             if self.time_method == "point":
                 data = f.values
             elif self.time_method == "mean":
                 data = self.acc[i] / max(self.count, 1)
             else:
                 data = self.acc[i] * sim.dt
-            if v.ndim == 4:
-                v[r, :, 0, 0] = data
-            else:
-                v[r, 0, 0] = data[0]
+            self.buffers[i][k, :] = data[self.var_slices[i]]
+        self.nbuffered += 1
+        if self.nbuffered == self.buffer_size:
+            self._flush()
         for a in self.acc:
             a[:] = 0
         self.count = 0
-        self.record += 1
 
 
 class OutputManager:
@@ -246,6 +292,10 @@ class OutputManager:
                     time_stop=s.get("time_stop"),
                     time_reference=s.get("time_reference"),
                     title=title,
+                    levels={
+                        dim: {k: s[f"{it}_{k}"] for k in ("start", "stop", "stride") if f"{it}_{k}" in s}
+                        for dim, it in (("z", "k"), ("zi", "k1"))
+                    },
                 )
             )
         return files

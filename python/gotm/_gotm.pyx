@@ -15,7 +15,8 @@ cdef enum:
 cdef extern void gotm_c_configure(const char* yaml, int nyaml, const char* oid, int noid,
                                   const char* wyaml, int nwyaml, int detail,
                                   const char* wschema, int nwschema,
-                                  int list_variables, int ignore_unknown)
+                                  int list_variables, int ignore_unknown,
+                                  int ext_input, int ext_output)
 cdef extern void gotm_c_initialize()
 cdef extern void gotm_c_time_range(long long* first, long long* last)
 cdef extern void gotm_c_get_time(int* julianday, int* secondsofday, double* fsecondsofday)
@@ -33,18 +34,28 @@ cdef extern void gotm_c_field_info(int i, char* name, char* units, char* long_na
                                    int* ndim, int* length, double** ptr)
 cdef extern void gotm_c_version(char* commit, char* branch, int nstr)
 cdef extern int gotm_c_features()
+cdef extern void gotm_c_field_meta(int i, char* standard_name, char* category, char* dimension, int nstr,
+                                   int* output_level)
+cdef extern int gotm_c_input_count()
+cdef extern void gotm_c_input_info(int i, char* name, char* path, int nstr, int* kind, int* method, int* index,
+                                   double* scale_factor, double* add_offset, double* minimum, double* maximum,
+                                   double** ptr, int* length)
+ctypedef void (*input_callback_t)(int, int, int, double*) noexcept
+cdef extern void gotm_c_set_input_callback(input_callback_t f)
 
 
 def configure(str yaml_file="gotm.yaml", str output_id="", str write_yaml="", int detail=1,
-              str write_schema="", bint list_variables=False, bint ignore_unknown_config=False):
+              str write_schema="", bint list_variables=False, bint ignore_unknown_config=False,
+              bint external_input=False, bint external_output=False):
     cdef bytes y = yaml_file.encode(), o = output_id.encode()
     cdef bytes w = write_yaml.encode(), s = write_schema.encode()
     gotm_c_configure(y, len(y), o, len(o), w, len(w), detail, s, len(s),
-                     list_variables, ignore_unknown_config)
+                     list_variables, ignore_unknown_config, external_input, external_output)
 
 
 def initialize():
     gotm_c_initialize()
+    _raise_callback_error()
 
 
 def time_range():
@@ -66,6 +77,7 @@ def start():
 
 def step_prepare(long long n):
     gotm_c_step_prepare(n)
+    _raise_callback_error()
 
 
 def step_surface():
@@ -130,3 +142,75 @@ def features():
         "stim": bool(flags & 4),
         "seagrass": bool(flags & 8),
     }
+
+
+def field_meta():
+    """Per registered field (same order as fields()): standard_name, category, dimension, output_level."""
+    cdef char standard_name[NSTR]
+    cdef char category[NSTR]
+    cdef char dimension[NSTR]
+    cdef int level
+    result = []
+    for i in range(1, gotm_c_field_count() + 1):
+        gotm_c_field_meta(i, standard_name, category, dimension, NSTR, &level)
+        result.append((standard_name.decode(), category.decode(), dimension.decode(), level))
+    return result
+
+
+def input_count():
+    """Number of registered inputs."""
+    return gotm_c_input_count()
+
+
+def inputs():
+    """All registered inputs: dicts with name, path, kind ("scalar"/"profile"), method,
+    index, scale_factor, add_offset, minimum, maximum and target (a view of the value or
+    profile data in GOTM's memory)."""
+    cdef char name[NSTR]
+    cdef char path[NSTR]
+    cdef int kind, method, index, length
+    cdef double scale_factor, add_offset, minimum, maximum
+    cdef double* ptr
+    result = []
+    for i in range(1, gotm_c_input_count() + 1):
+        gotm_c_input_info(i, name, path, NSTR, &kind, &method, &index, &scale_factor, &add_offset,
+                          &minimum, &maximum, &ptr, &length)
+        result.append(dict(name=name.decode(), path=path.decode(), kind="scalar" if kind == 0 else "profile",
+                           method=method, index=index, scale_factor=scale_factor, add_offset=add_offset,
+                           minimum=minimum, maximum=maximum, target=np.asarray(<double[:length]> ptr)))
+    return result
+
+
+# The Python function that provides external inputs, and an exception it raised
+# (raised again once control is back in Python).
+_input_function = None
+_callback_error = None
+
+
+cdef void _input_callback(int jul, int secs, int nlev, double* z) noexcept with gil:
+    global _callback_error
+    if _callback_error is not None or _input_function is None:
+        return
+    try:
+        zz = None if nlev < 0 else np.asarray(<double[:nlev + 1]> z).copy()
+        _input_function(jul, secs, zz)
+    except BaseException as e:
+        _callback_error = e
+
+
+def _raise_callback_error():
+    global _callback_error
+    if _callback_error is not None:
+        e, _callback_error = _callback_error, None
+        raise e
+
+
+def set_input_function(f):
+    """Register f(julianday, secondsofday, z) to provide the inputs that GOTM leaves to
+    the external driver (configure(..., external_input=True)); None removes it."""
+    global _input_function
+    _input_function = f
+    if f is None:
+        gotm_c_set_input_callback(NULL)
+    else:
+        gotm_c_set_input_callback(<input_callback_t> _input_callback)

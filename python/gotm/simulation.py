@@ -11,6 +11,8 @@ import numpy as np
 from . import _gotm
 from .component import Component, HookTable
 from .config import Config
+from .input import InputManager, InputVariable
+from .output import OutputManager
 
 # GOTM keeps its state in Fortran module variables, and its clean-up routines do not
 # release everything: one simulation per process, and no second one after it finished.
@@ -21,14 +23,23 @@ _used = False
 class Field:
     """A variable registered by GOTM. :attr:`values` is a view of GOTM's memory."""
 
-    __slots__ = ("name", "units", "long_name", "ndim", "values")
+    __slots__ = ("name", "units", "long_name", "ndim", "values", "standard_name", "category", "dimension",
+                 "output_level")
 
-    def __init__(self, name, units, long_name, ndim, values):
+    def __init__(self, name, units, long_name, ndim, values, standard_name="", category="", dimension="",
+                 output_level=8):
         self.name = name
         self.units = units
         self.long_name = long_name
         self.ndim = ndim
         self.values = values
+        self.standard_name = standard_name
+        #: category path, e.g. "/turbulence"
+        self.category = category
+        #: vertical dimension: "z" (layer centres), "zi" (interfaces) or "" (scalar)
+        self.dimension = dimension
+        #: flexout output level (8 = default, 32 = debug)
+        self.output_level = output_level
 
     @property
     def value(self) -> float:
@@ -83,6 +94,7 @@ class Simulation:
         components: Iterable[Component] = (),
         output_id: str = "",
         ignore_unknown_config: bool = False,
+        python_io: bool = False,
         workdir: Optional[Union[str, os.PathLike]] = None,
         log: Optional[logging.Logger] = None,
     ):
@@ -110,15 +122,59 @@ class Simulation:
             self.config = Config.load(self.yaml_file)
         _active = self
         _used = True
-        _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config)
+        #: True on the Python road: Python reads the input files and writes the output
+        self.python_io = python_io
+        self.inputs = InputManager()
+        self._known_inputs = set()
+        self._ninputs = 0
+        _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config,
+                        external_input=python_io, external_output=python_io)
+        if python_io:
+            _gotm.set_input_function(self._update_inputs)
         _gotm.initialize()
-        self.fields: Mapping[str, Field] = {f[0]: Field(*f) for f in _gotm.fields()}
+        self.fields: Mapping[str, Field] = {
+            f[0]: Field(*f, *m) for f, m in zip(_gotm.fields(), _gotm.field_meta())
+        }
+        if python_io:
+            self._components += self._output_components(output_id)
         self.first_step, self.last_step = _gotm.time_range()
         self.n = self.first_step - 1  # last completed time step (the step in progress during its hooks)
         self.hooks: Optional[HookTable] = None
         self._finished = False
 
     # ------------------------------------------------------------------
+    def _update_inputs(self, jul: int, secs: int, z):
+        """Called by GOTM (do_input) on the Python road: read and interpolate the inputs."""
+        n = _gotm.input_count()
+        if n != self._ninputs:  # inputs were registered since the last call
+            self._ninputs = n
+            self._sync_inputs()
+        self.inputs.update(jul, secs, z)
+
+    def _sync_inputs(self):
+        for spec in _gotm.inputs():
+            if spec["method"] != 2:  # only inputs read from file
+                continue
+            key = spec["target"].__array_interface__["data"][0]
+            if key in self._known_inputs:
+                continue
+            self._known_inputs.add(key)
+            var = InputVariable(spec["name"], spec["path"], spec["index"], spec["target"],
+                                spec["scale_factor"], spec["add_offset"], spec["minimum"], spec["maximum"])
+            if spec["kind"] == "scalar":
+                self.inputs.add_scalar(var)
+            else:
+                self.inputs.add_profile(var)
+
+    def _output_components(self, output_id: str):
+        # As in the Fortran output manager, output.yaml takes priority over gotm.yaml
+        if Path("output.yaml").is_file():
+            output = Config.load("output.yaml").data
+        else:
+            output = self.config.get("output", {}) or {}
+        title = str(self.config.get("title", "GOTM simulation"))
+        return OutputManager.from_config(output, output_id=output_id, title=title)
+
     def add_component(self, component: Component):
         """Add a component. Only possible before :meth:`start`."""
         if self.hooks is not None:
@@ -137,6 +193,11 @@ class Simulation:
         """Current model time."""
         jul, _, fsecs = _gotm.get_time()
         return _julian_to_datetime(jul, fsecs)
+
+    @property
+    def julian_time(self):
+        """Current model time as GOTM holds it: (julianday, secondsofday, fsecondsofday)."""
+        return _gotm.get_time()
 
     @property
     def dt(self) -> float:
@@ -211,6 +272,8 @@ class Simulation:
             for f in self.hooks.finish:
                 f(self)
         self.fields = {}
+        if self.python_io:
+            _gotm.set_input_function(None)
         _gotm.finalize()
         self._finished = True
         _active = None

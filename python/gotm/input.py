@@ -177,24 +177,24 @@ class TimeSeriesFile(_File):
 def gridinterpol(obs_z: np.ndarray, obs_prof: np.ndarray, model_z: np.ndarray, out: np.ndarray):
     """``util/gridinterpol.F90``: interpolate profiles given at depths ``obs_z(1:N)`` onto
     the model levels ``model_z(1:nlev)``. Arrays use Fortran's 0-based slot 0 as unused,
-    as the Fortran routine does: ``obs_z[1:]``, ``obs_prof[1:, :]``, ``out[1:, :]``."""
+    as the Fortran routine does: ``obs_z[1:]``, ``obs_prof[1:, :]``, ``out[1:, :]``.
+
+    Vectorised, with the same arithmetic per element as the Fortran loops, so the
+    result is identical. Like the Fortran code, it assumes increasing ``obs_z``."""
     n = obs_z.size - 1
-    nlev = model_z.size - 1
     ztop, zbot = obs_z[n], obs_z[1]
-    for i in range(nlev, 0, -1):
-        if model_z[i] >= ztop:
-            out[i, :] = obs_prof[n, :]
-    for i in range(1, nlev + 1):
-        if model_z[i] <= zbot:
-            out[i, :] = obs_prof[1, :]
-    for i in range(1, nlev + 1):
-        zi = model_z[i]
-        if zi < ztop and zi > zbot:
-            ii = 1
-            while obs_z[ii] <= zi:
-                ii += 1
-            rat = (zi - obs_z[ii - 1]) / (obs_z[ii] - obs_z[ii - 1])
-            out[i, :] = (1.0 - rat) * obs_prof[ii - 1, :] + rat * obs_prof[ii, :]
+    mz = model_z[1:]
+    o = out[1:]
+    o[mz >= ztop, :] = obs_prof[n, :]
+    o[mz <= zbot, :] = obs_prof[1, :]
+    inner = (mz < ztop) & (mz > zbot)
+    if not inner.any():
+        return
+    zi = mz[inner]
+    # first ii >= 1 with obs_z(ii) > z (the Fortran search loop)
+    ii = np.searchsorted(obs_z[1 : n + 1], zi, side="right") + 1
+    rat = (zi - obs_z[ii - 1]) / (obs_z[ii] - obs_z[ii - 1])
+    o[inner, :] = (1 - rat)[:, None] * obs_prof[ii - 1, :] + rat[:, None] * obs_prof[ii, :]
 
 
 class ProfileFile(_File):
@@ -276,25 +276,37 @@ class InputManager:
     inputs (``do_input``), including during initialisation."""
 
     def __init__(self):
-        self.timeseries: Dict[Path, TimeSeriesFile] = {}
-        self.profiles: Dict[Path, ProfileFile] = {}
+        self.timeseries: List[TimeSeriesFile] = []
+        self.profiles: List[ProfileFile] = []
+
+    @staticmethod
+    def _add(files, cls, var):
+        # As in input.F90: variables share a file reader only while it has not started
+        # reading; a variable registered later gets its own reader for the same file.
+        for f in files:
+            if f.path == var.path and f._lines is None:
+                f.variables.append(var)
+                return
+        f = cls(var.path)
+        f.variables.append(var)
+        files.append(f)
 
     def add_scalar(self, var: InputVariable):
-        self.timeseries.setdefault(var.path, TimeSeriesFile(var.path)).variables.append(var)
+        self._add(self.timeseries, TimeSeriesFile, var)
 
     def add_profile(self, var: InputVariable):
-        self.profiles.setdefault(var.path, ProfileFile(var.path)).variables.append(var)
+        self._add(self.profiles, ProfileFile, var)
 
     @property
     def variables(self) -> List[InputVariable]:
-        return [v for f in (*self.timeseries.values(), *self.profiles.values()) for v in f.variables]
+        return [v for f in (*self.timeseries, *self.profiles) for v in f.variables]
 
     def update(self, jul: int, secs: int, z: Optional[np.ndarray] = None):
         # Same order as do_input: profile files first, then time series files
         if self.profiles and z is None:
             raise InputError("profile inputs need the model grid (z)")
-        for f in self.profiles.values():
+        for f in self.profiles:
             assert z is not None
             f.update(jul, secs, z)
-        for f in self.timeseries.values():
+        for f in self.timeseries:
             f.update(jul, secs)

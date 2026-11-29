@@ -30,7 +30,8 @@ def _run(args):
         _gotm.initialize()
         return 0
     t0 = time.perf_counter()
-    sim = Simulation(args.yaml_file, output_id=args.output_id, ignore_unknown_config=args.ignore_unknown_config)
+    sim = Simulation(args.yaml_file, output_id=args.output_id, ignore_unknown_config=args.ignore_unknown_config,
+                     python_io=args.python_io)
     sim.run(progress=not args.quiet)
     logging.getLogger("gotm").info(f"Wall clock time: {time.perf_counter() - t0:.2f} s")
     return 0
@@ -58,6 +59,8 @@ def main(argv=None):
     p.add_argument("--detail", choices=("minimal", "default", "full"), default="default",
                    help="settings to include in the saved yaml file")
     p.add_argument("--write_schema", metavar="FILE", help="save the configuration schema (xml) to FILE")
+    p.add_argument("--python-io", action="store_true",
+                   help="the Python road: Python reads the input files and writes the output")
     p.add_argument("-q", "--quiet", action="store_true", help="no progress report")
     p.set_defaults(func=_run)
 

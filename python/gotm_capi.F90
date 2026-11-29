@@ -20,6 +20,8 @@
    use gotm
    use register_all_variables, only: fm
    use field_manager, only: type_field
+   use input, only: external_file_input, external_input_hook, scalar_inputs, profile_inputs, &
+                    type_scalar_input_node, type_profile_input_node
    use gotm_version, only: git_commit_id, git_branch_name
 #ifdef _FABM_
    use fabm, only: fabm_finalize_library
@@ -32,6 +34,17 @@
       type (type_field), pointer :: p => null()
    end type
    type (type_field_pointer), allocatable, save :: fields(:)
+
+   abstract interface
+      subroutine c_input_callback(jul, secs, nlev, z) bind(c)
+         !! Interface of the input callback provided by the Python front end
+         import c_int, c_ptr
+         integer(c_int), value :: jul, secs, nlev
+         type(c_ptr),    value :: z
+      end subroutine
+   end interface
+   procedure(c_input_callback), pointer, save :: input_callback => null()
+   real(c_double), allocatable, target, save :: grid_buffer(:)
 
    contains
 
@@ -61,11 +74,14 @@
    end subroutine
 
    subroutine gotm_c_configure(yaml, nyaml, oid, noid, wyaml, nwyaml, detail, wschema, nwschema, &
-                               list_variables, ignore_unknown) bind(c)
-      !! Configuration: the same settings as the command line of the executable
+                               list_variables, ignore_unknown, ext_input, ext_output) bind(c)
+      !! Configuration: the same settings as the command line of the executable, plus
+      !! the switches of the Python road (inputs read and output written by Python)
       character(kind=c_char), intent(in) :: yaml(*), oid(*), wyaml(*), wschema(*)
       integer(c_int), value,  intent(in) :: nyaml, noid, nwyaml, nwschema, detail
-      integer(c_int), value,  intent(in) :: list_variables, ignore_unknown
+      integer(c_int), value,  intent(in) :: list_variables, ignore_unknown, ext_input, ext_output
+      external_file_input = ext_input /= 0
+      external_output = ext_output /= 0
       call c2f_string(yaml, nyaml, yaml_file)
       call c2f_string(oid, noid, output_id)
       call c2f_string(wyaml, nwyaml, write_yaml_path)
@@ -235,6 +251,139 @@
       flags = ior(flags, 8)
 #endif
    end function
+
+
+!-----------------------------------------------------------------------
+!  Python road: field metadata, inputs and the input callback
+
+   subroutine gotm_c_field_meta(i, standard_name, category, dimension, nstr, output_level) bind(c)
+      !! Further metadata of field `i` (1-based): standard name, category path,
+      !! vertical dimension ("z", "zi" or "" for scalars) and output level
+      integer(c_int), value,  intent(in)  :: i, nstr
+      character(kind=c_char), intent(out) :: standard_name(*), category(*), dimension(*)
+      integer(c_int),         intent(out) :: output_level
+      type (type_field), pointer :: field
+      integer :: j
+      character(len=64) :: dim
+      field => fields(i)%p
+      call f2c_string(field%standard_name, standard_name, nstr)
+      if (associated(field%category)) then
+         call f2c_string(field%category%get_path(), category, nstr)
+      else
+         call f2c_string('', category, nstr)
+      end if
+      dim = ''
+      if (allocated(field%dimensions)) then
+         do j = 1, size(field%dimensions)
+            if (associated(field%dimensions(j)%p)) then
+               if (field%dimensions(j)%p%name == 'z' .or. field%dimensions(j)%p%name == 'zi') &
+                  dim = field%dimensions(j)%p%name
+            end if
+         end do
+      end if
+      call f2c_string(dim, dimension, nstr)
+      output_level = field%output_level
+   end subroutine
+
+   function gotm_c_input_count() result(n) bind(c)
+      !! Number of registered inputs (scalar inputs first, then profile inputs)
+      integer(c_int) :: n
+      type (type_scalar_input_node),  pointer :: snode
+      type (type_profile_input_node), pointer :: pnode
+      n = 0
+      snode => scalar_inputs%first
+      do while (associated(snode))
+         n = n + 1
+         snode => snode%next
+      end do
+      pnode => profile_inputs%first
+      do while (associated(pnode))
+         n = n + 1
+         pnode => pnode%next
+      end do
+   end function
+
+   subroutine gotm_c_input_info(i, name, path, nstr, kind, method, index, scale_factor, add_offset, &
+                                minimum, maximum, ptr, length) bind(c)
+      !! Input `i` (1-based): kind 0 = scalar (`ptr` points to its value), 1 = profile
+      !! (`ptr` points to data(0:nlev), `length` values); method 0 = constant, 2 = file
+      integer(c_int), value,  intent(in)  :: i, nstr
+      character(kind=c_char), intent(out) :: name(*), path(*)
+      integer(c_int),         intent(out) :: kind, method, index, length
+      real(c_double),         intent(out) :: scale_factor, add_offset, minimum, maximum
+      type(c_ptr),            intent(out) :: ptr
+      type (type_scalar_input_node),  pointer :: snode
+      type (type_profile_input_node), pointer :: pnode
+      integer :: n
+      n = 0
+      snode => scalar_inputs%first
+      do while (associated(snode))
+         n = n + 1
+         if (n == i) then
+            call f2c_string(snode%p%name, name, nstr)
+            call f2c_string(snode%p%path, path, nstr)
+            kind = 0
+            method = snode%p%method
+            index = snode%p%index
+            scale_factor = snode%p%scale_factor
+            add_offset = snode%p%add_offset
+            minimum = snode%p%minimum
+            maximum = snode%p%maximum
+            ptr = c_loc(snode%p%value)
+            length = 1
+            return
+         end if
+         snode => snode%next
+      end do
+      pnode => profile_inputs%first
+      do while (associated(pnode))
+         n = n + 1
+         if (n == i) then
+            call f2c_string(pnode%p%name, name, nstr)
+            call f2c_string(pnode%p%path, path, nstr)
+            kind = 1
+            method = pnode%p%method
+            index = pnode%p%index
+            scale_factor = pnode%p%scale_factor
+            add_offset = pnode%p%add_offset
+            minimum = pnode%p%minimum
+            maximum = pnode%p%maximum
+            ptr = c_loc(pnode%p%data(lbound(pnode%p%data, 1)))
+            length = size(pnode%p%data)
+            return
+         end if
+         pnode => pnode%next
+      end do
+   end subroutine
+
+   subroutine gotm_c_set_input_callback(f) bind(c)
+      !! Register the function that provides the external inputs (`c_null_funptr` to remove)
+      type(c_funptr), value :: f
+      if (c_associated(f)) then
+         call c_f_procpointer(f, input_callback)
+         external_input_hook => call_input_callback
+      else
+         input_callback => null()
+         external_input_hook => null()
+      end if
+   end subroutine
+
+   subroutine call_input_callback(jul, secs, nlev, z)
+      !! Adapter between `external_input_hook` (called by `do_input`) and the C callback
+      integer,  intent(in) :: jul, secs, nlev
+      REALTYPE, intent(in) :: z(:)
+      if (nlev < 0) then
+         call input_callback(int(jul, c_int), int(secs, c_int), -1_c_int, c_null_ptr)
+         return
+      end if
+      if (.not. allocated(grid_buffer)) allocate(grid_buffer(size(z)))
+      if (size(grid_buffer) /= size(z)) then
+         deallocate(grid_buffer)
+         allocate(grid_buffer(size(z)))
+      end if
+      grid_buffer = z
+      call input_callback(int(jul, c_int), int(secs, c_int), int(nlev, c_int), c_loc(grid_buffer))
+   end subroutine
 
    end module gotm_capi
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org

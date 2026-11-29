@@ -12,8 +12,28 @@
    public read_obs
    public type_input, type_scalar_input, type_profile_input
    public type_scalar_input_list
+   public type_profile_input_list, type_scalar_input_node, type_profile_input_node
+   public scalar_inputs, profile_inputs
+   public external_input_update
 
    integer, parameter, public :: method_unsupported = huge(1)
+
+   logical, public :: external_file_input = .false.
+      !! When true, inputs that are to be read from file are registered but not read
+      !! here: another driver (the Python front end) provides their values through
+      !! `external_input_hook`, which `do_input` calls. Default: GOTM reads all files.
+
+   abstract interface
+      subroutine external_input_update(jul, secs, nlev, z)
+         !! Interface of `external_input_hook`
+         integer,  intent(in) :: jul, secs, nlev
+         REALTYPE, intent(in) :: z(:)
+      end subroutine
+   end interface
+
+   procedure(external_input_update), pointer, public :: external_input_hook => null()
+      !! Called at the end of `do_input` (if associated); `nlev` is -1 and `z` empty
+      !! when `do_input` was called without a grid
 !
 
 !  PRIVATE TYPES
@@ -200,6 +220,11 @@
    if (input%method == input%method_constant) then
       LEVEL2 'Using constant ' // trim(input%name) // ' = ', input%constant_value
       input%data = input%constant_value
+   elseif (input%method == input%method_file .and. external_file_input) then
+      if (input%path=='') call fatal_error('input::register_profile_input', 'Empty file path specified to read variable '//input%name//' from.')
+      LEVEL2 'Reading ' // trim(input%name) // ' (by the external driver) from:'
+      LEVEL3 trim(input%path)
+      input%data = _ZERO_
    elseif (input%method == input%method_file) then
       if (input%path=='') call fatal_error('input::register_profile_input', 'Empty file path specified to read variable '//input%name//' from.')
 
@@ -253,6 +278,11 @@
    if (input%method == input%method_constant) then
       LEVEL2 'Using constant ' // trim(input%name) // ' = ', input%constant_value
       input%value = input%constant_value
+   elseif (input%method == input%method_file .and. external_file_input) then
+      if (input%path=='') call fatal_error('input::register_scalar_input', 'Empty file path specified to read variable '//input%name//' from.')
+      LEVEL2 'Reading ' // trim(input%name) // ' (by the external driver) from:'
+      LEVEL3 trim(input%path)
+      input%value = _ZERO_
    elseif (input%method == input%method_file) then
       if (input%path=='') call fatal_error('input::register_scalar_input', 'Empty file path specified to read variable '//input%name//' from.')
 
@@ -386,6 +416,7 @@
 !
    type (type_profile_file),   pointer :: profile_file
    type (type_timeseries_file),pointer :: timeseries_file
+   REALTYPE :: no_grid(0)
    if (associated(first_profile_file) .and. .not. (present(nlev).and.present(z))) &
       call fatal_error('input::do_input', 'do_input must receive nlev and z since one or more depth-varying inputs have been registered.')
 
@@ -402,6 +433,15 @@
       call timeseries_file%update(jul,secs)
       timeseries_file => timeseries_file%next
    end do
+
+!  Inputs provided by an external driver (external_file_input)
+   if (associated(external_input_hook)) then
+      if (present(nlev) .and. present(z)) then
+         call external_input_hook(jul, secs, nlev, z)
+      else
+         call external_input_hook(jul, secs, -1, no_grid)
+      end if
+   end if
 
    end subroutine do_input
 

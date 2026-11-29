@@ -67,7 +67,9 @@ def run_case(case: str, cases_dir: Path, outdir: Path, command, keep_work: bool)
 def cmd_run(args):
     cases_dir = Path(args.cases).resolve()
     outdir = Path(args.outdir).resolve()
-    if args.python:
+    if args.python_io:
+        command = [sys.executable, "-m", "gotm", "run", "--python-io"]
+    elif args.python:
         command = [sys.executable, "-m", "gotm", "run"]
     else:
         command = [str(Path(args.exe).resolve())]
@@ -158,6 +160,8 @@ def main():
     p.add_argument("--cases", default=os.environ.get("GOTM_CASES", "../gotm-cases"))
     p.add_argument("--exe", default="build/gotm")
     p.add_argument("--python", action="store_true", help="use the Python driver (python -m gotm run)")
+    p.add_argument("--python-io", action="store_true",
+                   help="use the Python road (python -m gotm run --python-io: Python input and output)")
     p.add_argument("--case", action="append", help="run only this case (repeatable)")
     p.add_argument("--skip", action="append", help="skip this case (repeatable), e.g. resolute without STIM")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count())

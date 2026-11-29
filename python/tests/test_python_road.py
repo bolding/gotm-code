@@ -1,0 +1,91 @@
+"""The Python road: configuration, input readers and output written by Python.
+
+Model runs go in subprocesses (one simulation per process). Needs gotm-cases
+(GOTM_CASES) and, for the comparisons, the Fortran executable (GOTM_EXE).
+"""
+
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from gotm.config import Config
+from gotm.input import gridinterpol, julian_day, time_diff
+
+from test_simulation import CASES, EXE, ROOT, run_python
+
+
+def test_julian_day():
+    assert julian_day(1970, 1, 1) == 2440588
+    assert julian_day(2000, 3, 1) - julian_day(2000, 2, 28) == 2  # leap year
+    assert time_diff(2440589, 10, 2440588, 0) == 86410.0
+
+
+def test_gridinterpol_ends_and_interior():
+    obs_z = np.array([0.0, -10.0, -5.0, 0.0])  # slot 0 unused
+    obs = np.array([[0.0], [1.0], [2.0], [3.0]])
+    model_z = np.array([0.0, -20.0, -7.5, -5.0, 1.0])
+    out = np.zeros((5, 1))
+    gridinterpol(obs_z, obs, model_z, out)
+    assert out[1:, 0].tolist() == [1.0, 1.5, 2.0, 3.0]
+
+
+def test_config_paths_and_yaml_conventions(tmp_path):
+    p = tmp_path / "gotm.yaml"
+    p.write_text("time:\n   start: 1998-01-01 00:00:00\nturbulence:\n   method: off\n   flag: true\nfabm:\n   input:\n")
+    cfg = Config.load(p)
+    assert cfg["time/start"] == "1998-01-01 00:00:00"  # dates stay strings
+    assert cfg["turbulence/method"] == "off"  # on/off are option names, not booleans
+    assert cfg["turbulence/flag"] is True
+    cfg["grid/nlev"] = 50
+    text = cfg.dump()
+    assert "start: 1998-01-01 00:00:00" in text and "method: off" in text
+    assert "input:\n" in text and "null" not in text
+    assert Config.load(cfg.write(tmp_path / "out.yaml"))["grid/nlev"] == 50
+
+
+def _compare(a, b):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import regression
+
+    return regression.compare_files(a, b, 0.0, 0.0)
+
+
+@pytest.mark.skipif(not (CASES / "nns_seasonal").is_dir() or not EXE.exists(), reason="needs gotm-cases and the executable")
+@pytest.mark.parametrize("case", ["nns_seasonal", "liverpool_bay"])
+def test_python_road_bit_identical(case, tmp_path):
+    # Cases with time series and profile inputs read from file
+    fortran, python = tmp_path / "fortran", tmp_path / "python"
+    shutil.copytree(CASES / case, fortran)
+    shutil.copytree(CASES / case, python)
+    subprocess.run([str(EXE)], cwd=fortran, check=True, capture_output=True)
+    subprocess.run([sys.executable, "-m", "gotm", "run", "-q", "--python-io"], cwd=python, check=True,
+                   capture_output=True)
+    files = [p.name for p in fortran.glob("*.nc") if p.name != "restart.nc"]
+    assert files
+    for name in files:
+        assert _compare(fortran / name, python / name) == [], name
+
+
+@pytest.mark.skipif(not (CASES / "couette").is_dir(), reason="needs gotm-cases")
+def test_recorder_and_config_override(tmp_path):
+    work = tmp_path / "couette"
+    shutil.copytree(CASES / "couette", work)
+    out = run_python(
+        """
+        import gotm
+        from gotm.output import Recorder
+        cfg = gotm.Config.load("gotm.yaml")
+        cfg["time/stop"] = "2005-01-01 01:00:00"
+        rec = Recorder(["u_taus", "temp"], interval=60)
+        sim = gotm.Simulation(cfg, components=[rec])
+        sim.run(progress=False)
+        ds = rec.to_xarray()
+        print(">", sim.nsteps, ds.sizes["time"], ds["temp"].shape[1])
+        """,
+        work,
+    )
+    nsteps, ntime, nlev = map(int, out[0].split())
+    assert ntime == nsteps // 60 + 1 and nlev == 100
