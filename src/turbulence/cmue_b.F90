@@ -3,17 +3,16 @@
    !! The non-local, approximate weak-equilibrium stability function
    !!
    !! This subroutine is used to update the quantities
-   !! $c_\mu$, $c'_\mu$ and $\Gamma$, defined in Eq. (b13), from which all turbulent
-   !! fluxes can be computed. This done exactly as described in Sec. sec:cmueA, with
-   !! the exception that equilibrium $P+G=\epsilon$ and $P_b = \epsilon_b$ is assumed
-   !! in computing the non-linear terms in Eq. (NandNb), leading to the particularly
+   !! \(c_\mu\), \(c'_\mu\) and \(\Gamma\), defined by the general solution of the algebraic stress model, from which all turbulent
+   !! fluxes can be computed. This done exactly as described in [[cmue_a]], with
+   !! the exception that equilibrium \(P+G=\epsilon\) and \(P_b = \epsilon_b\) is assumed
+   !! in computing the non-linear terms \({\cal N}\) and \({\cal N}_b\), leading to the particularly
    !! simple expressions
-   !! \begin{equation}
-   !!
+   !! \[
    !! {\cal N} = \dfrac{c_1}{2} ,
    !! {\cal N}_b =  c_{b1}
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -39,7 +38,6 @@
      REALTYPE                ::   gam0,gam1,gam2
      REALTYPE                ::   dCm,nCm,nCmp,nGam,cm3_inv
 
-!------------------------------------------------------------------------
      N     =   0.5*cc1
      Nt    =   ct1
 

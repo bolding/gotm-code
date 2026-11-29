@@ -2,8 +2,9 @@
    subroutine r_ratio(nlev)
    !! Update time scale ratio
    !!
-   !! This routine updates the ratio $r$ of the dissipation
-   !! time scales as defined in Eq. (DefR).
+   !! This routine updates the ratio \(r\) of the dissipation
+   !! time scales of buoyancy variance and turbulent kinetic energy,
+   !! \(r = (k_b/\epsilon_b)/(k/\epsilon)\).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -17,7 +18,6 @@
   integer, intent(in) :: nlev
      !! Number of vertical layers
 
-!------------------------------------------------------------------------
    r = kb*eps/(epsb*tke)
 
    return

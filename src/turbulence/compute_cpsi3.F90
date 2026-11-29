@@ -2,9 +2,9 @@
    REALTYPE function compute_cpsi3(c1,c2,Ri)
    !! Calculate c3 from steady-state Richardson number
    !!
-   !! Numerically computes $c_{\psi 3}$ for two-equation models from  given
-   !! steady-state Richardson-number $Ri_{st}$ and parameters
-   !! $c_{\psi 1}$ and $c_{\psi 2}$ according to Eq. (Ri_st).
+   !! Numerically computes \(c_{\psi 3}\) for two-equation models from  given
+   !! steady-state Richardson-number \(Ri_{st}\) and parameters
+   !! \(c_{\psi 1}\) and \(c_{\psi 2}\) according to the steady-state Richardson number condition, see [[generate_model]].
    !! A Newton-iteration is used to solve the resulting
    !! implicit non-linear equation.
    !!
@@ -20,7 +20,7 @@
    IMPLICIT NONE
 
    REALTYPE, intent(in) :: c1,c2,Ri
-      !! Input argument: `c1`, `c2`, `Ri`
+      !! model parameters \(c_{\psi 1}\), \(c_{\psi 2}\) and steady-state Richardson number \(Ri_{st}\)
      integer                       :: i
      integer,parameter             :: imax=100
      REALTYPE                      :: fc,fp,step,ann

@@ -4,35 +4,35 @@
    !! Algebraic length-scale with two master scales
    !!
    !! Computes the length scale by defining two master
-   !! length scales $l_u$ and $l_d$
-   !! \begin{equation}
+   !! length scales \(l_u\) and \(l_d\)
+   !! \[
    !! \begin{array}{l}
    !! \int_{z_0}^{z_0+l_u(z_0)} (b(z_0)-b(z)) dz =k(z_0) , \\[4mm]
    !! \int_{z_0-l_d(z_0)}^{z_0} (b(z)-b(z_0)) dz =k(z_0)
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !!
-   !! From $l_u$ and $l_d$ two length--scales are defined: $l_k$,
+   !! From \(l_u\) and \(l_d\) two length--scales are defined: \(l_k\),
    !! a characteristic mixing length,
-   !! and $l_\epsilon$, a characteristic dissipation length.
+   !! and \(l_\epsilon\), a characteristic dissipation length.
    !! They are computed according to
-   !! \begin{equation}
+   !! \[
    !! \begin{array}{l}
    !! l_k(z_0)= \text{Min} ( l_d(z_0),l_u(z_0)) , \\[4mm]
    !! l_{\epsilon}(z_0)=\left( l_d(z_0)l_u(z_0)\right)^\frac{1}{2}
    !! .
    !! \end{array}
-   !! \end{equation}
+   !! \]
    !!
-   !! $l_k$ is used in `kolpran()` to compute eddy viscosity/difussivity.
-   !! $l_{\epsilon}$ is used to compute the dissipation rate, $\epsilon$
+   !! \(l_k\) is used in `kolpran()` to compute eddy viscosity/difussivity.
+   !! \(l_{\epsilon}\) is used to compute the dissipation rate, \(\epsilon\)
    !! according to
-   !! \begin{equation}
+   !! \[
    !! \epsilon=C_{\epsilon} k^{3/2} l_{\epsilon}^{-1}
    !! ,
    !! C_{\epsilon}=0.7
    !! .
-   !! \end{equation}
+   !! \]
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
@@ -61,7 +61,6 @@
    REALTYPE                  :: Lcrit,buoydiff,integral,ceps
    REALTYPE, parameter       :: NNmin=1.e-8
 
-!------------------------------------------------------------------------
    db(0)=0.
    ds(nlev)=0.
 

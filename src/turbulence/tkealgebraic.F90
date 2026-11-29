@@ -3,24 +3,23 @@
    !! The algebraic k-equation
    !!
    !! This subroutine computes the turbulent kinetic energy based
-   !! on Eq. (tkeA), but using the local equilibrium assumption
-   !! \begin{equation}
-   !!
+   !! on the TKE equation, see [[tkeeq]], but using the local equilibrium assumption
+   !! \[
    !! P+G-\epsilon=0
    !! .
-   !! \end{equation}
+   !! \]
    !! This statement can be re-expressed in the form
-   !! \begin{equation}
-   !!
+   !! \[
    !! k= (c_\mu^0)^{-3} \, l^2 ( c_\mu M^2 - c'_\mu N^2 )
    !! ,
-   !! \end{equation}
-   !! were we used the expressions in Eq. (PandG) together with
-   !! Eq. (fluxes) and Eq. (nu). The rate of dissipaton, $\epsilon$,
-   !! has been expressed in terms of $l$ via Eq. (epsilon).
-   !! This equation has been implemented to update $k$ in a diagnostic
-   !! way. It is possible to compute the value of $k$ as the weighted average
-   !! of Eq. (localEQb) and the value of $k$ at the old timestep. The weighting factor
+   !! \]
+   !! were we used the expressions for \(P\) and \(G\) (see [[tkeeq]]) together with
+   !! the down-gradient expressions for the turbulent fluxes and the eddy diffusivities.
+   !! The rate of dissipaton, \(\epsilon\),
+   !! has been expressed in terms of \(l\) via the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
+   !! This equation has been implemented to update \(k\) in a diagnostic
+   !! way. It is possible to compute the value of \(k\) as the weighted average
+   !! of the second equation above and the value of \(k\) at the old timestep. The weighting factor
    !! is defined by the `parameter c_filt`. It is recommended to take this factor
    !! small (e.g. `c_filt = 0.2`) in order to reduce the strong oscillations
    !! associated with this scheme, and to couple it with an algebraically prescribed
@@ -47,7 +46,6 @@
    integer                   :: i
 !  save value at old time step
 
-!------------------------------------------------------------------------
    tkeo = tke
 
 !  compute new tke as the weighted average of old and new value

@@ -2,21 +2,19 @@
    subroutine kbalgebraic(nlev)
    !! The algebraic kb-equation
    !!
-   !! The algebraic equation for $k_b$ simply assumes equilibrium in Eq. (kbeq),
-   !! \begin{equation}
-   !!
+   !! The algebraic equation for \(k_b\) simply assumes equilibrium in the \(k_b\)-equation, see [[kbeq]],
+   !! \[
    !! P_b = \epsilon_b
    !! .
-   !! \end{equation}
+   !! \]
    !! This equation can be re-written as
-   !! \begin{equation}
-   !!
+   !! \[
    !! k_b = \dfrac{k_b \epsilon}{k \epsilon_b} \dfrac{k}{\epsilon} P_b
    !! = r \dfrac{k}{\epsilon} P_b = c_b \dfrac{k}{\epsilon} P_b
    !! ,
-   !! \end{equation}
-   !! where we used the definition of the time scale ratio $r$ in
-   !! Eq. (DefR), and assumed that $r=c_b$ is a constant.
+   !! \]
+   !! where we used the definition of the time scale ratio \(r\)
+   !! (see [[r_ratio]]), and assumed that \(r=c_b\) is a constant.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -32,7 +30,6 @@
 
    integer                             :: i
 
-!------------------------------------------------------------------------
    do i=0,nlev
       kb(i) = ctt*tke(i)/eps(i)*Pb(i)
 

@@ -2,14 +2,14 @@
    subroutine variances(nlev,SSU,SSV)
    !! The algebraic velocity variances
    !!
-   !! Using Eq. (bijVertical) and the solution shown in Eq. (b13) and
+   !! Using the algebraic equations for the Reynolds stress anisotropies and their solution
+   !! in terms of stability functions,
    !! the variances of the turbulent velocity fluctations can be
    !! evaluated according to
-   !! \begin{equation}
-   !!
+   !! \[
    !! \begin{array}{rcl}
    !! \dfrac{\langle u'^2 \rangle}{k}
-   !! &=& \dfrac23 + \dfrac{1}{\mathcal{N}\eps} \left(
+   !! &=& \dfrac23 + \dfrac{1}{\mathcal{N}\epsilon} \left(
    !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left( dU/dz \right)^2
    !! -\dfrac23 a_2 \nu_t \left( dV/dz \right)^2
    !! -\dfrac43 a_5 G \right)
@@ -17,7 +17,7 @@
    !! \\[7mm]
    !! \dfrac{\langle v'^2 \rangle}{k}
    !! &=& \dfrac23
-   !! +\dfrac{1}{\mathcal{N}\eps} \left(
+   !! +\dfrac{1}{\mathcal{N}\epsilon} \left(
    !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left(dV/dz\right)^2
    !! -\dfrac23 a_2 \nu_t \left(dU/dz\right)^2
    !! -\dfrac43 a_5 G \right)
@@ -25,16 +25,16 @@
    !! \\[7mm]
    !! \dfrac{\langle w'^2 \rangle}{k}
    !! &=& \dfrac23
-   !! +\dfrac{1}{\mathcal{N}\eps} \left(
+   !! +\dfrac{1}{\mathcal{N}\epsilon} \left(
    !! \left(\dfrac{a_2}{3}-a_3\right) P
    !! +\dfrac83 a_5 G
    !! \right)
    !! ,
    !! \end{array}
-   !! \end{equation}
-   !! where the diffusivities are computed according to Eq. (nu)
-   !! (also see Sec. sec:cmueC and Sec. sec:cmueD),
-   !! and the buoyancy production, $G$, follows from Eq. (computeG).
+   !! \]
+   !! where the diffusivities are computed as the product of stability functions, \(\sqrt{2k}\) and \(l\)
+   !! (also see [[cmue_c]] and [[cmue_d]]),
+   !! and the buoyancy production, \(G\), follows from [[production]].
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -55,7 +55,6 @@
    REALTYPE                            :: N,Nt
    REALTYPE                            :: fac1,fac2,fac3,fac4,fac5
 
-!------------------------------------------------------------------------
    N    =   0.5*cc1
    Nt   =   ct1
 

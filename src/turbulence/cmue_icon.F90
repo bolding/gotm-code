@@ -3,20 +3,20 @@
    !! The stability function as implemented in ICON
    !!
    !! This subroutine computes stability functions according to
-   !! \begin{equation}
+   !! \[
    !! c_{\mu}=c_{\mu}^0,\qquad c'_{\mu}=\frac{c_{\mu}^0}{Pr_t}
-   !! \end{equation}
-   !! as a function of the turbulent Prandtl number $Pr_t$, where $c_{\mu}^0$ is
+   !! \]
+   !! as a function of the turbulent Prandtl number \(Pr_t\), where \(c_{\mu}^0\) is
    !! a constant to be specified in `gotm.yaml`. The turbulent Prandtl number
    !! is specified as
-   !! \begin{equation}
+   !! \[
    !! Pr_t = \max \left(1, \min \left( 10, 6.6\,Ri \right) \right)
    !! ,
-   !! \end{equation}
-   !! where $Ri$ is the gradient Richardson number. This model is part of the
+   !! \]
+   !! where \(Ri\) is the gradient Richardson number. This model is part of the
    !! implementation of the model by [Gaspar et al. (1990)](../page/bibliography.html#Gaspardetal1990) in ICON as described in
    !! Brüggemann et al. (2024). The model coefficients by [Gaspar et al. (1990)](../page/bibliography.html#Gaspardetal1990)
-   !! translate to $c_\mu^0=0.514$.
+   !! translate to \(c_\mu^0=0.514\).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

@@ -13,9 +13,8 @@
 
    ! Arguments
    integer, intent(in) :: unit
-      !! Input argument `unit`
+      !! Fortran unit number to write to
 
-!------------------------------------------------------------------------
    write(unit,*) 'GOTM library version: ',git_commit_id
 
    return

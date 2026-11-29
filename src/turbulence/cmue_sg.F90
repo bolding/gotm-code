@@ -3,21 +3,21 @@
    !! The Schumann and Gerz (1995) stability function
    !!
    !! This subroutine computes stability functions according to
-   !! \begin{equation}
+   !! \[
    !! c_{\mu}=c_{\mu}^0,\qquad c'_{\mu}=\frac{c_{\mu}^0}{Pr_t}
-   !! \end{equation}
-   !! with constant $c_{\mu}^0$. Based simulation data on stratified homogeneous
+   !! \]
+   !! with constant \(c_{\mu}^0\). Based simulation data on stratified homogeneous
    !! shear-flows, [Schumann and Gerz (1995)](../page/bibliography.html#SchumannGerz95) proposed the empirical relation
    !! for the turbulent Prandtl--number,
-   !! \begin{equation}
+   !! \[
    !! Pr_t = Pr_t^0 \exp\left(-\frac{Ri}{Pr_t^0 Ri^{\infty}}\right)
    !! -\frac{Ri}{Ri^{\infty}}
    !! ,
-   !! \end{equation}
-   !! where where $Ri$ is the gradient Richardson--number and $Pr_t^0$
-   !! is the turbulent Prandtl--number for $Ri \rightarrow 0$. $Pr_t^0$
-   !! and the fixed value $c_\mu^0$ have to be set in `gotm.yaml`.
-   !! [Schumann and Gerz (1995)](../page/bibliography.html#SchumannGerz95)  suggested $Pr_t^0=0.74$ and $Ri^{\infty}=0.25$.
+   !! \]
+   !! where where \(Ri\) is the gradient Richardson--number and \(Pr_t^0\)
+   !! is the turbulent Prandtl--number for \(Ri \rightarrow 0\). \(Pr_t^0\)
+   !! and the fixed value \(c_\mu^0\) have to be set in `gotm.yaml`.
+   !! [Schumann and Gerz (1995)](../page/bibliography.html#SchumannGerz95)  suggested \(Pr_t^0=0.74\) and \(Ri^{\infty}=0.25\).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -35,7 +35,6 @@
    REALTYPE                  :: Ri,Prandtl
    REALTYPE,parameter        :: limit=3.
 
-!------------------------------------------------------------------------
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1.e-8)   ! Gradient Richardson number
       if (Ri.ge.1e-10) then

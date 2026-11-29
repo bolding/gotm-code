@@ -2,10 +2,10 @@
    REALTYPE function  compute_rist(c1,c2,c3)
    !! Calculate steady-state Richardson number from c3
    !!
-   !! Numerically computes the steady-state Richardson-number $Ri_{st}$
+   !! Numerically computes the steady-state Richardson-number \(Ri_{st}\)
    !! for two-equations models from the given
-   !! $c_{\psi 3}$ and the parameters
-   !! $c_{\psi 1}$ and $c_{\psi 2}$ according to Eq. (Ri_st).
+   !! \(c_{\psi 3}\) and the parameters
+   !! \(c_{\psi 1}\) and \(c_{\psi 2}\) according to the steady-state Richardson number condition, see [[generate_model]].
    !! A (very tricky) double Newton-iteration is used to solve the resulting
    !! implicit non-linear equation.
    !!
@@ -22,7 +22,7 @@
    IMPLICIT NONE
 
    REALTYPE, intent(in) :: c1,c2,c3
-      !! Input argument: `c1`, `c2`, `c3`
+      !! model parameters \(c_{\psi 1}\), \(c_{\psi 2}\), \(c_{\psi 3}\)
      integer                      :: i,j
      integer,parameter            :: imax=100
      REALTYPE                     :: cc3,fc,fp,step,ann
