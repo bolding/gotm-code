@@ -947,7 +947,8 @@
       end if
 
       ! Calculate local pressure in dbar (10 kPa) from layer height and density
-      pres(nlev) = pres(nlev) + rho(nlev)*curh(nlev)/2
+      ! (from zero: pres still holds the previous step's values)
+      pres(nlev) = rho(nlev)*curh(nlev)/2
       do i=nlev-1,1,-1
          pres(i) = pres(i+1) + (rho(i)*curh(i)+rho(i+1)*curh(i+1))/2
       end do

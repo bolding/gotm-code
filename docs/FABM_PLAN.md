@@ -4,6 +4,13 @@ Goal: GOTM stops carrying FABM in its source. FABM becomes a component that plug
 into GOTM's hooks, the way **mbw-fabm** plugs into MBW: GOTM's core knows nothing
 about FABM.
 
+**Target: FABM 3** (decided 2026-11-30). The existing coupling uses FABM's pre-1.0
+host API through `fabm_v0_compatibility`, which FABM 4 removes; see
+[FABM_REVIEW.md](FABM_REVIEW.md) for the review, the bugs found and what a rewrite
+for FABM 3 involves. The first step is therefore: move the pin to FABM 3 and rewrite
+the coupling on FABM's current host API, fixing the bugs, before it moves into
+gotm-fabm.
+
 ## Where we are
 
 **GOTM today (hard-coded).** `src/fabm/gotm_fabm.F90` (1509 lines) and
