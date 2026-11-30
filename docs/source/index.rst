@@ -13,6 +13,7 @@ bit-identical.
 .. toctree::
    :maxdepth: 2
 
+   running_fortran
    python
    components
    building
