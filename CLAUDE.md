@@ -5,9 +5,11 @@ Python front end (package `gotm`) added in 2026-11. Plan and status:
 `docs/PYTHON_PLAN.md` (keep it up to date).
 
 ## Repository rules
-- This clone is `~/source/repos/GOTM/gotm-py`, branch `feature/python`. Remotes:
-  `local` = `~/source/repos/GOTM/code`, `origin` = gotm-model/code; both have push
-  disabled. Push only when the user asks.
+- GOTM 8 lives in gotm-model/source (created 2026-11-30; documentation at
+  https://gotm.net/source/, built by .github/workflows/docs.yml). This clone is
+  `~/source/repos/GOTM/gotm-py`: remote `source` = gotm-model/source (branch `main`,
+  pushed from `feature/python`); `local` = `~/source/repos/GOTM/code` and `origin` =
+  gotm-model/code (GOTM 7) have push disabled. Push only when the user asks.
 - The Python front end is an **extension**: never break the Fortran executable or the
   library-only build (`GOTM_BUILD_LIBRARIES_ONLY`).
 - Do not use or modify `~/source/repos/GOTM/pygotm`.

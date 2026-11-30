@@ -83,15 +83,20 @@ jobs:
           cmake --build build --parallel
       - name: Build base commit
         run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "No base commit (first push of a branch): nothing to compare with"; echo "SKIP=1" >> $GITHUB_ENV; exit 0
+          fi
           git worktree add ../base "$BASE"
           git -C ../base submodule update --init --recursive
           cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
           cmake --build build-base --parallel
       - name: Run cases (resolute needs STIM, which the default build does not include)
+        if: env.SKIP != '1'
         run: |
           python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm --skip resolute out-base
           python tools/regression.py run --cases ../gotm-cases --exe build/gotm --skip resolute out-new
       - name: Compare (bit for bit)
+        if: env.SKIP != '1'
         run: python tools/regression.py compare out-base out-new
 
   python:

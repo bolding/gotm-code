@@ -38,3 +38,6 @@ intersphinx_mapping = {
 
 html_theme = "furo"
 html_title = f"GOTM {release}"
+html_theme_options = {
+    "announcement": "Development version of GOTM 8: the code and this documentation are work in progress.",
+}

@@ -1,4 +1,4 @@
-[![CI](https://github.com/gotm-model/code/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/code/actions/workflows/ci.yml)
+[![CI](https://github.com/gotm-model/source/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/source/actions/workflows/ci.yml) [![Documentation](https://img.shields.io/badge/docs-gotm.net%2Fsource-blue)](https://gotm.net/source/)
 
 ## What is GOTM?
 
@@ -87,7 +87,7 @@ Below is provided a short description on how to obtain the code, configure, comp
 
 #### Cloning the code
 
-The [GOTM source code](https://github.com/gotm-model/code) is in a Git repository and as a first step this code most be cloned to the local computer(*). [Git](https://git-scm.com/) must be installed.
+The [GOTM source code](https://github.com/gotm-model/source) is in a Git repository and as a first step this code most be cloned to the local computer(*). [Git](https://git-scm.com/) must be installed.
 
 Not strictly necessary creating a new folder for GOTM is a good idea.
 ```
@@ -96,8 +96,8 @@ cd GOTM
 ```
 Now clone the code to the local machine:
 ```
-git clone --recurse-submodules https://github.com/gotm-model/code.git
-cd code
+git clone --recurse-submodules https://github.com/gotm-model/source.git
+cd source
 ```
 #### Configuring the code for compilation
 

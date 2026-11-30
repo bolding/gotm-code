@@ -527,7 +527,7 @@
    subroutine set_meanflow_state(state)
    !! Make `state` the current mean flow state: the module-level names point to its
    !! arrays and scalars. `state` must be a target that outlives its use (e.g.
-   !! [[default_meanflow_state]], or a state that was allocated).
+   !! `default_meanflow_state`, or a state that was allocated).
 
    IMPLICIT NONE
 

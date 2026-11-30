@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.10)
 if(NOT PROJECT_NAME STREQUAL gotm)
   project(
     gotm
-    VERSION 7.0.0
+    VERSION 8.0.0
     LANGUAGES Fortran)
 endif()
 
@@ -32,7 +32,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # To check version of configuration file
-add_definitions(-D_CFG_VERSION_=${gotm_VERSION_MAJOR})
+# Version of the gotm.yaml format; independent of the GOTM version (GOTM 8 reads
+# the version 7 format)
+add_definitions(-D_CFG_VERSION_=7)
 
 # ----------------------------
 # User-configurable options
