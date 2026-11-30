@@ -49,7 +49,7 @@ So GOTM breaks with FABM 4. Every FABM call goes through the old names.
 | `fabm_initialize_state`, `_surface_state`, `_bottom_state` | `model%initialize_interior_state`, `initialize_surface_state`, `initialize_bottom_state` |
 | `fabm_update_time(model, t, yyyy, mm, dd, secs)` | `model%prepare_inputs(t, yyyy, mm, dd, secs)` |
 | `fabm_do`, `fabm_do_surface`, `fabm_do_bottom` | `model%get_interior_sources`, `get_surface_sources`, `get_bottom_sources` |
-| `fabm_do(..., pp, dd)` (production/destruction form) | not in the new API; see the Patankar schemes below |
+| `fabm_do(..., pp, dd)`, `fabm_do_bottom(..., pp, dd, offset)` (production/destruction form) | `model%get_interior_sources(..., pp, dd)`, `model%get_bottom_sources(..., pp, dd, offset)` |
 | `fabm_get_vertical_movement` | `model%get_vertical_movement` |
 | `fabm_check_state`, `_surface_state`, `_bottom_state` | `model%check_interior_state`, `check_surface_state`, `check_bottom_state` |
 | `fabm_get_light_extinction`, `fabm_get_albedo`, `fabm_get_drag` | removed: read the aggregate standard variables (attenuation, surface albedo, surface drag coefficient) with `model%get_interior_data` / `get_horizontal_data` after `finalize_outputs` |
@@ -136,10 +136,22 @@ Most of the size goes away with the new API and the dead code. What remains:
 5. conserved quantities, diagnostics (including FABM 3's scalar diagnostics),
    `part_of_state` for restarts.
 
-The production/destruction form needed by the Patankar schemes is not in FABM's
-new host API. That needs a decision: ask for it in FABM, compute production and
-destruction from FABM's sources where possible, or keep the Patankar schemes
-behind the old API until then.
+The production/destruction form needed by the Patankar schemes is available in
+FABM's current host API (`get_interior_sources` and `get_bottom_sources` with `pp`,
+`dd`; surface sources only as rates).
+
+**Light needs a decision.** GOTM computes PAR and shortwave in the water itself
+(`light()`), from the attenuation of the *current* state, before the source terms;
+the compatibility module gives it that attenuation through an extra FABM job.
+FABM's current API computes required aggregates (attenuation, albedo, drag) in
+`finalize_outputs`, after the source terms, so a host gets them for the next step.
+GOTM also links its own attenuation (background water plus biogeochemistry) to the
+attenuation variable FABM computes. The choices: keep GOTM's behaviour with extra
+jobs created on the model, as the compatibility module does (identical results,
+but relying on FABM's job machinery rather than its documented host API); or
+follow the documented API as MBW does (attenuation from the previous step via
+`require_data`, results change slightly), possibly with FABM computing the light
+field itself.
 
 This rewrite is also the first step of the FABM plan (`FABM_PLAN.md`, option 1):
 the rewritten coupling is what moves into gotm-fabm behind a FABM-free interface.
