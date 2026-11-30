@@ -30,6 +30,11 @@ cdef extern void gotm_c_step_diagnostics()
 cdef extern void gotm_c_step_output(long long n)
 cdef extern void gotm_c_finalize()
 cdef extern void gotm_c_finalize_library()
+cdef extern void gotm_c_column_check(char* message, int nstr)
+cdef extern int gotm_c_column_begin()
+cdef extern int gotm_c_column_capture()
+cdef extern void gotm_c_column_select(int icol)
+cdef extern void gotm_c_columns_free()
 cdef extern int gotm_c_field_count()
 cdef extern void gotm_c_field_info(int i, char* name, char* units, char* long_name, int nstr,
                                    int* ndim, int* length, double** ptr)
@@ -115,6 +120,34 @@ def finalize():
         import atexit
         atexit.register(gotm_c_finalize_library)
         _finalize_library_registered = True
+
+
+def column_check():
+    """After initialize(): why this configuration cannot be one of several columns ("" if it can)."""
+    cdef char message[NSTR]
+    gotm_c_column_check(message, NSTR)
+    return message.decode()
+
+
+def column_begin():
+    """Before initialize(): create a new column and make it current (returns its 0-based index)."""
+    return gotm_c_column_begin() - 1
+
+
+def column_capture():
+    """After initialize(): take over the state as a new column (returns its 0-based index)
+    and prepare for initializing the next one. Field views taken before stay valid."""
+    return gotm_c_column_capture() - 1
+
+
+def column_select(int icol):
+    """Make column ``icol`` (0-based) current."""
+    gotm_c_column_select(icol + 1)
+
+
+def columns_free():
+    """Release all columns."""
+    gotm_c_columns_free()
 
 
 def fields():

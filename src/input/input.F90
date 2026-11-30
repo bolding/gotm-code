@@ -390,7 +390,8 @@
       node => self%first
       do while (associated(node))
          next_node => node%next
-         if (allocated(node%p%data)) deallocate(node%p%data)
+         ! node%p%data stays: the input object owns it (a column's state may still use
+         ! it; register_profile_input reallocates it when the object is registered again)
          deallocate(node)
          node => next_node
       end do

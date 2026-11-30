@@ -26,6 +26,49 @@
 
    private
    public init_observations, post_init_observations, get_all_obs, clean_observations
+
+   public set_observations_state, free_observations_state
+
+   type, public :: type_observations_state
+      !! The state of the observations module in one water column: the input objects
+      !! (prescribed profiles and scalars, which the input readers update) and the
+      !! relaxation and internal pressure gradient profiles. Configuration (the other
+      !! variables of this module) is shared.
+      !! The module-level names point into the *current* state, so existing code works
+      !! unchanged; [[set_observations_state]] makes another column's state current.
+      type (type_profile_input), pointer :: sprof_input => null()
+      type (type_profile_input), pointer :: tprof_input => null()
+      type (type_profile_input), pointer :: o2_prof_input => null()
+      type (type_profile_input), pointer :: dsdx_input => null()
+      type (type_profile_input), pointer :: dsdy_input => null()
+      type (type_profile_input), pointer :: dtdx_input => null()
+      type (type_profile_input), pointer :: dtdy_input => null()
+      type (type_profile_input), pointer :: uprof_input => null()
+      type (type_profile_input), pointer :: vprof_input => null()
+      type (type_profile_input), pointer :: epsprof_input => null()
+      type (type_scalar_input), pointer :: zeta_input => null()
+      type (type_scalar_input), pointer :: dpdx_input => null()
+      type (type_scalar_input), pointer :: dpdy_input => null()
+      type (type_scalar_input), pointer :: h_press_input => null()
+      type (type_scalar_input), pointer :: w_adv_input => null()
+      type (type_scalar_input), pointer :: w_height_input => null()
+      type (type_scalar_input), pointer :: A_input => null()
+      type (type_scalar_input), pointer :: g1_input => null()
+      type (type_scalar_input), pointer :: g2_input => null()
+      type (type_scalar_input), pointer :: Hs_input => null()
+      type (type_scalar_input), pointer :: Tz_input => null()
+      type (type_scalar_input), pointer :: phiw_input => null()
+      REALTYPE, dimension(:), pointer, contiguous :: idpdx => null()
+      REALTYPE, dimension(:), pointer, contiguous :: idpdy => null()
+      REALTYPE, dimension(:), pointer, contiguous :: SRelaxTau => null()
+      REALTYPE, dimension(:), pointer, contiguous :: TRelaxTau => null()
+   end type type_observations_state
+
+   type (type_observations_state), public, target, save :: default_observations_state
+      !! The state used by a single simulation (and the initial current state)
+   type (type_observations_state), public, pointer :: current_observations_state => default_observations_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
 #ifdef _PRINTSTATE_
    public print_state_observations
 #endif
@@ -34,20 +77,20 @@
       module procedure init_observations_yaml
    end interface
    integer, public :: initial_salinity_type !! 'observed' salinity profile
-   type (type_profile_input), public, target :: sprof_input
+   type (type_profile_input), public, pointer :: sprof_input => null()
    integer, public :: initial_temperature_type !! 'observed' temperature profile
-   type (type_profile_input), public, target :: tprof_input
-   type (type_profile_input), public, target :: o2_prof_input !! 'observed' oxygen profile
-   type (type_profile_input), public, target :: dsdx_input,dsdy_input !! 'observed' horizontal salinity gradients
-   type (type_profile_input), public, target :: dtdx_input,dtdy_input !! 'observed' horizontal temperature gradients
-   REALTYPE, public, dimension(:), allocatable :: idpdx,idpdy !! internal horizontal pressure gradients
-   type (type_profile_input), public, target :: uprof_input,vprof_input !! horizontal velocity profiles
-   type (type_profile_input), public, target :: epsprof_input !! observed profile of turbulent dissipation rates
-   REALTYPE, public, dimension(:), allocatable, target :: SRelaxTau !! relaxation times for salinity and temperature
-   REALTYPE, public, dimension(:), allocatable         :: TRelaxTau
-   type (type_scalar_input), public, target :: zeta_input,dpdx_input,dpdy_input,h_press_input !! sea surface elevation, sea surface gradients and height of velocity obs.
-   type (type_scalar_input), public, target :: w_adv_input,w_height_input !! vertical advection velocity
-   type (type_scalar_input), public, target :: A_input, g1_input, g2_input !! Parameters for water classification - default Jerlov type I
+   type (type_profile_input), public, pointer :: tprof_input => null()
+   type (type_profile_input), public, pointer :: o2_prof_input => null() !! 'observed' oxygen profile
+   type (type_profile_input), public, pointer :: dsdx_input => null(), dsdy_input => null() !! 'observed' horizontal salinity gradients
+   type (type_profile_input), public, pointer :: dtdx_input => null(), dtdy_input => null() !! 'observed' horizontal temperature gradients
+   REALTYPE, public, dimension(:), pointer, contiguous :: idpdx => null(), idpdy => null() !! internal horizontal pressure gradients
+   type (type_profile_input), public, pointer :: uprof_input => null(), vprof_input => null() !! horizontal velocity profiles
+   type (type_profile_input), public, pointer :: epsprof_input => null() !! observed profile of turbulent dissipation rates
+   REALTYPE, public, dimension(:), pointer, contiguous :: SRelaxTau => null() !! relaxation times for salinity and temperature
+   REALTYPE, public, dimension(:), pointer, contiguous :: TRelaxTau => null()
+   type (type_scalar_input), public, pointer :: zeta_input => null(), dpdx_input => null(), dpdy_input => null(), h_press_input => null() !! sea surface elevation, sea surface gradients and height of velocity obs.
+   type (type_scalar_input), public, pointer :: w_adv_input => null(), w_height_input => null() !! vertical advection velocity
+   type (type_scalar_input), public, pointer :: A_input => null(), g1_input => null(), g2_input => null() !! Parameters for water classification - default Jerlov type I
    REALTYPE                  :: z_s1,s_1,z_s2,s_2 !! ------------------------------------------------------------------------------ the following data are not all public, but have been included for clarity here ------------------------------------------------------------------------------ Salinity profile(s)
    REALTYPE                  :: s_obs_NN
    REALTYPE                  :: SRelaxTauM
@@ -87,9 +130,9 @@
    REALTYPE, public          :: period_2
    REALTYPE, public          :: amp_2
    REALTYPE, public          :: phase_2
-   type (type_scalar_input), public :: Hs_input !! Wind waves - 'wave_nml'
-   type (type_scalar_input), public :: Tz_input
-   type (type_scalar_input), public :: phiw_input
+   type (type_scalar_input), public, pointer :: Hs_input => null() !! Wind waves - 'wave_nml'
+   type (type_scalar_input), public, pointer :: Tz_input => null()
+   type (type_scalar_input), public, pointer :: phiw_input => null()
    integer                   :: vel_prof_method !! Observed velocity profile profiles - typically from ADCP
    CHARACTER(LEN=PATH_MAX)   :: vel_prof_file
    REALTYPE, public          :: vel_relax_tau
@@ -132,6 +175,31 @@
 
    class (type_gotm_settings), pointer :: branch, twig, leaf, leaf2
    LEVEL1 'init_observations_yaml'
+
+   ! The input objects of a new state (the current state)
+   allocate(current_observations_state%sprof_input)
+   allocate(current_observations_state%tprof_input)
+   allocate(current_observations_state%o2_prof_input)
+   allocate(current_observations_state%dsdx_input)
+   allocate(current_observations_state%dsdy_input)
+   allocate(current_observations_state%dtdx_input)
+   allocate(current_observations_state%dtdy_input)
+   allocate(current_observations_state%uprof_input)
+   allocate(current_observations_state%vprof_input)
+   allocate(current_observations_state%epsprof_input)
+   allocate(current_observations_state%zeta_input)
+   allocate(current_observations_state%dpdx_input)
+   allocate(current_observations_state%dpdy_input)
+   allocate(current_observations_state%h_press_input)
+   allocate(current_observations_state%w_adv_input)
+   allocate(current_observations_state%w_height_input)
+   allocate(current_observations_state%A_input)
+   allocate(current_observations_state%g1_input)
+   allocate(current_observations_state%g2_input)
+   allocate(current_observations_state%Hs_input)
+   allocate(current_observations_state%Tz_input)
+   allocate(current_observations_state%phiw_input)
+   call set_observations_state(current_observations_state)
 
    call settings_store%get(tprof_input, 'temperature', 'temperature profile used for initialization and optionally relaxation', 'Celsius', &
                    extra_options=(/option(ANALYTICAL_OFFSET + TWO_LAYERS, 'two layers with linear gradient in between', 'two_layer'), option(ANALYTICAL_OFFSET + CONST_NN, 'from salinity and buoyancy frequency', 'buoyancy')/), default=0._rk, method_off=NOTHING, method_constant=ANALYTICAL_OFFSET + CONST_PROF, pchild=branch)
@@ -350,6 +418,12 @@
    if (rc /= 0) STOP 'init_observations: Error allocating (TRelaxTau)'
    TRelaxTau = _ZERO_
 
+   ! The arrays just allocated belong to the default state
+   current_observations_state%idpdx => idpdx
+   current_observations_state%idpdy => idpdy
+   current_observations_state%SRelaxTau => SRelaxTau
+   current_observations_state%TRelaxTau => TRelaxTau
+
    db=_ZERO_
    ds=depth
    SRelaxTau(0)=SRelaxTauB
@@ -557,13 +631,87 @@
 
    LEVEL2 'de-allocate observation memory ...'
 
-   if (allocated(idpdx)) deallocate(idpdx)
-   if (allocated(idpdy)) deallocate(idpdy)
-   if (allocated(SRelaxTau)) deallocate(SRelaxTau)
-   if (allocated(TRelaxTau)) deallocate(TRelaxTau)
+   call free_observations_state(default_observations_state)
+   ! Back to the initial state, so that a next simulation in the same process
+   ! starts as the first did
+   default_observations_state = type_observations_state()
+   call set_observations_state(default_observations_state)
    LEVEL2 'done.'
 
    end subroutine clean_observations
+
+
+   subroutine set_observations_state(state)
+   !! Make `state` the current state: the module-level names point to its variables.
+
+   IMPLICIT NONE
+
+   type (type_observations_state), target, intent(inout) :: state
+      !! State of the column to work on
+   current_observations_state => state
+   sprof_input => state%sprof_input
+   tprof_input => state%tprof_input
+   o2_prof_input => state%o2_prof_input
+   dsdx_input => state%dsdx_input
+   dsdy_input => state%dsdy_input
+   dtdx_input => state%dtdx_input
+   dtdy_input => state%dtdy_input
+   uprof_input => state%uprof_input
+   vprof_input => state%vprof_input
+   epsprof_input => state%epsprof_input
+   zeta_input => state%zeta_input
+   dpdx_input => state%dpdx_input
+   dpdy_input => state%dpdy_input
+   h_press_input => state%h_press_input
+   w_adv_input => state%w_adv_input
+   w_height_input => state%w_height_input
+   A_input => state%A_input
+   g1_input => state%g1_input
+   g2_input => state%g2_input
+   Hs_input => state%Hs_input
+   Tz_input => state%Tz_input
+   phiw_input => state%phiw_input
+   idpdx => state%idpdx
+   idpdy => state%idpdy
+   SRelaxTau => state%SRelaxTau
+   TRelaxTau => state%TRelaxTau
+   end subroutine set_observations_state
+
+   subroutine free_observations_state(state)
+   !! Release the input objects and arrays of `state` (the module-level names are
+   !! not changed: make another state current first if `state` is the current one)
+
+   IMPLICIT NONE
+
+   type (type_observations_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%sprof_input)) deallocate(state%sprof_input)
+   if (associated(state%tprof_input)) deallocate(state%tprof_input)
+   if (associated(state%o2_prof_input)) deallocate(state%o2_prof_input)
+   if (associated(state%dsdx_input)) deallocate(state%dsdx_input)
+   if (associated(state%dsdy_input)) deallocate(state%dsdy_input)
+   if (associated(state%dtdx_input)) deallocate(state%dtdx_input)
+   if (associated(state%dtdy_input)) deallocate(state%dtdy_input)
+   if (associated(state%uprof_input)) deallocate(state%uprof_input)
+   if (associated(state%vprof_input)) deallocate(state%vprof_input)
+   if (associated(state%epsprof_input)) deallocate(state%epsprof_input)
+   if (associated(state%zeta_input)) deallocate(state%zeta_input)
+   if (associated(state%dpdx_input)) deallocate(state%dpdx_input)
+   if (associated(state%dpdy_input)) deallocate(state%dpdy_input)
+   if (associated(state%h_press_input)) deallocate(state%h_press_input)
+   if (associated(state%w_adv_input)) deallocate(state%w_adv_input)
+   if (associated(state%w_height_input)) deallocate(state%w_height_input)
+   if (associated(state%A_input)) deallocate(state%A_input)
+   if (associated(state%g1_input)) deallocate(state%g1_input)
+   if (associated(state%g2_input)) deallocate(state%g2_input)
+   if (associated(state%Hs_input)) deallocate(state%Hs_input)
+   if (associated(state%Tz_input)) deallocate(state%Tz_input)
+   if (associated(state%phiw_input)) deallocate(state%phiw_input)
+   if (associated(state%idpdx)) deallocate(state%idpdx)
+   if (associated(state%idpdy)) deallocate(state%idpdy)
+   if (associated(state%SRelaxTau)) deallocate(state%SRelaxTau)
+   if (associated(state%TRelaxTau)) deallocate(state%TRelaxTau)
+   end subroutine free_observations_state
 
 #ifdef _PRINTSTATE_
    subroutine print_state_observations()

@@ -8,5 +8,6 @@ from ._version import __version__
 from .component import Component, HookTable, HOOKS, STAGES
 from .config import Config
 from .simulation import Field, Simulation
+from .columns import Column, Columns
 
-__all__ = ["Simulation", "Config", "Field", "Component", "HookTable", "HOOKS", "STAGES", "__version__"]
+__all__ = ["Simulation", "Columns", "Column", "Config", "Field", "Component", "HookTable", "HOOKS", "STAGES", "__version__"]

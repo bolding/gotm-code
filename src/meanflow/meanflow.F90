@@ -73,10 +73,15 @@
       REALTYPE :: depth = _ZERO_
       REALTYPE :: runtimeu = _ZERO_
       REALTYPE :: runtimev = _ZERO_
+      REALTYPE :: cori = _ZERO_
+      REALTYPE :: depth0 = _ZERO_
    end type type_meanflow_state
 
    type (type_meanflow_state), public, target, save :: default_meanflow_state
       !! The state used by a single simulation (and the initial current state)
+   type (type_meanflow_state), public, pointer :: current_meanflow_state => default_meanflow_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
 
    logical, public, pointer :: grid_ready => default_meanflow_state%grid_ready
    REALTYPE, public, dimension(:), pointer, contiguous  :: ga => null(), z => null(), zi => null(), h => null(), ho => null() !! coordinate z, layer thicknesses
@@ -126,12 +131,12 @@
    REALTYPE, public, pointer :: z0b => default_meanflow_state%z0b !! bottom roughness length
    REALTYPE, public, pointer :: z0s => default_meanflow_state%z0s !! surface roughness length
    REALTYPE, public, pointer :: za => default_meanflow_state%za !! roughness caused by suspended sediment
-   REALTYPE, public                    :: cori !! the coriolis parameter
+   REALTYPE, public, pointer :: cori => default_meanflow_state%cori !! the coriolis parameter (depends on the latitude: per column)
    REALTYPE, public, pointer :: u_taub => default_meanflow_state%u_taub !! bottom friction velocity
    REALTYPE, public, pointer :: u_taubo => default_meanflow_state%u_taubo !! bottom friction velocity, old time step
    REALTYPE, public, pointer :: u_taus => default_meanflow_state%u_taus !! surface friction velocity
    REALTYPE, public, pointer :: taub => default_meanflow_state%taub !! bottom stress
-   REALTYPE, public, target            :: depth0 !! other stuff
+   REALTYPE, public, pointer :: depth0 => default_meanflow_state%depth0 !! water depth from the configuration (per column)
    REALTYPE, public, pointer :: depth => default_meanflow_state%depth !! water depth
    REALTYPE, public, pointer :: runtimeu => default_meanflow_state%runtimeu
    REALTYPE, public, pointer :: runtimev => default_meanflow_state%runtimev
@@ -367,38 +372,38 @@
    bioshade = _ONE_
 
    ! The arrays just allocated belong to the default state
-   default_meanflow_state%ga => ga
-   default_meanflow_state%z => z
-   default_meanflow_state%zi => zi
-   default_meanflow_state%h => h
-   default_meanflow_state%ho => ho
-   default_meanflow_state%u => u
-   default_meanflow_state%v => v
-   default_meanflow_state%w => w
-   default_meanflow_state%uo => uo
-   default_meanflow_state%vo => vo
-   default_meanflow_state%T => T
-   default_meanflow_state%S => S
-   default_meanflow_state%Tp => Tp
-   default_meanflow_state%Sp => Sp
-   default_meanflow_state%Ti => Ti
-   default_meanflow_state%Tobs => Tobs
-   default_meanflow_state%Sobs => Sobs
-   default_meanflow_state%NN => NN
-   default_meanflow_state%NNT => NNT
-   default_meanflow_state%NNS => NNS
-   default_meanflow_state%SS => SS
-   default_meanflow_state%SSU => SSU
-   default_meanflow_state%SSV => SSV
-   default_meanflow_state%SSCSTK => SSCSTK
-   default_meanflow_state%SSSTK => SSSTK
-   default_meanflow_state%buoy => buoy
-   default_meanflow_state%rad => rad
-   default_meanflow_state%xP => xP
-   default_meanflow_state%avh => avh
-   default_meanflow_state%fric => fric
-   default_meanflow_state%drag => drag
-   default_meanflow_state%bioshade => bioshade
+   current_meanflow_state%ga => ga
+   current_meanflow_state%z => z
+   current_meanflow_state%zi => zi
+   current_meanflow_state%h => h
+   current_meanflow_state%ho => ho
+   current_meanflow_state%u => u
+   current_meanflow_state%v => v
+   current_meanflow_state%w => w
+   current_meanflow_state%uo => uo
+   current_meanflow_state%vo => vo
+   current_meanflow_state%T => T
+   current_meanflow_state%S => S
+   current_meanflow_state%Tp => Tp
+   current_meanflow_state%Sp => Sp
+   current_meanflow_state%Ti => Ti
+   current_meanflow_state%Tobs => Tobs
+   current_meanflow_state%Sobs => Sobs
+   current_meanflow_state%NN => NN
+   current_meanflow_state%NNT => NNT
+   current_meanflow_state%NNS => NNS
+   current_meanflow_state%SS => SS
+   current_meanflow_state%SSU => SSU
+   current_meanflow_state%SSV => SSV
+   current_meanflow_state%SSCSTK => SSCSTK
+   current_meanflow_state%SSSTK => SSSTK
+   current_meanflow_state%buoy => buoy
+   current_meanflow_state%rad => rad
+   current_meanflow_state%xP => xP
+   current_meanflow_state%avh => avh
+   current_meanflow_state%fric => fric
+   current_meanflow_state%drag => drag
+   current_meanflow_state%bioshade => bioshade
 
    LEVEL2 'done.'
    return
@@ -533,6 +538,7 @@
 
    type (type_meanflow_state), target, intent(inout) :: state
       !! State of the column to work on
+   current_meanflow_state => state
    ga => state%ga
    z => state%z
    zi => state%zi
@@ -578,6 +584,8 @@
    depth => state%depth
    runtimeu => state%runtimeu
    runtimev => state%runtimev
+   cori => state%cori
+   depth0 => state%depth0
    end subroutine set_meanflow_state
 
    subroutine clone_meanflow_state(src, dst)
@@ -731,6 +739,8 @@
    dst%depth = src%depth
    dst%runtimeu = src%runtimeu
    dst%runtimev = src%runtimev
+   dst%cori = src%cori
+   dst%depth0 = src%depth0
    end subroutine clone_meanflow_state
 
    subroutine free_meanflow_state(state)

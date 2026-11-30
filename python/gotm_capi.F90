@@ -44,6 +44,14 @@
       end subroutine
    end interface
    procedure(c_input_callback), pointer, save :: input_callback => null()
+
+   ! Several columns (Python road): each column is allocated on its own, so that its
+   ! address (which the modules' pointers use) never changes
+   type type_column_pointer
+      type (type_column), pointer :: p => null()
+   end type
+   type (type_column_pointer), allocatable, save :: columns(:)
+   integer, save :: ncolumns = 0
    real(c_double), allocatable, target, save :: grid_buffer(:)
 
    contains
@@ -165,6 +173,62 @@
 #ifdef _FABM_
       if (associated(driver)) deallocate(driver)
 #endif
+   end subroutine
+
+   subroutine gotm_c_column_check(message, nstr) bind(c)
+      !! After gotm_c_initialize: why the configuration cannot be one of several
+      !! columns (an empty string if it can)
+      character(kind=c_char), intent(out) :: message(*)
+      integer(c_int), value,  intent(in)  :: nstr
+      call f2c_string(column_count_check(), message, nstr)
+   end subroutine
+
+   function gotm_c_column_begin() result(icol) bind(c)
+      !! Before gotm_c_initialize: create a new column and make it current, so that the
+      !! initialisation sets it up. Returns the column number (1-based).
+      integer(c_int) :: icol
+      type (type_column_pointer), allocatable :: tmp(:)
+      if (.not. allocated(columns)) allocate(columns(16))
+      if (ncolumns == size(columns)) then
+         allocate(tmp(2*size(columns)))
+         tmp(1:ncolumns) = columns(1:ncolumns)
+         call move_alloc(tmp, columns)
+      end if
+      ncolumns = ncolumns + 1
+      allocate(columns(ncolumns)%p)
+      call column_begin(columns(ncolumns)%p)
+      icol = ncolumns
+   end function
+
+   function gotm_c_column_capture() result(icol) bind(c)
+      !! After gotm_c_column_begin and gotm_c_initialize: complete the column and
+      !! prepare for the initialisation of the next one. Returns the column number.
+      !! The views of the fields (gotm_c_field_info) taken before stay valid: they
+      !! point into the column's memory.
+      integer(c_int) :: icol
+      if (allocated(fields)) deallocate(fields)
+      call column_capture(columns(ncolumns)%p)
+#ifdef _FABM_
+      if (associated(driver)) deallocate(driver)
+#endif
+      icol = ncolumns
+   end function
+
+   subroutine gotm_c_column_select(icol) bind(c)
+      !! Make column `icol` (1-based) current: the stages work on it
+      integer(c_int), value, intent(in) :: icol
+      call column_select(columns(icol)%p)
+   end subroutine
+
+   subroutine gotm_c_columns_free() bind(c)
+      !! Release all columns (the end of a run with several columns)
+      integer :: i
+      do i = 1, ncolumns
+         call column_free(columns(i)%p)
+         deallocate(columns(i)%p)
+      end do
+      ncolumns = 0
+      if (allocated(columns)) deallocate(columns)
    end subroutine
 
    subroutine collect_fields()

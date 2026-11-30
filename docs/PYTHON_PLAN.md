@@ -37,7 +37,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 3 | Python road: configuration (`gotm.Config`), input files read by Python, output written by Python (`python_io=True`, `gotm-py run --python-io`) | done, all cases bit-identical; 1.5x the Fortran run time |
 | 4 | Components for new functionality | waiting (user's decision) |
 | 5a | Complete clean-up: simulations in sequence in one process; `gotm.ensemble` | done, verified on all cases |
-| 5b | Several columns at the same time in one process (option B, derived types) | in progress: turbulence, meanflow, density, diagnostics done; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW) done; the rest needs the design below |
+| 5b | Several columns at the same time in one process (option B, derived types) | done on the Python road: all modules a column needs (meanflow, turbulence, density, diagnostics, observations, stokes_drift, airsea) have per-column state; `gotm.Columns` (each column its own configuration), bit-identical with single runs; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW). Not yet per column: FABM, CVMix, STIM, seagrass, SPM; Fortran file input/output |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 | last | Documentation cleanup (list below) | at the very end |
@@ -90,6 +90,41 @@ that always switched vertical advection off, and these are the two cases that
 prescribe a vertical velocity from file. Found by bisection from a2f3be2d (both
 fine). Not fixed here; `tools/regression.py compare` now warns when a reference
 run blew up.
+
+## Phase 5b, completed (2026-11-30)
+
+Design as carried out (it replaces the plan below where they differ):
+
+- **Each module's state** (`type_<module>_state`) holds what differs between columns:
+  the arrays, the input objects (allocated, so their addresses never change) and the
+  scalars that change during a run or depend on the column (e.g. `cori`, `depth0`,
+  the air-sea fluxes, the position). Module-level names point into the *current*
+  state; `current_<module>_state` points to it, and the initialisation sets up
+  the current state (by default the module's `default_<module>_state`, so a single
+  simulation works as before).
+- **Columns** (`type_column` in `gotm.F90`): `column_begin` makes a new, empty column
+  current; `initialize_gotm` sets it up with the column's own configuration; then
+  `column_capture` completes it and resets the shared parts (settings, field manager,
+  output manager, input lists, solver work arrays) for the next column.
+  `column_select` makes a column current for the stage routines. So no separate
+  per-column initialisation was needed: `initialize_gotm` is unchanged.
+- **Inputs and output: Python road only.** Python already reads every input file and
+  writes into the Fortran input objects; per column it keeps its own readers
+  (`InputManager`) and its own field views, taken before the capture. The Fortran
+  input manager's file lists and the field manager stay single (they are reset
+  between column initialisations), so no per-column input manager was needed.
+- **Shared configuration**: what is not in a state (methods, parameters, time, the
+  number of layers) must be the same in all columns; `gotm.Columns` checks this on
+  the configurations (location and input settings may differ).
+- The input lists no longer free a profile input's data when they are finalized (the
+  input object owns it; `register_profile_input` reallocates it).
+- **Checks**: three `ows_papa` variants (latitude, longitude, depth, wind scaling)
+  run as columns are bit-identical with their single runs (all 111 output
+  variables); a single simulation after a run with columns gives the same result
+  as in a fresh process; the regression cases stay bit-identical.
+- **Parallel**: one process steps many columns; parallel runs over processes (MPI,
+  mpi4py) are the next layer (gotm-ensemble). The current-state pointers allow one
+  column at a time per process (no threads).
 
 ## Phase 5b, remaining part: design (2026-11-29)
 

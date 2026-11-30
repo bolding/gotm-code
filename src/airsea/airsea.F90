@@ -46,6 +46,60 @@
    public                              :: print_state_airsea
 #endif
 
+   public :: set_airsea_state, free_airsea_state
+
+   type, public :: type_airsea_state
+      !! The state of the air-sea module in one water column: the meteorological and
+      !! flux inputs, the surface fluxes, the sea surface values and the position.
+      !! Configuration (methods, constants) is shared; so are the work variables of
+      !! airsea_variables (es, ea, qa, ta, ...), which every flux calculation sets
+      !! before using them.
+      !! The module-level names point into the *current* state, so existing code works
+      !! unchanged; [[set_airsea_state]] makes another column's state current.
+      type (type_scalar_input), pointer :: u10_input => null()
+      type (type_scalar_input), pointer :: v10_input => null()
+      type (type_scalar_input), pointer :: airp_input => null()
+      type (type_scalar_input), pointer :: airt_input => null()
+      type (type_scalar_input), pointer :: hum_input => null()
+      type (type_scalar_input), pointer :: cloud_input => null()
+      type (type_scalar_input), pointer :: I_0 => null()
+      type (type_scalar_input), pointer :: ql_input => null()
+      type (type_scalar_input), pointer :: heat_input => null()
+      type (type_scalar_input), pointer :: tx_input => null()
+      type (type_scalar_input), pointer :: ty_input => null()
+      type (type_scalar_input), pointer :: precip_input => null()
+      type (type_scalar_input), pointer :: sst_obs_input => null()
+      type (type_scalar_input), pointer :: sss_input => null()
+      REALTYPE :: w = _ZERO_
+      REALTYPE :: albedo = _ZERO_
+      REALTYPE :: qe = _ZERO_
+      REALTYPE :: qh = _ZERO_
+      REALTYPE :: tx = _ZERO_
+      REALTYPE :: ty = _ZERO_
+      REALTYPE :: evap = _ZERO_
+      REALTYPE :: sst = _ZERO_
+      REALTYPE :: ssu = _ZERO_
+      REALTYPE :: ssv = _ZERO_
+      REALTYPE :: int_precip = _ZERO_
+      REALTYPE :: int_evap = _ZERO_
+      REALTYPE :: int_fwf = _ZERO_
+      REALTYPE :: int_swr = _ZERO_
+      REALTYPE :: int_heat = _ZERO_
+      REALTYPE :: int_total = _ZERO_
+      REALTYPE :: bio_drag_scale = _ZERO_
+      REALTYPE :: bio_albedo = _ZERO_
+      REALTYPE :: dlon = _ZERO_
+      REALTYPE :: dlat = _ZERO_
+      integer :: mjul = 0
+      integer :: msecs = 0
+   end type type_airsea_state
+
+   type (type_airsea_state), public, target, save :: default_airsea_state
+      !! The state used by a single simulation (and the initial current state)
+   type (type_airsea_state), public, pointer :: current_airsea_state => default_airsea_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
+
    interface init_airsea
       module procedure init_airsea_yaml
    end interface
@@ -54,29 +108,29 @@
    integer,  public :: longwave_type
    integer,  public :: hum_method
    character(len=PATH_MAX) :: meteo_file
-   type (type_scalar_input), public, target :: u10_input,v10_input
-   type (type_scalar_input), public, target :: airp_input
-   type (type_scalar_input), public, target :: airt_input
-   type (type_scalar_input), public, target :: hum_input
-   type (type_scalar_input), public, target :: cloud_input
-   REALTYPE, public, target            :: w !! wind speed (m/s)
-   type (type_scalar_input), public, target :: I_0, ql_input !! surface shortwave radiation and surface heat flux (W/m^2)
-   REALTYPE, public, target :: albedo
-   type (type_scalar_input), public, target :: heat_input
-   REALTYPE, public :: qe,qh
-   REALTYPE, public, target                 :: tx,ty !! surface stress components (Pa)
-   type (type_scalar_input), public, target :: tx_input,ty_input
-   type (type_scalar_input), public, target :: precip_input !! precipitation and  evaporation (m/s)
-   REALTYPE, public, target :: evap
-   REALTYPE, public                    :: sst !! sea surface temperature (degC), sea surface salinity (psu), sea surface current components (m/s)
-   type (type_scalar_input), public, target            :: sst_obs_input
-   type (type_scalar_input), public, target            :: sss_input
-   REALTYPE, public                    :: ssu
-   REALTYPE, public                    :: ssv
-   REALTYPE, public                    :: int_precip,int_evap,int_fwf !! integrated precipitationa and evaporation + sum (m)
-   REALTYPE, public                    :: int_swr,int_heat !! integrated short-wave radiation, surface heat flux (J/m^2)
-   REALTYPE, public                    :: int_total !! sum of short wave radiation and surface heat flux (J/m^2)
-   REALTYPE, target, public            :: bio_drag_scale,bio_albedo !! feedbacks to drag and albedo by biogeochemistry
+   type (type_scalar_input), public, pointer :: u10_input => null(), v10_input => null()
+   type (type_scalar_input), public, pointer :: airp_input => null()
+   type (type_scalar_input), public, pointer :: airt_input => null()
+   type (type_scalar_input), public, pointer :: hum_input => null()
+   type (type_scalar_input), public, pointer :: cloud_input => null()
+   REALTYPE, public, pointer :: w => default_airsea_state%w !! wind speed (m/s)
+   type (type_scalar_input), public, pointer :: I_0 => null(), ql_input => null() !! surface shortwave radiation and surface heat flux (W/m^2)
+   REALTYPE, public, pointer :: albedo => default_airsea_state%albedo
+   type (type_scalar_input), public, pointer :: heat_input => null()
+   REALTYPE, public, pointer :: qe => default_airsea_state%qe, qh => default_airsea_state%qh
+   REALTYPE, public, pointer :: tx => default_airsea_state%tx, ty => default_airsea_state%ty !! surface stress components (Pa)
+   type (type_scalar_input), public, pointer :: tx_input => null(), ty_input => null()
+   type (type_scalar_input), public, pointer :: precip_input => null() !! precipitation and  evaporation (m/s)
+   REALTYPE, public, pointer :: evap => default_airsea_state%evap
+   REALTYPE, public, pointer :: sst => default_airsea_state%sst !! sea surface temperature (degC), sea surface salinity (psu), sea surface current components (m/s)
+   type (type_scalar_input), public, pointer :: sst_obs_input => null()
+   type (type_scalar_input), public, pointer :: sss_input => null()
+   REALTYPE, public, pointer :: ssu => default_airsea_state%ssu
+   REALTYPE, public, pointer :: ssv => default_airsea_state%ssv
+   REALTYPE, public, pointer :: int_precip => default_airsea_state%int_precip, int_evap => default_airsea_state%int_evap, int_fwf => default_airsea_state%int_fwf !! integrated precipitationa and evaporation + sum (m)
+   REALTYPE, public, pointer :: int_swr => default_airsea_state%int_swr, int_heat => default_airsea_state%int_heat !! integrated short-wave radiation, surface heat flux (J/m^2)
+   REALTYPE, public, pointer :: int_total => default_airsea_state%int_total !! sum of short wave radiation and surface heat flux (J/m^2)
+   REALTYPE, public, pointer :: bio_drag_scale => default_airsea_state%bio_drag_scale, bio_albedo => default_airsea_state%bio_albedo !! feedbacks to drag and albedo by biogeochemistry
 #ifndef INTERPOLATE_METEO
    integer,  parameter                 :: meteo_unit=20
 #endif
@@ -89,8 +143,8 @@
    REALTYPE, public          :: const_albedo
    integer, public           :: fluxes_method
    integer                   :: ssuv_method
-   REALTYPE                  :: dlon,dlat
-   integer                   :: mjul,msecs
+   REALTYPE, pointer :: dlon => default_airsea_state%dlon, dlat => default_airsea_state%dlat
+   integer, pointer :: mjul => default_airsea_state%mjul, msecs => default_airsea_state%msecs
 
    contains
 
@@ -179,6 +233,23 @@
 
    class (type_gotm_settings), pointer :: branch, twig, leaf
    LEVEL1 'init_airsea_yaml'
+
+   ! The input objects of a new state (the current state)
+   allocate(current_airsea_state%u10_input)
+   allocate(current_airsea_state%v10_input)
+   allocate(current_airsea_state%airp_input)
+   allocate(current_airsea_state%airt_input)
+   allocate(current_airsea_state%hum_input)
+   allocate(current_airsea_state%cloud_input)
+   allocate(current_airsea_state%I_0)
+   allocate(current_airsea_state%ql_input)
+   allocate(current_airsea_state%heat_input)
+   allocate(current_airsea_state%tx_input)
+   allocate(current_airsea_state%ty_input)
+   allocate(current_airsea_state%precip_input)
+   allocate(current_airsea_state%sst_obs_input)
+   allocate(current_airsea_state%sss_input)
+   call set_airsea_state(current_airsea_state)
 
    branch => settings_store%get_typed_child('surface')
 
@@ -511,8 +582,84 @@
 
    if (fluxes_method /= 0) close(meteo_unit)
 #endif
+   call free_airsea_state(default_airsea_state)
+   ! Back to the initial state, so that a next simulation in the same process
+   ! starts as the first did
+   default_airsea_state = type_airsea_state()
+   call set_airsea_state(default_airsea_state)
 
    end subroutine clean_airsea
+
+   subroutine set_airsea_state(state)
+   !! Make `state` the current state: the module-level names point to its variables.
+   !! `state` must be a target that outlives its use.
+
+   IMPLICIT NONE
+
+   type (type_airsea_state), target, intent(inout) :: state
+      !! State of the column to work on
+   current_airsea_state => state
+   u10_input => state%u10_input
+   v10_input => state%v10_input
+   airp_input => state%airp_input
+   airt_input => state%airt_input
+   hum_input => state%hum_input
+   cloud_input => state%cloud_input
+   I_0 => state%I_0
+   ql_input => state%ql_input
+   heat_input => state%heat_input
+   tx_input => state%tx_input
+   ty_input => state%ty_input
+   precip_input => state%precip_input
+   sst_obs_input => state%sst_obs_input
+   sss_input => state%sss_input
+   w => state%w
+   albedo => state%albedo
+   qe => state%qe
+   qh => state%qh
+   tx => state%tx
+   ty => state%ty
+   evap => state%evap
+   sst => state%sst
+   ssu => state%ssu
+   ssv => state%ssv
+   int_precip => state%int_precip
+   int_evap => state%int_evap
+   int_fwf => state%int_fwf
+   int_swr => state%int_swr
+   int_heat => state%int_heat
+   int_total => state%int_total
+   bio_drag_scale => state%bio_drag_scale
+   bio_albedo => state%bio_albedo
+   dlon => state%dlon
+   dlat => state%dlat
+   mjul => state%mjul
+   msecs => state%msecs
+   end subroutine set_airsea_state
+
+   subroutine free_airsea_state(state)
+   !! Release the input objects of `state` (make another state current first if
+   !! `state` is the current one)
+
+   IMPLICIT NONE
+
+   type (type_airsea_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%u10_input)) deallocate(state%u10_input)
+   if (associated(state%v10_input)) deallocate(state%v10_input)
+   if (associated(state%airp_input)) deallocate(state%airp_input)
+   if (associated(state%airt_input)) deallocate(state%airt_input)
+   if (associated(state%hum_input)) deallocate(state%hum_input)
+   if (associated(state%cloud_input)) deallocate(state%cloud_input)
+   if (associated(state%I_0)) deallocate(state%I_0)
+   if (associated(state%ql_input)) deallocate(state%ql_input)
+   if (associated(state%heat_input)) deallocate(state%heat_input)
+   if (associated(state%tx_input)) deallocate(state%tx_input)
+   if (associated(state%ty_input)) deallocate(state%ty_input)
+   if (associated(state%precip_input)) deallocate(state%precip_input)
+   if (associated(state%sst_obs_input)) deallocate(state%sst_obs_input)
+   if (associated(state%sss_input)) deallocate(state%sss_input)
+   end subroutine free_airsea_state
 
    subroutine flux_from_meteo(jul,secs)
    !! Read meteo data, interpolate in time

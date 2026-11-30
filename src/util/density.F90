@@ -63,6 +63,9 @@
 
    type (type_density_state), public, target, save :: default_density_state
       !! The state used by a single simulation (and the initial current state)
+   type (type_density_state), public, pointer :: current_density_state => default_density_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
    REALTYPE, public, dimension(:), pointer, contiguous :: alpha => null(), beta => null()
    REALTYPE, public, dimension(:), pointer, contiguous :: rho => null(), rho_p => null()
    REALTYPE :: rhob
@@ -127,10 +130,10 @@
    rho_p = _ZERO_
 
    ! The arrays just allocated belong to the default state
-   default_density_state%alpha => alpha
-   default_density_state%beta => beta
-   default_density_state%rho => rho
-   default_density_state%rho_p => rho_p
+   current_density_state%alpha => alpha
+   current_density_state%beta => beta
+   current_density_state%rho => rho
+   current_density_state%rho_p => rho_p
 
    LEVEL2 'done.'
    end subroutine init_density
@@ -301,6 +304,7 @@
 
    type (type_density_state), target, intent(inout) :: state
       !! State of the column to work on
+   current_density_state => state
    alpha => state%alpha
    beta => state%beta
    rho => state%rho

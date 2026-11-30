@@ -16,22 +16,54 @@
    public init_stokes_drift, post_init_stokes_drift, do_stokes_drift, clean_stokes_drift, &
       langmuir_number
 
+   public set_stokes_drift_state, free_stokes_drift_state
+
+   type, public :: type_stokes_drift_state
+      !! The state of the Stokes drift module in one water column: the input objects
+      !! and the Langmuir numbers. Configuration is shared.
+      !! The module-level names point into the *current* state, so existing code works
+      !! unchanged; [[set_stokes_drift_state]] makes another column's state current.
+      type (type_profile_input), pointer :: usprof => null()
+      type (type_profile_input), pointer :: vsprof => null()
+      type (type_profile_input), pointer :: dusdz => null()
+      type (type_profile_input), pointer :: dvsdz => null()
+      type (type_scalar_input), pointer :: us0 => null()
+      type (type_scalar_input), pointer :: vs0 => null()
+      type (type_scalar_input), pointer :: ds => null()
+      type (type_scalar_input), pointer :: uwnd => null()
+      type (type_scalar_input), pointer :: vwnd => null()
+      REALTYPE :: La_Turb = _ZERO_
+      REALTYPE :: La_SL = _ZERO_
+      REALTYPE :: La_SLP_VR12 = _ZERO_
+      REALTYPE :: La_SLP_RWH16 = _ZERO_
+      REALTYPE :: EFactor_LWF16 = _ZERO_
+      REALTYPE :: EFactor_RWH16 = _ZERO_
+      REALTYPE :: theta_WW = _ZERO_
+      REALTYPE :: theta_WL = _ZERO_
+   end type type_stokes_drift_state
+
+   type (type_stokes_drift_state), public, target, save :: default_stokes_drift_state
+      !! The state used by a single simulation (and the initial current state)
+   type (type_stokes_drift_state), public, pointer :: current_stokes_drift_state => default_stokes_drift_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
+
    interface init_stokes_drift
       module procedure init_stokes_drift_yaml
    end interface
-   type (type_profile_input), public, target :: usprof !! Stokes drift profile - x component
-   type (type_profile_input), public, target :: vsprof !! Stokes drift profile - y component
-   type (type_profile_input), public, target :: dusdz !! Stokes drift shear - x component
-   type (type_profile_input), public, target :: dvsdz !! Stokes drift shear - y component
-   type (type_scalar_input), public, target :: us0, vs0, ds !! Surface Stokes drift x and y components, Stokes depth
-   type (type_scalar_input), public, target :: uwnd, vwnd !! Surface wind for computing Stokes drift
-   REALTYPE, public          :: La_Turb !! Turbulent Langmuir number (McWilliams et al., 1997)
-   REALTYPE, public          :: La_SL !! Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
-   REALTYPE, public          :: La_SLP_VR12 !! Surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
-   REALTYPE, public          :: La_SLP_RWH16 !! Surface layer averaged and projected Langmuir number (Reichl et al., 2016)
-   REALTYPE, public          :: EFactor_LWF16 !! Enhancement factor for Langmuir mixing (Li et al., 2016)
-   REALTYPE, public          :: EFactor_RWH16 !! Enhancement factor for Langmuir mixing (Reichl et al., 2016)
-   REALTYPE, public          :: theta_WW, theta_WL !! Angles between wind and waves and between wind and Langmuir cells
+   type (type_profile_input), public, pointer :: usprof => null() !! Stokes drift profile - x component
+   type (type_profile_input), public, pointer :: vsprof => null() !! Stokes drift profile - y component
+   type (type_profile_input), public, pointer :: dusdz => null() !! Stokes drift shear - x component
+   type (type_profile_input), public, pointer :: dvsdz => null() !! Stokes drift shear - y component
+   type (type_scalar_input), public, pointer :: us0 => null(), vs0 => null(), ds => null() !! Surface Stokes drift x and y components, Stokes depth
+   type (type_scalar_input), public, pointer :: uwnd => null(), vwnd => null() !! Surface wind for computing Stokes drift
+   REALTYPE, public, pointer :: La_Turb => default_stokes_drift_state%La_Turb !! Turbulent Langmuir number (McWilliams et al., 1997)
+   REALTYPE, public, pointer :: La_SL => default_stokes_drift_state%La_SL !! Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
+   REALTYPE, public, pointer :: La_SLP_VR12 => default_stokes_drift_state%La_SLP_VR12 !! Surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
+   REALTYPE, public, pointer :: La_SLP_RWH16 => default_stokes_drift_state%La_SLP_RWH16 !! Surface layer averaged and projected Langmuir number (Reichl et al., 2016)
+   REALTYPE, public, pointer :: EFactor_LWF16 => default_stokes_drift_state%EFactor_LWF16 !! Enhancement factor for Langmuir mixing (Li et al., 2016)
+   REALTYPE, public, pointer :: EFactor_RWH16 => default_stokes_drift_state%EFactor_RWH16 !! Enhancement factor for Langmuir mixing (Reichl et al., 2016)
+   REALTYPE, public, pointer :: theta_WW => default_stokes_drift_state%theta_WW, theta_WL => default_stokes_drift_state%theta_WL !! Angles between wind and waves and between wind and Langmuir cells
    integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: CONSTANT=1
    integer, parameter        :: FROMFILE=2
@@ -56,6 +88,18 @@
 
    class (type_gotm_settings), pointer :: branch, twig
    LEVEL1 'init_stokes_drift_yaml'
+
+   ! The input objects of a new state (the current state)
+   allocate(current_stokes_drift_state%usprof)
+   allocate(current_stokes_drift_state%vsprof)
+   allocate(current_stokes_drift_state%dusdz)
+   allocate(current_stokes_drift_state%dvsdz)
+   allocate(current_stokes_drift_state%us0)
+   allocate(current_stokes_drift_state%vs0)
+   allocate(current_stokes_drift_state%ds)
+   allocate(current_stokes_drift_state%uwnd)
+   allocate(current_stokes_drift_state%vwnd)
+   call set_stokes_drift_state(current_stokes_drift_state)
 
    branch => settings_store%get_typed_child('waves/stokes_drift', 'observed/prescribed Stokes drift', display=display_advanced)
    call branch%get(us0, 'us0', 'surface Stokes drift in West-East direction', 'm/s',                &
@@ -343,12 +387,59 @@
 
    IMPLICIT NONE
 
-   us0%value = _ZERO_
-   vs0%value = _ZERO_
-   ds%value = _ZERO_
-   uwnd%value = _ZERO_
-   vwnd%value = _ZERO_
+   call free_stokes_drift_state(default_stokes_drift_state)
+   ! Back to the initial state, so that a next simulation in the same process
+   ! starts as the first did
+   default_stokes_drift_state = type_stokes_drift_state()
+   call set_stokes_drift_state(default_stokes_drift_state)
    end subroutine clean_stokes_drift
+
+   subroutine set_stokes_drift_state(state)
+   !! Make `state` the current state: the module-level names point to its variables.
+   !! `state` must be a target that outlives its use.
+
+   IMPLICIT NONE
+
+   type (type_stokes_drift_state), target, intent(inout) :: state
+      !! State of the column to work on
+   current_stokes_drift_state => state
+   usprof => state%usprof
+   vsprof => state%vsprof
+   dusdz => state%dusdz
+   dvsdz => state%dvsdz
+   us0 => state%us0
+   vs0 => state%vs0
+   ds => state%ds
+   uwnd => state%uwnd
+   vwnd => state%vwnd
+   La_Turb => state%La_Turb
+   La_SL => state%La_SL
+   La_SLP_VR12 => state%La_SLP_VR12
+   La_SLP_RWH16 => state%La_SLP_RWH16
+   EFactor_LWF16 => state%EFactor_LWF16
+   EFactor_RWH16 => state%EFactor_RWH16
+   theta_WW => state%theta_WW
+   theta_WL => state%theta_WL
+   end subroutine set_stokes_drift_state
+
+   subroutine free_stokes_drift_state(state)
+   !! Release the input objects of `state` (make another state current first if
+   !! `state` is the current one)
+
+   IMPLICIT NONE
+
+   type (type_stokes_drift_state), intent(inout) :: state
+      !! State to release
+   if (associated(state%usprof)) deallocate(state%usprof)
+   if (associated(state%vsprof)) deallocate(state%vsprof)
+   if (associated(state%dusdz)) deallocate(state%dusdz)
+   if (associated(state%dvsdz)) deallocate(state%dvsdz)
+   if (associated(state%us0)) deallocate(state%us0)
+   if (associated(state%vs0)) deallocate(state%vs0)
+   if (associated(state%ds)) deallocate(state%ds)
+   if (associated(state%uwnd)) deallocate(state%uwnd)
+   if (associated(state%vwnd)) deallocate(state%vwnd)
+   end subroutine free_stokes_drift_state
 
 
    end module stokes_drift

@@ -34,6 +34,9 @@
 
    type (type_diagnostics_state), public, target, save :: default_diagnostics_state
       !! The state used by a single simulation (and the initial current state)
+   type (type_diagnostics_state), public, pointer :: current_diagnostics_state => default_diagnostics_state
+      !! The current state: the state that the module-level names point to, and
+      !! the state that the initialisation sets up
    REALTYPE, public, pointer :: ekin => default_diagnostics_state%ekin
    REALTYPE, public, pointer :: epot => default_diagnostics_state%epot
    REALTYPE, public, pointer :: eturb => default_diagnostics_state%eturb
@@ -71,8 +74,8 @@
    tauy = _ZERO_
 
    ! The arrays just allocated belong to the default state
-   default_diagnostics_state%taux => taux
-   default_diagnostics_state%tauy => tauy
+   current_diagnostics_state%taux => taux
+   current_diagnostics_state%tauy => tauy
 
    return
    end subroutine init_diagnostics
@@ -203,6 +206,7 @@
 
    type (type_diagnostics_state), target, intent(inout) :: state
       !! State of the column to work on
+   current_diagnostics_state => state
    taux => state%taux
    tauy => state%tauy
    ekin => state%ekin

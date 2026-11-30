@@ -23,6 +23,7 @@
    use density, only: init_density,do_density,clean_density
    use density, only: density_method,T0,S0,p0,rho0,alpha0,beta0,cp
    use density, only: rho, rho_p
+   use density, only: type_density_state, default_density_state, set_density_state, free_density_state
    use meanflow
    use input
    use input_netcdf
@@ -37,6 +38,7 @@
    use airsea_driver, only: wind=>w,tx,ty,I_0,cloud_input,heat_input,precip_input,evap,airp_input,albedo
    use airsea_driver, only: bio_albedo,bio_drag_scale
    use airsea_driver, only: u10_input, v10_input
+   use airsea_driver, only: type_airsea_state, default_airsea_state, set_airsea_state, free_airsea_state
    use airsea_variables, only: qa,ta
 
 #ifdef _ICE_
@@ -56,8 +58,9 @@
    use turbulence,  only: Rig
    use turbulence,  only: kappa
    use turbulence,  only: clean_turbulence
+   use turbulence,  only: type_turbulence_state, get_turbulence_state, set_turbulence_state, free_turbulence_state
 
-   use mtridiagonal,only: init_tridiagonal,clean_tridiagonal
+   use mtridiagonal,only: init_tridiagonal,clean_tridiagonal,au
 
 #ifdef _CVMIX_
    use gotm_cvmix,  only: init_cvmix, post_init_cvmix, do_cvmix, clean_cvmix
@@ -86,6 +89,7 @@
    public start_integration
    public step_prepare, step_surface, step_meanflow, step_biogeochemistry
    public step_turbulence, step_diagnostics, step_output
+   public type_column, column_begin, column_capture, column_select, column_free, column_count_check
 
    integer, parameter                  :: namlst=10
 #ifdef _SEAGRASS_
@@ -135,6 +139,29 @@
    REALTYPE :: ssf=_ZERO_ ! surface salinity flux
 
    integer(kind=timestepkind):: progress
+
+   type type_column
+      !! One water column of a run with several columns: the states of all modules.
+      !!
+      !! A column is made current by [[column_begin]], set up by [[initialize_gotm]]
+      !! with its own configuration (depth, position, initial profiles, forcing): the
+      !! arrays, input objects and scalars land in the column's own memory; then
+      !! [[column_capture]] completes it and resets the shared parts.
+      !! [[column_select]] makes it the current column: the modules' names point to its
+      !! state, and the stage routines (`step_prepare`, ...) work on it.
+      !! The configuration that is not in a module state (methods, parameters, the
+      !! time) is shared: it must be the same for all columns.
+      !! Not supported in a run with several columns (yet): FABM, CVMix, STIM, seagrass,
+      !! SPM, restart files and Fortran output (the Python road writes the output).
+      type (type_meanflow_state)     :: meanflow
+      type (type_turbulence_state)   :: turbulence
+      type (type_density_state)      :: density
+      type (type_diagnostics_state)  :: diagnostics
+      type (type_observations_state) :: observations
+      type (type_stokes_drift_state) :: stokes_drift
+      type (type_airsea_state)       :: airsea
+      REALTYPE :: latitude = _ZERO_, longitude = _ZERO_
+   end type type_column
 
    contains
 
@@ -979,6 +1006,138 @@
 
    if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
    end subroutine step_output
+
+   subroutine column_begin(col)
+   !! Make the new, empty column `col` current, before [[initialize_gotm]] sets it up.
+
+   IMPLICIT NONE
+
+   type (type_column), target, intent(inout) :: col
+      !! New column (must be a target that stays in place)
+   type (type_turbulence_state) :: no_turbulence
+
+   call set_meanflow_state(col%meanflow)
+   call set_density_state(col%density)
+   call set_diagnostics_state(col%diagnostics)
+   call set_turbulence_state(no_turbulence)
+   call set_observations_state(col%observations)
+   call set_stokes_drift_state(col%stokes_drift)
+   call set_airsea_state(col%airsea)
+   end subroutine column_begin
+
+   subroutine column_capture(col)
+   !! After [[column_begin]] and [[initialize_gotm]]: complete column `col` and reset
+   !! the shared parts (settings, field manager, output manager, input lists, work
+   !! arrays) so that the next column can be initialized.
+   !!
+   !! Afterwards no column is current (the modules work on their empty default
+   !! state); use [[column_select]].
+
+   IMPLICIT NONE
+
+   type (type_column), target, intent(inout) :: col
+      !! The column set up by initialize_gotm
+   type (type_turbulence_state) :: no_turbulence
+
+   ! The turbulence arrays were allocated by init_turbulence; the other states are
+   ! in the column already
+   call get_turbulence_state(col%turbulence)
+   col%latitude = latitude
+   col%longitude = longitude
+
+   call set_meanflow_state(default_meanflow_state)
+   call set_density_state(default_density_state)
+   call set_diagnostics_state(default_diagnostics_state)
+   call set_turbulence_state(no_turbulence)
+   call set_observations_state(default_observations_state)
+   call set_stokes_drift_state(default_stokes_drift_state)
+   call set_airsea_state(default_airsea_state)
+
+   ! The shared parts, as in finalize_gotm
+   call clean_tridiagonal()
+   call close_input()
+   call output_manager_clean()
+   if (associated(output_manager_host)) deallocate(output_manager_host)
+   call fm%finalize()
+   call settings_store%finalize()
+   end subroutine column_capture
+
+   subroutine column_select(col)
+   !! Make `col` the current column: the stage routines work on its state.
+
+   IMPLICIT NONE
+
+   type (type_column), target, intent(inout) :: col
+      !! Column to work on
+   ! The work arrays of the tridiagonal solver are shared; column_capture freed them
+   ! for the initialisation of the next column
+   if (.not. allocated(au)) call init_tridiagonal(nlev)
+   call set_meanflow_state(col%meanflow)
+   call set_density_state(col%density)
+   call set_diagnostics_state(col%diagnostics)
+   call set_turbulence_state(col%turbulence)
+   call set_observations_state(col%observations)
+   call set_stokes_drift_state(col%stokes_drift)
+   call set_airsea_state(col%airsea)
+   latitude = col%latitude
+   longitude = col%longitude
+   end subroutine column_select
+
+   subroutine column_free(col)
+   !! Release the memory of column `col`. Afterwards the modules work on their
+   !! (empty) default state.
+
+   IMPLICIT NONE
+
+   type (type_column), target, intent(inout) :: col
+      !! Column to release
+   type (type_turbulence_state) :: no_turbulence
+
+   call free_meanflow_state(col%meanflow)
+   call free_density_state(col%density)
+   call free_diagnostics_state(col%diagnostics)
+   call free_turbulence_state(col%turbulence)
+   call free_observations_state(col%observations)
+   call free_stokes_drift_state(col%stokes_drift)
+   call free_airsea_state(col%airsea)
+   col = type_column()
+   call clean_tridiagonal()
+   call set_meanflow_state(default_meanflow_state)
+   call set_density_state(default_density_state)
+   call set_diagnostics_state(default_diagnostics_state)
+   call set_turbulence_state(no_turbulence)
+   call set_observations_state(default_observations_state)
+   call set_stokes_drift_state(default_stokes_drift_state)
+   call set_airsea_state(default_airsea_state)
+   end subroutine column_free
+
+   function column_count_check() result(message)
+   !! Empty if the current configuration can be one of several columns; otherwise
+   !! the reason why not.
+
+   IMPLICIT NONE
+
+   character(len=256) :: message
+   message = ''
+   if (.not. external_output) message = 'several columns need the Python road (output written by Python)'
+   if (restart) message = 'restart files are not supported with several columns'
+#ifdef _FABM_
+   if (fabm_calc) message = 'FABM is not supported with several columns (yet)'
+#endif
+#ifdef _CVMIX_
+   if (turb_method == 100) message = 'CVMix is not supported with several columns (yet)'
+#endif
+#ifdef _ICE_
+   if (ice_model /= 0) message = 'STIM (ice) is not supported with several columns (yet)'
+#endif
+#ifdef _SEAGRASS_
+   if (seagrass_calc) message = 'seagrass is not supported with several columns (yet)'
+#endif
+#ifdef SPM
+   if (spm_calc) message = 'SPM is not supported with several columns (yet)'
+#endif
+   end function column_count_check
+
 
    subroutine finalize_gotm()
    !! The run is over --- now clean up.

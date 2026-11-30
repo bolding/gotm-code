@@ -28,9 +28,37 @@ options as the ``gotm`` executable.
 
 .. note::
 
-   GOTM keeps its state in Fortran module variables. One simulation can run per
-   process; use separate processes (for instance :mod:`multiprocessing`) for
-   ensembles.
+   One :class:`~gotm.Simulation` can run per process at a time; simulations can
+   follow each other. For independent runs side by side use
+   :mod:`gotm.ensemble` (worker processes); for columns that step together use
+   :class:`~gotm.Columns`.
+
+Several columns in one process
+------------------------------
+
+:class:`gotm.Columns` runs many water columns in one process. Each column has
+its own configuration (position, depth, initial profiles, forcing); at each time
+step every column takes the step in turn:
+
+.. code-block:: python
+
+   configs = []
+   for lat, lon, depth in points:
+       cfg = gotm.Config.load("gotm.yaml")
+       cfg["location/latitude"] = lat
+       cfg["location/longitude"] = lon
+       cfg["location/depth"] = depth
+       configs.append(cfg)
+   cols = gotm.Columns(configs)
+   cols.run()
+
+Each column gives exactly (bit for bit) the result of a single simulation with
+its configuration. Components get the column as ``sim``
+(``components=lambda column: [...]`` creates them per column). Settings that are
+not part of a column's state (time, number of layers, methods and parameters)
+must be the same in all columns; this is checked. Columns use the Python road
+(Python reads the inputs and writes the output). Not supported with several
+columns yet: FABM, CVMix, STIM, seagrass, SPM and restart files.
 
 API
 ---
@@ -40,4 +68,10 @@ API
    :special-members: __getitem__
 
 .. autoclass:: gotm.Field
+   :members:
+
+.. autoclass:: gotm.Columns
+   :members:
+
+.. autoclass:: gotm.Column
    :members:
