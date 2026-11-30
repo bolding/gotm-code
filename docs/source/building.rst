@@ -33,8 +33,8 @@ Then build in a shell **without** an active conda environment::
    cmake --build build
 
 CMake finds the compiler and NetCDF by itself. Tested on Ubuntu 24.04 with its
-gfortran 13.3 and NetCDF-Fortran 4.5.4: the results of all test cases are
-bit-identical with those of a conda build (gfortran 16).
+gfortran 13.3 and NetCDF-Fortran 4.5.4: the results of the test cases
+(gotm-cases) are bit-identical with those of a conda build (gfortran 16).
 
 On other systems, install the equivalent packages (e.g. ``netcdf-fortran`` on
 Fedora or with Homebrew). For a NetCDF installation elsewhere, set the
