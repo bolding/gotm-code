@@ -47,6 +47,7 @@
 #endif
 
    public :: set_airsea_state, free_airsea_state
+   public :: fluxes_for_sst
 
    type, public :: type_airsea_state
       !! The state of the air-sea module in one water column: the meteorological and
@@ -589,6 +590,63 @@
    call set_airsea_state(default_airsea_state)
 
    end subroutine clean_airsea
+
+   subroutine fluxes_for_sst(sst_in, ssu_in, ssv_in, jul, secs, sensible, latent, longwave, taux, tauy, evaporation)
+   !! The fluxes that the bulk formulae give for the sea surface temperature `sst_in`
+   !! and the current meteorological inputs, *without* changing the model state.
+   !!
+   !! Used to compare the fluxes for two sea surface temperatures (the flux
+   !! correction between an atmosphere and the ocean). Call it after the inputs have
+   !! been updated and before the surface stage: after `step_prepare`, when the
+   !! longwave input still holds the value read (the surface stage turns downward
+   !! into net longwave radiation in place).
+   !! Signs and units as in GOTM: heat fluxes (W/m^2) positive into the ocean,
+   !! surface stress (Pa), evaporation (m/s, negative for loss).
+
+   IMPLICIT NONE
+
+   REALTYPE, intent(in)  :: sst_in
+      !! Sea surface temperature (degC)
+   REALTYPE, intent(in)  :: ssu_in, ssv_in
+      !! Surface current (m/s), for the wind relative to it (as the surface stage
+      !! sets it, if the configuration uses it)
+   integer,  intent(in)  :: jul, secs
+      !! Model time (Julian day, seconds of day)
+   REALTYPE, intent(out) :: sensible, latent, longwave, taux, tauy, evaporation
+      !! Sensible and latent heat flux, net longwave radiation (W/m^2), surface
+      !! stress (Pa), evaporation (m/s)
+   type (type_airsea_state) :: saved
+   REALTYPE :: ql_saved, heat_saved, tx_saved, ty_saved
+   REALTYPE :: es_saved, ea_saved, qs_saved, qa_saved, L_saved, rhoa_saved, ta_saved
+
+   sensible = _ZERO_; latent = _ZERO_; longwave = _ZERO_
+   taux = _ZERO_; tauy = _ZERO_; evaporation = _ZERO_
+   if (fluxes_method == 0) return
+
+   ! Save everything that the flux calculation changes
+   saved = current_airsea_state
+   ql_saved = ql_input%value; heat_saved = heat_input%value
+   tx_saved = tx_input%value; ty_saved = ty_input%value
+   es_saved = es; ea_saved = ea; qs_saved = qs; qa_saved = qa
+   L_saved = L; rhoa_saved = rhoa; ta_saved = ta
+
+   call set_sst(sst_in)
+   call set_ssuv(ssu_in, ssv_in)
+   call flux_from_meteo(jul, secs)
+   sensible = qh
+   latent = qe
+   longwave = ql_input%value
+   taux = tx_input%value
+   tauy = ty_input%value
+   evaporation = evap
+
+   ! Restore (the state's input objects are the same objects)
+   current_airsea_state = saved
+   ql_input%value = ql_saved; heat_input%value = heat_saved
+   tx_input%value = tx_saved; ty_input%value = ty_saved
+   es = es_saved; ea = ea_saved; qs = qs_saved; qa = qa_saved
+   L = L_saved; rhoa = rhoa_saved; ta = ta_saved
+   end subroutine fluxes_for_sst
 
    subroutine set_airsea_state(state)
    !! Make `state` the current state: the module-level names point to its variables.

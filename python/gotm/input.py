@@ -17,7 +17,7 @@ skipped, as in Fortran.
 
 import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
@@ -271,13 +271,57 @@ class ProfileFile(_File):
             v.target[:] = self.prof1[:, i] + t * self.alpha[:, i]
 
 
-class InputManager:
-    """All inputs that Python reads; :meth:`update` is called whenever GOTM updates its
-    inputs (``do_input``), including during initialisation."""
+class InputSource:
+    """Inputs provided from memory instead of a file.
+
+    In the configuration, an input names the source as its file (``method: file``,
+    ``file: <source name>``); the source is passed to :class:`~gotm.Simulation` (or
+    :class:`~gotm.Columns`) as ``input_sources={name: source}``. Subclasses implement
+    :meth:`values`; scale factor, offset and limits of the input settings apply as for
+    files.
+    """
 
     def __init__(self):
+        self.variables: List[InputVariable] = []
+
+    def add(self, var: InputVariable):
+        self.variables.append(var)
+
+    def values(self, jul: int, secs: int, names: Sequence[str], z: Optional[np.ndarray]) -> Mapping[str, object]:
+        """The values at the given time for the inputs ``names`` (GOTM's input names,
+        e.g. ``surface/u10``): a scalar per scalar input, an array on ``z`` per profile."""
+        raise NotImplementedError
+
+    def update(self, jul: int, secs: int, z: Optional[np.ndarray] = None):
+        values = self.values(jul, secs, [v.name for v in self.variables], z)
+        for v in self.variables:
+            x = v.scale_factor * np.asarray(values[v.name], dtype=float) + v.add_offset
+            if np.any(x < v.minimum) or np.any(x > v.maximum):
+                raise InputError(f"{type(self).__name__}: {v.name} = {x} outside [{v.minimum}, {v.maximum}]")
+            v.target[...] = x
+
+
+class InputManager:
+    """All inputs that Python reads; :meth:`update` is called whenever GOTM updates its
+    inputs (``do_input``), including during initialisation.
+
+    ``sources`` maps names used as file paths in the configuration to
+    :class:`InputSource` objects that provide those inputs from memory."""
+
+    def __init__(self, sources: Optional[Mapping[str, InputSource]] = None):
         self.timeseries: List[TimeSeriesFile] = []
         self.profiles: List[ProfileFile] = []
+        self.sources: Mapping[str, InputSource] = dict(sources or {})
+        self._used_sources: List[InputSource] = []
+
+    def _add_to_source(self, var: InputVariable) -> bool:
+        source = self.sources.get(str(var.path))
+        if source is None:
+            return False
+        source.add(var)
+        if all(s is not source for s in self._used_sources):
+            self._used_sources.append(source)
+        return True
 
     @staticmethod
     def _add(files, cls, var):
@@ -292,14 +336,16 @@ class InputManager:
         files.append(f)
 
     def add_scalar(self, var: InputVariable):
-        self._add(self.timeseries, TimeSeriesFile, var)
+        if not self._add_to_source(var):
+            self._add(self.timeseries, TimeSeriesFile, var)
 
     def add_profile(self, var: InputVariable):
-        self._add(self.profiles, ProfileFile, var)
+        if not self._add_to_source(var):
+            self._add(self.profiles, ProfileFile, var)
 
     @property
     def variables(self) -> List[InputVariable]:
-        return [v for f in (*self.timeseries, *self.profiles) for v in f.variables]
+        return [v for f in (*self.timeseries, *self.profiles, *self._used_sources) for v in f.variables]
 
     def update(self, jul: int, secs: int, z: Optional[np.ndarray] = None):
         # Same order as do_input: profile files first, then time series files
@@ -310,3 +356,5 @@ class InputManager:
             f.update(jul, secs, z)
         for f in self.timeseries:
             f.update(jul, secs)
+        for s in self._used_sources:
+            s.update(jul, secs, z)

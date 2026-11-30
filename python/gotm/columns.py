@@ -45,7 +45,7 @@ from . import _gotm
 from . import simulation as _simulation
 from .component import Component, HookTable
 from .config import Config
-from .input import InputManager, InputVariable
+from .input import InputManager, InputSource, InputVariable
 from .output import OutputManager
 from .simulation import Field, _julian_to_datetime
 
@@ -118,6 +118,10 @@ class Column:
     # The interface of Simulation used by components ----------------------
     def __getitem__(self, name: str) -> np.ndarray:
         return self.fields[name].values
+
+    def fluxes_for_sst(self, sst: float) -> dict:
+        """As :meth:`gotm.Simulation.fluxes_for_sst`, for this column (in its hooks)."""
+        return _gotm.fluxes_for_sst(sst)
 
     def __contains__(self, name: str) -> bool:
         return name in self.fields
@@ -193,6 +197,8 @@ class Columns:
             ``_0000``, ``_0001``, ...)
         workdir: working directory (relative paths in the configurations are
             resolved against it)
+        input_sources: a function ``input_sources(column) -> {name: InputSource}``:
+            inputs provided from memory (see :class:`gotm.input.InputSource`)
     """
 
     def __init__(
@@ -203,6 +209,7 @@ class Columns:
         output_ids: Optional[Sequence[str]] = None,
         workdir: Optional[Union[str, os.PathLike]] = None,
         log: Optional[logging.Logger] = None,
+        input_sources: Optional[Callable[[Column], Mapping[str, InputSource]]] = None,
     ):
         from . import turbulence as _turbulence
 
@@ -228,6 +235,8 @@ class Columns:
         try:
             for i, cfg in enumerate(configs):
                 col = Column(self, i, cfg)
+                if input_sources is not None:
+                    col.inputs = InputManager(input_sources(col))
                 self._current = col
                 yaml_file = str(cfg.write(f"gotm_column_config_{i}.yaml"))
                 _gotm.column_begin()

@@ -11,7 +11,7 @@ import numpy as np
 from . import _gotm
 from .component import Component, HookTable
 from .config import Config
-from .input import InputManager, InputVariable
+from .input import InputManager, InputSource, InputVariable
 from .output import OutputManager
 
 # GOTM keeps its state in Fortran module variables: one simulation at a time per
@@ -98,6 +98,7 @@ class Simulation:
         workdir: Optional[Union[str, os.PathLike]] = None,
         config_file_name: Optional[str] = None,
         log: Optional[logging.Logger] = None,
+        input_sources: Optional[Mapping[str, InputSource]] = None,
     ):
         global _active
         from . import turbulence as _turbulence
@@ -128,7 +129,7 @@ class Simulation:
         _active = self
         #: True on the Python road: Python reads the input files and writes the output
         self.python_io = python_io
-        self.inputs = InputManager()
+        self.inputs = InputManager(input_sources)
         self._known_inputs = set()
         self._ninputs = 0
         _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config,
@@ -184,6 +185,13 @@ class Simulation:
         if self.hooks is not None:
             raise RuntimeError("Components must be added before start()")
         self._components.append(component)
+
+    def fluxes_for_sst(self, sst: float) -> dict:
+        """The bulk surface fluxes for sea surface temperature ``sst`` (degC) and the
+        current meteorological inputs, without changing the model state. Use it after
+        the prepare stage (hook ``after_prepare``). Returns sensible, latent, longwave
+        (W/m2, positive into the ocean), taux, tauy (Pa) and evaporation (m/s)."""
+        return _gotm.fluxes_for_sst(sst)
 
     def __getitem__(self, name: str) -> np.ndarray:
         """The values of a registered variable, as a view of GOTM's memory."""

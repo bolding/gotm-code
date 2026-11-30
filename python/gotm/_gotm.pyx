@@ -35,6 +35,7 @@ cdef extern int gotm_c_column_begin()
 cdef extern int gotm_c_column_capture()
 cdef extern void gotm_c_column_select(int icol)
 cdef extern void gotm_c_columns_free()
+cdef extern void gotm_c_fluxes_for_sst(double sst, double* fluxes)
 cdef extern int gotm_c_field_count()
 cdef extern void gotm_c_field_info(int i, char* name, char* units, char* long_name, int nstr,
                                    int* ndim, int* length, double** ptr)
@@ -148,6 +149,16 @@ def column_select(int icol):
 def columns_free():
     """Release all columns."""
     gotm_c_columns_free()
+
+
+def fluxes_for_sst(double sst):
+    """The bulk fluxes for sea surface temperature ``sst`` (degC) and the current inputs,
+    without changing the model state. Call after step_prepare (before step_surface).
+    Returns a dict: sensible, latent, longwave (W/m2, positive into the ocean),
+    taux, tauy (Pa), evaporation (m/s)."""
+    cdef double f[6]
+    gotm_c_fluxes_for_sst(sst, f)
+    return dict(sensible=f[0], latent=f[1], longwave=f[2], taux=f[3], tauy=f[4], evaporation=f[5])
 
 
 def fields():

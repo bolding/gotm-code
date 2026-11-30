@@ -23,6 +23,8 @@
    use input, only: external_file_input, external_input_hook, scalar_inputs, profile_inputs, &
                     type_scalar_input_node, type_profile_input_node
    use gotm_version, only: git_commit_id, git_branch_name
+   use airsea_driver, only: fluxes_for_sst
+   use meanflow, only: u, v
 #ifdef _FABM_
    use fabm, only: fabm_finalize_library
    use fabm_driver, only: driver
@@ -229,6 +231,18 @@
       end do
       ncolumns = 0
       if (allocated(columns)) deallocate(columns)
+   end subroutine
+
+   subroutine gotm_c_fluxes_for_sst(sst, fluxes) bind(c)
+      !! The bulk fluxes for sea surface temperature `sst` (degC) and the current inputs,
+      !! without changing the model state (see fluxes_for_sst in airsea.F90). `fluxes`:
+      !! sensible, latent, net longwave (W/m^2), taux, tauy (Pa), evaporation (m/s).
+      real(c_double), value, intent(in) :: sst
+      real(c_double), intent(out) :: fluxes(6)
+      REALTYPE :: f(6)
+      call fluxes_for_sst(real(sst, kind(f)), u(ubound(u, 1)), v(ubound(v, 1)), julianday, secondsofday, &
+                          f(1), f(2), f(3), f(4), f(5), f(6))
+      fluxes = f
    end subroutine
 
    subroutine collect_fields()
