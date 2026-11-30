@@ -10,6 +10,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   !! - Invaluable contributions: Lars Umlauf, Jorn Bruggeman, Knut Klingbeil
 
    use cmdline
    use time
