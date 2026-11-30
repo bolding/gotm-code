@@ -42,7 +42,9 @@ gotm-py = "gotm.cli:main"
 cmake.version = ">=3.18"
 cmake.build-type = "Release"
 cmake.define.GOTM_BUILD_PYTHON = "ON"
-build-dir = "build-py"
+# One build directory per Python version/platform, so conda environments
+# never share (or poison) a CMake cache.
+build-dir = "build-py/{wheel_tag}"
 # Install only the Python component (not the Fortran executable, libraries and
 # the subprojects' files).
 install.components = ["python"]

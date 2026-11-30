@@ -18,3 +18,7 @@ dependencies:
   - pyyaml
   - pytest
   - pip
+variables:
+  # Make CMake use the environment's gfortran: without FC it finds a system
+  # f95 first, which cannot read conda-forge's netcdf.mod.
+  FC: gfortran
