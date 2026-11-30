@@ -4,7 +4,8 @@ jobs:
   gfortran:
     strategy:
       matrix:
-        version: [9, 10, 11, 12]
+        # gfortran 9 and 10 can no longer be installed on ubuntu-latest (2026-11)
+        version: [11, 12]
         os: ["ubuntu-latest"]
         include:
           #- version: 7
@@ -39,7 +40,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-latest", "macos-latest", "windows-latest"]
+        # Windows skipped for now: conda-forge's netcdf.mod there is not a GNU Fortran module
+        os: ["ubuntu-latest", "macos-latest"]
     defaults:
       run:
         shell: bash -el {0}

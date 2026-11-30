@@ -4,6 +4,7 @@ Model runs go in subprocesses (one simulation per process). Needs gotm-cases
 (GOTM_CASES) and, for the comparisons, the Fortran executable (GOTM_EXE).
 """
 
+import platform
 import shutil
 import subprocess
 import sys
@@ -54,6 +55,9 @@ def _compare(a, b):
 
 
 @pytest.mark.skipif(not (CASES / "gotland").is_dir() or not EXE.exists(), reason="needs gotm-cases and the executable")
+@pytest.mark.skipif(platform.machine() not in ("x86_64", "AMD64"),
+                    reason="gfortran fuses multiply-adds (FMA) on this platform, which the Python input readers "
+                           "cannot reproduce: the roads agree to round-off, not bit for bit")
 @pytest.mark.parametrize("case", ["gotland", "liverpool_bay"])
 def test_python_road_bit_identical(case, tmp_path):
     # Cases with time series and profile inputs read from file
