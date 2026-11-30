@@ -4,7 +4,6 @@ project_github: https://github.com/gotm-model/source
 summary: General Ocean Turbulence Model 8 (development version) — Fortran reference
 project_website: ../index.html
 author: Karsten Bolding, Hans Burchard, Lars Umlauf, Jorn Bruggeman
-email: karsten@bolding-bruggeman.com
 src_dir: ./src
          ./python
 output_dir: ./docs/_build/html/fortran
