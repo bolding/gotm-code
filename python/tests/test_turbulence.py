@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from gotm.turbulence import Turbulence
+from gotm.turbulence import Turbulence, Turbulence3D
 
 NLEV, DT, DEPTH = 40, 60.0, 40.0
 
@@ -54,3 +54,56 @@ def test_shapes_are_checked():
         f["NN"] = f["NN"][:, :-1]
         with pytest.raises(ValueError):
             tm.step(DT, **f)
+
+
+def test_3d_equals_columns():
+    """A 3D host's grid gives the same results as the same columns in Turbulence;
+    points outside the mask are not touched."""
+    ny, nx = 3, 4
+    mask = np.ones((ny, nx), dtype=int)
+    mask[0, 0] = mask[2, 3] = 0
+    scales = np.linspace(0.5, 3.0, ny * nx).reshape(ny, nx)
+    xP = np.zeros((NLEV + 1, ny, nx))
+    xP[:, 1, 2] = 1e-6
+
+    wet = mask.ravel() != 0
+    f = forcing(int(wet.sum()), scales.ravel()[wet])
+    f["h"][:, 0] = 0.0  # Turbulence3D passes h(0) = 0 (unused)
+    xP_cols = xP.reshape(NLEV + 1, -1)[:, wet].T.copy()
+    with Turbulence(NLEV, int(wet.sum())) as tm:
+        for _ in range(200):
+            tm.step(DT, **f, xP=xP_cols)
+        ref = {k: getattr(tm, k).copy() for k in ("tke", "eps", "L", "num", "nuh")}
+
+    f3 = {}
+    for k, v in f.items():  # scatter the per-column values onto the wet points
+        if v.ndim == 1:
+            f3[k] = np.zeros((ny, nx))
+            f3[k].ravel()[wet] = v
+        elif k == "h":
+            f3[k] = np.ones((NLEV, ny, nx))
+            f3[k].reshape(NLEV, -1)[:, wet] = v[:, 1:].T
+        else:
+            f3[k] = np.zeros((NLEV + 1, ny, nx))
+            f3[k].reshape(NLEV + 1, -1)[:, wet] = v.T
+    state = {k: np.full((NLEV + 1, ny, nx), -1.0) for k in ("tke", "eps", "L", "num", "nuh")}
+    with Turbulence3D(NLEV, mask) as tm:
+        tm.fill_initial(**state)
+        for k in state:
+            state[k][:, ~(mask != 0)] = -1.0
+        for _ in range(200):
+            tm.step(DT, **f3, **state, xP=xP)
+    for k in state:
+        assert np.array_equal(state[k].reshape(NLEV + 1, -1)[:, wet].T, ref[k]), k
+        assert np.all(state[k][:, mask == 0] == -1.0), k
+
+
+def test_output_goes_to_logger(caplog, capfd):
+    import logging
+    log = logging.getLogger("test.gotm")
+    with caplog.at_level(logging.INFO, logger="test.gotm"):
+        with Turbulence3D(NLEV, np.ones((2, 2)), log=log):
+            pass
+    assert any("init_turbulence" in r.getMessage() for r in caplog.records)
+    out, err = capfd.readouterr()
+    assert "init_turbulence" not in out + err

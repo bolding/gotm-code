@@ -311,3 +311,111 @@ def turbulence_step(double dt, const int[::1] mask not None, const double[:, ::1
 
 def turbulence_finalize():
     gotm_c_turbulence_finalize()
+
+
+cdef extern void gotm_c_turbulence_initialize_3d(int nlev, int nx, int ny, const int* mask, const char* yaml,
+                                                 int nyaml)
+cdef extern void gotm_c_turbulence_initial_profile(char name, double* profile)
+cdef extern void gotm_c_turbulence_step_3d(int nx, int ny, int nlev, double dt, const double* h, const double* D,
+                                           const double* u_taus, const double* u_taub, const double* z0s,
+                                           const double* z0b, const double* NN, const double* SS,
+                                           const double* xP, int has_xp, double* tke, double* eps, double* L,
+                                           double* num, double* nuh)
+
+
+def turbulence_initialize_3d(int nlev, const int[:, ::1] mask not None, str yaml_file=""):
+    cdef bytes y = yaml_file.encode()
+    gotm_c_turbulence_initialize_3d(nlev, mask.shape[1], mask.shape[0], &mask[0, 0], y, len(y))
+
+
+def turbulence_initial_profile(str name, int nlev):
+    """Profile (nlev+1) of tke, eps, L, num or nuh after initialisation."""
+    code = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h"}[name]
+    cdef double[::1] out = np.empty(nlev + 1)
+    gotm_c_turbulence_initial_profile(code[0], &out[0])
+    return np.asarray(out)
+
+
+def turbulence_step_3d(double dt, const double[:, :, ::1] h not None, const double[:, ::1] D not None,
+                       const double[:, ::1] u_taus not None, const double[:, ::1] u_taub not None,
+                       const double[:, ::1] z0s not None, const double[:, ::1] z0b not None,
+                       const double[:, :, ::1] NN not None, const double[:, :, ::1] SS not None,
+                       double[:, :, ::1] tke not None, double[:, :, ::1] eps not None,
+                       double[:, :, ::1] L not None, double[:, :, ::1] num not None,
+                       double[:, :, ::1] nuh not None, const double[:, :, ::1] xP=None):
+    cdef int nlev = h.shape[0], ny = h.shape[1], nx = h.shape[2]
+    cdef const double* pxp = &NN[0, 0, 0]
+    cdef int has_xp = 0
+    if xP is not None:
+        pxp = &xP[0, 0, 0]
+        has_xp = 1
+    gotm_c_turbulence_step_3d(nx, ny, nlev, dt, &h[0, 0, 0], &D[0, 0], &u_taus[0, 0], &u_taub[0, 0], &z0s[0, 0],
+                              &z0b[0, 0], &NN[0, 0, 0], &SS[0, 0, 0], pxp, has_xp, &tke[0, 0, 0], &eps[0, 0, 0],
+                              &L[0, 0, 0], &num[0, 0, 0], &nuh[0, 0, 0])
+
+
+# ---------------------------------------------------------------------------
+# Fortran output to a Python logger
+#
+# GOTM writes to the standard output and error of the process (file descriptors 1
+# and 2). While capturing, both point to a temporary file, which is read afterwards.
+# If Fortran stops the process during a capture, a C exit handler copies what was
+# captured to the original standard error, so the message is not lost.
+
+cdef extern from "unistd.h" nogil:
+    int dup(int fd)
+    int dup2(int fd, int fd2)
+    ssize_t read(int fd, void* buf, size_t n)
+    ssize_t write(int fd, const void* buf, size_t n)
+    long lseek(int fd, long offset, int whence)
+    int ftruncate(int fd, long length)
+cdef extern from "stdlib.h" nogil:
+    int atexit(void (*f)() noexcept nogil)
+cdef extern void gotm_c_flush_output()
+
+cdef int _saved_out = -1, _saved_err = -1, _capture_fd = -1
+cdef bint _exit_handler = False
+
+
+cdef void _replay_capture() noexcept nogil:
+    cdef char buf[4096]
+    cdef ssize_t n
+    if _capture_fd < 0:
+        return
+    dup2(_saved_out, 1)
+    dup2(_saved_err, 2)
+    lseek(_capture_fd, 0, 0)
+    n = read(_capture_fd, buf, 4096)
+    while n > 0:
+        write(_saved_err, buf, n)
+        n = read(_capture_fd, buf, 4096)
+
+
+def capture_begin(int fd):
+    """Point standard output and error to the open file ``fd`` (emptied first)."""
+    global _saved_out, _saved_err, _capture_fd, _exit_handler
+    if _capture_fd >= 0:
+        raise RuntimeError("Fortran output is already being captured")
+    gotm_c_flush_output()
+    if _saved_out < 0:
+        _saved_out = dup(1)
+        _saved_err = dup(2)
+    if not _exit_handler:
+        atexit(_replay_capture)
+        _exit_handler = True
+    ftruncate(fd, 0)
+    lseek(fd, 0, 0)
+    dup2(fd, 1)
+    dup2(fd, 2)
+    _capture_fd = fd
+
+
+def capture_end():
+    """Restore standard output and error."""
+    global _capture_fd
+    if _capture_fd < 0:
+        return
+    gotm_c_flush_output()
+    dup2(_saved_out, 1)
+    dup2(_saved_err, 2)
+    _capture_fd = -1

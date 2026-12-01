@@ -60,6 +60,25 @@ must be the same in all columns; this is checked. Columns use the Python road
 (Python reads the inputs and writes the output). Not supported with several
 columns yet: FABM, CVMix, STIM, seagrass, SPM and restart files.
 
+Turbulence for host models
+--------------------------
+
+A host model that computes the mean flow itself (a 3D model, or Python code) can
+use only GOTM's turbulence closure, for many columns in one process.
+:class:`gotm.turbulence.Turbulence` keeps the columns in arrays of shape
+``(ncols, nlev+1)``; :class:`gotm.turbulence.Turbulence3D` works on a 3D host's
+arrays as they are, in C order ``(level, y, x)``, with a column at every point of a
+mask. Both accept an extra turbulence production ``xP``, read the ``turbulence``
+section of a GOTM yaml file, and send what GOTM writes to a Python logger. The
+results of a 3D grid equal those of the same columns, bit for bit.
+
+``Turbulence3D`` reads ``tke``, ``eps``, ``L``, ``num`` and ``nuh`` from the host's
+arrays before each column's step and writes them back after it, so the host's
+arrays are the state. They cannot be shared with GOTM without copying: GOTM needs
+each column's levels next to each other in memory, and in ``(level, y, x)`` they
+are ``ny*nx`` values apart. The copies are done one row at a time; for 100 x 100
+columns of 50 layers they add about 20 % to the time of a step.
+
 API
 ---
 
@@ -75,3 +94,11 @@ API
 
 .. autoclass:: gotm.Column
    :members:
+
+.. automodule:: gotm.turbulence
+
+.. autoclass:: gotm.turbulence.Turbulence
+   :members: step, finish
+
+.. autoclass:: gotm.turbulence.Turbulence3D
+   :members: step, initial_profile, fill_initial, finish

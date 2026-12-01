@@ -37,7 +37,7 @@ branches as `archive/<name>` tags, tag `v7.0.0`.
 | 3 | Python road: configuration (`gotm.Config`), input files read by Python, output written by Python (`python_io=True`, `gotm-py run --python-io`) | done, all cases bit-identical; 1.5x the Fortran run time |
 | 4 | Components for new functionality | waiting (user's decision) |
 | 5a | Complete clean-up: simulations in sequence in one process; `gotm.ensemble` | done, verified on all cases |
-| 5b | Several columns at the same time in one process (option B, derived types) | done on the Python road: all modules a column needs (meanflow, turbulence, density, diagnostics, observations, stokes_drift, airsea) have per-column state; `gotm.Columns` (each column its own configuration), bit-identical with single runs; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW). Not yet per column: FABM, CVMix, STIM, seagrass, SPM; Fortran file input/output |
+| 5b | Several columns at the same time in one process (option B, derived types) | done on the Python road: all modules a column needs (meanflow, turbulence, density, diagnostics, observations, stokes_drift, airsea) have per-column state; `gotm.Columns` (each column its own configuration), bit-identical with single runs; `gotm.turbulence.Turbulence` (n columns, for host models such as MBW) and `Turbulence3D` (a 3D host's (level, y, x) arrays, bit-identical with the same columns; GOTM's output to a Python logger). Not yet per column: FABM, CVMix, STIM, seagrass, SPM; Fortran file input/output |
 | 6 | Release: wheels, conda-forge | later |
 | — | FORD doc comments in the Fortran code (convert protex headers) | done (from the `ford` branch, repaired) |
 | last | Documentation cleanup (list below) | at the very end |
@@ -70,6 +70,24 @@ src/gotm/gotm.F90                       initialize_gotm, start_integration,
 drivers run identical code. Hooks run after each stage (`after_prepare`,
 `after_surface`, ..., `after_output`, plus `start`, `before_step`, `finish`); only
 hooks a component overrides are called.
+
+## Turbulence for 3D hosts (2026-12-01)
+
+MBW replaces pygotm by this package: an `mbw-gotm` component package provides the
+mixing (the `turbulence` role). YAML configuration only (no namelists).
+
+- `gotm_c_turbulence_initialize_3d` / `gotm_c_turbulence_step_3d`
+  (`python/gotm_capi_turbulence.F90`): a column at every point of a mask; the host's
+  `tke`, `eps`, `L`, `num`, `nuh` are copied in and out per row, the rest of the
+  turbulence state stays per column. `gotm.turbulence.Turbulence3D` wraps them.
+- No shared views between `(level, y, x)` and GOTM's columns (GOTM needs contiguous
+  columns). Copy cost measured: 100x100x50, 33.8 ms/step for `Turbulence` vs
+  41.2 ms for `Turbulence3D`. Possible later: let GOTM keep `tke`, `eps` and `L`
+  and copy them out only for output and restarts.
+- Memory: each column holds the full turbulence state (about 40 arrays of nlev+1).
+- Fortran output to a logger (`gotm._output.FortranOutput`): file descriptors 1 and
+  2 point to a temporary file during each call; a C exit handler writes it to the
+  real standard error if Fortran stops the process.
 
 ## Known limitations
 
