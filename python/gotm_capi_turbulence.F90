@@ -3,25 +3,30 @@
    !! C interface to GOTM's turbulence closure for many water columns
    !!
    !! For host models (3D models, Python) that compute the mean flow themselves and
-   !! use only GOTM's turbulence closure. Every column has its own
-   !! [[type_turbulence_state]]; the configuration (the `turbulence` section of a
-   !! yaml file, or GOTM's defaults) is shared by all columns.
+   !! use only GOTM's turbulence closure. The configuration (the `turbulence` section
+   !! of a yaml file, or GOTM's defaults) is shared by all columns.
    !!
-   !! `tke`, `eps`, `L`, `num` and `nuh` of all columns live in contiguous arrays of
-   !! shape (0:nlev, ncols), which the host sees directly: the columns' states point
-   !! into them, so nothing is copied.
+   !! Of the turbulence state, only a few arrays carry information from one time step
+   !! to the next: `tke`, `eps`, `L`, `num` and `nuh`, plus `kb` and `epsb` for
+   !! second-order closures (see [[gotm_c_turbulence_state_flags]]). (The omega
+   !! equation keeps omega in a local array, computed from `tke` and `L`.) Only these are kept per column; all other
+   !! arrays are recomputed in every step and are shared by the columns (one work
+   !! set). The tests check this for each closure by overwriting the shared arrays
+   !! with NaN before every column ([[gotm_c_turbulence_poison]]).
    !!
-   !! For 3D hosts ([[gotm_c_turbulence_initialize_3d]], [[gotm_c_turbulence_step_3d]])
-   !! the columns are the water points of a horizontal grid; the host keeps `tke`,
-   !! `eps`, `L`, `num` and `nuh` in its own 3D arrays, which are copied into the
-   !! column before and out of it after its step. All other arrays of the turbulence
-   !! state stay with the column, so a 3D run gives the same results as the same
-   !! columns run with [[gotm_c_turbulence_step]].
+   !! - Columns ([[gotm_c_turbulence_initialize]], [[gotm_c_turbulence_step]]): the
+   !!   persistent arrays of all columns are contiguous arrays of shape (0:nlev, ncols),
+   !!   which the host sees directly; nothing is copied.
+   !! - 3D hosts ([[gotm_c_turbulence_initialize_3d]], [[gotm_c_turbulence_step_3d]]):
+   !!   the persistent arrays are the host's own 3D arrays, copied into the work set
+   !!   before and out of it after each column's step, in blocks of columns. GOTM
+   !!   keeps no state of its own, so the host's restarts and halo exchanges cover it.
    !!
    !! The turbulence configuration is module-wide: this interface cannot be used in
    !! the same process as a full GOTM simulation at the same time.
 
    use, intrinsic :: iso_c_binding
+   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
    use turbulence
    use mtridiagonal, only: init_tridiagonal, clean_tridiagonal
    use yaml_settings, only: type_settings
@@ -29,13 +34,22 @@
    IMPLICIT NONE
    private
 
+   integer, parameter :: has_kb = 1, has_epsb = 2
+      !! Bits of [[gotm_c_turbulence_state_flags]]
+   integer, parameter :: block = 32
+      !! 3D hosts: number of columns copied at a time
+
    type (type_settings), pointer, save :: store => null()
-   type (type_turbulence_state), save  :: initial_state
+   type (type_turbulence_state), save  :: work
+      !! The work set: the module's own arrays after initialisation
    type (type_turbulence_state), allocatable, save :: columns(:)
+      !! Columns: the work set with the persistent arrays replaced by the column's
    real(c_double), allocatable, target, save :: all_tke(:,:), all_eps(:,:), all_L(:,:), all_num(:,:), all_nuh(:,:)
-   integer, save :: nlev_ = -1, ncols_ = 0
-   integer, allocatable, save :: colmap(:,:)
-      !! 3D hosts: column index of each horizontal grid point (0: no column)
+   real(c_double), allocatable, target, save :: all_kb(:,:), all_epsb(:,:)
+   integer, save :: nlev_ = -1, ncols_ = 0, flags = 0
+   logical, save :: poison = .false.
+   logical, allocatable, save :: wet(:,:)
+      !! 3D hosts: points that have a column
 
    contains
 
@@ -46,37 +60,59 @@
          !! Number of layers; number of columns; length of the yaml path (0: defaults)
       character(kind=c_char), intent(in) :: yaml(*)
          !! Path of a yaml file whose `turbulence` section is used
-      call initialize_columns(nlev, ncols, yaml, nyaml)
+      integer :: i
+      call configure(nlev, yaml, nyaml)
+      ncols_ = ncols
+      call column_array(all_tke, work%tke)
+      call column_array(all_eps, work%eps)
+      call column_array(all_L, work%L)
+      call column_array(all_num, work%num)
+      call column_array(all_nuh, work%nuh)
+      if (iand(flags, has_kb) /= 0) call column_array(all_kb, work%kb)
+      if (iand(flags, has_epsb) /= 0) call column_array(all_epsb, work%epsb)
+      allocate(columns(ncols))
+      do i = 1, ncols
+         columns(i) = work
+         columns(i)%tke(0:nlev) => all_tke(:, i)
+         columns(i)%eps(0:nlev) => all_eps(:, i)
+         columns(i)%L(0:nlev)   => all_L(:, i)
+         columns(i)%num(0:nlev) => all_num(:, i)
+         columns(i)%nuh(0:nlev) => all_nuh(:, i)
+         if (iand(flags, has_kb) /= 0)    columns(i)%kb(0:nlev)    => all_kb(:, i)
+         if (iand(flags, has_epsb) /= 0)  columns(i)%epsb(0:nlev)  => all_epsb(:, i)
+      end do
+   end subroutine
+
+   subroutine column_array(all, initial)
+      !! Allocate the (0:nlev, ncols) array of a persistent variable, every column
+      !! set to the profile after initialisation
+      real(c_double), allocatable, intent(inout) :: all(:,:)
+      REALTYPE, intent(in) :: initial(0:)
+      integer :: i
+      allocate(all(0:nlev_, ncols_))
+      do i = 1, ncols_
+         all(:, i) = initial
+      end do
    end subroutine
 
    subroutine gotm_c_turbulence_initialize_3d(nlev, nx, ny, mask, yaml, nyaml) bind(c)
-      !! Configure the turbulence closure for a 3D host: one column of `nlev` layers
-      !! at every point of the (nx, ny) grid where `mask` /= 0 (in C: shape (ny, nx))
+      !! Configure the turbulence closure for a 3D host: a column of `nlev` layers at
+      !! every point of the (nx, ny) grid where `mask` /= 0 (in C: shape (ny, nx))
       integer(c_int), value,  intent(in) :: nlev, nx, ny, nyaml
          !! Number of layers; grid size; length of the yaml path (0: defaults)
       integer(c_int), intent(in) :: mask(nx, ny)
-         !! Points that get a column (/= 0)
+         !! Points that have a column (/= 0)
       character(kind=c_char), intent(in) :: yaml(*)
          !! Path of a yaml file whose `turbulence` section is used
-      integer :: i, j, n
-      allocate(colmap(nx, ny))
-      n = 0
-      do j = 1, ny
-         do i = 1, nx
-            if (mask(i, j) /= 0) then
-               n = n + 1
-               colmap(i, j) = n
-            else
-               colmap(i, j) = 0
-            end if
-         end do
-      end do
-      call initialize_columns(nlev, n, yaml, nyaml)
+      call configure(nlev, yaml, nyaml)
+      allocate(wet(nx, ny))
+      wet = mask /= 0
+      ncols_ = count(wet)
    end subroutine
 
-   subroutine initialize_columns(nlev, ncols, yaml, nyaml)
-      !! Configure the turbulence closure and create the columns
-      integer(c_int), intent(in) :: nlev, ncols, nyaml
+   subroutine configure(nlev, yaml, nyaml)
+      !! Configure the turbulence closure; the module's arrays become the work set
+      integer(c_int), intent(in) :: nlev, nyaml
       character(kind=c_char), intent(in) :: yaml(*)
       class (type_settings), pointer :: branch
       character(len=1024) :: path
@@ -96,51 +132,93 @@
       call init_turbulence(branch)
       call init_tridiagonal(nlev)
       call post_init_turbulence(nlev)
-      call get_turbulence_state(initial_state)
-
+      call get_turbulence_state(work)
       nlev_ = nlev
-      ncols_ = ncols
-      allocate(all_tke(0:nlev, ncols), all_eps(0:nlev, ncols), all_L(0:nlev, ncols))
-      allocate(all_num(0:nlev, ncols), all_nuh(0:nlev, ncols))
-      allocate(columns(ncols))
-      do i = 1, ncols
-         call clone_turbulence_state(initial_state, columns(i))
-         call share(columns(i)%tke, all_tke, i)
-         call share(columns(i)%eps, all_eps, i)
-         call share(columns(i)%L,   all_L,   i)
-         call share(columns(i)%num, all_num, i)
-         call share(columns(i)%nuh, all_nuh, i)
-      end do
-      call set_turbulence_state(initial_state)
+      flags = 0
+      if (turb_method == second_order) flags = ior(flags, ior(has_kb, has_epsb))
    end subroutine
 
-   subroutine share(component, all, i)
-      !! Move a state array of column `i` into column `i` of the shared array `all`
-      REALTYPE, dimension(:), pointer, contiguous, intent(inout) :: component
-         !! State array (allocated by clone_turbulence_state)
-      real(c_double), target, intent(inout) :: all(0:, :)
-         !! Shared array (0:nlev, ncols)
-      integer, intent(in) :: i
-         !! Column index
-      all(:, i) = component
-      deallocate(component)
-      component(0:size(all, 1) - 1) => all(:, i)
+   integer(c_int) function gotm_c_turbulence_state_flags() bind(c)
+      !! Which arrays besides `tke`, `eps`, `L`, `num` and `nuh` carry information from
+      !! one step to the next with this configuration: 1 `kb`, 2 `epsb`
+      gotm_c_turbulence_state_flags = flags
+   end function
+
+   subroutine gotm_c_turbulence_poison(on) bind(c)
+      !! Testing: overwrite the shared (not persistent) arrays with NaN before every
+      !! column's step, so that a closure that needs one of them from the previous
+      !! step gives NaN
+      integer(c_int), value, intent(in) :: on
+      poison = on /= 0
+   end subroutine
+
+   subroutine poison_work()
+      REALTYPE :: nan
+      nan = ieee_value(nan, ieee_quiet_nan)
+      call fill(work%omega)
+      call fill(work%tkeo)
+      if (iand(flags, has_kb) == 0) call fill(work%kb)
+      if (iand(flags, has_epsb) == 0) call fill(work%epsb)
+      ! Not overwritten, as they are constants here: PSTK, av, aw (zero; computed
+      ! only if Stokes drift shear is passed, which this interface does not do);
+      ! sq_var, sl_var (sq and sl; recomputed only by quasi_eq_h15, every step
+      ! before use); the boundary values of cmue1, cmue2 (set at initialisation;
+      ! the stability functions compute 1..nlev-1)
+      call fill(work%P);    call fill(work%B);     call fill(work%Pb);    call fill(work%Px)
+      call fill(work%nus);  call fill(work%nucl)
+      call fill(work%gamu); call fill(work%gamv);  call fill(work%gamb);  call fill(work%gamh)
+      call fill(work%gams); call fill_interior(work%cmue1); call fill_interior(work%cmue2); call fill(work%cmue3)
+      call fill(work%gam)
+      call fill(work%as);   call fill(work%an);    call fill(work%at)
+      call fill(work%SPF);   call fill(work%r);     call fill(work%Rig)
+      call fill(work%xRf);  call fill(work%uu);    call fill(work%vv);    call fill(work%ww)
+   contains
+      subroutine fill(a)
+         REALTYPE, pointer, contiguous :: a(:)
+         if (associated(a)) a = nan
+      end subroutine
+      subroutine fill_interior(a)
+         REALTYPE, pointer, contiguous :: a(:)
+         if (associated(a)) a(lbound(a, 1)+1:ubound(a, 1)-1) = nan
+      end subroutine
    end subroutine
 
    subroutine gotm_c_turbulence_array(name, ptr) bind(c)
-      !! Pointer to the shared (0:nlev, ncols) array of `name`: 't' (tke), 'e' (eps),
-      !! 'l' (L), 'm' (num) or 'h' (nuh)
+      !! Pointer to the (0:nlev, ncols) array of `name`: 't' (tke), 'e' (eps), 'l' (L),
+      !! 'm' (num), 'h' (nuh), 'k' (kb), 'b' (epsb); null if it has none
       character(kind=c_char), value, intent(in) :: name
          !! One-letter variable code
       type(c_ptr), intent(out) :: ptr
          !! Address of element (0, 1)
+      ptr = c_null_ptr
+      if (ncols_ == 0 .or. .not. allocated(all_tke)) return
       select case (name)
       case ('t'); ptr = c_loc(all_tke(0, 1))
       case ('e'); ptr = c_loc(all_eps(0, 1))
       case ('l'); ptr = c_loc(all_L(0, 1))
       case ('m'); ptr = c_loc(all_num(0, 1))
       case ('h'); ptr = c_loc(all_nuh(0, 1))
-      case default; ptr = c_null_ptr
+      case ('k'); if (allocated(all_kb)) ptr = c_loc(all_kb(0, 1))
+      case ('b'); if (allocated(all_epsb)) ptr = c_loc(all_epsb(0, 1))
+      end select
+   end subroutine
+
+   subroutine gotm_c_turbulence_initial_profile(name, profile) bind(c)
+      !! Profile (0:nlev) of `name` (codes as in [[gotm_c_turbulence_array]]) after
+      !! initialisation, for a host's initial state
+      character(kind=c_char), value, intent(in) :: name
+         !! One-letter variable code
+      real(c_double), intent(out) :: profile(0:nlev_)
+         !! The profile
+      profile = _ZERO_
+      select case (name)
+      case ('t'); profile = work%tke
+      case ('e'); profile = work%eps
+      case ('l'); profile = work%L
+      case ('m'); profile = work%num
+      case ('h'); profile = work%nuh
+      case ('k'); profile = work%kb
+      case ('b'); profile = work%epsb
       end select
    end subroutine
 
@@ -161,9 +239,11 @@
       real(c_double), intent(in) :: xP(0:nlev, ncols)
          !! Extra turbulence production at the interfaces (m^2/s^3), used if has_xp /= 0
       integer :: i
-      if (ncols /= ncols_ .or. nlev /= nlev_) stop 'gotm_c_turbulence_step: ncols/nlev differ from initialisation'
+      if (ncols /= ncols_ .or. nlev /= nlev_ .or. .not. allocated(columns)) &
+         stop 'gotm_c_turbulence_step: ncols/nlev differ from initialisation'
       do i = 1, ncols
          if (mask(i) == 0) cycle
+         if (poison) call poison_work()
          call set_turbulence_state(columns(i))
          if (has_xp /= 0) then
             call do_turbulence(nlev, dt, D(i), u_taus(i), u_taub(i), z0s(i), z0b(i), h(:, i), NN(:, i), SS(:, i), &
@@ -172,30 +252,16 @@
             call do_turbulence(nlev, dt, D(i), u_taus(i), u_taub(i), z0s(i), z0b(i), h(:, i), NN(:, i), SS(:, i))
          end if
       end do
-      call set_turbulence_state(initial_state)
-   end subroutine
-
-   subroutine gotm_c_turbulence_initial_profile(name, profile) bind(c)
-      !! Profile (0:nlev) of `name` ('t', 'e', 'l', 'm' or 'h', as in
-      !! [[gotm_c_turbulence_array]]) after initialisation, for a host's initial state
-      character(kind=c_char), value, intent(in) :: name
-         !! One-letter variable code
-      real(c_double), intent(out) :: profile(0:nlev_)
-         !! The profile
-      select case (name)
-      case ('t'); profile = initial_state%tke
-      case ('e'); profile = initial_state%eps
-      case ('l'); profile = initial_state%L
-      case ('m'); profile = initial_state%num
-      case ('h'); profile = initial_state%nuh
-      end select
+      call set_turbulence_state(work)
    end subroutine
 
    subroutine gotm_c_turbulence_step_3d(nx, ny, nlev, dt, h, D, u_taus, u_taub, z0s, z0b, NN, SS, xP, has_xp, &
-                                        tke3d, eps3d, L3d, num3d, nuh3d) bind(c)
-      !! One time step of the turbulence closure in every column of a 3D host
-      !! (all points that got a column in [[gotm_c_turbulence_initialize_3d]]).
-      !! Shapes are given in Fortran order; in C they are reversed, e.g. (nlev+1, ny, nx).
+                                        tke3d, eps3d, L3d, num3d, nuh3d, kb3d, epsb3d) bind(c)
+      !! One time step of the turbulence closure in every column of a 3D host (all
+      !! points that have a column, see [[gotm_c_turbulence_initialize_3d]]). Shapes
+      !! are given in Fortran order; in C they are reversed, e.g. (nlev+1, ny, nx).
+      !! `kb3d` and `epsb3d` are used only if [[gotm_c_turbulence_state_flags]]
+      !! says so (otherwise any address may be passed).
       integer(c_int), value, intent(in) :: nx, ny, nlev, has_xp
          !! Grid size; number of layers; whether `xP` is provided
       real(c_double), value, intent(in) :: dt
@@ -212,56 +278,75 @@
          !! Turbulent kinetic energy (m^2/s^2), dissipation rate (m^2/s^3), length scale (m)
       real(c_double), intent(inout) :: num3d(nx, ny, 0:nlev), nuh3d(nx, ny, 0:nlev)
          !! Turbulent viscosity and diffusivity (m^2/s)
-      ! One row (j) at a time is copied into buffers with the levels first, reading the
-      ! host's arrays contiguously in i; the columns of the row then use these buffers.
-      REALTYPE :: hb(0:nlev, nx), NNb(0:nlev, nx), SSb(0:nlev, nx), xPb(0:nlev, nx)
-      REALTYPE :: tkeb(0:nlev, nx), epsb_(0:nlev, nx), Lb(0:nlev, nx), numb(0:nlev, nx), nuhb(0:nlev, nx)
-      integer :: i, j, c
-      if (.not. allocated(colmap)) stop 'gotm_c_turbulence_step_3d: not initialised for a 3D host'
-      if (nx /= size(colmap, 1) .or. ny /= size(colmap, 2) .or. nlev /= nlev_) &
+      real(c_double), intent(inout) :: kb3d(nx, ny, 0:nlev), epsb3d(nx, ny, 0:nlev)
+         !! Buoyancy variance (m^2/s^4) and its destruction rate (m^2/s^5)
+
+      ! A block of up to `block` columns of row j is copied into buffers with the
+      ! levels first; reads and writes of the host's arrays are contiguous in x.
+      ! The persistent arrays of the work set point into the buffers, column by column.
+      REALTYPE :: hb(0:nlev, block), NNb(0:nlev, block), SSb(0:nlev, block), xPb(0:nlev, block)
+      REALTYPE, target :: tkeb(0:nlev, block), epsb_(0:nlev, block), Lb(0:nlev, block), numb(0:nlev, block)
+      REALTYPE, target :: nuhb(0:nlev, block), kbb(0:nlev, block), epsbb(0:nlev, block)
+      type (type_turbulence_state) :: col
+      logical :: hkb, hepsb
+      integer :: i, i0, i1, j, k, n
+      if (.not. allocated(wet)) stop 'gotm_c_turbulence_step_3d: not initialised for a 3D host'
+      if (nx /= size(wet, 1) .or. ny /= size(wet, 2) .or. nlev /= nlev_) &
          stop 'gotm_c_turbulence_step_3d: nx/ny/nlev differ from initialisation'
+      hkb = iand(flags, has_kb) /= 0
+      hepsb = iand(flags, has_epsb) /= 0
       hb(0, :) = _ZERO_
+      col = work
       do j = 1, ny
-         if (all(colmap(:, j) == 0)) cycle
-         hb(1:nlev, :) = transpose(h(:, j, :))
-         NNb = transpose(NN(:, j, :))
-         SSb = transpose(SS(:, j, :))
-         if (has_xp /= 0) xPb = transpose(xP(:, j, :))
-         tkeb  = transpose(tke3d(:, j, :))
-         epsb_ = transpose(eps3d(:, j, :))
-         Lb    = transpose(L3d(:, j, :))
-         numb  = transpose(num3d(:, j, :))
-         nuhb  = transpose(nuh3d(:, j, :))
-         do i = 1, nx
-            c = colmap(i, j)
-            if (c == 0) cycle
-            call set_turbulence_state(columns(c))
-            tke = tkeb(:, i)
-            eps = epsb_(:, i)
-            L   = Lb(:, i)
-            num = numb(:, i)
-            nuh = nuhb(:, i)
-            if (has_xp /= 0) then
-               call do_turbulence(nlev, dt, D(i, j), u_taus(i, j), u_taub(i, j), z0s(i, j), z0b(i, j), hb(:, i), &
-                                  NNb(:, i), SSb(:, i), xP=xPb(:, i))
-            else
-               call do_turbulence(nlev, dt, D(i, j), u_taus(i, j), u_taub(i, j), z0s(i, j), z0b(i, j), hb(:, i), &
-                                  NNb(:, i), SSb(:, i))
-            end if
-            tkeb(:, i)  = tke
-            epsb_(:, i) = eps
-            Lb(:, i)    = L
-            numb(:, i)  = num
-            nuhb(:, i)  = nuh
+         do i0 = 1, nx, block
+            i1 = min(i0 + block - 1, nx)
+            if (.not. any(wet(i0:i1, j))) cycle
+            n = i1 - i0 + 1
+            do k = 0, nlev
+               if (k > 0) hb(k, 1:n) = h(i0:i1, j, k)
+               NNb(k, 1:n) = NN(i0:i1, j, k)
+               SSb(k, 1:n) = SS(i0:i1, j, k)
+               if (has_xp /= 0) xPb(k, 1:n) = xP(i0:i1, j, k)
+               tkeb(k, 1:n) = tke3d(i0:i1, j, k)
+               epsb_(k, 1:n) = eps3d(i0:i1, j, k)
+               Lb(k, 1:n) = L3d(i0:i1, j, k)
+               numb(k, 1:n) = num3d(i0:i1, j, k)
+               nuhb(k, 1:n) = nuh3d(i0:i1, j, k)
+               if (hkb) kbb(k, 1:n) = kb3d(i0:i1, j, k)
+               if (hepsb) epsbb(k, 1:n) = epsb3d(i0:i1, j, k)
+            end do
+            do i = 1, n
+               if (.not. wet(i0 + i - 1, j)) cycle
+               if (poison) call poison_work()
+               col%tke(0:nlev) => tkeb(:, i)
+               col%eps(0:nlev) => epsb_(:, i)
+               col%L(0:nlev)   => Lb(:, i)
+               col%num(0:nlev) => numb(:, i)
+               col%nuh(0:nlev) => nuhb(:, i)
+               if (hkb) col%kb(0:nlev) => kbb(:, i)
+               if (hepsb) col%epsb(0:nlev) => epsbb(:, i)
+               call set_turbulence_state(col)
+               if (has_xp /= 0) then
+                  call do_turbulence(nlev, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
+                                     z0b(i0+i-1, j), hb(:, i), NNb(:, i), SSb(:, i), xP=xPb(:, i))
+               else
+                  call do_turbulence(nlev, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
+                                     z0b(i0+i-1, j), hb(:, i), NNb(:, i), SSb(:, i))
+               end if
+            end do
+            ! points without a column are written back unchanged
+            do k = 0, nlev
+               tke3d(i0:i1, j, k) = tkeb(k, 1:n)
+               eps3d(i0:i1, j, k) = epsb_(k, 1:n)
+               L3d(i0:i1, j, k)   = Lb(k, 1:n)
+               num3d(i0:i1, j, k) = numb(k, 1:n)
+               nuh3d(i0:i1, j, k) = nuhb(k, 1:n)
+               if (hkb) kb3d(i0:i1, j, k) = kbb(k, 1:n)
+               if (hepsb) epsb3d(i0:i1, j, k) = epsbb(k, 1:n)
+            end do
          end do
-         ! points without a column are written back unchanged
-         tke3d(:, j, :) = transpose(tkeb)
-         eps3d(:, j, :) = transpose(epsb_)
-         L3d(:, j, :)   = transpose(Lb)
-         num3d(:, j, :) = transpose(numb)
-         nuh3d(:, j, :) = transpose(nuhb)
       end do
-      call set_turbulence_state(initial_state)
+      call set_turbulence_state(work)
    end subroutine
 
    subroutine gotm_c_flush_output() bind(c)
@@ -272,22 +357,22 @@
 
    subroutine gotm_c_turbulence_finalize() bind(c)
       !! Release all columns and the turbulence closure
-      integer :: i
-      if (.not. allocated(columns)) return
-      call set_turbulence_state(initial_state)
-      do i = 1, size(columns)
-         ! these point into the shared arrays, which are released below
-         nullify(columns(i)%tke, columns(i)%eps, columns(i)%L, columns(i)%num, columns(i)%nuh)
-         call free_turbulence_state(columns(i))
-      end do
-      deallocate(columns, all_tke, all_eps, all_L, all_num, all_nuh)
-      if (allocated(colmap)) deallocate(colmap)
+      if (.not. associated(store)) return
+      call set_turbulence_state(work)
+      if (allocated(columns)) deallocate(columns)
+      if (allocated(all_tke)) deallocate(all_tke, all_eps, all_L, all_num, all_nuh)
+      if (allocated(all_kb)) deallocate(all_kb)
+      if (allocated(all_epsb)) deallocate(all_epsb)
+      if (allocated(wet)) deallocate(wet)
       call clean_turbulence()
       call clean_tridiagonal()
       call store%finalize()
       deallocate(store)
+      nullify(store)
       nlev_ = -1
       ncols_ = 0
+      flags = 0
+      poison = .false.
    end subroutine
 
    end module gotm_capi_turbulence

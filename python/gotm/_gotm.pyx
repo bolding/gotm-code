@@ -289,8 +289,10 @@ def turbulence_initialize(int nlev, int ncols, str yaml_file=""):
 def turbulence_array(str name, int nlev, int ncols):
     """View (ncols, nlev+1) of the shared array: tke, eps, L, num or nuh."""
     cdef double* ptr
-    code = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h"}[name]
+    code = TURBULENCE_CODES[name]
     gotm_c_turbulence_array(code[0], &ptr)
+    if ptr == NULL:
+        return None
     return np.asarray(<double[:ncols, :nlev + 1]> ptr)
 
 
@@ -315,12 +317,16 @@ def turbulence_finalize():
 
 cdef extern void gotm_c_turbulence_initialize_3d(int nlev, int nx, int ny, const int* mask, const char* yaml,
                                                  int nyaml)
+cdef extern int gotm_c_turbulence_state_flags()
+cdef extern void gotm_c_turbulence_poison(int on)
 cdef extern void gotm_c_turbulence_initial_profile(char name, double* profile)
 cdef extern void gotm_c_turbulence_step_3d(int nx, int ny, int nlev, double dt, const double* h, const double* D,
                                            const double* u_taus, const double* u_taub, const double* z0s,
                                            const double* z0b, const double* NN, const double* SS,
                                            const double* xP, int has_xp, double* tke, double* eps, double* L,
-                                           double* num, double* nuh)
+                                           double* num, double* nuh, double* kb, double* epsb)
+
+TURBULENCE_CODES = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h", "kb": b"k", "epsb": b"b"}
 
 
 def turbulence_initialize_3d(int nlev, const int[:, ::1] mask not None, str yaml_file=""):
@@ -328,9 +334,23 @@ def turbulence_initialize_3d(int nlev, const int[:, ::1] mask not None, str yaml
     gotm_c_turbulence_initialize_3d(nlev, mask.shape[1], mask.shape[0], &mask[0, 0], y, len(y))
 
 
+def turbulence_state_names():
+    """Names of the arrays that carry information from one step to the next."""
+    cdef int flags = gotm_c_turbulence_state_flags()
+    names = ["tke", "eps", "L", "num", "nuh"]
+    for bit, name in ((1, "kb"), (2, "epsb")):
+        if flags & bit:
+            names.append(name)
+    return tuple(names)
+
+
+def turbulence_poison(bint on):
+    gotm_c_turbulence_poison(on)
+
+
 def turbulence_initial_profile(str name, int nlev):
-    """Profile (nlev+1) of tke, eps, L, num or nuh after initialisation."""
-    code = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h"}[name]
+    """Profile (nlev+1) of a state array after initialisation."""
+    code = TURBULENCE_CODES[name]
     cdef double[::1] out = np.empty(nlev + 1)
     gotm_c_turbulence_initial_profile(code[0], &out[0])
     return np.asarray(out)
@@ -342,16 +362,24 @@ def turbulence_step_3d(double dt, const double[:, :, ::1] h not None, const doub
                        const double[:, :, ::1] NN not None, const double[:, :, ::1] SS not None,
                        double[:, :, ::1] tke not None, double[:, :, ::1] eps not None,
                        double[:, :, ::1] L not None, double[:, :, ::1] num not None,
-                       double[:, :, ::1] nuh not None, const double[:, :, ::1] xP=None):
+                       double[:, :, ::1] nuh not None, double[:, :, ::1] kb=None, double[:, :, ::1] epsb=None,
+                       const double[:, :, ::1] xP=None):
     cdef int nlev = h.shape[0], ny = h.shape[1], nx = h.shape[2]
     cdef const double* pxp = &NN[0, 0, 0]
     cdef int has_xp = 0
+    cdef double dummy = 0.0
+    cdef double* pkb = &dummy
+    cdef double* pepsb = &dummy
     if xP is not None:
         pxp = &xP[0, 0, 0]
         has_xp = 1
+    if kb is not None:
+        pkb = &kb[0, 0, 0]
+    if epsb is not None:
+        pepsb = &epsb[0, 0, 0]
     gotm_c_turbulence_step_3d(nx, ny, nlev, dt, &h[0, 0, 0], &D[0, 0], &u_taus[0, 0], &u_taub[0, 0], &z0s[0, 0],
                               &z0b[0, 0], &NN[0, 0, 0], &SS[0, 0, 0], pxp, has_xp, &tke[0, 0, 0], &eps[0, 0, 0],
-                              &L[0, 0, 0], &num[0, 0, 0], &nuh[0, 0, 0])
+                              &L[0, 0, 0], &num[0, 0, 0], &nuh[0, 0, 0], pkb, pepsb)
 
 
 # ---------------------------------------------------------------------------

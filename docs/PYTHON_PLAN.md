@@ -73,21 +73,31 @@ hooks a component overrides are called.
 
 ## Turbulence for 3D hosts (2026-12-01)
 
-MBW replaces pygotm by this package: an `mbw-gotm` component package provides the
-mixing (the `turbulence` role). YAML configuration only (no namelists).
+MBW replaces pygotm by this package: the `mbw-gotm` component package provides the
+mixing (the `turbulence` role). YAML configuration only (no namelists; MBW converts
+its gotmturb.nml files with `mbw gotm-nml2yaml`). With the converted North Sea
+settings, mbw-gotm is bit-identical with MBW's old pygotm path (MBW session).
 
-- `gotm_c_turbulence_initialize_3d` / `gotm_c_turbulence_step_3d`
-  (`python/gotm_capi_turbulence.F90`): a column at every point of a mask; the host's
-  `tke`, `eps`, `L`, `num`, `nuh` are copied in and out per row, the rest of the
-  turbulence state stays per column. `gotm.turbulence.Turbulence3D` wraps them.
-- No shared views between `(level, y, x)` and GOTM's columns (GOTM needs contiguous
-  columns). Copy cost measured: 100x100x50, 33.8 ms/step for `Turbulence` vs
-  41.2 ms for `Turbulence3D`. Possible later: let GOTM keep `tke`, `eps` and `L`
-  and copy them out only for output and restarts.
-- Memory: each column holds the full turbulence state (about 40 arrays of nlev+1).
+- **State.** Only `tke`, `eps`, `L`, `num`, `nuh` (+ `kb`, `epsb` for second-order
+  closures) carry information between steps (`state_names`); all other turbulence
+  arrays are recomputed every step and live in one shared work set. Constants that
+  are not recomputed: `PSTK`, `av`, `aw` (zero without Stokes drift shear, which the
+  host interface does not pass), `sq_var`/`sl_var` (recomputed only by
+  quasi_eq_h15), the boundary values of `cmue1`/`cmue2`. `omega` is local to
+  `omegaeq`. Checked for 32 closure configurations (test_turbulence.py): each column
+  alone vs all columns with the work set overwritten by NaN before every column.
+- `Turbulence` (ncols): the state arrays are contiguous (0:nlev, ncols), no copies.
+- `Turbulence3D`: the state arrays are the host's (level, y, x) arrays, copied in
+  blocks of 32 columns; GOTM keeps no state. 100x100x50, second order: 37 ms/step vs
+  29 ms for `Turbulence`; GOTM's memory about 1 MB (was 207 MB with full per-column
+  states).
+- One model per process; a new one finishes the previous one.
 - Fortran output to a logger (`gotm._output.FortranOutput`): file descriptors 1 and
   2 point to a temporary file during each call; a C exit handler writes it to the
   real standard error if Fortran stops the process.
+- Build: in a conda environment, CMake uses `$CONDA_PREFIX/bin/nf-config`.
+- If Stokes drift shear is ever passed to the host interface, `PSTK`, `av`, `aw`
+  must be checked again (they are then computed per step).
 
 ## Known limitations
 

@@ -91,6 +91,13 @@ else()
       ${GOTM_USE_NetCDF}
       CACHE BOOL "Enable output in NetCDF format" FORCE)
   mark_as_advanced(FLEXOUT_USE_NetCDF)
+  # In a conda environment, use its NetCDF (its netcdf.mod matches its compiler),
+  # not one found earlier on the system; -DNetCDF_CONFIG_EXECUTABLE=... overrides.
+  if(DEFINED ENV{CONDA_PREFIX} AND NOT DEFINED NetCDF_CONFIG_EXECUTABLE
+     AND EXISTS "$ENV{CONDA_PREFIX}/bin/nf-config")
+    set(NetCDF_CONFIG_EXECUTABLE "$ENV{CONDA_PREFIX}/bin/nf-config"
+        CACHE FILEPATH "NetCDF-Fortran configuration tool")
+  endif()
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/extern/flexout" extern/flexout)
 endif()
 

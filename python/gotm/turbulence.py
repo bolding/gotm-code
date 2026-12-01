@@ -13,23 +13,32 @@ do not influence each other; the configuration is shared.
 
 Arrays per level have shape (ncols, nlev+1): ``h`` with index 0 unused (layer
 thicknesses of layers 1..nlev), ``NN``, ``SS`` and ``xP`` at the interfaces 0..nlev.
-Arrays per column have shape (ncols,). :attr:`tke`, :attr:`eps`, :attr:`L`,
-:attr:`num` and :attr:`nuh` are GOTM's own arrays (no copies): they can also be
-set, e.g. from a restart, before a step.
+Arrays per column have shape (ncols,).
+
+Only a few arrays carry information from one step to the next (:attr:`state_names`):
+``tke``, ``eps``, ``L``, ``num`` and ``nuh``, plus ``kb`` and ``epsb`` for
+second-order closures. Only these are kept per
+column; everything else the closure needs is recomputed in every step, in one work
+set shared by all columns. So the state is small, and a host that saves these arrays
+(restarts) or exchanges them (halos) has all of it. In :class:`Turbulence` they are
+GOTM's own arrays (attributes, no copies), which can also be set before a step.
 
 :class:`Turbulence3D` works on the arrays of a 3D host as they are, in C order
 (level, y, x), and has a column at every water point::
 
     tm = gotm.turbulence.Turbulence3D(nlev, mask, yaml_file="gotm.yaml", log=logger)
-    tm.fill_initial(tke=tke, eps=eps, L=L, num=num, nuh=nuh)
+    state = {name: host_array(name) for name in tm.state_names}
+    tm.fill_initial(**state)
     for step in ...:
-        tm.step(dt, h, D, u_taus, u_taub, z0s, z0b, NN, SS, tke, eps, L, num, nuh)
+        tm.step(dt, h, D, u_taus, u_taub, z0s, z0b, NN, SS, **state)
 
 What GOTM writes (configuration, warnings) goes to the logger ``log`` (default:
 ``logging.getLogger("gotm.turbulence")``).
 
-The turbulence configuration is module-wide in Fortran: only one of these can exist
-in a process at a time, and not together with a :class:`gotm.Simulation`.
+The turbulence configuration is module-wide in Fortran: only one of these is active
+in a process at a time, and not together with a :class:`gotm.Simulation`. Creating
+a new one finishes the previous one (whose arrays then become invalid; a
+:class:`Turbulence3D` keeps no state of its own, so nothing is lost).
 """
 
 import logging
@@ -44,6 +53,7 @@ from ._output import FortranOutput
 _active = None
 
 NAMES = ("tke", "eps", "L", "num", "nuh")
+EXTRA = ("kb", "epsb")
 
 
 def _f64(a, shape, name):
@@ -56,12 +66,30 @@ def _f64(a, shape, name):
 class _Base:
     def _start(self, log):
         global _active
-        if _active is not None or _simulation._active is not None:
-            raise RuntimeError("Another GOTM simulation or turbulence model is active in this process")
+        if _simulation._active is not None:
+            raise RuntimeError("A GOTM simulation is active in this process")
         self.log = log or logging.getLogger("gotm.turbulence")
+        if _active is not None:
+            # e.g. hosts that create models one after another without finish()
+            self.log.info("Finishing the previous turbulence model of this process")
+            _active.finish()
         self._output = FortranOutput(self.log)
         self._finished = False
         _active = self
+
+    #: Names of the arrays that carry information from one step to the next: ``tke``,
+    #: ``eps``, ``L``, ``num``, ``nuh`` and, for second-order closures, ``kb`` and
+    #: ``epsb``
+    state_names: tuple = NAMES
+
+    def _poison(self, on: bool = True):
+        # Testing: fill the shared work set with NaN before every column's step
+        _gotm.turbulence_poison(on)
+
+    def initial_profile(self, name: str) -> np.ndarray:
+        """Profile (nlev+1) of the state array ``name`` after initialisation."""
+        self._check()
+        return _gotm.turbulence_initial_profile(name, self.nlev)
 
     def _check(self):
         if self._finished:
@@ -107,8 +135,9 @@ class Turbulence(_Base):
         self.ncols = int(ncols)
         with self._output():
             _gotm.turbulence_initialize(self.nlev, self.ncols, str(yaml_file or ""))
-        for name in NAMES:
-            setattr(self, name, _gotm.turbulence_array(name, self.nlev, self.ncols))
+        self.state_names = _gotm.turbulence_state_names()
+        for name in NAMES + EXTRA:
+            setattr(self, name, _gotm.turbulence_array(name, self.nlev, self.ncols) if name in self.state_names else None)
         self._all = np.ones(self.ncols, dtype=np.int32)
 
     def step(self, dt: float, h, D, u_taus, u_taub, z0s, z0b, NN, SS, xP=None, mask=None):
@@ -127,7 +156,7 @@ class Turbulence(_Base):
             _gotm.turbulence_step(float(dt), m, *args, xP=None if xP is None else _f64(xP, lev, "xP"))
 
     def _release(self):
-        for name in NAMES:
+        for name in NAMES + EXTRA:
             setattr(self, name, None)
 
 
@@ -137,13 +166,11 @@ class Turbulence3D(_Base):
 
     Arrays are in C order: per layer (nlev, ny, nx) (``h``, layer 0 at the bottom),
     at the interfaces (nlev+1, ny, nx) (interface 0 at the bottom), per column
-    (ny, nx). ``tke``, ``eps``, ``L``, ``num`` and ``nuh`` are the host's arrays: they
-    are read before and written after each column's step, so the host can change them
-    (restarts, halos). The other arrays of the turbulence state are kept per column
-    by GOTM, so the results equal those of the same columns in :class:`Turbulence`.
-    Points outside ``mask`` are not touched.
-
-    Every column holds GOTM's full turbulence state, about 40 arrays of nlev+1 values.
+    (ny, nx). The state arrays (:attr:`state_names`) are the host's: they are read
+    before and written after each column's step. GOTM keeps no state of its own, so
+    the host's restarts and halo exchanges cover the whole state. The results equal
+    those of the same columns in :class:`Turbulence`. Points outside ``mask`` are not
+    touched.
 
     Args:
         nlev: number of layers
@@ -165,12 +192,7 @@ class Turbulence3D(_Base):
         self.ncols = int(mask.sum())
         with self._output():
             _gotm.turbulence_initialize_3d(self.nlev, mask, str(yaml_file or ""))
-
-    def initial_profile(self, name: str) -> np.ndarray:
-        """Profile (nlev+1) of ``tke``, ``eps``, ``L``, ``num`` or ``nuh`` after
-        initialisation."""
-        self._check()
-        return _gotm.turbulence_initial_profile(name, self.nlev)
+        self.state_names = _gotm.turbulence_state_names()
 
     def fill_initial(self, **arrays):
         """Fill the given host arrays (keyword: name, value: array (nlev+1, ny, nx))
@@ -178,10 +200,11 @@ class Turbulence3D(_Base):
         for name, a in arrays.items():
             a[...] = self.initial_profile(name)[:, np.newaxis, np.newaxis]
 
-    def step(self, dt: float, h, D, u_taus, u_taub, z0s, z0b, NN, SS, tke, eps, L, num, nuh, xP=None):
-        """Advance the turbulence closure by ``dt`` seconds in all columns; ``tke``,
-        ``eps``, ``L``, ``num`` and ``nuh`` are updated in place (they must be
-        C-contiguous float64 arrays)."""
+    def step(self, dt: float, h, D, u_taus, u_taub, z0s, z0b, NN, SS, tke, eps, L, num, nuh, xP=None,
+             kb=None, epsb=None):
+        """Advance the turbulence closure by ``dt`` seconds in all columns. The state
+        arrays (all of :attr:`state_names`, C-contiguous float64) are updated in
+        place."""
         self._check()
         lay = (self.nlev, self.ny, self.nx)
         lev = (self.nlev + 1, self.ny, self.nx)
@@ -189,9 +212,11 @@ class Turbulence3D(_Base):
         args = [_f64(h, lay, "h")]
         args += [_f64(x, col, n) for x, n in ((D, "D"), (u_taus, "u_taus"), (u_taub, "u_taub"), (z0s, "z0s"), (z0b, "z0b"))]
         args += [_f64(NN, lev, "NN"), _f64(SS, lev, "SS")]
-        state = (tke, eps, L, num, nuh)
-        for a, n in zip(state, NAMES):
-            if not (isinstance(a, np.ndarray) and a.dtype == np.float64 and a.flags.c_contiguous and a.shape == lev):
+        state = dict(tke=tke, eps=eps, L=L, num=num, nuh=nuh, kb=kb, epsb=epsb)
+        for n, a in state.items():
+            if n not in self.state_names:
+                state[n] = None
+            elif not (isinstance(a, np.ndarray) and a.dtype == np.float64 and a.flags.c_contiguous and a.shape == lev):
                 raise ValueError(f"{n} must be a C-contiguous float64 array of shape {lev}")
         with self._output():
-            _gotm.turbulence_step_3d(float(dt), *args, *state, xP=None if xP is None else _f64(xP, lev, "xP"))
+            _gotm.turbulence_step_3d(float(dt), *args, **state, xP=None if xP is None else _f64(xP, lev, "xP"))

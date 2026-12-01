@@ -72,12 +72,21 @@ mask. Both accept an extra turbulence production ``xP``, read the ``turbulence``
 section of a GOTM yaml file, and send what GOTM writes to a Python logger. The
 results of a 3D grid equal those of the same columns, bit for bit.
 
-``Turbulence3D`` reads ``tke``, ``eps``, ``L``, ``num`` and ``nuh`` from the host's
-arrays before each column's step and writes them back after it, so the host's
-arrays are the state. They cannot be shared with GOTM without copying: GOTM needs
-each column's levels next to each other in memory, and in ``(level, y, x)`` they
-are ``ny*nx`` values apart. The copies are done one row at a time; for 100 x 100
-columns of 50 layers they add about 20 % to the time of a step.
+Only a few arrays carry information from one time step to the next
+(``state_names``): ``tke``, ``eps``, ``L``, ``num`` and ``nuh``, plus ``kb`` and
+``epsb`` for second-order closures. Only these are kept per column; everything else
+is recomputed in every step, in one work set shared by all columns. The tests check
+this for 32 closure configurations: each column alone gives, bit for bit, the same
+result as all columns together with the shared work set overwritten by NaN before
+every column's step.
+
+``Turbulence3D`` keeps no state of its own: the state arrays are the host's
+``(level, y, x)`` arrays, read before and written after each column's step (in
+blocks of 32 columns, reading contiguously in x), so the host's restarts and halo
+exchanges cover the whole state. The arrays cannot be shared with GOTM without
+copying, as GOTM needs each column's levels next to each other in memory. For
+100 x 100 columns of 50 layers a step takes about 37 ms, against 29 ms for the same
+columns in ``Turbulence``; GOTM itself needs about 1 MB.
 
 API
 ---
