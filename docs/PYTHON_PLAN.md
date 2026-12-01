@@ -74,8 +74,9 @@ hooks a component overrides are called.
 ## Turbulence for 3D hosts (2026-12-01)
 
 MBW replaces pygotm by this package: the `mbw-gotm` component package provides the
-mixing (the `turbulence` role). YAML configuration only (no namelists; MBW converts
-its gotmturb.nml files with `mbw gotm-nml2yaml`). With the converted North Sea
+mixing (the `turbulence` role). YAML configuration only: GOTM converts namelists
+(`gotm-py nml2yaml`, `gotm.nml2yaml`; written in mbw-gotm, moved here so that MBW
+need not know about namelist files); a `.nml` path raises an error with that hint. With the converted North Sea
 settings, mbw-gotm is bit-identical with MBW's old pygotm path (MBW session).
 
 - **State.** Only `tke`, `eps`, `L`, `num`, `nuh` (+ `kb`, `epsb` for second-order

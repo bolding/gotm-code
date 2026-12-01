@@ -64,6 +64,11 @@ def main(argv=None):
     p.add_argument("-q", "--quiet", action="store_true", help="no progress report")
     p.set_defaults(func=_run)
 
+    from . import nml2yaml
+    p = sub.add_parser("nml2yaml", help="convert a turbulence namelist (gotmturb.nml) to YAML")
+    nml2yaml.add_arguments(p)
+    p.set_defaults(func=nml2yaml.run)
+
     p = sub.add_parser("info", help="version and compiled-in components")
     p.set_defaults(func=_info)
 

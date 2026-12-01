@@ -63,6 +63,14 @@ def _f64(a, shape, name):
     return a
 
 
+def _yaml_path(yaml_file) -> str:
+    path = "" if yaml_file is None else str(yaml_file)
+    if path.lower().endswith(".nml"):
+        raise ValueError(f"{path}: GOTM reads YAML only; convert the namelist with "
+                         f"'gotm-py nml2yaml {path} -o turbulence.yaml' (or gotm.nml2yaml.convert_file)")
+    return path
+
+
 class _Base:
     def _start(self, log):
         global _active
@@ -130,11 +138,12 @@ class Turbulence(_Base):
 
     def __init__(self, nlev: int, ncols: int, yaml_file: Optional[str] = None,
                  log: Optional[logging.Logger] = None):
+        yaml_path = _yaml_path(yaml_file)
         self._start(log)
         self.nlev = int(nlev)
         self.ncols = int(ncols)
         with self._output():
-            _gotm.turbulence_initialize(self.nlev, self.ncols, str(yaml_file or ""))
+            _gotm.turbulence_initialize(self.nlev, self.ncols, yaml_path)
         self.state_names = _gotm.turbulence_state_names()
         for name in NAMES + EXTRA:
             setattr(self, name, _gotm.turbulence_array(name, self.nlev, self.ncols) if name in self.state_names else None)
@@ -186,12 +195,13 @@ class Turbulence3D(_Base):
         mask = np.ascontiguousarray(np.asarray(mask) != 0, dtype=np.int32)
         if mask.ndim != 2:
             raise ValueError("mask must be 2D (ny, nx)")
+        yaml_path = _yaml_path(yaml_file)
         self._start(log)
         self.nlev = int(nlev)
         self.ny, self.nx = mask.shape
         self.ncols = int(mask.sum())
         with self._output():
-            _gotm.turbulence_initialize_3d(self.nlev, mask, str(yaml_file or ""))
+            _gotm.turbulence_initialize_3d(self.nlev, mask, yaml_path)
         self.state_names = _gotm.turbulence_state_names()
 
     def fill_initial(self, **arrays):

@@ -80,6 +80,11 @@ this for 32 closure configurations: each column alone gives, bit for bit, the sa
 result as all columns together with the shared work set overwritten by NaN before
 every column's step.
 
+GOTM reads YAML only. A turbulence namelist (``gotmturb.nml``) from older setups
+is converted once with ``gotm-py nml2yaml gotmturb.nml -o turbulence.yaml`` (or
+:func:`gotm.nml2yaml.convert_file`); passing a ``.nml`` file to ``Turbulence`` or
+``Turbulence3D`` raises an error that says so.
+
 ``Turbulence3D`` keeps no state of its own: the state arrays are the host's
 ``(level, y, x)`` arrays, read before and written after each column's step (in
 blocks of 32 columns, reading contiguously in x), so the host's restarts and halo
