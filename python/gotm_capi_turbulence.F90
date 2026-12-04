@@ -21,6 +21,10 @@
    !!   the persistent arrays are the host's own 3D arrays, copied into the work set
    !!   before and out of it after each column's step, in blocks of columns. GOTM
    !!   keeps no state of its own, so the host's restarts and halo exchanges cover it.
+   !!   A column may have fewer layers than `nlev` (z-coordinates, ensembles of
+   !!   different depths): `kbot` layers at the bottom of the host's arrays are not part
+   !!   of it. The closure then runs on the column's own layers only, with the same
+   !!   results as a column initialised with that number of layers.
    !!
    !! The turbulence configuration is module-wide: this interface cannot be used in
    !! the same process as a full GOTM simulation at the same time.
@@ -50,6 +54,12 @@
    logical, save :: poison = .false.
    logical, allocatable, save :: wet(:,:)
       !! 3D hosts: points that have a column
+   integer, allocatable, save :: kbot(:,:)
+      !! 3D hosts: number of layers at the bottom that are not part of the column
+   REALTYPE, save :: cmue1_top, cmue2_top
+      !! Surface values of the stability functions after initialisation: a column with
+      !! fewer layers gets them at its own surface (GOTM sets them only at
+      !! initialisation for some closures)
 
    contains
 
@@ -95,18 +105,23 @@
       end do
    end subroutine
 
-   subroutine gotm_c_turbulence_initialize_3d(nlev, nx, ny, mask, yaml, nyaml) bind(c)
-      !! Configure the turbulence closure for a 3D host: a column of `nlev` layers at
-      !! every point of the (nx, ny) grid where `mask` /= 0 (in C: shape (ny, nx))
+   subroutine gotm_c_turbulence_initialize_3d(nlev, nx, ny, mask, kb, yaml, nyaml) bind(c)
+      !! Configure the turbulence closure for a 3D host: a column of `nlev - kb` layers
+      !! at every point of the (nx, ny) grid where `mask` /= 0 and `nlev - kb` >= 2 (in
+      !! C: shape (ny, nx))
       integer(c_int), value,  intent(in) :: nlev, nx, ny, nyaml
          !! Number of layers; grid size; length of the yaml path (0: defaults)
       integer(c_int), intent(in) :: mask(nx, ny)
          !! Points that have a column (/= 0)
+      integer(c_int), intent(in) :: kb(nx, ny)
+         !! Number of layers at the bottom (layers 1..kb, interfaces 0..kb-1) that are
+         !! not part of the column (0: all `nlev` layers)
       character(kind=c_char), intent(in) :: yaml(*)
          !! Path of a yaml file whose `turbulence` section is used
       call configure(nlev, yaml, nyaml)
-      allocate(wet(nx, ny))
-      wet = mask /= 0
+      allocate(wet(nx, ny), kbot(nx, ny))
+      kbot = max(kb, 0)
+      wet = mask /= 0 .and. nlev - kbot >= 2
       ncols_ = count(wet)
    end subroutine
 
@@ -133,6 +148,8 @@
       call init_tridiagonal(nlev)
       call post_init_turbulence(nlev)
       call get_turbulence_state(work)
+      cmue1_top = work%cmue1(nlev)
+      cmue2_top = work%cmue2(nlev)
       nlev_ = nlev
       flags = 0
       if (turb_method == second_order) flags = ior(flags, ior(has_kb, has_epsb))
@@ -289,7 +306,7 @@
       REALTYPE, target :: nuhb(0:nlev, block), kbb(0:nlev, block), epsbb(0:nlev, block)
       type (type_turbulence_state) :: col
       logical :: hkb, hepsb
-      integer :: i, i0, i1, j, k, n
+      integer :: i, i0, i1, j, k, n, kb, nk
       if (.not. allocated(wet)) stop 'gotm_c_turbulence_step_3d: not initialised for a 3D host'
       if (nx /= size(wet, 1) .or. ny /= size(wet, 2) .or. nlev /= nlev_) &
          stop 'gotm_c_turbulence_step_3d: nx/ny/nlev differ from initialisation'
@@ -318,23 +335,32 @@
             do i = 1, n
                if (.not. wet(i0 + i - 1, j)) cycle
                if (poison) call poison_work()
-               col%tke(0:nlev) => tkeb(:, i)
-               col%eps(0:nlev) => epsb_(:, i)
-               col%L(0:nlev)   => Lb(:, i)
-               col%num(0:nlev) => numb(:, i)
-               col%nuh(0:nlev) => nuhb(:, i)
-               if (hkb) col%kb(0:nlev) => kbb(:, i)
-               if (hepsb) col%epsb(0:nlev) => epsbb(:, i)
+               ! the column: interfaces kb..nlev of the host, as 0..nk
+               kb = kbot(i0 + i - 1, j)
+               nk = nlev - kb
+               hb(kb, i) = _ZERO_   ! h(0) of the column (unused)
+               if (nk < nlev) then
+                  work%cmue1(nk) = cmue1_top
+                  work%cmue2(nk) = cmue2_top
+               end if
+               col%tke(0:nk) => tkeb(kb:nlev, i)
+               col%eps(0:nk) => epsb_(kb:nlev, i)
+               col%L(0:nk)   => Lb(kb:nlev, i)
+               col%num(0:nk) => numb(kb:nlev, i)
+               col%nuh(0:nk) => nuhb(kb:nlev, i)
+               if (hkb) col%kb(0:nk) => kbb(kb:nlev, i)
+               if (hepsb) col%epsb(0:nk) => epsbb(kb:nlev, i)
                call set_turbulence_state(col)
                if (has_xp /= 0) then
-                  call do_turbulence(nlev, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
-                                     z0b(i0+i-1, j), hb(:, i), NNb(:, i), SSb(:, i), xP=xPb(:, i))
+                  call do_turbulence(nk, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
+                                     z0b(i0+i-1, j), hb(kb:nlev, i), NNb(kb:nlev, i), SSb(kb:nlev, i), &
+                                     xP=xPb(kb:nlev, i))
                else
-                  call do_turbulence(nlev, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
-                                     z0b(i0+i-1, j), hb(:, i), NNb(:, i), SSb(:, i))
+                  call do_turbulence(nk, dt, D(i0+i-1, j), u_taus(i0+i-1, j), u_taub(i0+i-1, j), z0s(i0+i-1, j), &
+                                     z0b(i0+i-1, j), hb(kb:nlev, i), NNb(kb:nlev, i), SSb(kb:nlev, i))
                end if
             end do
-            ! points without a column are written back unchanged
+            ! points without a column, and interfaces below a column, are written back unchanged
             do k = 0, nlev
                tke3d(i0:i1, j, k) = tkeb(k, 1:n)
                eps3d(i0:i1, j, k) = epsb_(k, 1:n)
@@ -364,6 +390,7 @@
       if (allocated(all_kb)) deallocate(all_kb)
       if (allocated(all_epsb)) deallocate(all_epsb)
       if (allocated(wet)) deallocate(wet)
+      if (allocated(kbot)) deallocate(kbot)
       call clean_turbulence()
       call clean_tridiagonal()
       call store%finalize()

@@ -181,6 +181,54 @@ def closure_check(config: dict, yaml_path: str):
         for n in names:
             assert np.array_equal(state[n].reshape(nlev + 1, -1).T, np.array(ref[n])), f"3D: {n}"
 
+    # Columns with fewer layers (kbot > 0) in one (nlev+1, 1, nc) grid, as an
+    # ensemble: each equals the column alone with nlev - kbot layers
+    # (nlev - 2: one unknown in the tridiagonal systems; nlev - 1 and more: no column)
+    kbot = np.array([0, 1, nlev // 2, nlev - 2, nlev - 1, nlev + 3])[:nc]
+    short = []
+    for c in range(nc):
+        nk = nlev - kbot[c]
+        if nk < 2:
+            short.append(None)
+            continue
+        hc = np.full((1, nk + 1), 20.0 / nlev)
+        hc[:, 0] = 0.0
+        with Turbulence(nk, 1, yaml_path) as tm:
+            for _ in range(nsteps):
+                tm.step(DT, hc, np.full(1, nk * 20.0 / nlev), col["u_taus"][c:c + 1], col["u_taub"][c:c + 1],
+                        col["z0s"][c:c + 1], col["z0b"][c:c + 1], NN[c:c + 1, :nk + 1], SS[c:c + 1, :nk + 1],
+                        xP=xP[c:c + 1, :nk + 1])
+            short.append({n: getattr(tm, n)[0].copy() for n in names})
+    ens = lambda v: np.ascontiguousarray(v.T[:, np.newaxis, :])  # (nlev+1, 1, nc)
+    f3 = {k: v[np.newaxis, :] for k, v in col.items() if v.ndim == 1}
+    f3["D"] = np.maximum(nlev - kbot, 0)[np.newaxis, :] * 20.0 / nlev
+    f3["h"] = np.full((nlev, 1, nc), 20.0 / nlev)
+    # the column's interfaces kbot..nlev get the column's own profiles 0..nk
+    NN3, SS3, xP3 = (np.full((nlev + 1, 1, nc), np.nan) for _ in range(3))
+    for c in range(nc):
+        nk = max(nlev - kbot[c], 0)
+        if nk >= 2:
+            NN3[kbot[c]:, 0, c], SS3[kbot[c]:, 0, c], xP3[kbot[c]:, 0, c] = NN[c, :nk + 1], SS[c, :nk + 1], xP[c, :nk + 1]
+            f3["h"][:kbot[c], 0, c] = np.nan  # layers below the column are not used
+    with Turbulence3D(nlev, np.ones((1, nc)), yaml_path, kbot=kbot[np.newaxis, :]) as tm:
+        assert tm.ncols == sum(s is not None for s in short)
+        tm._poison()
+        state = {n: np.empty((nlev + 1, 1, nc)) for n in tm.state_names}
+        tm.fill_initial(**state)
+        for n in state:
+            for c in range(nc):
+                state[n][:kbot[c], 0, c] = -1.0
+            state[n][:, 0, kbot > nlev - 2] = -2.0
+        for _ in range(nsteps):
+            tm.step(DT, **f3, NN=NN3, SS=SS3, **state, xP=xP3)
+        for n in names:
+            for c in range(nc):
+                if short[c] is None:
+                    assert np.all(state[n][:, 0, c] == -2.0), f"no column (kbot={kbot[c]}): {n}"
+                    continue
+                assert np.array_equal(state[n][kbot[c]:, 0, c], short[c][n]), f"kbot={kbot[c]}: {n}"
+                assert np.all(state[n][:kbot[c], 0, c] == -1.0), f"below kbot={kbot[c]}: {n}"
+
 
 @pytest.mark.parametrize("config", CLOSURES, ids=lambda c: json.dumps(c, separators=(",", ":")))
 def test_state_is_complete(config, tmp_path):
@@ -189,6 +237,13 @@ def test_state_is_complete(config, tmp_path):
     r = subprocess.run([sys.executable, "-c", code, json.dumps(config), str(tmp_path / "t.yaml"),
                         str(Path(__file__).parent)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_kbot_is_checked():
+    with pytest.raises(ValueError):
+        Turbulence3D(NLEV, np.ones((2, 2)), kbot=np.zeros((2, 3)))
+    with pytest.raises(ValueError):
+        Turbulence3D(NLEV, np.ones((2, 2)), kbot=-np.ones((2, 2)))
 
 
 def test_new_model_finishes_the_previous_one():

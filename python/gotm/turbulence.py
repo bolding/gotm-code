@@ -32,6 +32,11 @@ GOTM's own arrays (attributes, no copies), which can also be set before a step.
     for step in ...:
         tm.step(dt, h, D, u_taus, u_taub, z0s, z0b, NN, SS, **state)
 
+A column may have fewer layers than ``nlev``: ``kbot`` (ny, nx) layers at the
+bottom of the host's arrays are not part of it (z-coordinates; an ensemble of
+columns of different depths as (nlev, 1, ncols) arrays). Such a column gives the
+same results as the column alone with ``nlev - kbot`` layers.
+
 What GOTM writes (configuration, warnings) goes to the logger ``log`` (default:
 ``logging.getLogger("gotm.turbulence")``).
 
@@ -181,6 +186,12 @@ class Turbulence3D(_Base):
     those of the same columns in :class:`Turbulence`. Points outside ``mask`` are not
     touched.
 
+    With ``kbot``, the column at (j, i) has the layers ``kbot[j, i]..nlev-1`` and
+    the interfaces ``kbot[j, i]..nlev`` (bottom to surface); the arrays below are not
+    touched, and ``D`` must be the depth of the column's own layers. The results equal
+    those of the column alone with ``nlev - kbot[j, i]`` layers. An ensemble of
+    columns is a 3D host with ny = 1: arrays (nlev, 1, ncols), as in MBW.
+
     Args:
         nlev: number of layers
         mask: (ny, nx); points that get a column (!= 0), e.g. the water points of
@@ -188,25 +199,41 @@ class Turbulence3D(_Base):
         yaml_file: GOTM configuration whose ``turbulence`` section is used (default:
             GOTM's default turbulence settings)
         log: logger for GOTM's output
+        kbot: (ny, nx); number of layers at the bottom that are not part of the column
+            (default 0: all columns have ``nlev`` layers); points with fewer than 2
+            layers (``kbot > nlev - 2``) have no column
     """
 
     def __init__(self, nlev: int, mask, yaml_file: Optional[str] = None,
-                 log: Optional[logging.Logger] = None):
+                 log: Optional[logging.Logger] = None, kbot=None):
         mask = np.ascontiguousarray(np.asarray(mask) != 0, dtype=np.int32)
         if mask.ndim != 2:
             raise ValueError("mask must be 2D (ny, nx)")
+        if kbot is None:
+            kbot = np.zeros(mask.shape, dtype=np.int32)
+        kbot = np.ascontiguousarray(kbot, dtype=np.int32)
+        if kbot.shape != mask.shape:
+            raise ValueError(f"kbot must have the shape of mask {mask.shape}, not {kbot.shape}")
+        if (kbot < 0).any():
+            raise ValueError("kbot must not be negative")
         yaml_path = _yaml_path(yaml_file)
         self._start(log)
         self.nlev = int(nlev)
         self.ny, self.nx = mask.shape
-        self.ncols = int(mask.sum())
+        #: (ny, nx): number of layers at the bottom that are not part of the column
+        self.kbot = kbot
+        #: (ny, nx): points that have a column
+        self.mask = (mask != 0) & (self.nlev - kbot >= 2)
+        self.ncols = int(self.mask.sum())
         with self._output():
-            _gotm.turbulence_initialize_3d(self.nlev, mask, yaml_path)
+            _gotm.turbulence_initialize_3d(self.nlev, mask, kbot, yaml_path)
         self.state_names = _gotm.turbulence_state_names()
 
     def fill_initial(self, **arrays):
         """Fill the given host arrays (keyword: name, value: array (nlev+1, ny, nx))
-        with the initial profiles, at all points."""
+        with the initial profiles, at all points. (GOTM's initial profiles are
+        uniform, so a column with ``kbot`` > 0 starts as a column of its own number of
+        layers.)"""
         for name, a in arrays.items():
             a[...] = self.initial_profile(name)[:, np.newaxis, np.newaxis]
 

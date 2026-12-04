@@ -315,8 +315,8 @@ def turbulence_finalize():
     gotm_c_turbulence_finalize()
 
 
-cdef extern void gotm_c_turbulence_initialize_3d(int nlev, int nx, int ny, const int* mask, const char* yaml,
-                                                 int nyaml)
+cdef extern void gotm_c_turbulence_initialize_3d(int nlev, int nx, int ny, const int* mask, const int* kbot,
+                                               const char* yaml, int nyaml)
 cdef extern int gotm_c_turbulence_state_flags()
 cdef extern void gotm_c_turbulence_poison(int on)
 cdef extern void gotm_c_turbulence_initial_profile(char name, double* profile)
@@ -329,9 +329,12 @@ cdef extern void gotm_c_turbulence_step_3d(int nx, int ny, int nlev, double dt, 
 TURBULENCE_CODES = {"tke": b"t", "eps": b"e", "L": b"l", "num": b"m", "nuh": b"h", "kb": b"k", "epsb": b"b"}
 
 
-def turbulence_initialize_3d(int nlev, const int[:, ::1] mask not None, str yaml_file=""):
+def turbulence_initialize_3d(int nlev, const int[:, ::1] mask not None, const int[:, ::1] kbot not None,
+                             str yaml_file=""):
     cdef bytes y = yaml_file.encode()
-    gotm_c_turbulence_initialize_3d(nlev, mask.shape[1], mask.shape[0], &mask[0, 0], y, len(y))
+    if kbot.shape[0] != mask.shape[0] or kbot.shape[1] != mask.shape[1]:
+        raise ValueError("kbot must have the shape of mask")
+    gotm_c_turbulence_initialize_3d(nlev, mask.shape[1], mask.shape[0], &mask[0, 0], &kbot[0, 0], y, len(y))
 
 
 def turbulence_state_names():
