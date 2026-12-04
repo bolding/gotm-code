@@ -18,6 +18,13 @@ sees all columns at the same time::
     cols = gotm.Columns(configs)
     cols.run()
 
+All columns as arrays in MBW's layout (level, 1, column), e.g. for a host, for
+output or for vectorised work across columns::
+
+    temp = cols.gather("temp")        # (nlev+1, 1, ncols), a copy
+    temp[1:, 0, :] += 0.1
+    cols.scatter("temp", temp)        # back into the columns
+
 How it works: each column is set up by GOTM's own initialisation, after which
 the modules' state (arrays, input objects, scalars) is set up in the column's
 own memory (``column_begin``/``column_capture`` in ``gotm.F90``); selecting a
@@ -294,6 +301,46 @@ class Columns:
     @property
     def julian_time(self):
         return _gotm.get_time()
+
+    def _field_shape(self, name: str):
+        field = self.columns[0].fields.get(name)
+        if field is None:
+            raise KeyError(f"No field {name!r}")
+        return field, (1,) if field.ndim == 0 else (field.values.size,)
+
+    def gather(self, name: str, out: Optional[np.ndarray] = None) -> np.ndarray:
+        """The field ``name`` of all columns as one array in MBW's layout:
+        (nlev+1, 1, ncols) for a profile (index 0 as in GOTM: the bottom interface,
+        unused for layer centres), (1, ncols) for a scalar. Returns a copy (or fills
+        ``out``)."""
+        field, shape = self._field_shape(name)
+        full = shape + (1, len(self.columns)) if field.ndim else (1, len(self.columns))
+        if out is None:
+            out = np.empty(full)
+        elif out.shape != full:
+            raise ValueError(f"out must have shape {full}, not {out.shape}")
+        if field.ndim:
+            for col in self.columns:
+                out[:, 0, col.index] = col.fields[name].values
+        else:
+            for col in self.columns:
+                out[0, col.index] = col.fields[name].values[0]
+        return out
+
+    def scatter(self, name: str, values) -> None:
+        """Write ``values`` (shape as :meth:`gather` returns) into the field ``name``
+        of all columns."""
+        field, shape = self._field_shape(name)
+        full = shape + (1, len(self.columns)) if field.ndim else (1, len(self.columns))
+        values = np.asarray(values, dtype=float)
+        if values.shape != full:
+            raise ValueError(f"values must have shape {full}, not {values.shape}")
+        if field.ndim:
+            for col in self.columns:
+                col.fields[name].values[:] = values[:, 0, col.index]
+        else:
+            for col in self.columns:
+                col.fields[name].values[0] = values[0, col.index]
 
     def select(self, col: Column):
         """Make `col` the current column (the stage routines work on it)."""

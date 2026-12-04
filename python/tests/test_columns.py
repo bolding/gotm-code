@@ -107,3 +107,42 @@ sim.finish()
 print("> ok")
 """, work)
     assert out == ["ok"]
+
+
+@papa
+def test_gather_scatter(tmp_path):
+    """All columns as (nlev+1, 1, ncols) arrays (MBW's layout), and back."""
+    work = tmp_path / "ows_papa"
+    shutil.copytree(CASES / "ows_papa", work)
+    run_python(CONFIGS + """
+import numpy as np
+cols = gotm.Columns(configs(), output=False)
+cols.start()
+for _ in range(24):
+    cols.advance()
+n = len(cols)
+temp = cols.gather("temp")
+nlev1 = cols[0].fields["temp"].values.size
+assert temp.shape == (nlev1, 1, n) and temp.flags.c_contiguous
+for c in cols:
+    assert np.array_equal(temp[:, 0, c.index], c["temp"])
+assert not np.array_equal(temp[:, 0, 0], temp[:, 0, 2])
+# a scalar
+u_taus = cols.gather("u_taus")
+assert u_taus.shape == (1, n)
+assert [u_taus[0, c.index] for c in cols] == [c.fields["u_taus"].value for c in cols]
+# back into the columns (GOTM's memory), and the run goes on with it
+temp[1:, 0, 1] += 0.5
+cols.scatter("temp", temp)
+assert np.array_equal(cols[1]["temp"], temp[:, 0, 1])
+out = np.empty_like(temp)
+assert cols.gather("temp", out=out) is out and np.array_equal(out, temp)
+try:
+    cols.scatter("temp", temp[:, :, :2])
+except ValueError:
+    pass
+else:
+    raise AssertionError("shape not checked")
+cols.advance()
+cols.finish()
+""", work)
