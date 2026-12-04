@@ -155,15 +155,25 @@ endif(GOTM_USE_STIM)
 # ----------------------------
 
 # Set default installation prefix (done after dependencies to ensure ours takes
-# precedence)
+# precedence). The installation is a self-contained tree (bin, lib, include, cmake)
+# and is not put directly into a shared prefix such as ~/.local or $CONDA_PREFIX:
+# GOTM, FABM, yaml and flexout install generic library and module names (libutil.a,
+# libconfig.a, yaml.mod, ...) into a flat lib and include. Only the executable is
+# made visible on PATH, by a link (GOTM_LINK_DIR, see src/CMakeLists.txt).
 if(WIN32)
-  if(DEFINED ENV{LOCALAPPDATA})
-    set(DEFAULT_PREFIX "$ENV{LOCALAPPDATA}/gotm")
+  if(DEFINED ENV{CONDA_PREFIX})
+    set(DEFAULT_PREFIX "$ENV{CONDA_PREFIX}/Library/opt/gotm")
+  elseif(DEFINED ENV{LOCALAPPDATA})
+    set(DEFAULT_PREFIX "$ENV{LOCALAPPDATA}/Programs/gotm")
   else()
     set(DEFAULT_PREFIX "$ENV{APPDATA}/gotm")
   endif()
 else()
-  set(DEFAULT_PREFIX "$ENV{HOME}/local/gotm")
+  if(DEFINED ENV{CONDA_PREFIX})
+    set(DEFAULT_PREFIX "$ENV{CONDA_PREFIX}/opt/gotm")
+  else()
+    set(DEFAULT_PREFIX "$ENV{HOME}/.local/opt/gotm")
+  endif()
 endif()
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   # Still on CMake default - override with our own default.

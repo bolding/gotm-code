@@ -85,6 +85,49 @@ target_link_libraries(gotm_exe PRIVATE gotm)
 # Install GOTM executable
 install(TARGETS gotm_exe RUNTIME DESTINATION bin)
 
+# Make the installed executable visible on PATH: a symbolic link in GOTM_LINK_DIR to
+# <prefix>/bin/gotm. Default: $CONDA_PREFIX/bin in a conda environment, else
+# ~/.local/bin (on PATH on most Linux distributions; on macOS add it to PATH).
+# Windows: no link by default (it would need the runtime DLLs next to it); add
+# <prefix>/bin to PATH, or set GOTM_LINK_DIR to a directory on PATH.
+# An existing file that is not a link is never replaced. Empty: no link.
+# With DESTDIR the link is made inside DESTDIR and points to the final location.
+if(WIN32)
+  if(DEFINED ENV{CONDA_PREFIX})
+    set(_gotm_link_dir "$ENV{CONDA_PREFIX}/Library/bin")
+  else()
+    set(_gotm_link_dir "")
+  endif()
+elseif(DEFINED ENV{CONDA_PREFIX})
+  set(_gotm_link_dir "$ENV{CONDA_PREFIX}/bin")
+else()
+  set(_gotm_link_dir "$ENV{HOME}/.local/bin")
+endif()
+set(GOTM_LINK_DIR "${_gotm_link_dir}" CACHE PATH
+    "Directory on PATH to put a link to the installed gotm executable in (empty: none)")
+if(GOTM_LINK_DIR AND NOT SKBUILD)  # not when pip builds the Python package
+  install(CODE "
+    set(_target \"\${CMAKE_INSTALL_PREFIX}/bin/gotm${CMAKE_EXECUTABLE_SUFFIX}\")
+    set(_dir \"\$ENV{DESTDIR}${GOTM_LINK_DIR}\")
+    set(_link \"\${_dir}/gotm${CMAKE_EXECUTABLE_SUFFIX}\")
+    if(\"\$ENV{DESTDIR}\${_target}\" STREQUAL \"\${_link}\")
+      # installed into the link directory itself: nothing to link
+    elseif(EXISTS \"\${_link}\" AND NOT IS_SYMLINK \"\${_link}\")
+      message(WARNING \"\${_link} exists and is not a link: left alone. GOTM is in \${_target}\")
+    else()
+      file(MAKE_DIRECTORY \"\${_dir}\")
+      file(REMOVE \"\${_link}\")
+      execute_process(COMMAND \"\${CMAKE_COMMAND}\" -E create_symlink \"\${_target}\" \"\${_link}\"
+                      RESULT_VARIABLE _res)
+      if(_res EQUAL 0)
+        message(STATUS \"Link: \${_link} -> \${_target}\")
+      else()
+        message(WARNING \"Could not create the link \${_link}: add \${CMAKE_INSTALL_PREFIX}/bin to PATH\")
+      endif()
+    endif()
+  ")
+endif()
+
 install(
   EXPORT gotmConfig
   DESTINATION cmake
