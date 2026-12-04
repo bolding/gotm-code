@@ -86,6 +86,8 @@
 !
    integer                   :: i
 
+   if (lt < fi) return   ! no unknowns
+
    ru(lt)=au(lt)/bu(lt)
    qu(lt)=du(lt)/bu(lt)
 
@@ -94,7 +96,9 @@
       qu(i)=(du(i)-cu(i)*qu(i+1))/(bu(i)-cu(i)*ru(i+1))
    end do
 
-   qu(fi)=(du(fi)-cu(fi)*qu(fi+1))/(bu(fi)-cu(fi)*ru(fi+1))
+!  With one unknown (fi = lt), qu(fi) is du/bu from above: qu(fi+1) and ru(fi+1)
+!  are not computed in this call (they would be left over from an earlier call)
+   if (lt > fi) qu(fi)=(du(fi)-cu(fi)*qu(fi+1))/(bu(fi)-cu(fi)*ru(fi+1))
 
    value(fi)=qu(fi)
    do i=fi+1,lt
