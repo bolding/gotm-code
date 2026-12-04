@@ -1,6 +1,27 @@
 #include "cppdefs.h"
    subroutine kondo(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   !! Heat and momemtum fluxes according to Kondo
+   !! Heat and momentum fluxes with the transfer coefficients of Kondo (1975),
+   !! see [[bulk_fluxes]].
+   IMPLICIT NONE
+   REALTYPE, intent(in)    :: sst,airt,u10,v10,precip
+   REALTYPE, intent(inout) :: evap
+   REALTYPE, intent(out)   :: taux,tauy,qe,qh
+   call bulk_fluxes(1,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
+   end subroutine kondo
+
+   subroutine constant_cd(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
+   !! Heat and momentum fluxes with constant transfer coefficients
+   !! (`cd_const`, `ch_const`, `ce_const` in airsea_variables), see [[bulk_fluxes]].
+   IMPLICIT NONE
+   REALTYPE, intent(in)    :: sst,airt,u10,v10,precip
+   REALTYPE, intent(inout) :: evap
+   REALTYPE, intent(out)   :: taux,tauy,qe,qh
+   call bulk_fluxes(3,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
+   end subroutine constant_cd
+
+   subroutine bulk_fluxes(method,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
+   !! Heat and momentum fluxes from bulk formulae, with the transfer coefficients
+   !! of Kondo (method 1) or constant ones (method 3)
    !!
    !! Based on the model sea surface temperature, the wind vector
    !! at 10 m height, the air pressure at 2 m, the dry air
@@ -39,10 +60,13 @@
    use airsea_variables, only: qs,qa,rhoa
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
+   use airsea_variables, only: cd_const,ch_const,ce_const
 
    IMPLICIT NONE
 
    ! Arguments
+   integer, intent(in) :: method
+      !! 1: Kondo (1975), 3: constant transfer coefficients
    REALTYPE, intent(in) :: sst
       !! Sea surface temperature (°C)
    REALTYPE, intent(in) :: airt
@@ -93,7 +117,16 @@
 !  Transfer coefficients (Formulae A1-A3, A11, A12), as the airsea package computes them
 !  (the same routine in MBW): Kelvin temperatures, so that the stability parameter does
 !  not depend on how sst and airt were given.
-   call kondo_coefficients(tw_k, ta_k, w, cdd, chd, ced)
+   select case (method)
+      case (1)
+         call kondo_coefficients(tw_k, ta_k, w, cdd, chd, ced)
+      case (3)
+         cdd = cd_const
+         chd = ch_const
+         ced = ce_const
+      case default
+         stop 'bulk_fluxes: method must be 1 (Kondo) or 3 (constant)'
+   end select
 
    qh=-chd*cpa*rhoa*w*(tw-ta)          ! sensible
    qe=-ced*L*rhoa*w*(qs-qa)            ! latent
@@ -216,6 +249,6 @@
 
    end subroutine kondo_coefficients
 
-   end subroutine kondo
+   end subroutine bulk_fluxes
 
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org

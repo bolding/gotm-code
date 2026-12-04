@@ -20,6 +20,10 @@
    REALTYPE, public, parameter         :: g = 9.81        ! [m/s2]
    REALTYPE, public, parameter         :: rho_0 = 1025.   ! [kg/m3]
    REALTYPE, public, parameter         :: kappa = 0.41    ! von Karman
+   ! constant transfer coefficients (fluxes method 3)
+   REALTYPE, public, parameter         :: cd_const = 1.3d-3 ! momentum
+   REALTYPE, public, parameter         :: ch_const = 1.2d-3 ! sensible heat
+   REALTYPE, public, parameter         :: ce_const = 1.2d-3 ! latent heat
    REALTYPE, public                    :: es
    REALTYPE, public                    :: ea
    REALTYPE, public                    :: qs

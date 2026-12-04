@@ -165,6 +165,7 @@
    !! | `fluxes_method` | Select which parameterisation to use for latent and sensible fluxes: |
    !! |  | 1: Kondo (1975) |
    !! |  | 2: Fairall et al. (1996) |
+   !! |  | 3: constant transfer coefficients (Cd = 1.3e-3, Ch = Ce = 1.2e-3) |
    !! | `longwave_radiation_method` | Select which parameterisation to use: |
    !! |  | 3: Clark et al. (1974) |
    !! |  | 4: Hastenrath and Lamb (1978) |
@@ -256,7 +257,8 @@
 
    twig => branch%get_typed_child('fluxes', 'heat and momentum fluxes')
    call twig%get(fluxes_method, 'method', 'method to calculate fluxes from meteorological conditions', &
-                options=(/option(0, 'use prescribed fluxes', 'off'), option(1, 'Kondo (1975)', 'kondo'), option(2, 'Fairall et al. (1996)', 'fairall')/), default=0)
+                options=(/option(0, 'use prescribed fluxes', 'off'), option(1, 'Kondo (1975)', 'kondo'), option(2, 'Fairall et al. (1996)', 'fairall'), &
+                option(3, 'constant transfer coefficients (Cd = 1.3e-3, Ch = Ce = 1.2e-3)', 'constant')/), default=0)
    call twig%get(heat_input, 'heat', 'prescribed total heat flux (sensible, latent and net longwave-radiation)', 'W/m^2', &
                 default=0._rk)
    call twig%get(tx_input, 'tx', 'prescribed momentum flux in West-East direction', 'Pa', &
@@ -413,6 +415,8 @@
             LEVEL3 'using Kondo formulation'
          case(2)
             LEVEL3 'using Fairall et. all formulation'
+         case(3)
+            LEVEL3 'using constant transfer coefficients'
          case default
       end select
       select case (ql_input%method)
