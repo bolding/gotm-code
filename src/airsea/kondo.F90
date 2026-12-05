@@ -1,27 +1,6 @@
 #include "cppdefs.h"
    subroutine kondo(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   !! Heat and momentum fluxes with the transfer coefficients of Kondo (1975),
-   !! see [[bulk_fluxes]].
-   IMPLICIT NONE
-   REALTYPE, intent(in)    :: sst,airt,u10,v10,precip
-   REALTYPE, intent(inout) :: evap
-   REALTYPE, intent(out)   :: taux,tauy,qe,qh
-   call bulk_fluxes(1,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   end subroutine kondo
-
-   subroutine constant_cd(sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   !! Heat and momentum fluxes with constant transfer coefficients
-   !! (`cd_const`, `ch_const`, `ce_const` in airsea_variables), see [[bulk_fluxes]].
-   IMPLICIT NONE
-   REALTYPE, intent(in)    :: sst,airt,u10,v10,precip
-   REALTYPE, intent(inout) :: evap
-   REALTYPE, intent(out)   :: taux,tauy,qe,qh
-   call bulk_fluxes(3,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   end subroutine constant_cd
-
-   subroutine bulk_fluxes(method,sst,airt,u10,v10,precip,evap,taux,tauy,qe,qh)
-   !! Heat and momentum fluxes from bulk formulae, with the transfer coefficients
-   !! of Kondo (method 1) or constant ones (method 3)
+   !! Heat and momemtum fluxes according to Kondo
    !!
    !! Based on the model sea surface temperature, the wind vector
    !! at 10 m height, the air pressure at 2 m, the dry air
@@ -60,13 +39,10 @@
    use airsea_variables, only: qs,qa,rhoa
    use airsea_variables, only: cpa,cpw
    use airsea_variables, only: rain_impact,calc_evaporation
-   use airsea_variables, only: cd_const,ch_const,ce_const
 
    IMPLICIT NONE
 
    ! Arguments
-   integer, intent(in) :: method
-      !! 1: Kondo (1975), 3: constant transfer coefficients
    REALTYPE, intent(in) :: sst
       !! Sea surface temperature (°C)
    REALTYPE, intent(in) :: airt
@@ -88,12 +64,33 @@
    REALTYPE, intent(out) :: qh
       !! Sensible heat flux (W/m^2)
    REALTYPE                  :: w,L
-   REALTYPE                  :: x1,x2,x3
+   REALTYPE                  :: s,s0
+#ifdef OLD_KONDO
+   REALTYPE                  :: ae_d,be_d,pe_d
+   REALTYPE                  :: ae_h,be_h,ce_h,pe_h
+   REALTYPE                  :: ae_e,be_e,ce_e,pe_e
+#else
+   ! Numbers from Table AI
+   REALTYPE, parameter, dimension(5) :: ae_d=(/ 0., 0.771, 0.867, 1.2  , 0.    /)
+   REALTYPE, parameter, dimension(5) :: ae_h=(/ 0., 0.927, 1.15 , 1.17 , 1.652 /)
+   REALTYPE, parameter, dimension(5) :: ae_e=(/ 0., 0.969, 1.18 , 1.196, 1.68  /)
+   REALTYPE, parameter, dimension(5) :: be_d=(/ 1.08 , 0.0858, 0.0667, 0.025 ,  0.073 /)
+   REALTYPE, parameter, dimension(5) :: be_h=(/ 1.185, 0.0546, 0.01  , 0.0075, -0.017 /)
+   REALTYPE, parameter, dimension(5) :: be_e=(/ 1.23 , 0.0521, 0.01  , 0.008 , -0.016 /)
+   REALTYPE, parameter, dimension(5) :: ce_h=(/ 0., 0., 0., -0.00045, 0. /)
+   REALTYPE, parameter, dimension(5) :: ce_e=(/ 0., 0., 0., -0.0004 , 0. /)
+   REALTYPE, parameter, dimension(5) :: pe_d=(/ -0.15 , 1., 1., 1., 1. /)
+   REALTYPE, parameter, dimension(5) :: pe_h=(/ -0.157, 1., 1., 1., 1. /)
+   REALTYPE, parameter, dimension(5) :: pe_e=(/ -0.16 , 1., 1., 1., 1. /)
+#endif
+   REALTYPE                  :: x,x1,x2,x3
    REALTYPE                  :: ta,ta_k,tw,tw_k
    REALTYPE                  :: cdd,chd,ced
    REALTYPE                  :: tmp,rainfall,cd_rain
+   REALTYPE, parameter       :: eps=1.0e-12
 
    w = sqrt(u10*u10+v10*v10)
+   L = (2.5-0.00234*sst)*1.e6
 
    if (sst .lt. 100.) then
       tw  = sst
@@ -111,24 +108,84 @@
       ta_k = airt
    end if
 
-!  latent heat of vaporization, from the water temperature in degrees Celsius
-   L = (2.5-0.00234*tw)*1.e6
+!  Stability
+   s0=0.25*(sst-airt)/(w+1.0e-10)**2
+   s=s0*abs(s0)/(abs(s0)+0.01)
 
-!  Transfer coefficients (Formulae A1-A3, A11, A12), as the airsea package computes them
-!  (the same routine in MBW): Kelvin temperatures, so that the stability parameter does
-!  not depend on how sst and airt were given.
-   select case (method)
-      case (1)
-         call kondo_coefficients(tw_k, ta_k, w, cdd, chd, ced)
-      case (3)
-         cdd = cd_const
-         chd = ch_const
-         ced = ce_const
-      case default
-         stop 'bulk_fluxes: method must be 1 (Kondo) or 3 (constant)'
-   end select
+! Formulae A1, A2, A3
+! Transfer coefficient for heat and momentum
+#ifdef OLD_KONDO
+   if (w .lt. 2.2) then
+      ae_d=0.0;   be_d=1.08;                  pe_d=-0.15;
+      ae_h=0.0;   be_h=1.185;  ce_h=0.0;      pe_h=-0.157;
+      ae_e=0.0;   be_e=1.23;   ce_e=0.0;      pe_e=-0.16;
+   else if (w .lt. 5.0) then
+      ae_d=0.771; be_d=0.0858;                pe_d=1.0;
+      ae_h=0.927; be_h=0.0546; ce_h=0.0;      pe_h=1.0;
+      ae_e=0.969; be_e=0.0521; ce_e=0.0;      pe_e=1.0;
+   else if (w .lt. 8.0) then
+      ae_d=0.867; be_d=0.0667;                pe_d=1.0;
+      ae_h=1.15;  be_h=0.01;   ce_h=0.0;      pe_h=1.0;
+      ae_e=1.18;  be_e=0.01;   ce_e=0.0;      pe_e=1.0;
+   else if (w .lt. 25.0) then
+      ae_d=1.2;   be_d=0.025;                 pe_d=1.0;
+      ae_h=1.17;  be_h=0.0075; ce_h=-0.00045; pe_h=1.0;
+      ae_e=1.196; be_e=0.008;  ce_e=-0.0004;  pe_e=1.0
+   else
+      ae_d=0.0;   be_d=0.073;                 pe_d=1.0;
+      ae_h=1.652; be_h=-0.017; ce_h=0.0;      pe_h=1.0;
+      ae_e=1.68;  be_e=-0.016; ce_e=0;        pe_e=1.0;
+   end if
 
-   qh=-chd*cpa*rhoa*w*(tw-ta)          ! sensible
+   cdd=(ae_d+be_d*exp(pe_d*log(w+eps)))*1.0e-3
+   chd=(ae_h+be_h*exp(pe_h*log(w+eps))+ce_h*(w-8.0)**2)*1.0e-3
+   ced=(ae_e+be_e*exp(pe_e*log(w+eps))+ce_e*(w-8.0)**2)*1.0e-3
+#else
+!   if (w .lt. 0.3) then
+   if (w .lt. 2.2) then
+      x = log(w+eps)
+      cdd=(be_d(1)*exp(pe_d(1)*x))*1.0e-3
+      chd=(be_h(1)*exp(pe_h(1)*x))*1.0e-3
+      ced=(be_e(1)*exp(pe_e(1)*x))*1.0e-3
+   else if (w .lt. 5.0) then
+      x = exp(log(w+eps))
+      cdd=(ae_d(2)+be_d(2)*x)*1.0e-3
+      chd=(ae_h(2)+be_h(2)*x)*1.0e-3
+      ced=(ae_e(2)+be_e(2)*x)*1.0e-3
+   else if (w .lt. 8.0) then
+      x = exp(log(w+eps))
+      cdd=(ae_d(3)+be_d(3)*x)*1.0e-3
+      chd=(ae_h(3)+be_h(3)*x)*1.0e-3
+      ced=(ae_e(3)+be_e(3)*x)*1.0e-3
+   else if (w .lt. 25.0) then
+      x = exp(log(w+eps))
+      cdd=(ae_d(4)+be_d(4)*x)*1.0e-3
+      chd=(ae_h(4)+be_h(4)*x+ce_h(4)*(w-8.0)**2)*1.0e-3
+      ced=(ae_e(4)+be_e(4)*x+ce_e(4)*(w-8.0)**2)*1.0e-3
+   else
+      x = exp(log(w+eps))
+      cdd=(ae_d(5)+be_d(5)*x)*1.0e-3
+      chd=(ae_h(5)+be_h(5)*x)*1.0e-3
+      ced=(ae_e(5)+be_e(5)*x)*1.0e-3
+   end if
+#endif
+
+   if(s .lt. 0.) then
+      if (s .gt. -3.3) then
+         x = 0.1+0.03*s+0.9*exp(4.8*s)
+      else
+         x = 0.0
+      end if
+      cdd=x*cdd
+      chd=x*chd
+      ced=x*ced
+   else
+      cdd=cdd*(1.0+0.47*sqrt(s))
+      chd=chd*(1.0+0.63*sqrt(s))
+      ced=ced*(1.0+0.63*sqrt(s))
+   end if
+
+   qh=-chd*cpa*rhoa*w*(sst-airt)       ! sensible
    qe=-ced*L*rhoa*w*(qs-qa)            ! latent
 
 !  compute sensible heatflux correction due to rain fall
@@ -164,91 +221,6 @@
    end if
 
    return
-
-   contains
-
-   elemental subroutine kondo_coefficients(sst,airt,w,cdd,chd,ced)
-   !! Transfer coefficients after [Kondo (1975)](../page/bibliography.html#Kondo75):
-   !! the routine `kondo_` of the airsea package (src/kondo.F90 there), unchanged, so that
-   !! GOTM and MBW give the same coefficients bit for bit.
-   integer, parameter :: rk = selected_real_kind(13)
-   real(rk), intent(in)  :: sst,airt,w
-      !! water and air temperature (K, or both in degrees Celsius), wind speed (m/s)
-   real(rk), intent(out) :: cdd,chd,ced
-      !! transfer coefficients for momentum, sensible and latent heat
-   real(rk)                  :: s,s0,x
-
-   ! Numbers from Table AI
-   real(rk), parameter, dimension(5) :: ae_d=(/ 0._rk, 0.771_rk, 0.867_rk, 1.2_rk  , 0._rk    /)
-   real(rk), parameter, dimension(5) :: ae_h=(/ 0._rk, 0.927_rk, 1.15_rk , 1.17_rk , 1.652_rk /)
-   real(rk), parameter, dimension(5) :: ae_e=(/ 0._rk, 0.969_rk, 1.18_rk , 1.196_rk, 1.68_rk  /)
-
-   real(rk), parameter, dimension(5) :: be_d=(/ 1.08_rk , 0.0858_rk, 0.0667_rk, 0.025_rk ,  0.073_rk /)
-   real(rk), parameter, dimension(5) :: be_h=(/ 1.185_rk, 0.0546_rk, 0.01_rk  , 0.0075_rk, -0.017_rk /)
-   real(rk), parameter, dimension(5) :: be_e=(/ 1.23_rk , 0.0521_rk, 0.01_rk  , 0.008_rk , -0.016_rk /)
-
-   real(rk), parameter, dimension(5) :: ce_h=(/ 0._rk, 0._rk, 0._rk, -0.00045_rk, 0._rk /)
-   real(rk), parameter, dimension(5) :: ce_e=(/ 0._rk, 0._rk, 0._rk, -0.0004_rk , 0._rk /)
-
-   real(rk), parameter, dimension(5) :: pe_d=(/ -0.15_rk , 1._rk, 1._rk, 1._rk, 1._rk /)
-   real(rk), parameter, dimension(5) :: pe_h=(/ -0.157_rk, 1._rk, 1._rk, 1._rk, 1._rk /)
-   real(rk), parameter, dimension(5) :: pe_e=(/ -0.16_rk , 1._rk, 1._rk, 1._rk, 1._rk /)
-
-   real(rk), parameter :: eps = 1.0e-10_rk
-
-! Transfer coefficient for heat and momentum under neutral conditions
-! Multiplied by 1000 (hence multiplication by 0.001 later)
-! Eqs A1-A3 in Kondo (1975)
-   if (w < 2.2_rk) then    ! only valid from w > 0.3 in Kondo (1975)
-      cdd = be_d(1) * (w + eps)**pe_d(1)
-      chd = be_h(1) * (w + eps)**pe_h(1)
-      ced = be_e(1) * (w + eps)**pe_e(1)
-   else if (w < 5.0_rk) then
-      cdd = ae_d(2) + be_d(2) * w
-      chd = ae_h(2) + be_h(2) * w
-      ced = ae_e(2) + be_e(2) * w
-   else if (w < 8.0_rk) then
-      cdd = ae_d(3) + be_d(3) * w
-      chd = ae_h(3) + be_h(3) * w
-      ced = ae_e(3) + be_e(3) * w
-   else if (w < 25.0_rk) then
-      cdd = ae_d(4) + be_d(4) * w
-      chd = ae_h(4) + be_h(4) * w + ce_h(4) * (w - 8.0_rk)**2
-      ced = ae_e(4) + be_e(4) * w + ce_e(4) * (w - 8.0_rk)**2
-   else
-      cdd = ae_d(5) + be_d(5) * w
-      chd = ae_h(5) + be_h(5) * w
-      ced = ae_e(5) + be_e(5) * w
-   end if
-
-   ! Stability parameter - Eq A11 in Kondo (1975), except we have a prefactor 0.25.
-   ! Kondo does include a factor 1 / (1 + log10(10/z))**2, which equals approx. 0.35 for z=2 m.
-   ! However, that is not quite 0.25, and as our w is defined at 10 m height while our airt
-   ! is at 2 m, it is unclear what z should be.
-   s0 = 0.25_rk * (sst - airt) / (w + eps)**2
-   s = s0 * abs(s0) / (abs(s0) + 0.01_rk)
-
-   if (s <= -3.3_rk) then
-      ! Eq A11 in Kondo (1975)
-      cdd = 0.0_rk
-      chd = 0.0_rk
-      ced = 0.0_rk
-   else if(s < 0.0_rk) then
-      ! Eq A11 in Kondo (1975)
-      x = (0.1_rk + 0.03_rk * s + 0.9_rk * exp(4.8_rk * s)) * 0.001_rk
-      cdd = x * cdd
-      chd = x * chd
-      ced = x * ced
-   else
-      ! Eq A12 in Kondo (1975)
-      cdd = cdd * (1.0_rk + 0.47_rk * sqrt(s)) * 0.001_rk
-      x = (1.0_rk + 0.63_rk * sqrt(s)) * 0.001_rk
-      chd = chd * x
-      ced = ced * x
-   end if
-
-   end subroutine kondo_coefficients
-
-   end subroutine bulk_fluxes
+   end subroutine kondo
 
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
