@@ -57,7 +57,12 @@ name in each.
   way) go into a pull request of their own. Several small pull requests are reviewed
   faster and more reliably than one large one, and each can be reverted on its own.
 * Document Fortran with FORD comments (``!!`` after a declaration or a procedure
-  statement), Python with docstrings, and the user guide in ``docs/source``.
+  statement), Python with docstrings, and the user guide in ``docs/source``. Every
+  module, procedure and argument needs a doc comment (CI checks this with
+  ``tools/doc_status.py --check``). What is not fully described yet is marked with
+  ``@todo`` in the doc comment and listed on the page
+  `Documentation to do <fortran/page/doc_status.html>`_; completing these is a good
+  first contribution.
 * New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 

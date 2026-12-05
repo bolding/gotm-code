@@ -164,6 +164,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y graphviz
           pip install sphinx furo myst-parser ford numpy pyyaml
+      - name: Every Fortran module, procedure and argument documented
+        run: python tools/doc_status.py --check > /dev/null || { python tools/doc_status.py | sed -n '/^## Not documented/,/^## To be/p'; exit 1; }
       - name: Build
         run: make -C docs html
       - uses: actions/upload-artifact@v4

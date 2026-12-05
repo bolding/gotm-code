@@ -18,7 +18,7 @@ python:
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 
 fortran:
-	cd .. && $(FORD) project.md
+	cd .. && python tools/doc_status.py > ford/pages/doc_status.md && $(FORD) project.md
 	python ford_authors.py $(BUILDDIR)/html/fortran/index.html
 
 clean:
