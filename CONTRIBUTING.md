@@ -1,17 +1,21 @@
 # Contributing to GOTM
 
+Every change comes in through a public pull request from a fork into `main` of
+gotm-model/code. The step-by-step description is in the documentation:
+[Developers](https://gotm.net/source/developers.html) (`docs/source/developers.rst`).
+
 ## Branches and releases
 
-GOTM has **one trunk**: `master`.
+GOTM has **one trunk**: `main`.
 
 - All work happens on short-lived branches named `feature/<name>` or `fix/<name>`,
-  created from `master` and merged back through a pull request (squash or rebase).
+  created from `main` and merged back through a pull request (squash or rebase).
   When a feature touches several repositories, use the same branch name in each.
-- Releases are tags on `master` (`vMAJOR.MINOR.PATCH`, semantic versioning).
+- Releases are tags on `main` (`vMAJOR.MINOR.PATCH`, semantic versioning).
 - A maintenance branch `release/MAJOR.MINOR` is created from a release tag only when
-  a patch release is needed. Nothing is developed there: fixes go to `master`
+  a patch release is needed. Nothing is developed there: fixes go to `main`
   first and are cherry-picked (`git cherry-pick -x`).
-- `master` and `release/*` are protected: pull requests only, CI must pass.
+- `main` and `release/*` are protected: pull requests only, CI must pass.
 
 ## Results must not change by accident
 

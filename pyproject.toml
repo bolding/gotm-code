@@ -13,7 +13,7 @@ name = "gotm"
 dynamic = ["version"]
 description = "GOTM, the General Ocean Turbulence Model, with a Python front end"
 readme = "README.md"
-license = { text = "GPL-2.0-or-later" }
+license = { text = "GPL-2.0-only" }
 requires-python = ">=3.10"
 authors = [
   { name = "Karsten Bolding" },
@@ -26,7 +26,7 @@ dependencies = ["numpy >= 1.23", "pyyaml"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Fortran",
-  "License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)",
+  "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
   "Topic :: Scientific/Engineering :: Physics",
 ]
 
