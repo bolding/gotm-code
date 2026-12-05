@@ -17,6 +17,12 @@ Python with the :mod:`gotm` package, which runs the same Fortran code stage by
 stage and lets Python components act between the stages. Results of the two are
 bit-identical.
 
+Authors
+-------
+
+:Original authors: Karsten Bolding and Hans Burchard
+:Invaluable contributions: Lars Umlauf, Jorn Bruggeman and Knut Klingbeil
+
 .. toctree::
    :maxdepth: 2
 

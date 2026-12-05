@@ -16,7 +16,11 @@ readme = "README.md"
 license = { text = "GPL-2.0-or-later" }
 requires-python = ">=3.10"
 authors = [
-  { name = "The GOTM team" },
+  { name = "Karsten Bolding" },
+  { name = "Hans Burchard" },
+  { name = "Lars Umlauf" },
+  { name = "Jorn Bruggeman" },
+  { name = "Knut Klingbeil" },
 ]
 dependencies = ["numpy >= 1.23", "pyyaml"]
 classifiers = [

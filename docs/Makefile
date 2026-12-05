@@ -19,6 +19,7 @@ python:
 
 fortran:
 	cd .. && $(FORD) project.md
+	python ford_authors.py $(BUILDDIR)/html/fortran/index.html
 
 clean:
 	rm -rf $(BUILDDIR)
