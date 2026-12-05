@@ -1,6 +1,6 @@
 ---
 project: GOTM
-project_github: https://github.com/gotm-model/source
+project_github: https://github.com/gotm-model/code
 summary: General Ocean Turbulence Model 8 (development version) — Fortran reference
 project_website: ../index.html
 author: Karsten Bolding, Hans Burchard, Lars Umlauf, Jorn Bruggeman, Knut Klingbeil
@@ -53,15 +53,15 @@ tool for vertical mixing parameterisation research.
 Clone the repository (with submodules) and build with CMake:
 
 ```bash
-git clone --recurse-submodules https://github.com/gotm-model/source.git
-cd source
+git clone --recurse-submodules https://github.com/gotm-model/code.git
+cd code
 cmake -S . -B build -G Ninja
 cmake --build build
 ```
 
 or, for the Python front end, `pip install --no-build-isolation -e .`
 
-Full build instructions are in the [README](https://github.com/gotm-model/source/blob/main/README.md).
+Full build instructions are in the [README](https://github.com/gotm-model/code/blob/main/README.md).
 
 ## Repository Layout
 

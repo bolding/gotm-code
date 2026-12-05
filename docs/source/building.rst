@@ -16,8 +16,8 @@ Getting the code
 
 ::
 
-   git clone --recurse-submodules https://github.com/gotm-model/source.git
-   cd source
+   git clone --recurse-submodules https://github.com/gotm-model/code.git
+   cd code
 
 Option 1: with the system's own tools (no conda)
 ------------------------------------------------
