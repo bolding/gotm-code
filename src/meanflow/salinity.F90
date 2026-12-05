@@ -36,7 +36,7 @@
    !! profile \(S_{obs}\) is possible.
    !! Inner sources or sinks are not considered.
    !! The surface freshwater flux is given by means of the precipitation
-   !! - evaporation data read in as \(P-E\) through the `airsea.nml` namelist:
+   !! - evaporation data read in as \(P-E\) (set in `gotm.yaml`):
    !! \[
    !! {\cal D}_S =  S (P-E),
    !! \qquad \mbox{at } z=\zeta,

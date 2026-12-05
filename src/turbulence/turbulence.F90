@@ -118,11 +118,11 @@
    REALTYPE, public                              :: cm0,cmsf,cde,rcm, b1 !! some additional constants
    REALTYPE, public                              :: Prandtl0 !! Prandtl-number in neutrally stratified flow
    REALTYPE, public                              :: craig_m,sig_e0 !! parameters for wave-breaking
-   integer, public                               :: turb_method !! the 'turbulence' namelist
+   integer, public                               :: turb_method !! the 'turbulence' settings
    integer, public                               :: tke_method
    integer, public                               :: len_scale_method
    integer, public                               :: stab_method
-   integer, public                               :: k_ubc !! the 'bc' namelist
+   integer, public                               :: k_ubc !! the 'bc' settings
    integer, public                               :: k_lbc
    integer, public                               :: kb_ubc
    integer, public                               :: kb_lbc
@@ -130,7 +130,7 @@
    integer, public                               :: psi_lbc
    integer, public                               :: ubc_type
    integer, public                               :: lbc_type
-   REALTYPE, public                              :: cm0_fix !! the 'turb_param' namelist
+   REALTYPE, public                              :: cm0_fix !! the 'turb_param' settings
    REALTYPE, public                              :: Prandtl0_fix
    REALTYPE, public                              :: cw
    logical                                       :: compute_kappa
@@ -145,7 +145,7 @@
    REALTYPE, public                              :: eps_min
    REALTYPE, public                              :: kb_min
    REALTYPE, public                              :: epsb_min
-   logical                                       :: compute_param !! the 'generic' namelist
+   logical                                       :: compute_param !! the 'generic' settings
    REALTYPE, public                              :: gen_m
    REALTYPE, public                              :: gen_n
    REALTYPE, public                              :: gen_p
@@ -160,7 +160,7 @@
    REALTYPE                                      :: gen_d
    REALTYPE                                      :: gen_alpha
    REALTYPE                                      :: gen_l
-   REALTYPE, public                              :: ce1 !! the 'keps' namelist
+   REALTYPE, public                              :: ce1 !! the 'keps' settings
    REALTYPE, public                              :: ce2
    REALTYPE, public                              :: ce3minus
    REALTYPE, public                              :: ce3plus
@@ -169,7 +169,7 @@
    REALTYPE, public                              :: sig_k
    REALTYPE, public                              :: sig_e
    logical,  public                              :: sig_peps
-   REALTYPE, public                              :: cw1 !! the 'kw' namelist
+   REALTYPE, public                              :: cw1 !! the 'kw' settings
    REALTYPE, public                              :: cw2
    REALTYPE, public                              :: cw3minus
    REALTYPE, public                              :: cw3plus
@@ -177,7 +177,7 @@
    REALTYPE, public                              :: cw4
    REALTYPE, public                              :: sig_kw   
    REALTYPE, public                              :: sig_w
-   REALTYPE, public                              :: e1 !! the 'my' namelist
+   REALTYPE, public                              :: e1 !! the 'my' settings
    REALTYPE, public                              :: e2
    REALTYPE, public                              :: e3
    REALTYPE, public                              :: ex
@@ -186,7 +186,7 @@
    REALTYPE, public                              :: sl
    integer,  public                              :: my_length
    logical,  public                              :: new_constr
-   integer                                       ::  scnd_method !! the 'scnd' namelist
+   integer                                       ::  scnd_method !! the 'scnd' settings
    integer                                       ::  kb_method
    integer                                       ::  epsb_method
    integer                                       ::  scnd_coeff
@@ -196,7 +196,7 @@
    REALTYPE, public                              ::  ct2,ct3,ct4,ct5
    REALTYPE, public                              ::  a1,a2,a3,a4,a5 !! the a_i's for the ASM
    REALTYPE, public                              ::  at1,at2,at3,at4,at5
-   integer,  public                              :: iw_model !! the 'iw' namelist
+   integer,  public                              :: iw_model !! the 'iw' settings
    REALTYPE, public                              :: alpha
    REALTYPE, public                              :: klimiw
    REALTYPE, public                              :: rich_cr
@@ -249,10 +249,10 @@
    contains
 
    subroutine init_turbulence_nml(namlst,fn,nlev)
-   !! Initialise the turbulence module from namelists
+   !! Initialise the turbulence module from a file `fn` (`gotmturb.nml`, used by GETM)
    !!
-   !! Initialises all turbulence related stuff. This routine reads a number
-   !! of namelists and allocates memory for turbulence related vectors.
+   !! Initialises all turbulence related stuff. This routine reads the
+   !! configuration and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in [[generate_model]] and [[analyse_model]], respectively.
@@ -333,13 +333,13 @@
    craig_m = _ZERO_
    sig_e0 = _ZERO_
 
-   ! Initialize all namelist variables to reasonable defaults.
+   ! Initialize all configuration variables to reasonable defaults.
    turb_method=2
    tke_method=2
    len_scale_method=8
    stab_method=3
 
-!  the 'bc' namelist
+!  the 'bc' settings
    k_ubc=1
    k_lbc=1
    kb_ubc=1
@@ -349,7 +349,7 @@
    ubc_type=1
    lbc_type=1
 
-!  the 'turb_param' namelist
+!  the 'turb_param' settings
    cm0_fix=0.5477
    Prandtl0_fix=0.74
    cw=100.0
@@ -366,7 +366,7 @@
    kb_min=1.0e-8
    epsb_min=1.0e-12
 
-!  the 'generic' namelist
+!  the 'generic' settings
    compute_param=.false.
    gen_m=1.5
    gen_n=-1.0
@@ -383,7 +383,7 @@
    gen_alpha=-2.0
    gen_l=0.2
 
-!  the 'keps' namelist
+!  the 'keps' settings
    ce1=1.44
    ce2=1.92
    ce3minus=0.0
@@ -394,7 +394,7 @@
    sig_e=1.3
    sig_peps=.false.
 
-!  the 'kw' namelist
+!  the 'kw' settings
    cw1=0.555
    cw2=0.833
    cw3minus=0.0
@@ -404,7 +404,7 @@
    sig_kw=2.0
    sig_w=2.0
 
-!  the 'my' namelist
+!  the 'my' settings
    e1=1.8
    e2=1.33
    e3=1.8
@@ -414,7 +414,7 @@
    sl=0.2
    my_length=1
 
-!  the 'scnd' namelist
+!  the 'scnd' settings
    scnd_method = 0
    kb_method   = 0
    epsb_method = 0
@@ -432,7 +432,7 @@
    ct4 = _ZERO_
    ct5 = _ZERO_
 
-!  the 'iw' namelist
+!  the 'iw' settings
    iw_model=0
    alpha=0.0
    klimiw=1e-6
@@ -494,8 +494,8 @@
    subroutine init_turbulence_yaml(branch)
    !! Initialise the turbulence module from the YAML configuration
    !!
-   !! Initialises all turbulence related stuff. This routine reads a number
-   !! of namelists and allocates memory for turbulence related vectors.
+   !! Initialises all turbulence related stuff. This routine reads the
+   !! configuration and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in [[generate_model]] and [[analyse_model]], respectively.
@@ -728,8 +728,8 @@
    subroutine post_init_turbulence(nlev)
    !! Allocate memory and set up the turbulence model after configuration
    !!
-   !! Initialises all turbulence related stuff. This routine reads a number
-   !! of namelists and allocates memory for turbulence related vectors.
+   !! Initialises all turbulence related stuff. This routine reads the
+   !! configuration and allocates memory for turbulence related vectors.
    !! The core consists of calls to the the internal functions
    !! `generate_model()` and `analyse_model()`, discussed in
    !! great detail in [[generate_model]] and [[analyse_model]], respectively.
@@ -784,7 +784,7 @@
    craig_m = _ZERO_
    sig_e0 = _ZERO_
 
-   ! Initialize all namelist variables to reasonable defaults.
+   ! Initialize all configuration variables to reasonable defaults.
    turb_method=2
    tke_method=2
    len_scale_method=8
@@ -1095,7 +1095,7 @@
 
    select case (scnd_coeff)
    case (LIST)
-      !  do nothing, parameters are read from namelist
+      !  do nothing, parameters are read from the configuration
    case (GL78)
       cc1     =    cc1GL78
       cc2     =    cc2GL78
@@ -1221,7 +1221,7 @@
    !! Generate a two-equation model
    !!
    !! Computes the parameters of an instance of the "generic" two-equation
-   !! model according to the specifications set in `gotmturb.nml`. This model
+   !! model according to the specifications in the configuration. This model
    !! solves the TKE equation (see [[tkeeq]]) for \(k\) and the generic length-scale
    !! equation (see [[genericeq]]) together with an Algebraic Stress Model. For several
    !! simple turbulent flows, analytical solutions of this models exist and
@@ -1571,7 +1571,7 @@
       STDERR 'The generic scale equation should be used only'
       STDERR 'in connection with the dynamic equation for'
       STDERR 'the tke (use tke_method = 2).'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1580,7 +1580,7 @@
       STDERR 'Temporal decay rate d in homogeneous'
       STDERR 'turbulence has to be negative.'
       STDERR 'Measured values are: -1.0 < d < -1.3'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1588,7 +1588,7 @@
    if (gen_alpha.gt.0.) then
       STDERR 'Decay exponent alpha has to be negative.'
       STDERR 'Measured values are: -3 < alpha < -2'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1597,7 +1597,7 @@
       STDERR 'Slope L of the length scale in shear-free'
       STDERR 'turbulence has to be positive.'
       STDERR 'Measured values are: 0.15 < L < 0.25'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1622,7 +1622,7 @@
    else
       STDERR 'Negative radicand discovered in computing'
       STDERR 'exponent n of the generic model.'
-      STDERR 'Please choose other value for gen_m in gotmturb.nml'
+      STDERR 'Please choose other value for gen_m in the turbulence configuration'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1632,7 +1632,7 @@
       STDERR 'A positive exponent n of the lengt scale l'
       STDERR 'has been computed. This indicates that the model'
       STDERR 'would require a wall-function.'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1644,8 +1644,8 @@
    if (sig_psi.lt.0.) then
       STDERR 'A negative Schmidt-number sig_psi has been'
       STDERR 'computed. Physically, that does not make sense.'
-      STDERR 'Possible reason: You set gen_d < -2 in gotmturb.nml?'
-      STDERR 'Please change gotmturb.nml accordingly'
+      STDERR 'Possible reason: You set gen_d < -2 in the turbulence configuration?'
+      STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
       stop
    endif
@@ -1851,7 +1851,7 @@
             STDERR 'Negative radicand discovered in computing'
             STDERR 'kappa for the k-epsilon model.'
             STDERR 'Possible reason: you took ce2 < ce1 '
-            STDERR 'Please change gotmturb.nml accordingly.'
+            STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
             stop
          endif
@@ -1859,7 +1859,7 @@
             STDERR 'For using the Craig & Banner 1994 parameterisation'
             STDERR 'by Burchard (2001) kappa must be prescribed.'
             STDERR 'For doing so, compute_kappa=.false. must be set.'
-            STDERR 'Please change gotmturb.nml accordingly.'
+            STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
             stop
          end if
@@ -1905,7 +1905,7 @@
             STDERR 'Negative radicand discovered in computing'
             STDERR 'kappa for the k-omega model.'
             STDERR 'Possible reason: you took cw2 < cw1 '
-            STDERR 'Please change gotmturb.nml accordingly.'
+            STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
             stop
          endif
@@ -1938,7 +1938,7 @@
          STDERR 'Negative radicand discovered in computing'
          STDERR 'kappa for the generic model.'
          STDERR 'Possible reason: you took cpsi2 < cpsi1'
-         STDERR 'Please change gotmturb.nml accordingly.'
+         STDERR 'Please change the turbulence configuration accordingly.'
          STDERR 'Program aborts now in turbulence.F90'
          stop
       endif
@@ -1978,7 +1978,7 @@
             STDERR 'Negative radicand discovered in computing'
             STDERR 'kappa for the Mellor-Yamada model.'
             STDERR 'Possible reason: you took E2 < E1-1 '
-            STDERR 'Please change gotmturb.nml accordingly.'
+            STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
             stop
          endif
@@ -2430,7 +2430,7 @@
       case (weak_Eq_Kb)
 
       STDERR 'This second-order model is not yet tested.'
-      STDERR 'Choose scnd_method=1,2 in gotmturb.nml.'
+      STDERR 'Choose scnd_method=1,2 in the turbulence configuration.'
       STDERR 'Program execution stopped ...'
       stop 'turbulence.F90'
 
@@ -2452,7 +2452,7 @@
       case default
 
       STDERR 'Not a valid method for second-order model'
-      STDERR 'Choose scnd_method=1,2,3 in gotmturb.nml.'
+      STDERR 'Choose scnd_method=1,2,3 in the turbulence configuration.'
       STDERR 'Program execution stopped ...'
       stop 'turbulence.F90'
 
@@ -2570,7 +2570,7 @@
       case default
 
       STDERR '... not a valid method to compute kb'
-      STDERR 'Choose  kb_method=1,2 in gotmturb.nml'
+      STDERR 'Choose  kb_method=1,2 in the turbulence configuration'
       STDERR 'Program execution stopped ...'
       stop 'turbulence.F90'
 
@@ -2688,14 +2688,14 @@
       case(epsb_dynamic)
 
          STDERR '... sorry, epsb_method = 2 not yet implemented.'
-         STDERR 'Choose  epsb_method=1 in gotmturb.nml'
+         STDERR 'Choose  epsb_method=1 in the turbulence configuration'
          STDERR 'Program execution stopped ...'
          stop 'turbulence.F90'
 
       case default
 
          STDERR '... not a valid method to compute epsb'
-         STDERR 'Choose  epsb_method=1,2 in gotmturb.nml'
+         STDERR 'Choose  epsb_method=1,2 in the turbulence configuration'
          STDERR 'Program execution stopped ...'
          stop 'turbulence.F90'
 
@@ -2756,7 +2756,7 @@
    subroutine stabilityfunctions(nlev)
    !! Update stability functions
    !!
-   !! Based on the user's specifications in `gotmtub.nml`, this internal
+   !! Based on the user's specifications in the configuration, this internal
    !! routine selects the desired stability functions \(c_\mu\) and \(c_\mu'\)
    !! appearing in the Kolmogorov-Prandtl relation (see [[kolpran]]).
    !! These simple functions depend on the shear and buoyancy numbers
@@ -2997,7 +2997,7 @@
  !! has to be specified. Presently, there is only one possibility
  !! to do so implemented in GOTM. It is described in [[fk_craig]].
  !! All parameters that determine the boundary layer have to be
- !! set in `gotmturb.nml`.
+ !! set in the configuration.
  !!
  !! Note that  in this section, for brevity, \(z\) denotes the distance
  !! from the wall (or the surface), and *not* the standard
@@ -3080,7 +3080,7 @@
 
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
 
@@ -3125,7 +3125,7 @@
    !! has to be specified. Presently, there is only one possibility
    !! to do so implemented in GOTM. It is described in [[fk_craig]].
    !! All parameters that determine the boundary layer have to be
-   !! set in `gotmturb.nml`.
+   !! set in the configuration.
    !!
    !! Note that  in this section, for brevity, \(z\) denotes the distance
    !! from the wall (or the surface), and *not* the standard
@@ -3209,7 +3209,7 @@
 
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
 
@@ -3268,7 +3268,7 @@
    select case(type)
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
       case(logarithmic)
@@ -3324,7 +3324,7 @@
    select case(type)
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
       case(logarithmic)
@@ -3380,7 +3380,7 @@
    select case(type)
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
       case(logarithmic)
@@ -3424,7 +3424,7 @@
    !! has to be specified. Presently, there is only one possibility
    !! to do so implemented in GOTM. It is described in [[fk_craig]].
    !! All parameters that determine the boundary layer have to be
-   !! set in `gotmturb.nml`.
+   !! set in the configuration.
    !!
    !! Note that  in this section, for brevity, \(z\) denotes the distance
    !! from the wall (or the surface), and *not* the standard
@@ -3507,7 +3507,7 @@
    select case(type)
       case(viscous)
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
-         STDERR 'Please change gotmturb.nml accordingly'
+         STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
          stop
       case(logarithmic)
@@ -3626,33 +3626,33 @@
    LEVEL2 'Prandtl0',Prandtl0
    LEVEL2 'craig_m,sig_e0',craig_m,sig_e0
 
-   LEVEL2 'turbulence namelist', turb_method,tke_method,       &
+   LEVEL2 'turbulence', turb_method,tke_method,       &
                             len_scale_method,stab_method
 
-   LEVEL2 'bc namelist',    k_ubc,k_lbc,kb_ubc,kb_lbc,         &
+   LEVEL2 'bc',    k_ubc,k_lbc,kb_ubc,kb_lbc,         &
                             psi_ubc,psi_lbc,                   &
                             ubc_type,lbc_type
 
-   LEVEL2 'turb_param namelist', cm0_fix,Prandtl0_fix,cw,      &
+   LEVEL2 'turb_param', cm0_fix,Prandtl0_fix,cw,      &
                             compute_kappa,kappa,               &
                             compute_c3,ri_st,length_lim,galp,  &
                             const_num,const_nuh,k_min,eps_min, &
                             kb_min,epsb_min
 
-   LEVEL2 'generic namelist', compute_param,gen_m,gen_n,gen_p, &
+   LEVEL2 'generic', compute_param,gen_m,gen_n,gen_p, &
                             cpsi1,cpsi2,cpsi3minus,cpsi3plus,  &
                             cpsix,cpsi4,sig_kpsi,sig_psi,      &
                             gen_d,gen_alpha,gen_l
 
-   LEVEL2 'keps namelist',  ce1,ce2,ce3minus,ce3plus,cex,ce4,  &
+   LEVEL2 'keps',  ce1,ce2,ce3minus,ce3plus,cex,ce4,  &
                             sig_k,sig_e,sig_peps
 
-   LEVEL2 'kw namelist',    cw1,cw2,cw3minus,cw3plus,cwx,cw4,  &
+   LEVEL2 'kw',    cw1,cw2,cw3minus,cw3plus,cwx,cw4,  &
                             sig_kw,sig_w
 
-   LEVEL2 'my namelist',    e1,e2,e3,ex,e6,sq,sl,my_length,new_constr
+   LEVEL2 'my',    e1,e2,e3,ex,e6,sq,sl,my_length,new_constr
 
-   LEVEL2 'scnd namelist',  scnd_method,kb_method,epsb_method, &
+   LEVEL2 'scnd',  scnd_method,kb_method,epsb_method, &
                             scnd_coeff,                        &
                             cc1,cc2,cc3,cc4,cc5,cc6,           &
                             ct1,ct2,ct3,ct4,ct5,ctt
@@ -3660,7 +3660,7 @@
    LEVEL2 'a1,a2,a3,a4,a5',a1,a2,a3,a4,a5
    LEVEL2 'at1,at2,at3,at4,at5',at1,at2,at3,at4,at5
 
-   LEVEL2 'iw namelist',    iw_model,alpha,klimiw,rich_cr,     &
+   LEVEL2 'iw',    iw_model,alpha,klimiw,rich_cr,     &
                             numiw,nuhiw,numshear
 
    end subroutine print_state_turbulence

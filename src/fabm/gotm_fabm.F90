@@ -196,7 +196,7 @@
 
    ! Arguments
    integer, intent(in) :: namlst
-      !! Namelist file unit number
+      !! File unit number
    logical :: file_exists
    ! Provide FABM with an object for communication with host
    allocate(type_gotm_driver::driver)
@@ -330,7 +330,7 @@
          case (11)
             LEVEL2 'Using emp_2()'
          case default
-            stop "init_gotm_fabm: no valid ode_method specified in fabm.nml!"
+            stop "init_gotm_fabm: no valid ode_method specified!"
       end select
 
       ! Get ids for standard variables, to be used later to send data to FABM.
@@ -718,7 +718,7 @@
    call fabm_initialize_surface_state(model)
    call fabm_initialize_bottom_state(model)
 
-   ! If custom initial state have been provided through fabm_input.nml, use these to override the current initial state.
+   ! If custom initial state have been provided as inputs (gotm.yaml), use these to override the current initial state.
    do i=1,size(model%state_variables)
       if (associated(cc_info(i)%obs)) cc(:,i) = cc_info(i)%obs
    end do
@@ -1218,7 +1218,7 @@
    ! Distribute bottom flux into pelagic over bottom box (i.e., divide by layer height).
    rhs(1,1:n) = rhs(1,1:n)/curh(1)
 
-   ! Relax bottom-attached variables to observed values, if specified in fabm_input.nml.
+   ! Relax bottom-attached variables to observed values, if specified as inputs (gotm.yaml).
    do i=1,size(model%bottom_state_variables)
       if (associated(cc_ben_info(i)%obs)) then
          if (cc_ben_info(i)%relax_tau < 1.e15_gotmrk) rhs(1,n+i) = rhs(1,n+i) + (cc_ben_info(i)%obs - cc(1,n+i))/cc_ben_info(i)%relax_tau

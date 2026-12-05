@@ -43,8 +43,8 @@
    !! \]
    !! The absorbtion coefficients \(\eta_1\) and \(\eta_2\) depend on the water type
    !! and have to be prescribed either by means of choosing a [Jerlov (1968)](../page/bibliography.html#Jerlov68) class
-   !! (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77)) or by reading in a file through the namelist
-   !! `extinct` in `gotm.yaml`. The damping term due to bioturbidity,
+   !! (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77)) or by reading in a file, both set in
+   !! `gotm.yaml`. The damping term due to bioturbidity,
    !! \(B(z)\) is calculated in the biogeochemical routines, see the
    !! description of the biogeochemical models.
    !! Diffusion is numerically treated implicitly, see the

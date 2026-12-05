@@ -9,7 +9,7 @@
    !! rest at their excursion limits and thus exert friction on the mean flow,
    !! see [Verduin and Backhaus (2000)](../page/bibliography.html#VerduinBackhaus2000).
    !! Turbulence generation due to seagrass friction is possible, see
-   !! namelist file `seagrass.nml`. The extra production term
+   !! the `seagrass` section of `gotm.yaml`. The extra production term
    !! in the balance of TKE (see [[tkeeq]]) is included as described in
    !! [[production]].
    !!
@@ -173,7 +173,7 @@
    !! which is added to the usual shear--production term as illustrated in
    !! [[production]]. The efficiency coefficient of turbulence production
    !! by sea--grass friction, \(\alpha_{sg}\), is denoted as `xP_rat`
-   !! in the code. It has to be read--in from the `canopy` namelist.
+   !! in the code. It is read from the configuration.
    !! For details and example calculations, see [Burchard and Bolding (2000)](../page/bibliography.html#BurchardBolding2000).
    !!
    !! ### Authors
