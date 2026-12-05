@@ -19,7 +19,7 @@ python:
 
 fortran:
 	cd .. && python tools/doc_status.py > ford/pages/doc_status.md && $(FORD) project.md
-	python ford_authors.py $(BUILDDIR)/html/fortran/index.html
+	python ford_postprocess.py $(BUILDDIR)/html/fortran
 
 clean:
 	rm -rf $(BUILDDIR)

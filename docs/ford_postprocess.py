@@ -1,5 +1,13 @@
-"""Write the author boxes on the Fortran start page: "Developer Info" and "Original Authors".
+"""Post-process FORD's output (docs/Makefile, target fortran).
 
+1. Author boxes on the Fortran start page: "Developer Info" and "Original Authors".
+2. No "Namelists" tab: GOTM is configured with gotm.yaml. The turbulence namelist reader
+   stays in the code for GETM; its namelists are documented on its own page
+   (init_turbulence_nml) only, not in the menu of every page.
+
+    python ford_postprocess.py [FORTRAN_HTML_DIR]
+
+1.
 FORD has one author box, filled from project.md's ``author``, which FORD also puts in the
 footer of every page ("GOTM was developed by the GOTM team"). This runs after FORD
 (docs/Makefile, target fortran) and replaces that box by the two boxes below. It works with
@@ -19,7 +27,8 @@ CONTENT = (
      '<h4>Karsten Bolding<br>Hans Burchard</h4>'),
 )
 
-index = Path(sys.argv[1] if len(sys.argv) > 1 else "_build/html/fortran/index.html")
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "_build/html/fortran")
+index = root / "index.html"
 html = index.read_text()
 if ">Original Authors</h2>" not in html:
     title = re.search(r"<h2[^>]*>Developer Info</h2>", html)
@@ -36,3 +45,12 @@ if ">Original Authors</h2>" not in html:
     boxes = "\n".join(f"{tag}\n{h2}{name}</h2>\n{body}\n</div>"
                       for tag, (name, body) in zip((opening.group(0), second), CONTENT))
     index.write_text(html[:opening.start()] + boxes + html[end + len("</div>"):])
+
+# 2. the "Namelists" tab on every page
+NAV = re.compile(r'\s*<li class="nav-item">\s*<a class="nav-link" href="[^"]*/lists/namelists\.html">'
+                 r'Namelists</a>\s*</li>')
+for page in root.rglob("*.html"):
+    html = page.read_text()
+    new = NAV.sub("", html)
+    if new != html:
+        page.write_text(new)
