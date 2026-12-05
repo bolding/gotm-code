@@ -39,7 +39,7 @@ also provides the Python tools::
 3. Start a branch
 -----------------
 
-Always start from the newest ``main`` of GOTM, one branch per change, named
+Always start from the newest ``main`` of GOTM, one branch per feature or fix, named
 ``feature/<name>`` or ``fix/<name>``::
 
    git fetch upstream
@@ -51,8 +51,11 @@ name in each.
 4. Make the change
 ------------------
 
-* Keep a pull request to one subject; several small ones are easier to review than one
-  large one.
+* **One feature or one fix per pull request.** Pull requests and their commits must be
+  small and self-contained: a pull request does one thing, and builds and passes the
+  tests on its own. Unrelated changes (a second fix, reformatting, a clean-up seen on the
+  way) go into a pull request of their own. Several small pull requests are reviewed
+  faster and more reliably than one large one, and each can be reverted on its own.
 * Document Fortran with FORD comments (``!!`` after a declaration or a procedure
   statement), Python with docstrings, and the user guide in ``docs/source``.
 * New behaviour gets an option, with the old behaviour as the default, unless the old

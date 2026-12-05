@@ -17,6 +17,12 @@ GOTM has **one trunk**: `main`.
   first and are cherry-picked (`git cherry-pick -x`).
 - `main` and `release/*` are protected: pull requests only, CI must pass.
 
+## One feature or fix per pull request
+
+Pull requests and their commits must be small and self-contained: one feature or one fix
+per pull request, which builds and passes the tests on its own. Anything else seen on
+the way goes into a pull request of its own.
+
 ## Results must not change by accident
 
 CI runs every case of [gotm-cases](https://github.com/gotm-model/cases) with your
