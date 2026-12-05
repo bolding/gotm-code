@@ -42,6 +42,7 @@ Karsten Bolding:
 - Fortran without science content: the documentation comments (converted to FORD), the
   time step split into stages, the state kept per water column, and the layer between
   Fortran and Python. The results are bit-identical with GOTM before these changes
+- the documentation pages, the regression tool and the CI workflows
 
 ## Users
 
