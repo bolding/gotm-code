@@ -37,6 +37,7 @@ intersphinx_mapping = {
 }
 
 html_theme = "furo"
+html_favicon = "../images/gotm-icon.png"
 html_title = f"GOTM {release}"
 html_theme_options = {
     "announcement": "Development version of GOTM 7: the code and this documentation are work in progress.",
