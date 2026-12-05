@@ -60,6 +60,10 @@ must be the same in all columns; this is checked. Columns use the Python road
 (Python reads the inputs and writes the output). Not supported with several
 columns yet: FABM, CVMix, STIM, seagrass, SPM and restart files.
 
+``cols.gather("temp")`` returns a field of all columns as one array of shape
+``(nlev+1, 1, ncols)`` (``(1, ncols)`` for a scalar such as ``zeta``), the layout of
+a 3D model's ``(level, y, x)`` arrays; ``cols.scatter("temp", values)`` writes it back.
+
 Turbulence for host models
 --------------------------
 
@@ -68,7 +72,8 @@ use only GOTM's turbulence closure, for many columns in one process.
 :class:`gotm.turbulence.Turbulence` keeps the columns in arrays of shape
 ``(ncols, nlev+1)``; :class:`gotm.turbulence.Turbulence3D` works on a 3D host's
 arrays as they are, in C order ``(level, y, x)``, with a column at every point of a
-mask. Both accept an extra turbulence production ``xP``, read the ``turbulence``
+mask; with ``kbot`` a column may have fewer layers (z-coordinates, or an ensemble of
+columns of different depths as ``(nlev, 1, ncols)`` arrays). Both accept an extra turbulence production ``xP``, read the ``turbulence``
 section of a GOTM yaml file, and send what GOTM writes to a Python logger. The
 results of a 3D grid equal those of the same columns, bit for bit.
 
