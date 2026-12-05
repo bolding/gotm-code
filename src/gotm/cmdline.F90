@@ -16,10 +16,12 @@
 contains
 
    subroutine parse_cmdline(exe)
+   !! Parse the command line
+   !!
+   !! Handles the options of the `gotm` executable (see `gotm --help`).
       ! Arguments
       character(len=*), intent(in) :: exe
          !! Executable name
-   !! Parse the command line
 
    character(len=1024) :: arg
    integer :: n, i, ios
@@ -97,6 +99,7 @@ contains
    end subroutine parse_cmdline
 
    subroutine print_help(exe)
+   !! Print the command-line options (`gotm --help`)
       ! Arguments
       character(len=*), intent(in) :: exe
          !! Executable name

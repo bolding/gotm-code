@@ -60,7 +60,7 @@
    REALTYPE, intent(in) :: cnpar
       !! "implicitness" parameter
    integer, intent(in) :: posconc
-      !! 1: non-negative concentration, 0: else
+      !! Non-negative concentration (1) or not (0)
    REALTYPE, intent(in) :: h(0:N)
       !! layer thickness (m)
    integer,  intent(in) :: Bcup

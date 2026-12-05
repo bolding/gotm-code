@@ -83,6 +83,7 @@
    integer, intent(in) :: lt
       !! Number of last interior layer
    REALTYPE                            :: value(0:N)
+      !! Solution; only `value(fi:lt)` is set
 !
    integer                   :: i
 

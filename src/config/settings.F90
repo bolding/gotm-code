@@ -1,4 +1,12 @@
 module settings
+!! GOTM's configuration settings (gotm.yaml)
+!!
+!! Extends the generic settings of yaml_settings with GOTM's input settings (constant value or
+!! file), so that inputs can be configured in gotm.yaml. `settings_store` holds GOTM's settings.
+!!
+!! @todo
+!! Describe the type hierarchy and how the settings are read and written.
+!! @endtodo
    use yaml_settings
    use yaml_types, only: rk => real_kind, type_yaml_node => type_node, type_yaml_scalar => type_scalar, type_yaml_null => type_null, type_yaml_dictionary => type_dictionary, type_yaml_error => type_error, type_yaml_list => type_list
    use input, only: type_input, type_scalar_input, type_profile_input, method_unsupported
@@ -28,6 +36,11 @@ module settings
 contains
 
    function create_child(self) result(child)
+   !! Create a child setting of the GOTM settings type
+   !!
+   !! @todo
+   !! Describe when the settings tree calls this.
+   !! @endtodo
       ! Arguments
       class (type_gotm_settings), intent(in) :: self
          !! Object instance (type_gotm_settings)
@@ -37,6 +50,11 @@ contains
    end function create_child
 
    function get_typed_child(self, name, long_name, display) result(child)
+   !! Get (or create) a child section as GOTM settings
+   !!
+   !! @todo
+   !! Describe the result when the child exists with another type (null).
+   !! @endtodo
       ! Arguments
       class (type_gotm_settings), intent(inout) :: self
          !! Object instance (type_gotm_settings)
@@ -60,11 +78,17 @@ contains
    end function get_typed_child
 
    subroutine get_input2(self, target, name, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, treat_as_path, display, default_method, order)
+   !! Configure an input (constant value or file) from the setting `name`
+   !!
+   !! @todo
+   !! Describe the yaml keys of an input (method, constant_value, file, column, scale_factor, ...).
+   !! @endtodo
       ! Arguments
       class (type_gotm_settings), intent(inout) :: self
          !! Object instance (type_gotm_settings)
 
       class (type_input), target                :: target
+         !! The input to configure
       character(len=*),           intent(in) :: name
          !! Name string
       character(len=*),           intent(in) :: long_name
@@ -84,8 +108,9 @@ contains
       integer,           optional,intent(in) :: method_off, method_constant, method_file
          !! Method ids used for off, constant value and file input
       class (type_gotm_settings), optional, pointer :: pchild
+         !! The settings section created for the input (returned)
       logical,           optional,intent(in) :: treat_as_path
-         !! Flag: treat as path
+         !! Whether `name` is a path (`a/b/c`) of nested settings
       integer,           optional,intent(in) :: display
          !! Display level of the setting
       integer,           optional,intent(in) :: default_method
@@ -100,11 +125,17 @@ contains
    end subroutine
 
    subroutine type_input_create(node, target, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, display, default_method)
+   !! Configure an input from a settings node
+   !!
+   !! @todo
+   !! Describe the methods (off, constant, file) and the defaults.
+   !! @endtodo
       ! Arguments
       class (type_settings_node), intent(inout) :: node
          !! Settings node object
 
       class (type_input), target                :: target
+         !! The input to configure
       character(len=*),           intent(in) :: long_name
          !! Long descriptive name of the variable
       character(len=*),           intent(in) :: units
@@ -122,6 +153,7 @@ contains
       integer,           optional,intent(in) :: method_off, method_constant, method_file
          !! Method ids used for off, constant value and file input
       class (type_gotm_settings), optional, pointer :: pchild
+         !! The settings section created for the input (returned)
       integer,           optional,intent(in) :: display
          !! Display level of the setting
       integer,           optional,intent(in) :: default_method

@@ -1,6 +1,6 @@
 #include"cppdefs.h"
    module gotm_cvmix
-   !! gotm_cvmix: interface to the Community Ocean Vertical Mixing Project (CVMix, http://cvmix.github.io)
+   !! Interface to the Community Ocean Vertical Mixing Project (CVMix, http://cvmix.github.io)
    !!
    !! This module provides an interface to use the Community Ocean Vertical Mixing
    !! Project (CVMix) in the General Ocean Turbulence Model.

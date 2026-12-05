@@ -102,6 +102,7 @@
       !! Concentrations of the state variables
    interface
       subroutine get_ppdd(first,_SIZE_,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          import
          ! Arguments
          logical,  intent(in) :: first
@@ -117,6 +118,7 @@
    end interface
    interface
       subroutine get_rhs(first,_SIZE_,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          import
          ! Arguments
          logical,  intent(in) :: first
@@ -815,7 +817,7 @@
    REALTYPE, intent(in) :: dt
       !! Time step (s)
    REALTYPE, intent(in) :: accuracy
-      !! TODO: describe `accuracy`
+      !! Relative accuracy of \(p\) at which the bisection stops
    REALTYPE, intent(out) :: pi
       !! Extended Modified Patankar product term \(p\)
    REALTYPE :: pileft, piright, fnow

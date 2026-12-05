@@ -47,7 +47,7 @@
    type (type_turbulence_state), save  :: work
       !! The work set: the module's own arrays after initialisation
    type (type_turbulence_state), allocatable, save :: columns(:)
-      !! Columns: the work set with the persistent arrays replaced by the column's
+      !! Per column: the work set with the persistent arrays replaced by the column's
    real(c_double), allocatable, target, save :: all_tke(:,:), all_eps(:,:), all_L(:,:), all_num(:,:), all_nuh(:,:)
    real(c_double), allocatable, target, save :: all_kb(:,:), all_epsb(:,:)
    integer, save :: nlev_ = -1, ncols_ = 0, flags = 0
@@ -97,7 +97,9 @@
       !! Allocate the (0:nlev, ncols) array of a persistent variable, every column
       !! set to the profile after initialisation
       real(c_double), allocatable, intent(inout) :: all(:,:)
+         !! The array, allocated here
       REALTYPE, intent(in) :: initial(0:)
+         !! Profile after initialisation
       integer :: i
       allocate(all(0:nlev_, ncols_))
       do i = 1, ncols_
@@ -128,7 +130,9 @@
    subroutine configure(nlev, yaml, nyaml)
       !! Configure the turbulence closure; the module's arrays become the work set
       integer(c_int), intent(in) :: nlev, nyaml
+         !! Number of layers; length of the yaml path (0: defaults)
       character(kind=c_char), intent(in) :: yaml(*)
+         !! Path of a yaml file whose `turbulence` section is used
       class (type_settings), pointer :: branch
       character(len=1024) :: path
       integer :: i
@@ -162,14 +166,16 @@
    end function
 
    subroutine gotm_c_turbulence_poison(on) bind(c)
-      !! Testing: overwrite the shared (not persistent) arrays with NaN before every
+      !! For testing: overwrite the shared (not persistent) arrays with NaN before every
       !! column's step, so that a closure that needs one of them from the previous
       !! step gives NaN
       integer(c_int), value, intent(in) :: on
+         !! Non-zero: poison before every column's step
       poison = on /= 0
    end subroutine
 
    subroutine poison_work()
+   !! For testing: fill the shared work arrays with NaN (see [[gotm_c_turbulence_poison]])
       REALTYPE :: nan
       nan = ieee_value(nan, ieee_quiet_nan)
       call fill(work%omega)
@@ -191,11 +197,15 @@
       call fill(work%xRf);  call fill(work%uu);    call fill(work%vv);    call fill(work%ww)
    contains
       subroutine fill(a)
+      !! Fill an array with NaN
          REALTYPE, pointer, contiguous :: a(:)
+            !! Array to fill (if associated)
          if (associated(a)) a = nan
       end subroutine
       subroutine fill_interior(a)
+      !! Fill an array with NaN except its first and last element
          REALTYPE, pointer, contiguous :: a(:)
+            !! Array whose interior is filled (if associated)
          if (associated(a)) a(lbound(a, 1)+1:ubound(a, 1)-1) = nan
       end subroutine
    end subroutine

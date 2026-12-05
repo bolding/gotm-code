@@ -592,7 +592,12 @@
    subroutine register_field(field_manager,variable,prefix,dimensions,data0d,data1d,part_of_state,used)
    !! Register a FABM variable with the field manager
    !!
-   !! TODO
+   !! Registers the variable under its FABM name (with an optional prefix) and attributes; variables
+   !! that FABM does not output are registered at debug output level.
+   !!
+   !! @todo
+   !! Describe when data0d or data1d is given.
+   !! @endtodo
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -607,10 +612,11 @@
    integer,         optional,      intent(in) :: dimensions(:)
       !! Dimension ids of the field
    REALTYPE,target, optional                     :: data0d, data1d(:)
+      !! Data of the field: a scalar (data0d) or a profile (data1d)
    logical,         optional,      intent(in) :: part_of_state
-      !! Flag: part of state
+      !! Whether the field is part of the model state
    logical,         optional,      intent(out) :: used
-      !! Stokes drift component (used)
+      !! Whether the field manager uses the field (returned)
    integer :: output_level
    character(len=8) :: prefix_
    output_level = output_level_default
@@ -626,7 +632,7 @@
    subroutine register_scalar_observation(scalar_id,data)
    !! Link scalar observed data to a FABM variable
    !!
-   !! TODO
+   !! FABM then reads the scalar variable from `data`.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -635,13 +641,15 @@
    type(type_scalar_variable_id),intent(inout) :: scalar_id
       !! FABM identifier of the scalar variable
    REALTYPE,target                    :: data
+      !! Observed value
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
 
    subroutine register_bulk_observation(id,data,relax_tau)
    !! Link observed profile data to a FABM (state) variable
    !!
-   !! TODO
+   !! For a state variable the observations are used for the initial state and for relaxation with
+   !! time scale `relax_tau`; for any other variable FABM reads `data` directly.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -650,6 +658,7 @@
    type(type_bulk_variable_id),intent(inout) :: id
       !! FABM identifier of the interior variable
    REALTYPE,target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
+      !! Observed profile; relaxation time scale (s)
    integer                         :: i
    character(len=attribute_length) :: varname
    varname = fabm_get_variable_name(model,id)
@@ -667,12 +676,13 @@
    subroutine register_horizontal_observation(horizontal_id,data,relax_tau)
    !! Link observed horizontal data to a FABM (bottom state) variable
    !!
-   !! TODO
+   !! As [[register_bulk_observation]], for bottom state and other horizontal variables.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
 
    REALTYPE, target                 :: data,relax_tau
+      !! Observed value; relaxation time scale (s)
    ! Arguments
    type(type_horizontal_variable_id),intent(inout) :: horizontal_id
       !! FABM identifier of the horizontal variable
@@ -693,7 +703,8 @@
    subroutine init_gotm_fabm_state(nlev)
    !! Set the initial state of the FABM variables
    !!
-   !! TODO
+   !! Links the calendar year if a model needs it, checks that FABM is ready, lets the models set
+   !! their initial state, and then overrides it with initial values given as inputs (gotm.yaml).
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -731,7 +742,9 @@
    subroutine start_gotm_fabm(nlev, field_manager)
    !! Accept current biogeochemical state and compute derived diagnostics
    !!
-   !! TODO
+   !! @todo
+   !! Describe the diagnostics computed here and the role of the field manager.
+   !! @endtodo
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -836,19 +849,19 @@
    REALTYPE, intent(in),target :: cloud
       !! Cloud cover fraction (0–1)
    REALTYPE, intent(in),target :: wnd
-      !! TODO: describe `wnd`
+      !! Wind speed at 10 m (m/s)
    REALTYPE, intent(in),target :: precip_
-      !! TODO: describe `precip_`
+      !! Precipitation (m/s)
    REALTYPE, intent(in),target :: evap_
-      !! TODO: describe `evap_`
+      !! Evaporation (m/s)
    REALTYPE, intent(in),target :: taub
-      !! TODO: describe `taub`
+      !! Bottom stress (Pa)
    REALTYPE, intent(in),target :: A_
       !! Fraction of short-wave radiation in the first absorption band
    REALTYPE, intent(in),target :: g1_
-      !! TODO: describe `g1_`
+      !! e-folding depth of the non-visible short-wave radiation (m)
    REALTYPE, intent(in),target :: g2_
-      !! TODO: describe `g2_`
+      !! e-folding depth of the visible short-wave radiation (m)
    integer,  intent(in),target :: yearday_,secondsofday_
       !! Day of the year; seconds since midnight
    REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
@@ -977,7 +990,9 @@
    subroutine do_gotm_fabm(nlev,itime)
    !! Update the FABM model
    !!
-   !! TODO
+   !! @todo
+   !! Describe the time integration (ODE solvers, splitting with transport) and the order of the steps.
+   !! @endtodo
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -1186,7 +1201,7 @@
 
    ! Arguments
    logical, intent(in) :: first
-      !! Flag: first
+      !! Whether this is the first evaluation in the current time step
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
@@ -1251,7 +1266,7 @@
 
    ! Arguments
    logical,  intent(in) :: first
-      !! Flag: first
+      !! Whether this is the first evaluation in the current time step
    integer,  intent(in) :: numc
       !! Number of components
    integer,  intent(in) :: nlev
@@ -1329,7 +1344,9 @@
    subroutine save_diagnostics()
    !! Store or time-integrate the FABM diagnostic variables
    !!
-   !! TODO
+   !! @todo
+   !! Describe how the diagnostics are averaged between outputs.
+   !! @endtodo
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -1452,7 +1469,7 @@
    subroutine gotm_driver_fatal_error(self,location,message)
    !! Report a fatal error from FABM and stop
    !!
-   !! TODO
+   !! Called by FABM through GOTM's FABM driver.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -1471,7 +1488,7 @@
    subroutine gotm_driver_log_message(self,message)
    !! Write a log message from FABM
    !!
-   !! TODO
+   !! Called by FABM through GOTM's FABM driver.
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
@@ -1485,6 +1502,9 @@
    end subroutine gotm_driver_log_message
 
    subroutine calculate_conserved_quantities(nlev,total)
+   !! Depth-integrated totals of FABM's conserved quantities
+   !!
+   !! The interior values times the layer thicknesses, plus the surface and bottom values (per m^2).
       ! Arguments
       integer, intent(in) :: nlev
          !! Number of vertical layers

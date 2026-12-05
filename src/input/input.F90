@@ -151,6 +151,10 @@
    contains
 
    subroutine configure(self, method, path, index, constant_value, scale_factor, add_offset, name)
+   !! Set the configuration of an input from code
+   !!
+   !! Sets only the arguments that are present, e.g. by a host model or the Python interface, instead
+   !! of or after reading gotm.yaml.
       ! Arguments
       class (type_input),         intent(inout) :: self
          !! Object instance (type_input)
@@ -158,7 +162,7 @@
       integer,          optional, intent(in) :: method
          !! Method selector (integer code)
       integer,          optional, intent(in) :: index
-         !! TODO: describe `index`
+         !! Column in the input file to read (method file only)
       character(len=*), optional, intent(in) :: path
          !! File system path
       REALTYPE,         optional, intent(in) :: constant_value, scale_factor, add_offset
@@ -319,11 +323,13 @@
    end subroutine register_scalar_input
 
    subroutine scalar_input_list_add(self, input)
+   !! Append a scalar input to the list
       ! Arguments
       class(type_scalar_input_list), intent(inout) :: self
          !! Object instance (type_scalar_input_list)
 
       type(type_scalar_input), target              :: input
+         !! The input to append
 
       type(type_scalar_input_node), pointer :: node
 
@@ -342,11 +348,13 @@
    end subroutine
    
    subroutine profile_input_list_add(self, input)
+   !! Append a profile input to the list
       ! Arguments
       class(type_profile_input_list), intent(inout) :: self
          !! Object instance (type_profile_input_list)
 
       type(type_profile_input), target              :: input
+         !! The input to append
 
       type(type_profile_input_node), pointer :: node
 
@@ -365,6 +373,7 @@
    end subroutine
 
    subroutine scalar_input_list_finalize(self)
+   !! Empty the list of scalar inputs (the inputs themselves stay)
       ! Arguments
       class(type_scalar_input_list), intent(inout) :: self
          !! Object instance (type_scalar_input_list)
@@ -381,6 +390,7 @@
    end subroutine
 
    subroutine profile_input_list_finalize(self)
+   !! Empty the list of profile inputs (the inputs and their data stay)
       ! Arguments
       class(type_profile_input_list), intent(inout) :: self
          !! Object instance (type_profile_input_list)
@@ -903,6 +913,7 @@
    end subroutine read_profiles
 
    subroutine fatal_error(location,error)
+   !! Report a fatal error in the input module and stop
       ! Arguments
       character(len=*),  intent(in) :: location
          !! Source code location identifier

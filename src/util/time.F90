@@ -127,7 +127,9 @@
    IMPLICIT NONE
 
    integer                             :: julian
+      !! Julian day
    integer                             :: yyyy,mm,dd
+      !! Calendar date: year, month, day (returned)
 !
    integer, parameter        :: IGREG=2299161
    integer                   :: ja,jb,jc,jd,je
@@ -167,7 +169,9 @@
    IMPLICIT NONE
 
    integer                             :: yyyy,mm,dd
+      !! Calendar date: year, month, day
    integer                             :: julian
+      !! Julian day (returned)
 !
    integer, PARAMETER        :: IGREG=15+31*(10+12*1582)
    integer                   :: ja,jy,jm
@@ -234,6 +238,7 @@
    IMPLICIT NONE
 
    character(len=19)                   :: timestr
+      !! Time string, `yyyy-mm-dd hh:mm:ss`
    ! Arguments
    integer, intent(out) :: jul
       !! Julian day
@@ -268,6 +273,7 @@
    integer, intent(in) :: secs
       !! Seconds of day
    character(len=19)                   :: timestr
+      !! Time string, `yyyy-mm-dd hh:mm:ss` (returned)
 !
    integer                   :: ss,min,hh,dd,mm,yy
 

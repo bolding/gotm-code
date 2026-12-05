@@ -64,6 +64,11 @@
    contains
 
    subroutine configure_gotm_fabm_input()
+   !! Read the FABM inputs from the section `fabm/input` of gotm.yaml
+   !!
+   !! @todo
+   !! Describe the yaml format of the FABM inputs.
+   !! @endtodo
 
       class (type_settings), pointer :: cfg
 
@@ -71,7 +76,9 @@
    end subroutine configure_gotm_fabm_input
 
    subroutine append_input(input_variable)
+   !! Append an input variable to the list of FABM inputs
       type (type_input_variable), target :: input_variable
+         !! The input variable to append
 
       if (.not. associated(first_input_variable)) then
          first_input_variable => input_variable
@@ -82,6 +89,11 @@
    end subroutine
 
    subroutine fabm_input_create(self, pair)
+   !! Create the input for one entry of `fabm/input`
+   !!
+   !! @todo
+   !! Describe how the FABM variable is found (interior, horizontal, scalar) and the settings read.
+   !! @endtodo
       ! Arguments
       class (type_fabm_input_populator), intent(inout) :: self
          !! Object instance (type_fabm_input_populator)

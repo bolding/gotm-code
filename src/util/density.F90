@@ -140,24 +140,30 @@
 
 
    subroutine do_density(nlev,S,T,p,pi)
+   !! Density and related quantities of the water column
+   !!
+   !! From absolute salinity and conservative temperature: density `rho` and potential density
+   !! `rho_p` in the layers, and with TEOS-10 (`density_method = 1`) the thermal expansion and
+   !! haline contraction coefficients `alpha` and `beta` at the interfaces. Methods 2 and 3 use a
+   !! linear equation of state without pressure.
+   !!
+   !! @todo
+   !! Describe methods 2 and 3 and where `alpha`, `beta` come from for them.
+   !! @endtodo
 
 !  Subroutine arguments
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-      !! number of layers []
 
    REALTYPE, intent(in), dimension(0:nlev) :: S
       !! Absolute salinity (g/kg)
-      !! absolute salinity [g/kg]
    REALTYPE, intent(in), dimension(0:nlev) :: T
       !! Conservative temperature (°C)
-      !! conservative temperature [C]
    REALTYPE, intent(in), dimension(0:nlev) :: p
-      !! Shear production of TKE (m^2/s^3)
-      !! pressure at cell centers [dbar]
+      !! Pressure at the layer centres (dbar)
    REALTYPE, intent(in), dimension(0:nlev) :: pi
-      !! pressure at cell interfaces [dbar]
+      !! Pressure at the interfaces (dbar)
 
 
    REALTYPE, dimension(0:nlev)             :: Si, Ti
@@ -281,6 +287,9 @@
    end function get_beta
 
    subroutine clean_density()
+   !! Free the density arrays and return to the initial state
+   !!
+   !! So that a next simulation in the same process starts afresh.
 
    call set_density_state(default_density_state)
    if (associated(alpha)) deallocate(alpha)

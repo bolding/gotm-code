@@ -1236,6 +1236,7 @@
 #endif
 
    subroutine gotm_host_julian_day(self,yyyy,mm,dd,julian)
+   !! Julian day of a calendar date, for FABM (GOTM as FABM's host)
       ! Arguments
       class (type_gotm_host), intent(in) :: self
          !! Object instance (type_gotm_host)
@@ -1252,6 +1253,7 @@
    end subroutine
 
    subroutine gotm_host_calendar_date(self,julian,yyyy,mm,dd)
+   !! Calendar date of a Julian day, for FABM (GOTM as FABM's host)
       ! Arguments
       class (type_gotm_host), intent(in) :: self
          !! Object instance (type_gotm_host)
@@ -1268,6 +1270,10 @@
    end subroutine
 
    subroutine setup_restart()
+   !! Add the restart file to the output
+   !!
+   !! The file `restart<output_id>.nc` gets all state variables in double precision, written at the
+   !! end of the simulation.
 #ifdef NETCDF_FMT
       use netcdf_output
       use output_manager_core
@@ -1298,12 +1304,20 @@
    end subroutine setup_restart
 
    subroutine read_restart(restart_allow_perpetual, restart_allow_missing_variable)
+   !! Read the state from the restart file
+   !!
+   !! Checks the time in the file (unless perpetual restarts are allowed) and reads every state
+   !! variable (missing variables are an error unless allowed).
+   !!
+   !! @todo
+   !! Describe the restart settings in gotm.yaml.
+   !! @endtodo
       ! Arguments
       logical, intent(in) :: restart_allow_perpetual
-         !! Flag: restart allow perpetual
+         !! Whether the time in the restart file may differ from the start time
 
       logical, intent(in) :: restart_allow_missing_variable
-         !! Flag: restart allow missing variable
+         !! Whether variables missing in the restart file are allowed
 
 #ifdef NETCDF_FMT
       type (type_field_set)                 :: field_set

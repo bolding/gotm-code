@@ -1,6 +1,6 @@
 #include"cppdefs.h"
    module turbulence
-   !! turbulence: its all in here ...
+   !! The turbulence closures of GOTM - it's all in here ...
    !!
    !! In this module, variables of the turbulence model and some
    !! member functions to manipulate them are defined. The key-functions
@@ -2611,7 +2611,7 @@
    REALTYPE, intent(in) :: dt
       !! Time step (s)
    REALTYPE, intent(in) :: depth
-      !! TODO: describe `depth`
+      !! Water depth (m)
    REALTYPE, intent(in) :: u_taus
       !! Surface friction velocity (m/s)
    REALTYPE, intent(in) :: u_taub
@@ -3065,11 +3065,11 @@
    integer, intent(in) :: type
       !! Type selector
    REALTYPE, intent(in) :: zi
-      !! Height of layer interfaces above bottom (m)
+      !! Distance from the boundary (m)
    REALTYPE, intent(in) :: z0
-      !! TODO: describe `z0`
+      !! Roughness length of the boundary (m)
    REALTYPE, intent(in) :: u_tau
-      !! TODO: describe `u_tau`
+      !! Friction velocity at the boundary (m/s)
 !
    REALTYPE                  :: K
    REALTYPE                  :: f_k
@@ -3195,11 +3195,11 @@
   integer, intent(in) :: type
      !! Type selector
   REALTYPE, intent(in) :: zi
-     !! Height of layer interfaces above bottom (m)
+     !! Distance from the boundary (m)
   REALTYPE, intent(in) :: z0
-     !! TODO: describe `z0`
+     !! Roughness length of the boundary (m)
   REALTYPE, intent(in) :: u_tau
-     !! TODO: describe `u_tau`
+     !! Friction velocity at the boundary (m/s)
 !
       REALTYPE               :: K
       REALTYPE               :: f_k
@@ -3253,13 +3253,13 @@
    integer, intent(in) :: type
       !! Type selector
    REALTYPE, intent(in) :: zi
-      !! Height of layer interfaces above bottom (m)
+      !! Distance from the boundary (m)
    REALTYPE, intent(in) :: ki
-      !! TODO: describe `ki`
+      !! TKE at the distance `zi` from the boundary (m^2/s^2)
    REALTYPE, intent(in) :: z0
-      !! TODO: describe `z0`
+      !! Roughness length of the boundary (m)
    REALTYPE, intent(in) :: u_tau
-      !! TODO: describe `u_tau`
+      !! Friction velocity at the boundary (m/s)
 !
      REALTYPE                :: K
      REALTYPE                :: f_k
@@ -3309,13 +3309,13 @@
    integer, intent(in) :: type
       !! Type selector
    REALTYPE, intent(in) :: zi
-      !! Height of layer interfaces above bottom (m)
+      !! Distance from the boundary (m)
    REALTYPE, intent(in) :: ki
-      !! TODO: describe `ki`
+      !! TKE at the distance `zi` from the boundary (m^2/s^2)
    REALTYPE, intent(in) :: z0
-      !! TODO: describe `z0`
+      !! Roughness length of the boundary (m)
    REALTYPE, intent(in) :: u_tau
-      !! TODO: describe `u_tau`
+      !! Friction velocity at the boundary (m/s)
 !
      REALTYPE                :: K
      REALTYPE                :: f_k
@@ -3365,13 +3365,13 @@
    integer, intent(in) :: type
       !! Type selector
    REALTYPE, intent(in) :: zi
-      !! Height of layer interfaces above bottom (m)
+      !! Distance from the boundary (m)
    REALTYPE, intent(in) :: ki
-      !! TODO: describe `ki`
+      !! TKE at the distance `zi` from the boundary (m^2/s^2)
    REALTYPE, intent(in) :: z0
-      !! TODO: describe `z0`
+      !! Roughness length of the boundary (m)
    REALTYPE, intent(in) :: u_tau
-      !! TODO: describe `u_tau`
+      !! Friction velocity at the boundary (m/s)
 !
      REALTYPE                            :: K
      REALTYPE                            :: f_k
@@ -3492,13 +3492,13 @@
    integer, intent(in) :: type
       !! Type selector
    REALTYPE, intent(in) :: zi
-      !! Height of layer interfaces above bottom (m)
+      !! Distance from the boundary (m)
    REALTYPE, intent(in) :: ki
-      !! TODO: describe `ki`
+      !! TKE at the distance `zi` from the boundary (m^2/s^2)
    REALTYPE, intent(in) :: z0
-      !! TODO: describe `z0`
+      !! Roughness length of the boundary (m)
    REALTYPE, intent(in) :: u_tau
-      !! TODO: describe `u_tau`
+      !! Friction velocity at the boundary (m/s)
 !
      REALTYPE                            :: K
      REALTYPE                            :: f_k

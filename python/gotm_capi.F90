@@ -61,8 +61,11 @@
    subroutine c2f_string(cstr, n, fstr)
       !! Copy a C character array of length `n` to a Fortran string
       character(kind=c_char), intent(in)  :: cstr(*)
+         !! C characters
       integer(c_int),         intent(in)  :: n
+         !! Number of characters in `cstr`
       character(len=*),       intent(out) :: fstr
+         !! Fortran string (blank-padded, truncated if too short)
       integer :: i
       fstr = ''
       do i = 1, min(int(n), len(fstr))
@@ -73,8 +76,11 @@
    subroutine f2c_string(fstr, cstr, n)
       !! Copy a Fortran string to a null-terminated C character array of size `n`
       character(len=*),       intent(in)  :: fstr
+         !! Fortran string (trailing blanks are dropped)
       character(kind=c_char), intent(out) :: cstr(*)
+         !! C character array, null-terminated
       integer(c_int),         intent(in)  :: n
+         !! Size of `cstr`, including the terminating null
       integer :: i, l
       l = min(len_trim(fstr), int(n) - 1)
       do i = 1, l
@@ -85,11 +91,14 @@
 
    subroutine gotm_c_configure(yaml, nyaml, oid, noid, wyaml, nwyaml, detail, wschema, nwschema, &
                                list_variables, ignore_unknown, ext_input, ext_output) bind(c)
-      !! Configuration: the same settings as the command line of the executable, plus
+      !! Set the configuration: the same settings as the command line of the executable, plus
       !! the switches of the Python road (inputs read and output written by Python)
       character(kind=c_char), intent(in) :: yaml(*), oid(*), wyaml(*), wschema(*)
+         !! Configuration file; output id; path to write the configuration to; path to write the schema to
       integer(c_int), value,  intent(in) :: nyaml, noid, nwyaml, nwschema, detail
+         !! Lengths of these four strings; detail level of the written configuration
       integer(c_int), value,  intent(in) :: list_variables, ignore_unknown, ext_input, ext_output
+         !! Non-zero: list the output variables; ignore unknown settings; inputs read by Python; output written by Python
       external_file_input = ext_input /= 0
       external_output = ext_output /= 0
       call c2f_string(yaml, nyaml, yaml_file)
@@ -110,6 +119,7 @@
    subroutine gotm_c_time_range(first, last) bind(c)
       !! Return the first and last time step index of the simulation
       integer(c_int64_t), intent(out) :: first, last
+         !! Index of the first and the last time step
       first = MinN
       last  = MaxN
    end subroutine
@@ -117,7 +127,9 @@
    subroutine gotm_c_get_time(jul, secs, fsecs) bind(c)
       !! Return the current model time
       integer(c_int), intent(out) :: jul, secs
+         !! Julian day; seconds of the day
       real(c_double), intent(out) :: fsecs
+         !! Seconds of the day, with fraction
       jul = julianday
       secs = secondsofday
       fsecs = fsecondsofday
@@ -131,6 +143,7 @@
    subroutine gotm_c_step_prepare(n) bind(c)
       !! Time step stage: update the model time and prepare step `n`
       integer(c_int64_t), value, intent(in) :: n
+         !! Time step index
       call step_prepare(int(n, timestepkind))
    end subroutine
 
@@ -147,6 +160,7 @@
    subroutine gotm_c_step_biogeochemistry(n) bind(c)
       !! Time step stage: biogeochemistry (FABM)
       integer(c_int64_t), value, intent(in) :: n
+         !! Time step index
       call step_biogeochemistry(int(n, timestepkind))
    end subroutine
 
@@ -163,6 +177,7 @@
    subroutine gotm_c_step_output(n) bind(c)
       !! Time step stage: output for step `n`
       integer(c_int64_t), value, intent(in) :: n
+         !! Time step index
       call step_output(int(n, timestepkind))
    end subroutine
 
@@ -181,7 +196,9 @@
       !! After gotm_c_initialize: why the configuration cannot be one of several
       !! columns (an empty string if it can)
       character(kind=c_char), intent(out) :: message(*)
+         !! The reason, or an empty string
       integer(c_int), value,  intent(in)  :: nstr
+         !! Size of `message`
       call f2c_string(column_count_check(), message, nstr)
    end subroutine
 
@@ -219,6 +236,7 @@
    subroutine gotm_c_column_select(icol) bind(c)
       !! Make column `icol` (1-based) current: the stages work on it
       integer(c_int), value, intent(in) :: icol
+         !! Column number (1-based)
       call column_select(columns(icol)%p)
    end subroutine
 
@@ -238,7 +256,9 @@
       !! without changing the model state (see fluxes_for_sst in airsea.F90). `fluxes`:
       !! sensible, latent, net longwave (W/m^2), taux, tauy (Pa), evaporation (m/s).
       real(c_double), value, intent(in) :: sst
+         !! Sea surface temperature (degC)
       real(c_double), intent(out) :: fluxes(6)
+         !! Sensible, latent, net longwave (W/m^2), taux, tauy (Pa), evaporation (m/s)
       REALTYPE :: f(6)
       call fluxes_for_sst(real(sst, kind(f)), u(ubound(u, 1)), v(ubound(v, 1)), julianday, secondsofday, &
                           f(1), f(2), f(3), f(4), f(5), f(6))
@@ -284,9 +304,13 @@
       !!
       !! `ndim` is 0 (scalar) or 1 (profile); `length` is the number of values.
       integer(c_int), value,  intent(in)  :: i, nstr
+         !! Field number (1-based); size of the strings
       character(kind=c_char), intent(out) :: name(*), units(*), long_name(*)
+         !! Name, units and long name
       integer(c_int),         intent(out) :: ndim, length
+         !! 0 for a scalar, 1 for a profile; number of values
       type(c_ptr),            intent(out) :: ptr
+         !! Address of the first value
       type (type_field), pointer :: field
       field => fields(i)%p
       call f2c_string(field%name, name, nstr)
@@ -306,7 +330,9 @@
    subroutine gotm_c_version(commit, branch, nstr) bind(c)
       !! Return the git commit id and branch name of the GOTM build
       integer(c_int), value,  intent(in)  :: nstr
+         !! Size of the strings
       character(kind=c_char), intent(out) :: commit(*), branch(*)
+         !! Git commit id; branch name
       call f2c_string(git_commit_id, commit, nstr)
       call f2c_string(git_branch_name, branch, nstr)
    end subroutine
@@ -339,8 +365,11 @@
       !! Further metadata of field `i` (1-based): standard name, category path,
       !! vertical dimension ("z", "zi" or "" for scalars) and output level
       integer(c_int), value,  intent(in)  :: i, nstr
+         !! Field number (1-based); size of the strings
       character(kind=c_char), intent(out) :: standard_name(*), category(*), dimension(*)
+         !! Standard name; category path; vertical dimension
       integer(c_int),         intent(out) :: output_level
+         !! Output level of the field
       type (type_field), pointer :: field
       integer :: j
       character(len=64) :: dim
@@ -387,10 +416,15 @@
       !! Input `i` (1-based): kind 0 = scalar (`ptr` points to its value), 1 = profile
       !! (`ptr` points to data(0:nlev), `length` values); method 0 = constant, 2 = file
       integer(c_int), value,  intent(in)  :: i, nstr
+         !! Input number (1-based); size of the strings
       character(kind=c_char), intent(out) :: name(*), path(*)
+         !! Name; path of the input file
       integer(c_int),         intent(out) :: kind, method, index, length
+         !! 0 scalar, 1 profile; input method; column in the file; number of values
       real(c_double),         intent(out) :: scale_factor, add_offset, minimum, maximum
+         !! Scale factor and offset of the values read; valid range
       type(c_ptr),            intent(out) :: ptr
+         !! Address of the value (scalar) or of data(0) (profile)
       type (type_scalar_input_node),  pointer :: snode
       type (type_profile_input_node), pointer :: pnode
       integer :: n
@@ -446,6 +480,7 @@
    subroutine gotm_c_set_input_callback(f) bind(c)
       !! Register the function that provides the external inputs (`c_null_funptr` to remove)
       type(c_funptr), value :: f
+         !! The C function, or `c_null_funptr`
       if (c_associated(f)) then
          call c_f_procpointer(f, input_callback)
          external_input_hook => call_input_callback
@@ -458,7 +493,9 @@
    subroutine call_input_callback(jul, secs, nlev, z)
       !! Adapter between `external_input_hook` (called by `do_input`) and the C callback
       integer,  intent(in) :: jul, secs, nlev
+         !! Julian day; seconds of the day; number of layers (-1 when do_input was called without a grid)
       REALTYPE, intent(in) :: z(:)
+         !! Vertical grid passed to do_input (empty without a grid)
       if (nlev < 0) then
          call input_callback(int(jul, c_int), int(secs, c_int), -1_c_int, c_null_ptr)
          return

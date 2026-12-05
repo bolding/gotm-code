@@ -109,6 +109,7 @@
 
    subroutine read_restart_data(var_name,allow_missing_variable,data_0d,data_1d)
    !! Read a scalar or profile variable from the restart file
+   !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
 
@@ -116,8 +117,11 @@
    character(len=*), intent(in) :: var_name
       !! Variable name string
    logical                             :: allow_missing_variable
+      !! Whether a missing variable is skipped with a message (otherwise an error)
    REALTYPE, optional                  :: data_0d
+      !! Scalar to read into
    REALTYPE, optional                  :: data_1d(:)
+      !! Profile to read into
    integer                   :: ierr, id
    integer                   :: start(4), edges(4)
    ierr = nf90_inq_varid(ncid, trim(var_name), id)
@@ -148,11 +152,13 @@
    end subroutine read_restart_data
 
    subroutine handle_err(ierr,msg)
+   !! Report a NetCDF error while reading the restart file and stop
    ! Arguments
    integer, intent(in) :: ierr
       !! Error code (0 = success)
 
    character(len=*), optional :: msg
+      !! Additional text, e.g. the variable name
    LEVEL2 'read_restart_data(): error'
    if (present(msg)) then
       LEVEL3 trim(nf90_strerror(ierr)),' - ',trim(msg)

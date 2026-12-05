@@ -265,6 +265,10 @@
    end subroutine fairall
 
    function psi(iflag, ZoL)
+   !! Stability function of [Liu et al. (1979)](../page/bibliography.html#Liuetal79)
+   !!
+   !! For wind speed (`iflag = 1`) or for air temperature and moisture (`iflag = 2`), as a function
+   !! of the stability parameter \(z/L\).
 !                                                                      !
 !  This function evaluates the stability function, PSI, for wind       !
 !  speed (iflag=1) or for air temperature and moisture (iflag=2)       !
@@ -284,7 +288,7 @@
 !
    ! Arguments
    integer,  intent(in) :: iflag
-      !! 1: stability function for wind speed, 2: for air temperature and moisture
+      !! Stability function for wind speed (1) or for air temperature and moisture (2)
 
    REALTYPE, intent(in) :: ZoL
       !! Stability parameter z/L

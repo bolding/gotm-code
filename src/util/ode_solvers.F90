@@ -69,6 +69,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -87,6 +88,7 @@
    end interface
    interface
       subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -161,6 +163,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -231,6 +234,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -320,6 +324,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -407,6 +412,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -495,6 +501,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -573,6 +580,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -698,6 +706,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -801,6 +810,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -889,6 +899,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
+         !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -1024,6 +1035,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -1110,6 +1122,7 @@
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
+         !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
@@ -1207,7 +1220,7 @@
    REALTYPE, intent(in) :: dt
       !! Time step (s)
    REALTYPE, intent(in) :: accuracy
-      !! TODO: describe `accuracy`
+      !! Relative accuracy of \(p\) at which the bisection stops
    REALTYPE, intent(out) :: pi
       !! Extended Modified Patankar product term \(p\)
    REALTYPE :: pileft, piright, fnow
