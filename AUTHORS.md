@@ -15,9 +15,16 @@
 
 - Bjarne Büchmann
 - Bruno Deremble: fixed grid, ice, longwave input, bottom stress
+- Vicente Fernandez: 3D z-level support of the turbulence module
+- Ramsey Harcourt: length scale and dissipation in the second-order closures, Langmuir turbulence
+- Richard Hofmeister: time in 64-bit seconds for long simulations
+- Xaver Lange: momentum flux due to rainfall
+- Dapeng Li: units of the surface stress
 - Qing Li: Langmuir turbulence, CVMix, Stokes drift
+- Selina Mueller: saturation vapour pressure coefficients
 - Manuel Ruiz Villarreal: algebraic length scales, turbulence
 - Dylan Schlichting: Stefan-Boltzmann constant
+- Kirstin Schulz: documentation, interfaces
 - Adolf Stips: air-sea fluxes (Fairall et al., humidity, longwave radiation)
 - t-bltg (GitHub): build with gfortran 11
 
@@ -26,6 +33,5 @@
 GOTM has improved greatly through its users: questions, bug reports, test cases and
 suggestions on the mailing list, in [GitHub issues](https://github.com/gotm-model/code/issues)
 and at workshops over more than 25 years. Among those credited in the history of the code:
-Vicente Fernandez, Ramsey Harcourt, Hakase Hayashida, Richard Hofmeister, Markus Kreus,
-Xaver Lange, Dapeng Li, Patrizio Mariani, Paul McCloghrie, Selina Mueller, Mira Schmitt
-and Kirstin Schulz. Thank you all.
+Hakase Hayashida, Markus Kreus, Patrizio Mariani, Paul McCloghrie and Mira Schmitt.
+Thank you all.
