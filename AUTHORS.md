@@ -28,6 +28,24 @@
 - Adolf Stips: air-sea fluxes (Fairall et al., humidity, longwave radiation)
 - t-bltg (GitHub): build with gfortran 11
 
+## Humans and AI
+
+All science in GOTM (the physics, the numerics and the parameterisations in the Fortran
+code) is written by the humans above.
+
+For GOTM 7, Claude (an AI model by Anthropic) did the following, directed and reviewed by
+Karsten Bolding:
+
+- the Python interface (the `gotm` package and its tests), following standard practice;
+  it contains no science of its own and runs GOTM's Fortran code
+- the CMake build system, updated to build the Python package with scikit-build
+- Fortran without science content: the documentation comments (converted to FORD), the
+  time step split into stages, the state kept per water column, and the layer between
+  Fortran and Python. The results are bit-identical with GOTM before these changes
+- two small corrections: `tridiagonal` with a single unknown, and the Kondo coefficients
+  in double precision
+- the documentation pages, the regression tool and the CI workflows
+
 ## Users
 
 GOTM has improved greatly through its users: questions, bug reports, test cases and
