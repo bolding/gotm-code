@@ -1,5 +1,5 @@
 """Convert GOTM's turbulence namelist (gotmturb.nml) into the ``turbulence`` section of
-a gotm.yaml. GOTM 8 reads YAML only.
+a gotm.yaml. GOTM 7 reads YAML only.
 
     gotm-py nml2yaml gotmturb.nml -o turbulence.yaml
 
