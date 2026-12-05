@@ -21,7 +21,9 @@ Authors
 -------
 
 :Original authors: Karsten Bolding and Hans Burchard
-:Invaluable contributions: Lars Umlauf, Jorn Bruggeman and Knut Klingbeil
+:Major contributions: Lars Umlauf, Jorn Bruggeman and Knut Klingbeil
+
+All contributors, and the users who helped improve GOTM: :doc:`authors`.
 
 .. toctree::
    :maxdepth: 2
@@ -32,3 +34,4 @@ Authors
    components
    cases
    fortran
+   authors

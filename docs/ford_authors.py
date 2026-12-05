@@ -9,8 +9,9 @@ from pathlib import Path
 
 BOXES = """<div class="well">
           <h2>Developer Info</h2>
-          <p>Invaluable contributions:</p>
+          <p>Major contributions:</p>
           <h4>Lars Umlauf<br>Jorn Bruggeman<br>Knut Klingbeil</h4>
+          <p><a href="../authors.html">All contributors</a></p>
        </div>
        <div class="well">
           <h2>Original Authors</h2>
