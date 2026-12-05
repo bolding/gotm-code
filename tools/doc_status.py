@@ -3,6 +3,7 @@
     python tools/doc_status.py [ROOT] [--check]
 
 Writes a FORD page (Markdown) to standard output with
+- a table of the files that need work,
 - modules, procedures and dummy arguments without a `!!` doc comment,
 - the `@todo` items in the doc comments (what is still to be documented),
 - procedures whose doc is a title only.
@@ -137,7 +138,23 @@ titles = [x for x in results if x['kind'] != 'module' and x['doc'] and x['ndoc']
 out = ["title: Documentation to do", "", "# Documentation to do", "",
        "Generated from the code by `tools/doc_status.py` when the documentation is built.",
        f"{len(results)} modules and procedures are checked.", ""]
-out += ["## Not documented", ""]
+# per file: what needs work, linked to FORD's source file page
+from collections import OrderedDict
+byfile = OrderedDict()
+def entry(f):
+    return byfile.setdefault(f, dict(missing=0, todo=0, title=0))
+for x in missing: entry(x['file'])['missing'] += 1
+for f, *_ in todos: entry(f)['todo'] += 1
+for x in titles: entry(x['file'])['title'] += 1
+out += [f"## Files that need work ({len(byfile)})", "",
+        "Number of items per file; the sections below list them.", "",
+        "| File | Not documented | To be completed | Title only |",
+        "|------|---------------:|----------------:|-----------:|"]
+for f in sorted(byfile, key=lambda f: (-sum(byfile[f].values()), f)):
+    e = byfile[f]
+    link = f"[`{f}`](../sourcefile/{Path(f).name.lower()}.html)"
+    out.append(f"| {link} | {e['missing'] or ''} | {e['todo'] or ''} | {e['title'] or ''} |")
+out += ["", "## Not documented", ""]
 if missing:
     for x in missing:
         what = 'no documentation' if not x['doc'] else 'arguments ' + ', '.join(f"`{a}`" for a in x['undoc_args'])
