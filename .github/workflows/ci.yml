@@ -84,13 +84,16 @@ jobs:
           cmake --build build --parallel
       - name: Build base commit
         run: |
+          # no "exit" here: in the login shell (bash -l) the runner's logout script makes it fail
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            echo "No base commit (first push of a branch): nothing to compare with"; echo "SKIP=1" >> $GITHUB_ENV; exit 0
+            echo "No base commit (first push of a branch): nothing to compare with"
+            echo "SKIP=1" >> $GITHUB_ENV
+          else
+            git worktree add ../base "$BASE"
+            git -C ../base submodule update --init --recursive
+            cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+            cmake --build build-base --parallel
           fi
-          git worktree add ../base "$BASE"
-          git -C ../base submodule update --init --recursive
-          cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
-          cmake --build build-base --parallel
       - name: Run cases (resolute needs STIM, which the default build does not include)
         if: env.SKIP != '1'
         run: |
