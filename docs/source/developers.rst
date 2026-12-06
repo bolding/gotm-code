@@ -63,7 +63,7 @@ name in each.
   ``@todo`` in the doc comment and listed on the page
   `Documentation to do <fortran/page/doc_status.html>`_; completing these is a good
   first contribution.
-* The doc comments are also the :doc:`scientific documentation <science/index>`: each
+* The doc comments are also the :doc:`scientific documentation <science>`: each
   chapter is an introduction (``docs/science/<chapter>.md``) followed by the doc
   comments of the files listed in ``docs/science/chapters.yaml``. Write equations in
   LaTeX, numbered ones as ``\begin{equation} ... \label{name} \end{equation}``, refer to

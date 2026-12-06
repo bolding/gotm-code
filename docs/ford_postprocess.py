@@ -7,7 +7,7 @@ r"""Post-process FORD's output (docs/Makefile, target fortran).
 3. Equation references to another page: a reference \eqref{X} to an equation that is not on
    the same page (MathJax would show "(???)") becomes a link to the equation in the
    scientific documentation (science/<chapter>.html, written by Sphinx from the same doc
-   comments; labels from source/science/labels.json, numbers from the Sphinx pages if they
+   comments; labels from _science/labels.json, numbers from the Sphinx pages if they
    are built, as with make html).
 
     python ford_postprocess.py [FORTRAN_HTML_DIR]
@@ -63,7 +63,7 @@ for page in root.rglob("*.html"):
         page.write_text(new)
 
 # 3. equation references to other pages
-labels_file = Path(__file__).parent / "source/science/labels.json"
+labels_file = Path(__file__).parent / "_science/labels.json"
 science = root.parent / "science"
 labels = json.loads(labels_file.read_text()) if labels_file.exists() else {}
 numbers = {}

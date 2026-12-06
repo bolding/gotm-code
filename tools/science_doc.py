@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Write the scientific documentation of GOTM for Sphinx, from the chapters and the code.
 
-    python tools/science_doc.py [OUTDIR]        (default: docs/source/science)
+    python tools/science_doc.py [OUTDIR]        (default: docs/_science)
+
+OUTDIR is the source of a Sphinx project of its own (configuration: docs/science/conf.py),
+built into _build/html/science and as PDF (docs/Makefile).
 
 docs/science/chapters.yaml lists the chapters. Each chapter is the text of
 docs/science/<name>.md followed by the doc comments (!!) of its Fortran sources, one section
@@ -21,8 +24,10 @@ FORD uses for the Fortran reference; it is converted to MyST (Markdown for Sphin
   ### Authors (list)                ->  one line "Original author(s): ..."
 
 The LaTeX macros of docs/science/macros.tex are defined for MathJax and LaTeX (conf.py).
-Also written: OUTDIR/index.md (the table of contents), OUTDIR/references.md (the
-bibliography), OUTDIR/../publications.md (the GOTM publications, doc/gotm_pub.bib) and OUTDIR/labels.json (equation label -> chapter, for the Fortran reference).
+Also written: OUTDIR/index.md (the front page, with the mixer of the GOTM manual, and the
+table of contents), OUTDIR/references.md (the bibliography), OUTDIR/labels.json (equation
+label -> chapter, for the Fortran reference), and for the main documentation
+docs/source/publications.md and publications.bib (the GOTM publications, doc/gotm_pub.bib).
 """
 
 import json
@@ -225,8 +230,8 @@ The list is kept by hand in `doc/gotm_pub.bib`. To add your publication, open a 
 request that adds its BibTeX entry (with the DOI) to that file, or send the entry in an
 [issue](https://github.com/gotm-model/code/issues).
 
-The references of the scientific documentation are listed in
-[](science/references.md).
+The references of the scientific documentation are listed in its
+[References](science/references.html).
 """
     parts = [head]
     for y in sorted(years - {""}, reverse=True):
@@ -252,8 +257,30 @@ def plain_math(text):
 
 
 # ------------------------------------------------------------------ chapters
+VERSION = re.search(r"project\s*\(\s*gotm\b[^)]*?VERSION\s+([0-9.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
+# The front page, as the title page of the GOTM manual (doc/a4.tex), with its mixer
+FRONT = """# GOTM: scientific documentation
+
+```{{raw}} html
+<div class="gotm-front">
+<p class="gotm-front-authors">Lars Umlauf &middot; Hans Burchard &middot; Karsten Bolding &middot; Jorn Bruggeman</p>
+<p class="gotm-front-title">GOTM</p>
+<p class="gotm-front-subtitle">Scientific documentation</p>
+<p class="gotm-front-version">Version {version}</p>
+<img src="_static/mixer.jpg" alt="The GOTM mixer" class="gotm-front-mixer">
+<p class="gotm-front-motto">Flow &mdash; Mixing &mdash; Ecosystem dynamics</p>
+</div>
+```
+
+The theory of GOTM and its implementation: the GOTM manual, written in the code and in
+`docs/science`. Also as [PDF](../gotm.pdf). Back to the
+[GOTM documentation](../index.html).
+
+"""
+
+
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "source" / "science"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "_science"
     out.mkdir(parents=True, exist_ok=True)
     chapters = yaml.safe_load((SCIENCE / "chapters.yaml").read_text())
     blocks = {}
@@ -271,6 +298,7 @@ def main():
         parts = [conv.convert(text)]
         for src, kind, name, doc in blocks.get(ch["name"], []):
             title, _, body = doc.partition("\n")
+            title = re.sub(r"\[\[(\w+)\]\]", r"`\1`", title)  # no links in headings
             page = conv.pages.get(name)
             ref = f" ([`{name}`]({FORTRAN}/{page}))" if page else ""
             parts.append(f"\n({sections[name]})=\n## {title.strip()}\n\n"
@@ -278,13 +306,12 @@ def main():
                          + conv.convert(body.strip(), heading_level=3))
         (out / f"{ch['name']}.md").write_text("\n".join(parts).rstrip() + "\n")
     years = combined_bib(out / "gotm.bib")
-    (out.parent / "publications.md").write_text(publications_page(years))
+    main_doc = ROOT / "docs" / "source"
+    combined_bib(main_doc / "publications.bib")
+    (main_doc / "publications.md").write_text(publications_page(years))
     (out / "references.md").write_text("# References\n\n```{bibliography}\n```\n")
-    (out / "index.md").write_text(
-        "# Scientific documentation\n\n"
-        "The theory of GOTM and its implementation: the GOTM manual, written in the code and in\n"
-        "`docs/science`. Also as [PDF](../gotm.pdf).\n\n"
-        "```{toctree}\n:maxdepth: 2\n:numbered:\n\n"
+    (out / "index.md").write_text(FRONT.format(version=VERSION)
+        + "```{toctree}\n:maxdepth: 1\n:numbered:\n:caption: Contents\n\n"
         + "\n".join(ch["name"] for ch in chapters) + "\nreferences\n```\n")
     (out / "labels.json").write_text(json.dumps({k: list(v) for k, v in conv.labels.items()}, indent=1))
     print(f"{out}: {len(chapters)} chapters, {len(sections)} code sections, {len(conv.labels)} equation labels")

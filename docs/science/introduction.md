@@ -116,19 +116,19 @@ of the program. Extra comments can be found in the form of standard
 FORTRAN comments that should help users to find their way through the
 lines of the code.
 
-A special status in this documentation has {doc}`/cases`
+A special status in this documentation has [the test cases](../cases.html)
 illustrating particular scenarios prepared for GOTM. This section contains
 useful information about the theoretical background and the
 implementation of each scenario currently available in GOTM. Scenarios
 range from simple test cases, like a turbulent Couette flow, to full
 oceanic applications including meteorological forcing and comparison
-to measured data. The most simple scenarios descibed in {doc}`/cases`
+to measured data. The most simple scenarios descibed in [the test cases](../cases.html)
 serve as a little tutorial, in which the key algorithms of
 GOTM are introduced in a practical way.
 
 This part of the documentation describes the science and its implementation. How to
-build and run GOTM and its test cases is described in {doc}`/building`,
-{doc}`/running_fortran` and {doc}`/cases`; questions and bug reports go to the
+build and run GOTM and its test cases is described in [Building GOTM](../building.html),
+[Running GOTM from Fortran](../running_fortran.html) and [the test cases](../cases.html); questions and bug reports go to the
 [issues](https://github.com/gotm-model/code/issues) of GOTM on GitHub.
 
 ## Acknowledgements

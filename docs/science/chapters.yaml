@@ -5,7 +5,8 @@
 # \label{...}, references \eqref{...}, citations [@Key] or links to the bibliography page),
 # followed by the doc comments of the Fortran files listed under "sources", in that order
 # (in each file: the module, then the procedures, as they appear). tools/science_doc.py
-# writes the chapters for Sphinx (docs/source/science/), as HTML and PDF.
+# writes the chapters for Sphinx (docs/_science/, configuration docs/science/conf.py), as
+# HTML and PDF.
 #
 # The order of the sources follows the GOTM 6 manual (doc/Makefile, protex).
 

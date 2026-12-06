@@ -17,7 +17,8 @@ ford/pages/doc_status.md
 ford/mathjax-config.js
 # (tools/tests_page.py, from the nightly results)
 docs/source/tests.md
-docs/source/science/
+docs/_science/
+docs/source/publications.bib
 docs/source/publications.md
 docs/source/releases.md
 docs/_nightly/

@@ -1,0 +1,11 @@
+/* The front page of the scientific documentation, as the title page of the GOTM manual */
+.gotm-front { text-align: center; font-weight: bold; margin: 2em 0 3em; }
+.gotm-front p { margin: 0.6em 0; }
+.gotm-front-authors { font-size: 1.3em; }
+.gotm-front-title { font-size: 3em; margin-top: 1em !important; }
+.gotm-front-subtitle { font-size: 1.6em; }
+.gotm-front-version { font-size: 1.1em; }
+.gotm-front-mixer { height: 22em; margin: 1.5em auto; display: block; }
+.gotm-front-motto { font-size: 1.2em; margin-top: 1.5em !important; }
+/* the page title is the front page itself (the heading stays for the menu and the tab) */
+section:has(> .gotm-front) > h1 { display: none; }

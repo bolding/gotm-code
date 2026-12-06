@@ -22,7 +22,7 @@ solution shown in the figure has been obtained with the k-ε model. Solutions
 for other two-equation models like the k-ω model or the Mellor-Yamada model look
 similar (you can easily check this in the scenario  directory by modifying the
 input file gotm.yaml). Technical details for this test case are
-described in the {doc}`scientific documentation <../science/index>`. We now also provide the python script
+described in the [scientific documentation](../science/index.html). We now also provide the python script
 [plot_channel.py](https://raw.githubusercontent.com/gotm-model/cases/master/channel/plot_channel.py)
 used to generate the figure for this GOTM scenario (you will find this plotting script
 also in the case directory).

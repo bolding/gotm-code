@@ -1,10 +1,13 @@
-# Combined documentation: Sphinx for the Python package and the user guide,
-# FORD for the Fortran code (../project.md). The FORD output goes to _build/html/fortran, so
-# both are served from one tree.
+# Combined documentation: Sphinx for the Python package and the user guide, Sphinx for the
+# scientific documentation (a project of its own: sources written by ../tools/science_doc.py
+# into _science, configuration in science/conf.py), FORD for the Fortran code
+# (../project.md). They go to _build/html, _build/html/science and _build/html/fortran, so
+# all are served from one tree.
 #
-#   make html       Sphinx + FORD
-#   make python     Sphinx only
+#   make html       all
+#   make python     Sphinx only (main documentation and scientific documentation)
 #   make fortran    FORD only
+#   make pdf        the scientific documentation as PDF
 #
 # The Tests page (source/tests.md) is written from the nightly results in _nightly/
 # (results.json, history.json from the branch "nightly"; see tools/nightly.sh).
@@ -21,10 +24,11 @@ NIGHTLY     ?= _nightly
 html: python fortran
 
 python:
-	python ../tools/science_doc.py source/science
+	python ../tools/science_doc.py _science
 	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
 	python ../tools/release_notes.py > source/releases.md
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
+	$(SPHINXBUILD) -b html -c science _science $(BUILDDIR)/html/science
 
 fortran:
 	python science/macros.py ford > ../ford/mathjax-config.js
@@ -35,8 +39,8 @@ fortran:
 # if installed):
 # _build/html/gotm.pdf
 pdf:
-	python ../tools/science_doc.py source/science
-	$(SPHINXBUILD) -b latex source $(BUILDDIR)/latex
+	python ../tools/science_doc.py _science
+	$(SPHINXBUILD) -b latex -c science _science $(BUILDDIR)/latex
 	if command -v latexmk > /dev/null; then \
 	  $(MAKE) -C $(BUILDDIR)/latex all-pdf LATEXMKOPTS="-interaction=nonstopmode -halt-on-error"; \
 	else \
@@ -45,4 +49,4 @@ pdf:
 	mkdir -p $(BUILDDIR)/html && cp $(BUILDDIR)/latex/gotm.pdf $(BUILDDIR)/html/gotm.pdf
 
 clean:
-	rm -rf $(BUILDDIR)
+	rm -rf $(BUILDDIR) _science

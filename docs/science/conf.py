@@ -1,0 +1,79 @@
+# Sphinx configuration of the scientific documentation of GOTM (the GOTM manual), a project
+# of its own: the sources are written by tools/science_doc.py into docs/_science, and
+# docs/Makefile builds them with this configuration (sphinx-build -c science) as HTML into
+# _build/html/science (next to the main documentation and the Fortran reference) and as PDF.
+
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import macros  # noqa: E402
+import bibstyle  # noqa: E402,F401  (citations as in the GOTM manual: Umlauf et al. (2003))
+
+with open(os.path.join(ROOT, "CMakeLists.txt")) as f:
+    release = re.search(r"project\s*\(\s*gotm\b[^)]*?VERSION\s+([0-9.]+)", f.read()).group(1)
+version = release
+
+project = "GOTM"
+author = "Lars Umlauf, Hans Burchard, Karsten Bolding, Jorn Bruggeman"
+copyright = "the GOTM team, GNU General Public License"
+
+extensions = ["myst_parser", "sphinxcontrib.bibtex"]
+source_suffix = {".md": "markdown"}
+
+# Math with the LaTeX macros of macros.tex, numbered equations (per chapter)
+myst_enable_extensions = ["dollarmath"]
+myst_heading_anchors = 3
+# Markdown links are plain links (the chapters link into the Fortran reference, ../fortran/...)
+myst_all_links_external = True
+mathjax3_config = {"tex": {"macros": macros.macros()}}
+math_numfig = True
+math_eqref_format = "({number})"
+numfig = True
+
+# doc/gotm.bib + doc/gotm_pub.bib, written by tools/science_doc.py next to the chapters
+# (the path is relative to this directory)
+bibtex_bibfiles = ["../_science/gotm.bib"]
+bibtex_reference_style = "author_year_round"
+bibtex_default_style = "plain"
+suppress_warnings = ["myst.header"]
+
+html_theme = "furo"
+html_favicon = os.path.join(HERE, "..", "images", "gotm-icon.png")
+html_title = f"GOTM {release}: scientific documentation"
+html_static_path = ["_static"]
+html_css_files = ["gotm-front.css"]
+html_theme_options = {
+    "announcement": "Development version of GOTM 7: the code and this documentation are work in progress.",
+}
+
+# PDF (make -C docs pdf), with the title page of the GOTM manual
+latex_documents = [("index", "gotm.tex", "GOTM: scientific documentation", author, "manual")]
+latex_engine = "xelatex"   # Unicode in names and titles
+latex_use_xindy = False    # makeindex (part of TeX Live), no xindy needed
+latex_additional_files = ["_static/mixer.jpg"]
+latex_elements = {
+    "preamble": "\\usepackage{amsmath,amssymb}\n" + macros.preamble(),
+    "papersize": "a4paper",
+    "maketitle": r"""
+\begin{titlepage}
+\centering\sffamily\bfseries
+{\LARGE Lars Umlauf $\boldsymbol{\cdot}$ Hans Burchard\\ Karsten Bolding $\boldsymbol{\cdot}$ Jorn Bruggeman\par}
+\vspace{12mm}
+{\Huge GOTM\par}
+\vspace{6mm}
+{\LARGE Scientific documentation\par}
+\vspace{5mm}
+{\Large Version """ + release + r"""\par}
+\vspace{10mm}
+\includegraphics[height=0.42\textheight]{mixer.jpg}
+\vfill
+{\Large Flow \textemdash{} Mixing \textemdash{} Ecosystem dynamics\par}
+\vspace{4mm}
+{\Large \today\par}
+\end{titlepage}
+""",
+}
