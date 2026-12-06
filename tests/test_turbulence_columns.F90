@@ -9,12 +9,13 @@ program test_turbulence_columns
    use turbulence
    use mtridiagonal, only: init_tridiagonal, clean_tridiagonal
    use yaml_settings
+   use gotm_kinds, only: rk
    implicit none
 
    integer, parameter :: nlev = 50, nsteps = 2000
-   REALTYPE, parameter :: depth = 50._8, dt = 60._8
-   REALTYPE :: h(0:nlev), NN(0:nlev), SS(0:nlev), NN_b(0:nlev), SS_b(0:nlev)
-   REALTYPE :: tke_alone(0:nlev), num_alone(0:nlev), eps_alone(0:nlev)
+   real(rk), parameter :: depth = 50._rk, dt = 60._rk
+   real(rk) :: h(0:nlev), NN(0:nlev), SS(0:nlev), NN_b(0:nlev), SS_b(0:nlev)
+   real(rk) :: tke_alone(0:nlev), num_alone(0:nlev), eps_alone(0:nlev)
    type (type_settings), pointer :: store
    type (type_turbulence_state) :: initial, col_a, col_b
    integer :: n, k
@@ -26,10 +27,10 @@ program test_turbulence_columns
 
    h = depth / nlev
    do k = 0, nlev
-      NN(k) = 1.e-5_8 * k / nlev
-      SS(k) = 1.e-4_8
-      NN_b(k) = 0._8
-      SS_b(k) = 4.e-4_8 * (1._8 + real(k, 8) / nlev)
+      NN(k) = 1.e-5_rk * k / nlev
+      SS(k) = 1.e-4_rk
+      NN_b(k) = 0._rk
+      SS_b(k) = 4.e-4_rk * (1._rk + real(k, rk) / nlev)
    end do
 
    ! The state after initialisation, shared as starting point by both columns
@@ -39,7 +40,7 @@ program test_turbulence_columns
    call clone_turbulence_state(initial, col_a)
    call set_turbulence_state(col_a)
    do n = 1, nsteps
-      call do_turbulence(nlev, dt, depth, 0.01_8, 0.005_8, 0.02_8, 0.001_8, h, NN, SS)
+      call do_turbulence(nlev, dt, depth, 0.01_rk, 0.005_rk, 0.02_rk, 0.001_rk, h, NN, SS)
    end do
    tke_alone = tke
    num_alone = num
@@ -52,9 +53,9 @@ program test_turbulence_columns
    call clone_turbulence_state(initial, col_b)
    do n = 1, nsteps
       call set_turbulence_state(col_a)
-      call do_turbulence(nlev, dt, depth, 0.01_8, 0.005_8, 0.02_8, 0.001_8, h, NN, SS)
+      call do_turbulence(nlev, dt, depth, 0.01_rk, 0.005_rk, 0.02_rk, 0.001_rk, h, NN, SS)
       call set_turbulence_state(col_b)
-      call do_turbulence(nlev, dt, depth, 0.03_8, 0.01_8, 0.02_8, 0.001_8, h, NN_b, SS_b)
+      call do_turbulence(nlev, dt, depth, 0.03_rk, 0.01_rk, 0.02_rk, 0.001_rk, h, NN_b, SS_b)
    end do
 
    call set_turbulence_state(col_a)

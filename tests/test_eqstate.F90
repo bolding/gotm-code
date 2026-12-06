@@ -12,18 +12,18 @@
    use eqstate, only: T0,S0,p0,dtr0,dsr0
    use eqstate, only: config_equation_of_state
    use eqstate, only: eqstate1,eq_state_method,eq_state_mode
+   use gotm_kinds, only: rk
    implicit none
 !
 ! !LOCAL VARIABLES
 !  basic eqstate interaction variables
-   integer, parameter :: rk = kind(_ONE_)
 
-   REALTYPE :: rho_0=1025._rk
-   REALTYPE :: g=9.81_rk
-   REALTYPE :: S,T,p
+   real(rk) :: rho_0=1025._rk
+   real(rk) :: g=9.81_rk
+   real(rk) :: S,T,p
 
-   REALTYPE :: x ! from buoyancy to density
-   REALTYPE :: x1,x2,x3
+   real(rk) :: x ! from buoyancy to density
+   real(rk) :: x1,x2,x3
    integer  :: n
 !EOP
 !-----------------------------------------------------------------------

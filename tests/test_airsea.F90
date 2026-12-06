@@ -14,6 +14,7 @@
 !
 ! !USES:
    use airsea_variables ! only for printing variables
+   use gotm_kinds, only: rk
    implicit none
 !
 ! !REVISION HISTORY:
@@ -22,31 +23,31 @@
 ! !LOCAL VARIABLES
 !  basic airsea interaction variables
    integer  :: hum_method=1 ! 2,3,4
-   REALTYPE :: rh=90.
-   REALTYPE :: airp=101325.
-   REALTYPE :: tw=10.,tw_k
-   REALTYPE :: ta_k
-!KB   REALTYPE :: ta=15.,ta_k
+   real(rk) :: rh=90.
+   real(rk) :: airp=101325.
+   real(rk) :: tw=10.,tw_k
+   real(rk) :: ta_k
+!KB   real(rk) :: ta=15.,ta_k
 !  longwave-radiation
    integer  :: longwave_radiation_method=1 ! 2,3,4,5,6...
-   REALTYPE :: dlat=45.
-   REALTYPE :: cloud=0.5
-   REALTYPE :: ql
+   real(rk) :: dlat=45.
+   real(rk) :: cloud=0.5
+   real(rk) :: ql
 !  heat and momentum fluxes
    integer  :: fluxes_method=1 ! 2....
-   REALTYPE :: u10=5.,ssu=0.
-   REALTYPE :: v10=-5.,ssv=0.
-   REALTYPE :: precip=0.
-   REALTYPE :: evap,tx,ty,qe,qh
+   real(rk) :: u10=5.,ssu=0.
+   real(rk) :: v10=-5.,ssv=0.
+   real(rk) :: precip=0.
+   real(rk) :: evap,tx,ty,qe,qh
 !  short wave radiation
    integer  :: yday=183.
-   REALTYPE :: hh
-   REALTYPE :: dlon=0.
-   REALTYPE :: albedo, albedo_water
-   REALTYPE :: swr,shortwave_radiation
-   REALTYPE :: z1,z2,z3,z4,solar_zenith_angle
-   REALTYPE :: s1,s2,s3,s4
-   REALTYPE :: ql1,ql2,ql3,ql4,ql5,ql6
+   real(rk) :: hh
+   real(rk) :: dlon=0.
+   real(rk) :: albedo, albedo_water
+   real(rk) :: swr,shortwave_radiation
+   real(rk) :: z1,z2,z3,z4,solar_zenith_angle
+   real(rk) :: s1,s2,s3,s4
+   real(rk) :: ql1,ql2,ql3,ql4,ql5,ql6
 
    integer  :: i
 !EOP
@@ -130,15 +131,15 @@
    write(100,'(a5,4a8)') 'hour','00','30','60','90'
    write(101,'(a5,4a8)') 'hour','00','30','60','90'
    do i=0,48
-      hh=i*_HALF_
-      z1 = solar_zenith_angle(yday,hh,dlon,_ONE_*0.)
-      z2 = solar_zenith_angle(yday,hh,dlon,_ONE_*30.)
-      z3 = solar_zenith_angle(yday,hh,dlon,_ONE_*60.)
-      z4 = solar_zenith_angle(yday,hh,dlon,_ONE_*90.)
-      s1 = shortwave_radiation(z1,yday,dlon,_ONE_*0. ,cloud)
-      s2 = shortwave_radiation(z2,yday,dlon,_ONE_*30.,cloud)
-      s3 = shortwave_radiation(z3,yday,dlon,_ONE_*60.,cloud)
-      s4 = shortwave_radiation(z4,yday,dlon,_ONE_*90.,cloud)
+      hh=i*0.5_rk
+      z1 = solar_zenith_angle(yday,hh,dlon,1._rk*0.)
+      z2 = solar_zenith_angle(yday,hh,dlon,1._rk*30.)
+      z3 = solar_zenith_angle(yday,hh,dlon,1._rk*60.)
+      z4 = solar_zenith_angle(yday,hh,dlon,1._rk*90.)
+      s1 = shortwave_radiation(z1,yday,dlon,1._rk*0. ,cloud)
+      s2 = shortwave_radiation(z2,yday,dlon,1._rk*30.,cloud)
+      s3 = shortwave_radiation(z3,yday,dlon,1._rk*60.,cloud)
+      s4 = shortwave_radiation(z4,yday,dlon,1._rk*90.,cloud)
       write(100,'(F5.1,5F8.4)') hh,z1,z2,z3,z4
       write(101,'(F5.1,5F8.2)') hh,s1,s2,s3,s4
    end do
@@ -150,14 +151,14 @@
    write(201,'(a5,4a8)') 'hour','00','30','60','90'
    do i=1,365
       hh= 12.
-      z1 = solar_zenith_angle(i,hh,dlon,_ONE_*0.)
-      z2 = solar_zenith_angle(i,hh,dlon,_ONE_*30.)
-      z3 = solar_zenith_angle(i,hh,dlon,_ONE_*60.)
-      z4 = solar_zenith_angle(i,hh,dlon,_ONE_*90.)
-      s1 = shortwave_radiation(z1,i,dlon,_ONE_*0. ,cloud)
-      s2 = shortwave_radiation(z2,i,dlon,_ONE_*30.,cloud)
-      s3 = shortwave_radiation(z3,i,dlon,_ONE_*60.,cloud)
-      s4 = shortwave_radiation(z4,i,dlon,_ONE_*90.,cloud)
+      z1 = solar_zenith_angle(i,hh,dlon,1._rk*0.)
+      z2 = solar_zenith_angle(i,hh,dlon,1._rk*30.)
+      z3 = solar_zenith_angle(i,hh,dlon,1._rk*60.)
+      z4 = solar_zenith_angle(i,hh,dlon,1._rk*90.)
+      s1 = shortwave_radiation(z1,i,dlon,1._rk*0. ,cloud)
+      s2 = shortwave_radiation(z2,i,dlon,1._rk*30.,cloud)
+      s3 = shortwave_radiation(z3,i,dlon,1._rk*60.,cloud)
+      s4 = shortwave_radiation(z4,i,dlon,1._rk*90.,cloud)
       write(200,'(i5,5F8.4)') i,z1,z2,z3,z4
       write(201,'(i5,5F8.2)') i,s1,s2,s3,s4
    end do

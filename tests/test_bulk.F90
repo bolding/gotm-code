@@ -14,6 +14,7 @@
 !
 ! !USES:
    use airsea_variables ! only for printing variables
+   use gotm_kinds, only: rk
    implicit none
 !
 ! !REVISION HISTORY:
@@ -22,33 +23,33 @@
 ! !LOCAL VARIABLES
 !  basic airsea interaction variables
    integer  :: hum_method=1 ! 2,3,4
-   REALTYPE :: rh=90.
-   REALTYPE :: airp=101325.
-   REALTYPE :: tw=10.,tw_k
-   REALTYPE :: ta_k
-!KB   REALTYPE :: ta=15.,ta_k
+   real(rk) :: rh=90.
+   real(rk) :: airp=101325.
+   real(rk) :: tw=10.,tw_k
+   real(rk) :: ta_k
+!KB   real(rk) :: ta=15.,ta_k
 !  back-radiation
    integer  :: back_radiation_method=1 ! 2,3,4,5,6...
-   REALTYPE :: dlat=45.
-   REALTYPE :: cloud=0.5
-   REALTYPE :: qb
+   real(rk) :: dlat=45.
+   real(rk) :: cloud=0.5
+   real(rk) :: qb
 !  heat and momentum fluxes
    integer  :: fluxes_method=1 ! 2....
    !logical  :: rain_impact=.false.,calc_evaporation=.true.
-   REALTYPE :: u10=5.,ssu=0.
-   REALTYPE :: v10=-5.,ssv=0.
-   REALTYPE :: precip=0.
-   REALTYPE :: evap,tx,ty,qe,qh
+   real(rk) :: u10=5.,ssu=0.
+   real(rk) :: v10=-5.,ssv=0.
+   real(rk) :: precip=0.
+   real(rk) :: evap,tx,ty,qe,qh
 !  short wave radiation
    integer  :: yday=183.,n
-   REALTYPE :: hh
-   REALTYPE :: dlon=0.
-   REALTYPE :: albedo, albedo_water
-   REALTYPE :: swr,short_wave_radiation
-   REALTYPE :: z1,z2,z3,z4,solar_zenith_angle
-   REALTYPE :: s1,s2,s3,s4
-   REALTYPE :: kondo_cdd,kondo_ced,kondo_chd
-   REALTYPE :: fairall_cdd,fairall_ced,fairall_chd
+   real(rk) :: hh
+   real(rk) :: dlon=0.
+   real(rk) :: albedo, albedo_water
+   real(rk) :: swr,short_wave_radiation
+   real(rk) :: z1,z2,z3,z4,solar_zenith_angle
+   real(rk) :: s1,s2,s3,s4
+   real(rk) :: kondo_cdd,kondo_ced,kondo_chd
+   real(rk) :: fairall_cdd,fairall_ced,fairall_chd
 
    integer  :: i
 !EOP
