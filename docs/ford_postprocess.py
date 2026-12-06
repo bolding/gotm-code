@@ -1,9 +1,14 @@
-"""Post-process FORD's output (docs/Makefile, target fortran).
+r"""Post-process FORD's output (docs/Makefile, target fortran).
 
 1. Author boxes on the Fortran start page: "Developer Info" and "Original Authors".
 2. No "Namelists" tab: GOTM is configured with gotm.yaml. The turbulence namelist reader
    stays in the code for GETM; its namelists are documented on its own page
    (init_turbulence_nml) only, not in the menu of every page.
+3. Equation references to another page: a reference \eqref{X} to an equation that is not on
+   the same page (MathJax would show "(???)") becomes a link to the equation in the
+   scientific documentation (science/<chapter>.html, written by Sphinx from the same doc
+   comments; labels from source/science/labels.json, numbers from the Sphinx pages if they
+   are built, as with make html).
 
     python ford_postprocess.py [FORTRAN_HTML_DIR]
 
@@ -14,6 +19,8 @@ footer of every page ("GOTM was developed by the GOTM team"). This runs after FO
 FORD 6 (<div class="well">) and FORD 7 (<div class="card ...">): the boxes reuse the
 opening tag FORD wrote.
 """
+import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -54,3 +61,37 @@ for page in root.rglob("*.html"):
     new = NAV.sub("", html)
     if new != html:
         page.write_text(new)
+
+# 3. equation references to other pages
+labels_file = Path(__file__).parent / "source/science/labels.json"
+science = root.parent / "science"
+labels = json.loads(labels_file.read_text()) if labels_file.exists() else {}
+numbers = {}
+for page in science.glob("*.html"):
+    for m in re.finditer(r'id="equation-([^"]+)">\s*<span class="eqno">(\([^)<]*\))', page.read_text()):
+        numbers["equation-" + m.group(1)] = m.group(2)
+MATHREF = re.compile(r'<script type="math/tex">\s*\\eqref\{([^}]*)\}\s*</script>')
+unresolved = set()
+for page in root.rglob("*.html"):
+    html = page.read_text()
+    if "\\eqref{" not in html:
+        continue
+    here = set(re.findall(r"\\label\{([^}]*)\}", html))
+    rel = os.path.relpath(science, page.parent)
+
+    def link(m):
+        name = m.group(1)
+        if name in here:
+            return m.group(0)
+        if name not in labels:
+            unresolved.add(name)
+            return m.group(0)
+        target, chapter = labels[name]
+        anchor = "equation-" + re.sub(r"[^a-z0-9]+", "-", target.lower()).strip("-")  # as docutils
+        text = numbers.get(anchor, f"({name})")
+        return f'<a href="{rel}/{chapter}.html#{anchor}">{text}</a>'
+    new = MATHREF.sub(link, html)
+    if new != html:
+        page.write_text(new)
+if unresolved:
+    print("ford_postprocess: equation labels not found:", " ".join(sorted(unresolved)))

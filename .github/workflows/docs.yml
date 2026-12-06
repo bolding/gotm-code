@@ -1,5 +1,6 @@
 name: Documentation
-# Builds the documentation (Sphinx for Python, FORD for Fortran) and publishes it
+# Builds the documentation (Sphinx for Python and the scientific documentation, FORD for
+# Fortran, the scientific documentation also as PDF) and publishes it
 # with GitHub Pages at https://gotm.net/source/
 # The Tests page uses the nightly results in the branch "nightly" (tools/nightly.sh starts
 # this workflow after each run; the daily schedule is a fallback).
@@ -29,8 +30,10 @@ jobs:
           python-version: "3.12"
       - name: Install documentation tools
         run: |
-          sudo apt-get update && sudo apt-get install -y graphviz
-          pip install sphinx furo myst-parser ford numpy pyyaml
+          sudo apt-get update && sudo apt-get install -y graphviz \
+            texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended fonts-freefont-otf latexmk
+          pip install sphinx furo myst-parser sphinxcontrib-bibtex ford numpy pyyaml
       - name: Nightly test results
         run: |
           mkdir -p docs/_nightly
@@ -42,6 +45,8 @@ jobs:
           fi
       - name: Build
         run: make -C docs html
+      - name: Scientific documentation as PDF (gotm.pdf)
+        run: make -C docs pdf
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html

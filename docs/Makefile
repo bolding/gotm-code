@@ -14,17 +14,32 @@ FORD        ?= ford
 BUILDDIR     = _build
 NIGHTLY     ?= _nightly
 
-.PHONY: html python fortran clean
+.PHONY: html python fortran pdf clean
 
 html: python fortran
 
 python:
+	python ../tools/science_doc.py source/science
 	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 
 fortran:
+	python science/macros.py ford > ../ford/mathjax-config.js
 	cd .. && python tools/doc_status.py > ford/pages/doc_status.md && $(FORD) project.md
 	python ford_postprocess.py $(BUILDDIR)/html/fortran
+
+# The scientific documentation as PDF (needs XeLaTeX and the FreeFont fonts; latexmk
+# if installed):
+# _build/html/gotm.pdf
+pdf:
+	python ../tools/science_doc.py source/science
+	$(SPHINXBUILD) -b latex source $(BUILDDIR)/latex
+	if command -v latexmk > /dev/null; then \
+	  $(MAKE) -C $(BUILDDIR)/latex all-pdf LATEXMKOPTS="-interaction=nonstopmode -halt-on-error"; \
+	else \
+	  cd $(BUILDDIR)/latex && for i in 1 2 3; do xelatex -interaction=nonstopmode -halt-on-error gotm.tex > /dev/null || exit 1; done; \
+	fi
+	mkdir -p $(BUILDDIR)/html && cp $(BUILDDIR)/latex/gotm.pdf $(BUILDDIR)/html/gotm.pdf
 
 clean:
 	rm -rf $(BUILDDIR)

@@ -63,6 +63,16 @@ name in each.
   ``@todo`` in the doc comment and listed on the page
   `Documentation to do <fortran/page/doc_status.html>`_; completing these is a good
   first contribution.
+* The doc comments are also the :doc:`scientific documentation <science/index>`: each
+  chapter is an introduction (``docs/science/<chapter>.md``) followed by the doc
+  comments of the files listed in ``docs/science/chapters.yaml``. Write equations in
+  LaTeX, numbered ones as ``\begin{equation} ... \label{name} \end{equation}``, refer to
+  them with ``\(\eqref{name}\)``. Cite with a link to the bibliography,
+  ``[Burchard (2002)](../page/bibliography.html#Burchard2002)``, in the code (FORD links
+  it) and ``[@Key]`` in the chapter introductions; the keys are those of ``doc/gotm.bib``
+  and ``doc/gotm_pub.bib``. The LaTeX macros of the GOTM manual (``\pder``, ``\mean``,
+  ...) are defined in ``docs/science/macros.tex``. A new source file goes into
+  ``chapters.yaml`` as well.
 * New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 

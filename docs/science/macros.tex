@@ -1,0 +1,32 @@
+% LaTeX macros of the GOTM documentation, for math (from doc/definitions.tex of GOTM 6).
+% One file for three uses: MathJax in the Fortran reference (FORD), MathJax in the manual
+% (Sphinx) and the LaTeX preamble of the PDF; docs/science/macros.py reads it.
+% Only \newcommand{\name}[n]{body} on one line.
+\newcommand{\dps}[1]{\displaystyle{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bs}[1]{{\boldsymbol #1}}
+\newcommand{\V}[1]{{\boldsymbol #1}}
+\newcommand{\T}[1]{{\boldsymbol #1}}
+\newcommand{\pderh}[4]{\dfrac{\partial {#1}^{#2}}{\partial {#3}^{#4}}}
+\newcommand{\pderl}[4]{\dfrac{\partial {#1}_{#2}}{\partial {#3}^{#4}}}
+\newcommand{\pder}[2]{\dfrac{\partial}{\partial {#1}^{#2}}}
+\newcommand{\frstder}[1]{\dfrac{\partial}{\partial {#1}}}
+\newcommand{\dfrstder}[1]{\dfrac{\partial}{\partial {#1}}}
+\newcommand{\scndder}[2]{\dfrac{\partial^2 {#1}}{\partial {#2}^2}}
+\newcommand{\dscndder}[2]{\dfrac{\partial^2 {#1}}{\partial {#2}^2}}
+\newcommand{\partder}[2]{\dfrac{\partial {#1}}{\partial {#2}}}
+\newcommand{\dpartder}[2]{\dfrac{\partial {#1}}{\partial {#2}}}
+\newcommand{\deriv}[2]{\dfrac{\text{d} {#1}}{\text{d} {#2}}}
+\newcommand{\frstderiv}[1]{\dfrac{\text{d} }{\text{d} {#1}}}
+\newcommand{\chra}[3]{\left[\; #1#2,#3\; \right]}
+\newcommand{\chrb}[3]{\left\{ #1 \atop #2\;#3 \right\}}
+\newcommand{\gradient}{{\, \rm grad}}
+\newcommand{\divergence}{{\, \rm div }}
+\newcommand{\rotation}{{\, \rm rot}}
+\newcommand{\magn}[1]{| #1 |}
+\newcommand{\mean}[1]{ {\langle #1 \rangle} }
+\newcommand{\comma}{\; , \quad}
+\newcommand{\point}{\quad .}
+\newcommand{\centigrade}{{^\circ\text{C}}}
+\newcommand{\degree}{{^\circ{\;}}}
+\newcommand{\meandot}[1]{ \dot{ \rule{0mm}{4mm} \langle #1 \rangle} }

@@ -1,0 +1,106 @@
+# The scientific documentation of GOTM: the chapters in their order.
+#
+# Each chapter is docs/science/<name>.md (the introduction and theory, written in the same
+# markup as the Fortran doc comments: Markdown, math with \( \), \begin{equation} ... with
+# \label{...}, references \eqref{...}, citations [@Key] or links to the bibliography page),
+# followed by the doc comments of the Fortran files listed under "sources", in that order
+# (in each file: the module, then the procedures, as they appear). tools/science_doc.py
+# writes the chapters for Sphinx (docs/source/science/), as HTML and PDF.
+#
+# The order of the sources follows the GOTM 6 manual (doc/Makefile, protex).
+
+- name: introduction
+- name: gotm
+  sources:
+    - src/gotm/gotm.F90
+- name: meanflow
+  sources:
+    - src/meanflow/meanflow.F90
+    - src/meanflow/updategrid.F90
+    - src/meanflow/coriolis.F90
+    - src/meanflow/uequation.F90
+    - src/meanflow/vequation.F90
+    - src/meanflow/wequation.F90
+    - src/meanflow/external_pressure.F90
+    - src/meanflow/internal_pressure.F90
+    - src/meanflow/friction.F90
+    - src/meanflow/temperature.F90
+    - src/meanflow/salinity.F90
+    - src/meanflow/shear.F90
+    - src/meanflow/stratification.F90
+- name: turbulence
+  sources:
+    - src/turbulence/turbulence.F90
+    - src/turbulence/production.F90
+    - src/turbulence/alpha_mnb.F90
+    - src/turbulence/r_ratio.F90
+    - src/turbulence/tkeeq.F90
+    - src/turbulence/q2over2eq.F90
+    - src/turbulence/kbeq.F90
+    - src/turbulence/lengthscaleeq.F90
+    - src/turbulence/dissipationeq.F90
+    - src/turbulence/omegaeq.F90
+    - src/turbulence/genericeq.F90
+    - src/turbulence/tkealgebraic.F90
+    - src/turbulence/kbalgebraic.F90
+    - src/turbulence/algebraiclength.F90
+    - src/turbulence/epsbalgebraic.F90
+    - src/turbulence/variances.F90
+    - src/turbulence/potentialml.F90
+    - src/turbulence/cmue_a.F90
+    - src/turbulence/cmue_b.F90
+    - src/turbulence/cmue_c.F90
+    - src/turbulence/cmue_d.F90
+    - src/turbulence/cmue_d_h15.F90
+    - src/turbulence/cmue_ma.F90
+    - src/turbulence/cmue_sg.F90
+    - src/turbulence/cmue_icon.F90
+    - src/turbulence/compute_cpsi3.F90
+    - src/turbulence/compute_rist.F90
+    - src/turbulence/internal_wave.F90
+    - src/turbulence/fk_craig.F90
+    - src/cvmix/gotm_cvmix.F90
+- name: airsea
+  sources:
+    - src/airsea/airsea.F90
+    - src/airsea/airsea_variables.F90
+    - src/airsea/humidity.F90
+    - src/airsea/longwave_radiation.F90
+    - src/airsea/airsea_fluxes.F90
+    - src/airsea/kondo.F90
+    - src/airsea/fairall.F90
+    - src/airsea/shortwave_radiation.F90
+    - src/airsea/solar_zenith_angle.F90
+    - src/airsea/albedo_water.F90
+- name: stokes_drift
+  sources:
+    - src/stokes_drift/stokes_drift.F90
+    - src/stokes_drift/stokes_drift_exp.F90
+    - src/stokes_drift/stokes_drift_theory.F90
+- name: observations
+  sources:
+    - src/observations/observations.F90
+    - src/observations/analytical_profile.F90
+    - src/observations/const_NNT.F90
+    - src/observations/const_NNS.F90
+- name: output
+- name: util
+  sources:
+    - src/util/util.F90
+    - src/util/diff_center.F90
+    - src/util/diff_face.F90
+    - src/util/adv_center.F90
+    - src/util/lagrange.F90
+    - src/util/tridiagonal.F90
+    - src/util/gridinterpol.F90
+    - src/util/convert_fluxes.F90
+    - src/util/density.F90
+    - src/util/time.F90
+    - src/util/ode_solvers.F90
+- name: fabm
+  sources:
+    - src/fabm/gotm_fabm.F90
+    - src/fabm/gotm_fabm_input.F90
+- name: extras
+  sources:
+    - src/extras/seagrass/seagrass.F90

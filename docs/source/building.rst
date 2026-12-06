@@ -117,4 +117,12 @@ Documentation
 
 builds this documentation with Sphinx and the Fortran reference with FORD into
 ``docs/_build/html``. It is published at https://gotm.net/source/ on every push
-to ``main``.
+to ``main``. It needs ``sphinx``, ``furo``, ``myst-parser``, ``sphinxcontrib-bibtex``,
+``ford``, ``numpy`` and ``pyyaml``.
+
+::
+
+   make -C docs pdf
+
+builds the scientific documentation also as PDF (``docs/_build/html/gotm.pdf``, linked
+from its first page); it needs XeLaTeX (TeX Live) and the FreeFont fonts.

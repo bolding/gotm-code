@@ -28,6 +28,7 @@ predocmark_alt: |
 extra_vartypes: REALTYPE
 license: gpl
 favicon: ./docs/images/gotm-icon.png
+mathjax_config: ./ford/mathjax-config.js
 year: 2026
 ---
 

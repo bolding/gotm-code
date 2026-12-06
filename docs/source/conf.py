@@ -23,6 +23,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.intersphinx",
     "myst_parser",
+    "sphinxcontrib.bibtex",
 ]
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 
@@ -34,6 +35,55 @@ autodoc_typehints = "description"
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable", None),
+}
+
+# Scientific documentation (science/, written by tools/science_doc.py): math with the LaTeX
+# macros of docs/science/macros.tex, numbered equations, citations from GOTM's bibliography.
+sys.path.insert(0, os.path.join(ROOT, "docs", "science"))
+import macros  # noqa: E402
+
+myst_enable_extensions = ["dollarmath"]
+myst_heading_anchors = 3
+# Markdown links are plain links (the chapters link into the Fortran reference, ../fortran/...)
+myst_all_links_external = True
+mathjax3_config = {"tex": {"macros": macros.macros()}}
+math_numfig = True
+math_eqref_format = "({number})"
+numfig = True
+bibtex_bibfiles = ["science/gotm.bib"]  # doc/gotm.bib + doc/gotm_pub.bib (tools/science_doc.py)
+# citations as in the GOTM manual: Umlauf et al. (2003)
+import dataclasses  # noqa: E402
+import sphinxcontrib.bibtex.plugin  # noqa: E402
+from sphinxcontrib.bibtex.style.referencing import BracketStyle  # noqa: E402
+from sphinxcontrib.bibtex.style.referencing.author_year import AuthorYearReferenceStyle  # noqa: E402
+
+
+def _round():
+    return BracketStyle(left="(", right=")")
+
+
+@dataclasses.dataclass
+class _RoundAuthorYear(AuthorYearReferenceStyle):
+    bracket_parenthetical: BracketStyle = dataclasses.field(default_factory=_round)
+    bracket_textual: BracketStyle = dataclasses.field(default_factory=_round)
+    bracket_author: BracketStyle = dataclasses.field(default_factory=_round)
+    bracket_label: BracketStyle = dataclasses.field(default_factory=_round)
+    bracket_year: BracketStyle = dataclasses.field(default_factory=_round)
+
+
+sphinxcontrib.bibtex.plugin.register_plugin(
+    "sphinxcontrib.bibtex.style.referencing", "author_year_round", _RoundAuthorYear)
+bibtex_reference_style = "author_year_round"
+bibtex_default_style = "plain"
+suppress_warnings = ["myst.header"]
+
+# PDF of the scientific documentation (make -C docs pdf)
+latex_documents = [("science/index", "gotm.tex", "GOTM: scientific documentation", author, "manual")]
+latex_engine = "xelatex"   # Unicode in names and titles
+latex_use_xindy = False    # makeindex (part of TeX Live), no xindy needed
+latex_elements = {
+    "preamble": "\\usepackage{amsmath,amssymb}\n" + macros.preamble(),
+    "papersize": "a4paper",
 }
 
 html_theme = "furo"
