@@ -2,6 +2,147 @@
    subroutine adv_center(N,dt,h,ho,ww,Bcup,Bcdw,Yup,Ydw,method,mode,Y)
    !! Advection schemes --- grid centers
    !!
+   !! This subroutine solves a one-dimensional advection equation. There are two
+   !! options, depending whether the advection should be conservative or not.
+   !! Conservative advection has to be applied when settling of sediment or
+   !! rising of phytoplankton is considered. In this case the advection is of
+   !! the form
+   !! \begin{equation}
+   !! \label{Yadvection_cons}
+   !! \partder{Y}{t} = - \partder{F}{z}
+   !! \comma
+   !! \end{equation}
+   !! where \(F=wY\) is the flux caused by the advective velocity, \(w\).
+   !!
+   !! Non-conservative advective transport has to be applied, when the water
+   !! has a non-zero vertical velocity. In three-dimensional applications,
+   !! this transport would be conservative, since vertical divergence would be
+   !! compensated by horizontal convergence and vice versa. However, the
+   !! key assumption of one-dimensional modelling is horizontal homogeneity,
+   !! such that we indeed have to apply a vertically non-conservative method,
+   !! which is of the form
+   !! \begin{equation}
+   !! \label{Yadvection_noncons}
+   !! \partder{Y}{t} = - w\partder{Y}{z}
+   !! = - \left(\partder{F}{z} - Y\partder{w}{z} \right).
+   !! \end{equation}
+   !!
+   !! The discretized form of \(\eqref{Yadvection_cons}\) is
+   !! \begin{equation}
+   !! \label{advDiscretized_cons}
+   !! Y_i^{n+1} = Y_i^n
+   !! - \dfrac{\Delta t}{h_i}
+   !! \left( F^n_{i} - F^n_{i-1} \right)
+   !! \comma
+   !! \end{equation}
+   !! where the integers \(n\) and \(i\) correspond to the present time and space
+   !! level, respectively.
+   !!
+   !! For the non-conservative form \(\eqref{Yadvection_noncons}\),
+   !! an extra term needs to be included:
+   !! \begin{equation}
+   !! \label{advDiscretized_noncons}
+   !! Y_i^{n+1} = Y_i^n
+   !! - \dfrac{\Delta t}{h_i}
+   !! \left( F^n_{i} - F^n_{i-1} -Y_i^n \left(w_k-w_{k-1}  \right)\right).
+   !! \end{equation}
+   !!
+   !! Which advection method is applied is decided by the flag `mode`,
+   !! which gives conservative advection \(\eqref{advDiscretized_cons}\)
+   !! for `mode=1` and
+   !! non-conservative advection \(\eqref{advDiscretized_noncons}\) for `mode=0`.
+   !!
+   !! Fluxes are defined at the grid faces, the variable \(Y_i\) is defined at the
+   !! grid centers. The fluxes are computed in an upstream-biased way,
+   !! \begin{equation}
+   !! \label{upstream}
+   !! F^n_{i} = \dfrac{1}{\Delta t}
+   !! \int_{z^\text{Face}_{i} - w \Delta t}^{z^\text{Face}_{i}} Y(z') dz'
+   !! \point
+   !! \end{equation}
+   !! For a third-order polynomial approximation of \(Y\) (see [Pietrzak (1998)](../page/bibliography.html#Pietrzak98)),
+   !! these fluxes can be written the in so-called Lax-Wendroff form as
+   !! \begin{equation}
+   !! \label{fluxDiscretized}
+   !! \begin{array}{rcll}
+   !! F_{i} &=& w_{i} \left(Y_i +  \dfrac{1}{2} \Phi^+_{i}
+   !! \left(1-\magn{c_{i}} \right) \left( Y_{i+1} - Y_i \right) \right)
+   !! \quad & \text{for} \quad w_{i} > 0
+   !! \comma  \\[5mm]
+   !! F_{i} &=& w_{i} \left(Y_{i+1} +  \dfrac{1}{2} \Phi^-_{i}
+   !! \left(1-\magn{c_{i}} \right) \left( Y_i - Y_{i+1} \right) \right)
+   !! \quad & \text{for} \quad w_{i} < 0
+   !! \comma
+   !! \end{array}
+   !! \end{equation}
+   !! where \(c_{i} = 2 w_{i} \Delta t / (h_i+h_{i+1})\) is the Courant number.
+   !! The factors appearing in \(\eqref{fluxDiscretized}\) are defined as
+   !! \begin{equation}
+   !! \label{phiDiscretized}
+   !! \Phi^+_{i} =  \alpha_{i} +  \beta_{i}  r^+_{i}
+   !! \comma
+   !! \Phi^-_{i} =  \alpha_{i} +  \beta_{i}  r^-_{i}
+   !! \comma
+   !! \end{equation}
+   !! where
+   !! \begin{equation}
+   !! \label{alphaDiscretized}
+   !! \alpha_{i} = \dfrac{1}{2}
+   !! + \dfrac{1}{6} \left( 1- 2 \magn{c_{i}} \right) \comma
+   !! \beta_{i} = \dfrac{1}{2}
+   !! - \dfrac{1}{6} \left( 1- 2 \magn{c_{i}} \right)
+   !! \point
+   !! \end{equation}
+   !! The upstream and downstream slope parameters are
+   !! \begin{equation}
+   !! \label{slopeDiscretized}
+   !! r^+_{i} = \dfrac{Y_i - Y_{i-1}}{Y_{i+1}-Y_{i}}  \comma
+   !! r^-_{i} = \dfrac{Y_{i+2} - Y_{i+1}}{Y_{i+1}-Y_{i}}
+   !! \point
+   !! \end{equation}
+   !!
+   !! To obtain monotonic and positive schemes also in the presence of strong
+   !! gradients, so-called slope limiters are aplied for the factors \(\Phi^+_{i}\)
+   !! and \(\Phi^-_{i}\). The two most obvious cases are
+   !! the first-order upstream discretisation with \(\Phi^+_{i}=\Phi^-_{i}=0\)
+   !! and the Lax-Wendroff scheme with  \(\Phi^+_{i}=\Phi^-_{i}=1\).
+   !! The subroutine `adv_center` provides six different slope-limiters,
+   !! all discussed in detail by [Pietrzak (1998)](../page/bibliography.html#Pietrzak98):
+   !! - first-order upstream (`method=UPSTREAM`)
+   !! - second-order upstream-biased polynomial scheme (`method=P1`, not yet implemented)
+   !! - third-order upstream-biased polynomial scheme (`method=P2`)
+   !! - third-order scheme (TVD) with Superbee limiter (`method=Superbee`)
+   !! - third-order scheme (TVD) with MUSCL limiter (`method=MUSCL`)
+   !! - third-order scheme (TVD) with ULTIMATE QUICKEST limiter (`method=P2_PDM`)
+   !!
+   !! If during a certain time step the maximum Courant number is larger
+   !! than one, a split iteration will be carried out which guarantees that the
+   !! split step Courant numbers are just smaller than 1.
+   !!
+   !! Several kinds of boundary conditions are implemented for the upper
+   !! and lower boundaries. They are set by the integer values `Bcup`
+   !! and `Bcdw`, that have to correspond to the parameters defined
+   !! in the module `util`, see [[util]]. The
+   !! following choices exist at the moment:
+   !!
+   !! For the value `flux`, the boundary values `Yup` and `Ydw` are
+   !! interpreted as specified fluxes at the uppermost and lowest interface.
+   !! Fluxes into the boundary cells are counted positive by convention.
+   !! For the value `value`, `Yup` and `Ydw` specify the value
+   !! of \(Y\) at the interfaces, and the flux is computed by multiplying with
+   !! the (known) speed  at the interface. For the value `oneSided`,
+   !! `Yup` and `Ydw` are ignored and the flux is computed
+   !! from a one-sided first-order upstream discretisation using the speed
+   !! at the interface and the value of \(Y\) at the center of the boundary cell.
+   !! For the value `zeroDivergence`, the fluxes into and out of the
+   !! respective boundary cell are set equal.
+   !! This corresponds to a zero-gradient formulation, or to zero
+   !! flux divergence in the boundary cells.
+   !!
+   !! Be careful that your boundary conditions are mathematically well defined.
+   !! For example, specifying an inflow into the boundary cell with the
+   !! speed at the boundary being directed outward does not make sense.
+   !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    use gotm_kinds, only: rk

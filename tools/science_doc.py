@@ -15,7 +15,9 @@ FORD uses for the Fortran reference; it is converted to MyST (Markdown for Sphin
   \\( x \\)                          ->  $x$
   \\[ x \\], $$ x $$                  ->  ```{math}``` block
   \\begin{equation}\\label{a} ...     ->  ```{math}``` block with label a (also eqnarray, align:
-                                       one number per block; all its labels refer to it)
+                                       one number per block; all its labels refer to it);
+                                       without a label it gets one (auto-<chapter>-<n>), so it
+                                       is numbered as in LaTeX
   \\(\\eqref{a}\\)                     ->  {eq}`a` (numbered, linked, also across chapters)
   [[name]]                          ->  link to the section of that module/procedure, or to
                                        its page in the Fortran reference
@@ -111,6 +113,7 @@ class Converter:
         self.pages = pages         # name -> page in the Fortran reference
         self.labels = {}           # equation label -> (target label, chapter)
         self.chapter = ""
+        self.auto = 0              # equations without a label, numbered with an automatic one
 
     def display(self, tex, indent):
         body = tex.strip()
@@ -131,6 +134,11 @@ class Converter:
         # rows: \\[0pt] (needed in the Fortran comments) is a plain line break here
         lines = [re.sub(r"\\\\\[0pt\]", r"\\\\", l) for l in lines]
         head = ["```{math}"]
+        if not labels and env in ("equation", "eqnarray", "align", "gather", "multline") and not m.group(2):
+            # numbered in LaTeX (and by MathJax in FORD) without a label: Sphinx numbers only
+            # labelled equations, so it gets one
+            self.auto += 1
+            labels = [f"auto-{self.chapter}-{self.auto}"]
         if labels and env != "displaymath" and not (m and m.group(2)):
             head.append(f":label: {labels[0]}")
             for lab in labels:

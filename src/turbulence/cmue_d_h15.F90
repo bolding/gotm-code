@@ -3,19 +3,18 @@
    subroutine cmue_d_h15(nlev)
    !! The Langmuir turbulence quasi-equilibrium stability functions  after Harcourt (2015)
    !!
-   !! Old Description from GTOM: This subroutine updates the explicit solution of
+   !! Old Description from GOTM: This subroutine updates the explicit solution of
    !! the algebraic equations for the Reynolds stress anisotropies and the buoyancy
    !! fluxes under the same assumptions as those discussed in [[cmue_c]]. Now, however, an additional
-   !! equilibrium assumption is invoked. With the help of the production-to-dissipation ratios for vertical shear and
-   !! stratification,
+   !! equilibrium assumption is invoked. With the help of \(\eqref{PeVertical}\),
    !! one can write the equilibrium condition for the TKE as
-   !! \[
+   !! \begin{equation}
    !! \dfrac{P+G}{\epsilon} =
    !! \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
    !! - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
-   !! ,
-   !! \]
-   !! where the identities given in [[alpha_mnb]] have been used. This is an implicit relation
+   !! \comma
+   !! \end{equation}
+   !! where \(\eqref{alphaIdentities}\) has been used. This is an implicit relation
    !! to determine \(\alpha_M\) as a function of \(\alpha_N\).
    !! With the definitions given in [[cmue_c]], it turns out that
    !! \(\alpha_M(\alpha_N)\) is a quadratic polynomial that is easily solved.

@@ -1075,7 +1075,7 @@ Several parameter sets suggested for this model are compiled in the table below
 ## Numerics
 
 The numerical approximation of the turbulence equations is in principle
-carried out as explained in section [\[SectionNumericsMean\]](#SectionNumericsMean){reference-type="ref" reference="SectionNumericsMean"}.
+carried out as explained in {ref}`SectionNumericsMean`.
 One basic difference is however due to the fact that turbulent
 quantities are generally non-negative such that
 it is necessary that the discretised forms of the physical

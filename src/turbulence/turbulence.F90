@@ -3265,6 +3265,69 @@
    real(rk) function  epsilon_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the epsilon-equation
    !!
+   !! Computes prescribed and flux boundary conditions for  the transport
+   !! equation \(\eqref{dissipation}\). The formal parameter `bc` determines
+   !! whether `Dirichlet` or `Neumann`-type boundary conditions
+   !! are computed. Depending on the physical properties of the
+   !! boundary-layer, the parameter `type` relates either to a `visous`,
+   !! a `logarithmic`, or an `injection`-type boundary-layer.
+   !! In the latter case, the flux of TKE caused by breaking surface waves
+   !! has to be specified. Presently, there is only one possibility
+   !! to do so implemented in GOTM. It is described in [[fk_craig]].
+   !! All parameters that determine the boundary layer have to be
+   !! set in the configuration.
+   !!
+   !! Note that  in this section, for brevity, \(z\) denotes the distance
+   !! from the wall (or the surface), and *not* the standard
+   !! coordinate of the same name used in GOTM.
+   !! #### Viscous boundary-layers
+   !! This type is not implemented yet in GOTM.
+   !! #### Logarithmic boundary-layers
+   !! The Dirichlet (prescribed) boundary condition follows from \(\eqref{epsilon}\) as
+   !! \begin{equation}
+   !! \label{KE_e_Dirichlet}
+   !! \epsilon= \dfrac{(c_\mu^0)^3 k^\frac{3}{2}}{\kappa (z+z_0)}
+   !! \comma
+   !! \end{equation}
+   !! where we used the law-of-the-wall relation \(l=\kappa(z+z_0)\).
+   !!
+   !! The Neumann (flux) boundary condition can be expressed as
+   !! \begin{equation}
+   !! \label{KE_e_Neumann}
+   !! F_\epsilon = - \dfrac{\nu_t}{\sigma_\epsilon} \partder{\epsilon}{z}
+   !! = \dfrac{(c_\mu^0)^4}{\sigma_\epsilon}  \dfrac{k^2}{z+z_0}
+   !! \comma
+   !! \end{equation}
+   !! by inserting \(l=\kappa(z+z_0)\) into the expression for the
+   !! diffusivity in \(\eqref{nu}\). Note, that in \(\eqref{KE_e_Dirichlet}\) and
+   !! \(\eqref{KE_e_Neumann}\), we use `ki`, the value of \(k\) at the current time
+   !! step, to compute the boundary conditions. By means of
+   !! \(\eqref{kLog}\), it would have been also possible to express the boundary
+   !! conditions in terms of the friction velocity, \(u_*\). This, however,
+   !! causes numerical difficulties in case of a stress-free surface
+   !! boundary-layer as for example in the pressure-driven open channel
+   !! flow.
+   !! #### Shear-free boundary-layers with injection of TKE
+   !! The Dirichlet (prescribed) boundary condition follows simply
+   !! from the power-law \(\eqref{power_law}\) inserted in \(\eqref{epsilon}\). This
+   !! yields
+   !! \begin{equation}
+   !! \label{KE_e_wave_Dirichlet}
+   !! \epsilon= (c_\mu^0)^3 K^\frac{3}{2} L^{-1} (z+z_0)^{\frac{3}{2}\alpha - 1}
+   !! \point
+   !! \end{equation}
+   !!
+   !! The Neumann (flux) boundary condition is
+   !! \begin{equation}
+   !! \label{KE_e_wave_Neumann}
+   !! F_\epsilon = - \dfrac{\nu_t}{\sigma_\epsilon} \partder{\epsilon}{z} =
+   !! - \dfrac{c_\mu (c_\mu^0)^3}{\sigma_\epsilon} K^2 \left( \dfrac{3}{2}
+   !! \alpha -1  \right) (z+z_0)^{2\alpha-1}
+   !! \comma
+   !! \end{equation}
+   !! which follows from \(\eqref{power_law}\) and \(\eqref{nu}\). The parameter \(K\) is
+   !! computed as described in the context of \(\eqref{K}\).
+   !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
 
@@ -3321,6 +3384,9 @@
    real(rk) function  omega_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the omega-equation
    !!
+   !! Under construction. Please refer to [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003)
+   !! for the basic documentation of the \(k\)-\(\omega\) model and its boundary conditions.
+   !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
 
@@ -3376,6 +3442,67 @@
 
    real(rk) function  psi_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the psi-equation
+   !!
+   !! Computes prescribed and flux boundary conditions for  the transport
+   !! equation \(\eqref{generic}\). The formal parameter `bc` determines
+   !! whether `Dirichlet` or `Neumann`-type boundary conditions
+   !! are computed. Depending on the physical properties of the
+   !! boundary-layer, the parameter `type` relates either to a `visous`,
+   !! a `logarithmic`, or an `injection`-type boundary-layer.
+   !! In the latter case, the flux of TKE caused by breaking surface waves
+   !! has to be specified. Presently, there is only one possibility
+   !! to do so implemented in GOTM. It is described in [[fk_craig]].
+   !! All parameters that determine the boundary layer have to be
+   !! set in the configuration.
+   !!
+   !! Note that  in this section, for brevity, \(z\) denotes the distance
+   !! from the wall (or the surface), and *not* the standard
+   !! coordinate of the same name used in GOTM.
+   !! #### Viscous boundary-layers
+   !! This type is not implemented yet in GOTM.
+   !! #### Logarithmic boundary-layers
+   !! The Dirichlet (prescribed) boundary condition follows from \(\eqref{psi_l}\) as
+   !! \begin{equation}
+   !! \label{GE_psi_Dirichlet}
+   !! \psi = (c_\mu^0)^p \kappa^n k^m \left( z+z_0 \right)^n
+   !! \comma
+   !! \end{equation}
+   !! where we used the law-of-the-wall relation \(l=\kappa(z+z_0)\).
+   !!
+   !! Neumann (flux) boundary condition can be written as
+   !! \begin{equation}
+   !! \label{GE_psi_Neumann}
+   !! F_\psi = - \dfrac{\nu_t}{\sigma_\psi} \partder{\psi}{z} =
+   !! - \dfrac{ n (c_\mu^0)^{p+1} \kappa^{n+1}}{\sigma_\psi} k^{m+\frac{1}{2}} (z+z_0)^n
+   !! \end{equation}
+   !! by inserting \(l=\kappa(z+z_0)\) into the expression for the
+   !! diffusivity in \(\eqref{nu}\). Note, that in \(\eqref{GE_psi_Dirichlet}\) and
+   !! \(\eqref{GE_psi_Neumann}\), we use `ki`, the value of \(k\) at the current time
+   !! step, to compute the boundary conditions. By means of
+   !! \(\eqref{kLog}\), it would have been also possible to express the boundary
+   !! conditions in terms of the friction velocity, \(u_*\). This, however,
+   !! causes numerical difficulties in case of a stress-free surface
+   !! boundary-layer as for example in the pressure-driven open channel
+   !! flow.
+   !! #### Shear-free boundary-layers with injection of TKE
+   !! The Dirichlet (prescribed) boundary condition follows simply
+   !! from the power-law \(\eqref{power_law}\) inserted in \(\eqref{psi_l}\). This
+   !! yields
+   !! \begin{equation}
+   !! \label{GE_psi_wave_Dirichlet}
+   !! \psi= (c_\mu^0)^p K^m  L^n (z+z_0)^{m \alpha + n}
+   !! \point
+   !! \end{equation}
+   !!
+   !! The Neumann (flux) boundary condition is
+   !! \begin{equation}
+   !! \label{GE_psi_wave_Neumann}
+   !! F_\psi = - \dfrac{\nu_t}{\sigma_\psi} \partder{\psi}{z} =
+   !! - \dfrac{c_\mu (c_\mu^0)^p}{\sigma_\psi} \left(m\alpha + n  \right)
+   !! K^{m+\frac{1}{2}} L^{n+1}
+   !! (z+z_0)^{(m+\frac{1}{2})\alpha+n}
+   !! \comma
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

@@ -238,7 +238,7 @@ example for \(\sigma=0.6\). It should be noted that often a time
 stepping is preferable which is slightly more implicit than the
 [@CrankNicolson47] scheme in order to obtain
 asymptotic stability. The resulting linear system of equations
-([\[sigmafirst\]](#sigmafirst){reference-type="ref" reference="sigmafirst"}) – ([\[sigmalast\]](#sigmalast){reference-type="ref" reference="sigmalast"}) with tri-diagonal matrix
+\(\eqref{sigmafirst}\)–\(\eqref{sigmalast}\) with tri-diagonal matrix
 structure is solved by means of the simplified Gaussian elimination.
 
 With the same strategy, a very similar system of equations can be
