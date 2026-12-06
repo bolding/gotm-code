@@ -132,7 +132,8 @@ def collect(run: Path, out: Path, paths):
         "time": now().strftime("%Y-%m-%d %H:%M UTC"),
         "platform": f"{platform.system()} {platform.machine()}",
         "compiler": compiler,
-        "python": subprocess.run([sys.executable, "--version"], capture_output=True, text=True).stdout.split()[-1],
+        "python": ((run / "python_version").read_text().split() or ["?"])[-1] if (run / "python_version").is_file()
+                  else platform.python_version(),
         "repositories": [repo_info(p) for p in paths],
         "previous_commit": prev,
         "summary": summary,

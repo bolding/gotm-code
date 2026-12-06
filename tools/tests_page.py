@@ -45,14 +45,16 @@ def page(res, hist):
             "## Code tested", "",
             "| Repository | Branch | Commit |", "|---|---|---|"]
     for r in res["repositories"]:
-        out.append(f"| [{r['name']}]({r['url']}) | {r['branch']} | {commit_link(r)} {html.escape(r['subject'])} "
+        name = f"[{r['name']}]({r['url']})" if r.get("url") else r["name"]
+        out.append(f"| {name} | {r['branch']} | {commit_link(r)} {html.escape(r['subject'])} "
                    f"({r['date']}){' **+ local changes**' if r.get('local_changes') else ''} |")
     out += ["", "## Steps", "", "| Step | Result | Time (s) | Details |", "|---|---|---:|---|"]
     for i, st in enumerate(res["steps"]):
         items = st.get("items") or []
         nfail = sum(x["state"] == "failed" for x in items)
         detail = f"{len(items)} tests" + (f", {nfail} failed" if nfail else "") if items else ""
-        out.append(f"| [{st['name']}](#log-{i}) | {MARK[st['state']]} | {st['seconds']:.0f} | {detail} |")
+        link = f'<a href="#log-{i}">{html.escape(st["name"])}</a>'
+        out.append(f"| {link} | {MARK[st['state']]} | {st['seconds']:.0f} | {detail} |")
     if res.get("cases"):
         prev = res.get("previous_commit")
         out += ["", "## Test cases", "",

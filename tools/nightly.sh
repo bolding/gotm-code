@@ -176,6 +176,7 @@ else
     skip "$s" "the build failed"
   done
 fi
+python --version > "$RUN/python_version" 2>&1
 conda deactivate
 $REPORT collect "$RUN" "$WORK/results.json" --repos "$CODE" "$CASES" || exit 1
 fi
