@@ -14,10 +14,14 @@ Compare two such output trees (exit code 1 if anything differs):
     python tools/regression.py compare REFDIR NEWDIR [--rtol 0]
 
 With the default ``--rtol 0`` the comparison is bit for bit.
+
+Both commands take ``--report FILE``: the result per case (run) or per file (compare) as
+JSON, for the nightly test page (tools/nightly.sh, tools/test_report.py).
 """
 
 import argparse
 import concurrent.futures
+import json
 import os
 import shutil
 import subprocess
@@ -76,14 +80,19 @@ def cmd_run(args):
     cases = find_cases(cases_dir, args.case, args.skip or ())
     print(f"Running {len(cases)} case(s) with: {' '.join(command)}")
     failed = []
+    report = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = [pool.submit(run_case, c, cases_dir, outdir, command, args.keep_work) for c in cases]
         for f in concurrent.futures.as_completed(futures):
             case, rc, elapsed, files = f.result()
             status = "ok" if rc == 0 and files else f"FAILED (exit code {rc})"
             print(f"  {case:16s} {elapsed:7.2f} s  {status}  {' '.join(files)}")
+            report.append({"case": case, "state": "passed" if status == "ok" else "failed",
+                           "seconds": round(elapsed, 2), "exit_code": rc, "files": files})
             if status != "ok":
                 failed.append(case)
+    if args.report:
+        Path(args.report).write_text(json.dumps(sorted(report, key=lambda x: x["case"]), indent=1))
     if failed:
         print(f"{len(failed)} case(s) failed: {', '.join(sorted(failed))}")
         return 1
@@ -142,6 +151,7 @@ def cmd_compare(args):
     ref, new = Path(args.ref), Path(args.new)
     nfail = 0
     ncomp = 0
+    report = []
     for refcase in sorted(p for p in ref.iterdir() if p.is_dir()):
         if args.case and refcase.name not in args.case:
             continue
@@ -152,11 +162,15 @@ def cmd_compare(args):
             if not newfile.exists():
                 print(f"  {label}: MISSING")
                 nfail += 1
+                report.append({"case": refcase.name, "file": reffile.name, "state": "missing", "details": []})
                 continue
             invalid = invalid_reference(reffile)
             if invalid:
                 print(f"  {label}: WARNING: the reference run blew up ({', '.join(invalid)} mostly NaN)")
             problems = compare_files(reffile, newfile, args.rtol, args.atol)
+            report.append({"case": refcase.name, "file": reffile.name,
+                           "state": "differs" if problems else "identical",
+                           "details": problems[: args.max_report], "reference_blew_up": invalid})
             if problems:
                 nfail += 1
                 print(f"  {label}: {len(problems)} variable(s) differ")
@@ -166,6 +180,8 @@ def cmd_compare(args):
                 print(f"  {label}: identical")
     kind = "bit-identical" if args.rtol == 0 and args.atol == 0 else f"within rtol={args.rtol}, atol={args.atol}"
     print(f"{ncomp - nfail}/{ncomp} file(s) {kind}")
+    if args.report:
+        Path(args.report).write_text(json.dumps(report, indent=1))
     return 1 if nfail else 0
 
 
@@ -184,6 +200,7 @@ def main():
     p.add_argument("--skip", action="append", help="skip this case (repeatable), e.g. resolute without STIM")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
     p.add_argument("--keep-work", action="store_true")
+    p.add_argument("--report", help="write the result per case as JSON to this file")
     p.set_defaults(func=cmd_run)
 
     p = sub.add_parser("compare", help="compare two output trees")
@@ -194,6 +211,7 @@ def main():
     p.add_argument("--case", action="append")
     p.add_argument("--max-report", type=int, default=10)
     p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("--report", help="write the result per file as JSON to this file")
     p.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()

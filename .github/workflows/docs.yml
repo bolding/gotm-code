@@ -1,9 +1,13 @@
 name: Documentation
 # Builds the documentation (Sphinx for Python, FORD for Fortran) and publishes it
 # with GitHub Pages at https://gotm.net/source/
+# The Tests page uses the nightly results in the branch "nightly" (tools/nightly.sh starts
+# this workflow after each run; the daily schedule is a fallback).
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +31,15 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y graphviz
           pip install sphinx furo myst-parser ford numpy pyyaml
+      - name: Nightly test results
+        run: |
+          mkdir -p docs/_nightly
+          if git fetch --depth 1 origin nightly; then
+            git show FETCH_HEAD:results.json > docs/_nightly/results.json
+            git show FETCH_HEAD:history.json > docs/_nightly/history.json || true
+          else
+            echo "no branch nightly yet"
+          fi
       - name: Build
         run: make -C docs html
       - uses: actions/upload-pages-artifact@v3

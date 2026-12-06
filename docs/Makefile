@@ -5,16 +5,21 @@
 #   make html       Sphinx + FORD
 #   make python     Sphinx only
 #   make fortran    FORD only
+#
+# The Tests page (source/tests.md) is written from the nightly results in _nightly/
+# (results.json, history.json from the branch "nightly"; see tools/nightly.sh).
 
 SPHINXBUILD ?= sphinx-build
 FORD        ?= ford
 BUILDDIR     = _build
+NIGHTLY     ?= _nightly
 
 .PHONY: html python fortran clean
 
 html: python fortran
 
 python:
+	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 
 fortran:
