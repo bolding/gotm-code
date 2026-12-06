@@ -4,35 +4,39 @@
    !! The dynamic q2/2-equation
    !!
    !! The transport equation for the TKE \(q^2/2=k\) can be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{tkeB}
    !! \dot{\overline{q^2/2}}
    !! =
    !! {\cal D}_q +  P + G + P_x + P_s - \epsilon
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\overline{q^2/2}}\) denotes the material derivative of \(q^2/2\).
-   !! With \(P\) and \(G\) following from the definitions of shear and buoyancy production, see [[tkeeq]], evidently, this equation is
-   !! formally identical to the TKE equation, see [[tkeeq]]. The only reason why it is discretized
+   !! With \(P\) and \(G\) following from \(\eqref{PandG}\), evidently, this equation is
+   !! formally identical to \(\eqref{tkeA}\). The only reason why it is discretized
    !! seperately here, is the slightly different down-gradient model for the
    !! transport term,
-   !! \[
-   !! {\cal D}_q = d/dz \left( q l S_q dq^2/2/dz \right)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionMYTKE}
+   !! {\cal D}_q = \frstder{z} \left( q l S_q \partder{q^2/2}{z} \right)
+   !! \comma
+   !! \end{equation}
    !! where \(S_q\) is a model constant. The notation has been chosen according
    !! to that introduced by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82). Using their notation,
    !! also the cascading relation for \(\epsilon\) (see [[tkeeq]]) can be expressed in mathematically identical form
    !! as
-   !! \[
+   !! \begin{equation}
+   !! \label{epsilonMY}
    !! \epsilon = \frac{q^3}{B_1 l}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(B_1\) is a constant of the model. Note, that the equivalence of
    !! the two relations for \(\epsilon\) requires that
-   !! \[
+   !! \begin{equation}
+   !! \label{B1}
    !! (c_\mu^0)^{-2} = \frac{1}{2} B_1^\frac{2}{3}
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

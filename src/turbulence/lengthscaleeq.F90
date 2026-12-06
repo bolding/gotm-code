@@ -5,25 +5,27 @@
    !!
    !! Following suggestions of [Rotta (1951)](../page/bibliography.html#Rotta51a), [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82)
    !! proposed an equation for the product \(q^2 l\) expressed by
-   !! \[
+   !! \begin{equation}
+   !! \label{MY}
    !! \dot{\overline{q^2 l}}
    !! = {\cal D}_l + l ( E_1  P + E_3 G + E_x P_x + E_6 P_s - E_2  F \epsilon )
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\overline{q^2 l}}\) denotes the material derivative of \(q^2 l\).
-   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
-   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! The production terms \(P\) and \(G\) follow from \(\eqref{PandG}\).
+   !! \(P_s\) is Stokes shear production defined in \(\eqref{computePs}\)
    !! and \(P_x\) accounts for extra turbulence production.
    !! \(\epsilon\)
    !! can be computed either directly from the Mellor-Yamada relation \(\epsilon = q^3/(B_1 l)\),
    !! see [[q2over2eq]], or from the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]],
    !! with the help of the relation between \(B_1\) and \(c_\mu^0\) given in [[q2over2eq]].
    !!
-   !! The so-called wall function, \(F\), appearing in the equation above is defined by
-   !! \[
+   !! The so-called wall function, \(F\), appearing in \(\eqref{MY}\) is defined by
+   !! \begin{equation}
+   !! \label{F}
    !! F = 1 + E_2 \left( \dfrac{l}{\kappa {\cal L}_z} \right)^2
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! \(\kappa\) being the von Kármán constant and \({\cal L}_z\) some
    !! measure for the distance from the wall. Different possiblities
    !! for  \({\cal L}_z\) are implemented in GOTM, which can be activated
@@ -34,10 +36,11 @@
    !!
    !! For horizontally homogeneous flows, the transport term \({\cal D}_l\)
    !! appearing in the \(q^2 l\)-equation is expressed by a simple gradient formulation,
-   !! \[
-   !! {\cal D}_l = d/dz \left( q l S_l dq^2 l/dz \right)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionMYlength}
+   !! {\cal D}_l = \frstder{z} \left( q l S_l \partder{q^2 l}{z} \right)
+   !! \comma
+   !! \end{equation}
    !! where \(S_l\) is a constant of the model. The values for the model
    !! constants recommended by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) are displayed in
    !! the table below. They can be set in `gotm.yaml`. Note,

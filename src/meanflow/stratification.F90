@@ -2,13 +2,14 @@
    subroutine stratification(nlev)
    !! Calculation of the stratification
    !!
-   !! This routine computes the mean potential density, \(\langle\rho\rangle\), the mean
+   !! This routine computes the mean potential density, \(\mean{\rho}\), the mean
    !! potential buoyancy, \(B=-g(\langle\rho\rangle-\rho_0)/\rho_0\), and the mean buoyancy
    !! frequency,
-   !! \[
-   !! N^2 = - \dfrac{g}{\rho_0} d\rho/dz = dB/dz
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{DefBuoyancyFrequency}
+   !! N^2 = - \dfrac{g}{\rho_0} \partder{\rho}{z} = \partder{B}{z}
+   !! \comma
+   !! \end{equation}
    !! which is based on potential density or buoyancy such that for \(N^2=0\), the entropy
    !! is constant in the whole water column and mixing does not work against buoyancy
    !! forces. If GOTM used as a turbulence library in your own three-dimensional model,
@@ -16,32 +17,36 @@
    !! routines in GOTM, is consistent with the concept of potential density and your
    !! equation of state.
    !!
-   !! The mean potential density is evaluated from the equation of state (see [[density]]),
+   !! The mean potential density is evaluated from the equation of state \(\eqref{DefEOS}\),
    !! according to
-   !! \[
-   !! \langle\rho\rangle = \hat{\rho} (\Theta,S,P_R)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{DefPotentialDensity}
+   !! \mean{\rho} = \hat{\rho} (\Theta,S,P_R)
+   !! \comma
+   !! \end{equation}
    !! where \(\Theta\) denotes the mean potential temperature, \(S\) the mean salinity
    !! and \(P_R\) the mean reference pressure. The buoyancy frequency defined
-   !! above can be decomposed into contributions due to
+   !! in \(\eqref{DefBuoyancyFrequency}\) can be decomposed into contributions due to
    !! potential temperature and salinity stratification,
-   !! \[
+   !! \begin{equation}
+   !! \label{NDecompostionA}
    !! N^2 = N_\Theta^2 + N_S^2
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where we introduced the quantities
-   !! \[
-   !! N_\Theta^2  = - \dfrac{g}{\rho_0} d\rho/dz \Big|_{S}
-   !! = g \alpha(\Theta,S,P_R) d\Theta/dz
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{NNT}
+   !! N_\Theta^2  = - \dfrac{g}{\rho_0} \partder{\rho}{z} \Big|_{S}
+   !! = g \alpha(\Theta,S,P_R) \partder{\Theta}{z}
+   !! \comma
+   !! \end{equation}
    !! with the thermal expansion coefficient \(\alpha\), and
-   !! \[
-   !! N_S^2  = - \dfrac{g}{\rho_0} d\rho/dz \Big|_{\Theta}
-   !! = - g \beta(\Theta,S,P_R) dS/dz
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{NNS}
+   !! N_S^2  = - \dfrac{g}{\rho_0} \partder{\rho}{z} \Big|_{\Theta}
+   !! = - g \beta(\Theta,S,P_R) \partder{S}{z}
+   !! \comma
+   !! \end{equation}
    !! with the saline contraction coefficient \(\beta\). It is important
    !! to note that in the actual code the reference pressure, \(P_R\), has been replaced by
    !! the (approximate) hydrostatic pressure. Only if this dependence is replaced by

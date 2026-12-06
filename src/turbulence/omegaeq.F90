@@ -5,8 +5,9 @@
    !!
    !! The \(k\)-\(\omega\) model described by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) solves
    !! a transport equation for the inverse turbulence time scale,
-   !! \( \omega = (c_\mu^0)^4 \varepsilon /k\), of the following form:
-   !! \[
+   !! \(\omega = (c_\mu^0)^4 \varepsilon /k\), of the following form:
+   !! \begin{equation}
+   !! \label{omega}
    !! \dot{\omega}
    !! =
    !! {\cal D}_\omega
@@ -14,27 +15,28 @@
    !! + c_{\omega x} P_x
    !! + c_{\omega 4} P_s
    !! - c_{\omega 2} \varepsilon )
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\omega}\) denotes the material derivative of \(\omega\).
-   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
-   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! The production terms \(P\) and \(G\) follow from \(\eqref{PandG}\).
+   !! \(P_s\) is Stokes shear production defined in \(\eqref{computePs}\)
    !! and \(P_x\) accounts for extra turbulence production.
    !! \({\cal D}_\omega\) represents the sum of the viscous and turbulent
    !! transport terms.
    !!
    !! For horizontally homogeneous flows, the transport term \({\cal D}_\omega\)
-   !! appearing in the first equation above is presently expressed by a simple
+   !! appearing in \(\eqref{omega}\) is presently expressed by a simple
    !! gradient formulation,
-   !! \[
-   !! {\cal D}_\omega = d/dz
-   !! \left( \dfrac{\nu_t}{\sigma_\omega} d\omega/dz \right)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionOmega}
+   !! {\cal D}_\omega = \frstder{z}
+   !! \left( \dfrac{\nu_t}{\sigma_\omega} \partder{\omega}{z} \right)
+   !! \comma
+   !! \end{equation}
    !! where \(\sigma_\omega\) is the constant Schmidt-number for \(\omega\).
    !!
    !! Model constants are summarized in the table below. Similar
-   !! to the two-equations models, the model parameter \(c_{\omega 3}\)
+   !! to the two-equations models, the model parameter \(c_{omega 3}\)
    !! determines the value of the stationory Richardson number. It is
    !! computed numerically by solving the steady-state Richardson number condition, see [[generate_model]].
    !!

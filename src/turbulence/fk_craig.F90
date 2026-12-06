@@ -4,10 +4,11 @@
    !!
    !! This functions returns the flux of \(k\) caused by breaking surface waves
    !! according to
-   !! \[
+   !! \begin{equation}
+   !! \label{craig}
    !! F_k = \eta u_*^3
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! This form has also been used by [Craig and Banner (1994)](../page/bibliography.html#CraigBanner94), who suggested
    !! \(\eta \approx 100\).
    !!

@@ -3,13 +3,14 @@
    !! Update turbulence production
    !!
    !! This subroutine calculates the production terms of turbulent kinetic
-   !! energy as defined in [[tkeeq]] and the production of buoyancy
-   !! variance as defined in [[kbeq]].
+   !! energy as defined in \(\eqref{PandG}\) and the production of buoyancy
+   !! variance as defined in \(\eqref{Pbvertical}\).
    !! The Eulerian shear-production is computed according to
-   !! \[
+   !! \begin{equation}
+   !! \label{computeP}
    !! P = \nu_t (M^2 + \alpha_w N^2) + \nu^S_t S_c^2
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! with the turbulent diffusivity of momentum, \(\nu_t\), defined in
    !! terms of the stability function \(c_\mu\). The shear-frequency, \(M\), is discretised as described
    !! in [[shear]].
@@ -21,33 +22,36 @@
    !! \(S_c^2 = \frac{\partial u}{\partial z}\frac{\partial u_s}{\partial z} + \frac{\partial v}{\partial z}\frac{\partial v_s}{\partial z}\)
    !! with corresponding diffusivity \(\nu^S_t\), and the additional
    !! Stokes shear-production
-   !! \[
+   !! \begin{equation}
+   !! \label{computePs}
    !! P_s = \nu_t S_c^2 + \nu^S_t S_s^2
-   !! \]
+   !! \end{equation}
    !! with squared Stokes shear
    !! \(S_s^2 = \frac{\partial u_s}{\partial z}^2 + \frac{\partial v_s}{\partial z}^2\).
    !! \(X_P\) is an extra production term, connected for
    !! example with turbulence production caused by sea-grass, see
-   !! the definition of the seagrass production term in the `seagrass` module. `xP` is an `optional`
+   !! \(\eqref{sgProduction}\) in the `seagrass` module. `xP` is an `optional`
    !! argument in the FORTRAN code.
    !!
-   !! Similarly, for vertical stratification, the buoyancy production
+   !! Similarly, according to \(\eqref{PeVertical}\), the buoyancy production
    !! is computed from the expression
-   !! \[
+   !! \begin{equation}
+   !! \label{computeG}
    !! G=-\nu^B_t N^2 + \tilde{\Gamma}_B
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! with the turbulent diffusivity, \(\nu^B_t\), defined in
-   !! terms of the stability function \(c'_\mu\). The second term in the equation above represents the non-local
+   !! terms of the stability function \(c'_\mu\). The second term in \(\eqref{computeG}\) represents the non-local
    !! buoyancy flux. The buoyancy-frequency, \(N\), is discretised as described
    !! in [[stratification]].
    !!
    !! The production of buoyancy variance by vertical meanflow gradients follows
    !! from the expression for \(G\) above
-   !! \[
+   !! \begin{equation}
+   !! \label{computePb}
    !! P_b = -G N^2
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! Thus, according to the definition of the turbulent potential energy, \(E_p = k_b/N^2\),
    !! the buoyancy production \(G\) describes the conversion between turbulent
    !! kinetic and potential energy in the equations for \(k\) and \(k_b\) (see [[tkeeq]] and [[kbeq]]), respectively.

@@ -3,32 +3,33 @@
    !! The internal pressure-gradient
    !!
    !! With the hydrostatic assumption
-   !! \[
-   !! dP/dz + g \langle\rho\rangle = 0
-   !! ,
-   !! \]
+   !! \begin{equation}\label{HydroStat}
+   !! \partder{P}{z} + g \mean{\rho} = 0
+   !! \comma
+   !! \end{equation}
    !! where \(P\) denotes the mean pressure, \(g=9.81\,\text{m}\,\text{s}^{-2}\)
-   !! the gravitational acceleration  and \(\langle\rho\rangle\) the mean density,
+   !! the gravitational acceleration  and \(\mean{\rho}\) the mean density,
    !! the components of the pressure-gradient may be expressed as
-   !! \[
-   !! - \frac{1}{\rho_0} dP/dx=
-   !! -g d\zeta/dx
-   !! +\int_z^{\zeta}dB/dx \, dz'
-   !! -\frac{1}{\rho_0} dP(\zeta)/dx
-   !! \]
+   !! \begin{equation}
+   !! \label{InternalPressurex}
+   !! - \frac{1}{\rho_0} \partder{P}{x}=
+   !! -g \partder{\zeta}{x}
+   !! +\int_z^{\zeta}\partder{B}{x} \, dz'
+   !! -\frac{1}{\rho_0} \partder{P(\zeta)}{x}
+   !! \end{equation}
    !! and
-   !! \[
-   !! - \frac{1}{\rho_0} dP/dy=
-   !! -g d\zeta/dy
-   !! +\int_z^{\zeta} dB/dy \, dz'
-   !! -\frac{1}{\rho_0} dP(\zeta)/dy
-   !! ,
-   !! \]
+   !! \begin{equation}\label{InternalPressurey}
+   !! - \frac{1}{\rho_0} \partder{P}{y}=
+   !! -g \partder{\zeta}{y}
+   !! +\int_z^{\zeta} \partder{B}{y} \, dz'
+   !! -\frac{1}{\rho_0} \partder{P(\zeta)}{y}
+   !! \comma
+   !! \end{equation}
    !! where \(\zeta\) is the surface elevation, and \(B\) the
    !! mean buoyancy as defined in [[stratification]].
    !!
    !! The first term on the right hand side
-   !! in the two equations above is the external pressure-gradient
+   !! in \(\eqref{InternalPressurex}\) and \(\eqref{InternalPressurey}\) is the external pressure-gradient
    !! due to surface slopes,  the second the internal pressure-gradient
    !! due to the density gradient and the third term is the
    !! atmoshperic pressure gradient at sea surface height.
@@ -46,30 +47,29 @@
    !! are calculated from the prescribed gradients of salinity, \(\partial_xS\)
    !! and \(\partial_yS\), and temperature, \(\partial_x\Theta\) and \(\partial_y\Theta\),
    !! according to the finite-difference expression
-   !! \[
-   !! dB/dx \approx
+   !! \begin{equation}
+   !! \partder{B}{x} \approx
    !! \frac{B(S+\Delta_xS,\Theta+\Delta_x\Theta,P)-B(S,\Theta,P)}{\Delta x}
-   !! ,
-   !! \]
-   !! \[
-   !! dB/dy \approx
+   !! \comma
+   !! \end{equation}
+   !! \begin{equation}
+   !! \partder{B}{y} \approx
    !! \frac{B(S+\Delta_yS,\Theta+\Delta_y\Theta,P)-B(S,\theta,P)}{\Delta y}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where the defintions
-   !! \[
-   !! \Delta_xS=\Delta x \partial_xS ,
-   !! \Delta_yS=\Delta y \partial_yS ,
-   !! \]
+   !! \begin{equation}
+   !! \Delta_xS=\Delta x \partial_xS \comma
+   !! \Delta_yS=\Delta y \partial_yS \comma
+   !! \end{equation}
    !! and
-   !! \[
-   !! \Delta_x\Theta=\Delta x \partial_x\Theta ,
-   !! \Delta_y\Theta=\Delta y \partial_y\Theta ,
-   !! \]
+   !! \begin{equation}
+   !! \Delta_x\Theta=\Delta x \partial_x\Theta \comma
+   !! \Delta_y\Theta=\Delta y \partial_y\Theta \comma
+   !! \end{equation}
    !! have been used. \(\Delta x\) and \(\Delta y\) are "small enough", but otherwise
    !! arbitrary length scales. The buoyancy gradients computed with this method
-   !! are then vertically integrated according to the two pressure-gradient
-   !! equations above.
+   !! are then vertically integrated according to \(\eqref{InternalPressurex}\) and \(\eqref{InternalPressurey}\).
    !!
    !! The horizontal salinity and temperature gradients have to supplied by the
    !! user, either as constant values or as profiles given in a file (see
@@ -79,50 +79,50 @@
    !! Assuming for a *sloping water-colum model model*
    !! that all density gradients
    !! along the sloping surface or bottom vanish, i.e.,
-   !! \[
-   !! dB/dx = - d\zeta/dx dB/dz,
-   !! \]
-   !! \[
-   !! dB/dy = - d\zeta/dy dB/dz,
-   !! \]
+   !! \begin{equation}
+   !! \partder{B}{x} = - \partder{\zeta}{x} \partder{B}{z}\comma
+   !! \end{equation}
+   !! \begin{equation}
+   !! \partder{B}{y} = - \partder{\zeta}{y} \partder{B}{z}\comma
+   !! \end{equation}
    !! we obtain
-   !! \[
-   !! -\frac{1}{\rho_0} dP/dx =
-   !! -\frac{1}{\rho_0} dP(\zeta)/dx
-   !! +d\zeta/dx B(z),
-   !! \]
-   !! \[
-   !! -\frac{1}{\rho_0} dP/dy =
-   !! -\frac{1}{\rho_0} dP(\zeta)/dy
-   !! +d\zeta/dy B(z).
-   !! \]
+   !! \begin{equation}
+   !! -\frac{1}{\rho_0} \partder{P}{x} =
+   !! -\frac{1}{\rho_0} \partder {P(\zeta)}{x}
+   !! +\partder{\zeta}{x} B(z)\comma
+   !! \end{equation}
+   !! \begin{equation}
+   !! -\frac{1}{\rho_0} \partder{P}{y} =
+   !! -\frac{1}{\rho_0} \partder {P(\zeta)}{y}
+   !! +\partder{\zeta}{y} B(z).
+   !! \end{equation}
    !!
    !! *Buoyant plume under shelf ice.*
    !! For the ambient water below the plume
    !! with \(z\rightarrow -H\)
    !! with the ambient buoyancy, \(B(-H)\), we demand that the pressure
    !! gradient vanishes, i.e.,
-   !! \[
+   !! \begin{equation}
    !! 0=
-   !! -\frac{1}{\rho_0} dP/dx =
-   !! -\frac{1}{\rho_0} dP(\zeta)/dx
-   !! +d\zeta/dx B(-H),
-   !! \]
-   !! \[
+   !! -\frac{1}{\rho_0} \partder{P}{x} =
+   !! -\frac{1}{\rho_0} \partder{P(\zeta)}{x}
+   !! +\partder{\zeta}{x} B(-H)\comma
+   !! \end{equation}
+   !! \begin{equation}
    !! 0=
-   !! -\frac{1}{\rho_0} dP/dy =
-   !! -\frac{1}{\rho_0} dP(\zeta)/dy
-   !! +d\zeta/dy B(-H),
-   !! \]
+   !! -\frac{1}{\rho_0} \partder{P}{y} =
+   !! -\frac{1}{\rho_0} \partder{P(\zeta)}{y}
+   !! +\partder{\zeta}{y} B(-H)\comma
+   !! \end{equation}
    !! such that we obtain
-   !! \[
+   !! \begin{equation}
    !! -\frac{1}{\rho_0} \partial_x p =
-   !! d\zeta/dx \left(B(z)-B(-H)\right),
-   !! \]
-   !! \[
+   !! \partder{\zeta}{x} \left(B(z)-B(-H)\right)\comma
+   !! \end{equation}
+   !! \begin{equation}
    !! -\frac{1}{\rho_0} \partial_y p =
-   !! d\zeta/dy \left(B(z)-B(-H)\right).
-   !! \]
+   !! \partder{\zeta}{y} \left(B(z)-B(-H)\right).
+   !! \end{equation}
    !! Those simulations are only useful in situations with
    !! a sufficient amount of unstratified ambient water left below the plume,
    !! i.e., the bottom layer must not be entrained into the plume and must stay
@@ -131,14 +131,14 @@
    !! *Dense plume over sloping topography.*
    !! Similar considerations lead to the formulation of a bottom-attached
    !! dense plume:
-   !! \[
-   !! -\frac{1}{\rho_0} dP/dx =
-   !! d\zeta/dx \left(B(\zeta)-B(z)\right),
-   !! \]
-   !! \[
-   !! -\frac{1}{\rho_0} dP/dy =
-   !! d\zeta/dy \left(B(\zeta)-B(z)\right),
-   !! \]
+   !! \begin{equation}
+   !! -\frac{1}{\rho_0} \partder{P}{x} =
+   !! \partder{\zeta}{x} \left(B(\zeta)-B(z)\right)\comma
+   !! \end{equation}
+   !! \begin{equation}
+   !! -\frac{1}{\rho_0} \partder{P}{y} =
+   !! \partder{\zeta}{y} \left(B(\zeta)-B(z)\right)\comma
+   !! \end{equation}
    !! where the ambient water is now assumed to be above the plume.
    !! In this case, the surface layer must not be entrained
    !! into the plume.

@@ -6,7 +6,7 @@
    !! of internal wave activity and shear instability when there is extinction
    !! of turbulence as suggested by [Kantha and Clayson (1994)](../page/bibliography.html#KanthaClayson94).
    !! In this case, the new values of \(\nu_t\) and \(\nu'_t=\nu^B_t\),
-   !! the turbulent diffusivities of momentum and buoyancy,
+   !! defined in \(\eqref{fluxes}\),
    !! are used instead of those computed with the model.
    !!
    !! When k is small (extinction of turbulence, diagnosed by
@@ -14,28 +14,26 @@
    !! \(\nu_t\) and \(\nu'_t\) are set to empirical values typical
    !! in the presence of internal wave activity (IW) and shear
    !! instability (SI). This model is described by
-   !! \[
-   !! \nu_t = \nu_t^{IW}  + \nu_t^{SI}      ,
-   !! \nu'_t= \nu'^{IW}_t + \nu'^{SI}_t     ,
-   !! \]
+   !! \begin{equation}
+   !! \nu_t = \nu_t^{IW}  + \nu_t^{SI}      \comma
+   !! \nu'_t= \nu'^{IW}_t + \nu'^{SI}_t     \comma
+   !! \end{equation}
    !! where
-   !! \[
-   !! \nu_t^{IW}  =         10^{-4}          ,
-   !! \nu'^{IW}_t = 5 \cdot 10^{-5}          .
-   !! \]
+   !! \begin{equation}
+   !! \nu_t^{IW}  =         10^{-4}          \comma
+   !! \nu'^{IW}_t = 5 \cdot 10^{-5}          \point
+   !! \end{equation}
    !! The "SI" parts are functions of the Richardson number according to
-   !! \[
-   !! \begin{array}{rcl}
-   !! \nu_t^{SI} = \nu'^{SI}_t = 0              ,
-   !! & R_i>0.7 , \\[4mm]
+   !! \begin{eqnarray}
+   !! \nu_t^{SI} = \nu'^{SI}_t = 0              \comma
+   !! & R_i>0.7 \comma \\[4mm]
    !! \nu_t^{SI} = \nu'^{SI}_t = 5 \cdot 10^{-3} \left( 1-\left(\frac {R_i}
-   !! {0.7}\right)^2\right)^3                    ,
-   !! & 0<R_i<0.7 , \\[4mm]
-   !! \nu_t^{SI} = \nu'^{SI}_t = 5 \cdot 10^{-3} ,
+   !! {0.7}\right)^2\right)^3                    \comma
+   !! & 0<R_i<0.7 \comma \\[4mm]
+   !! \nu_t^{SI} = \nu'^{SI}_t = 5 \cdot 10^{-3} \comma
    !! & R_i < 0
-   !! .
-   !! \end{array}
-   !! \]
+   !! \point
+   !! \end{eqnarray}
    !! The unit of all diffusivities is m\(^2\)s\(^{-1}\).
    !!
    !! ### Authors

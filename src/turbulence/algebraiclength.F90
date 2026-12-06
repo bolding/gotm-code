@@ -14,34 +14,34 @@
    !! abbreviations, the expressions implemented in GOTM are as follows.
    !!
    !! 1. The parabolic profile is defined according to
-   !!    \[
-   !!    l=\kappa \frac{(d_s+z_0^s) (d_b+z_0^b)}
-   !!    {d_s+d_b+z_0^b+z_0^s}
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! l=\kappa \frac{(d_s+z_0^s) (d_b+z_0^b)}
+   !! {d_s+d_b+z_0^b+z_0^s}
+   !! \comma
+   !! \end{equation}
    !!    where it should be noted that only for large water depth
    !!    this equation converges to \(\kappa(z+z_0)\) near the bottom
    !!    or near the surface.
    !!
    !! 2. The triangular profile is defined according to
-   !!    \[
-   !!    l = \kappa \, \min(d_s+z_0^s,d_b+z_0^b)
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! l = \kappa \, \min(d_s+z_0^s,d_b+z_0^b)
+   !! \comma
+   !! \end{equation}
    !!    which converges always to \(\kappa(z+z_0)\) near the bottom
    !!    or near the surface.
    !!
    !! 3. A distorted parabola can be constructed by
    !!    using a slightly modified form of the equation
    !!    used by [Xing and Davies (1995)](../page/bibliography.html#XingDavies95),
-   !!    \[
-   !!    l = \kappa \frac{(d_s+z_0^s)(d_b^\text{Xing}+z_0^b)}
-   !!    {d_s+d_b^\text{Xing}+z_0^s+z_0^b}
-   !!    ,
-   !!    d_b^\text{Xing} =
-   !!    d_b \exp{\left(-\beta \frac{d_b}{H} \right)}
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! l = \kappa \frac{(d_s+z_0^s)(d_b^\text{Xing}+z_0^b)}
+   !! {d_s+d_b^\text{Xing}+z_0^s+z_0^b}
+   !! \comma
+   !! d_b^\text{Xing} =
+   !! d_b \exp{\left(-\beta \frac{d_b}{H} \right)}
+   !! \comma
+   !! \end{equation}
    !!    where it should be noted that only for large water depth
    !!    this equation converges to \(\kappa(z+z_0)\) near the bottom
    !!    or near the surface. The constant \(\beta\) is a form parameter
@@ -51,11 +51,11 @@
    !! 4. A distorted parabola can be constructed by
    !!    using a slightly modified form of the equation
    !!    used by [Robert and Ouellet (1987)](../page/bibliography.html#RobertOuellet87),
-   !!    \[
-   !!    l = \kappa (d_b+z_0^b)
-   !!    \sqrt{1-\frac{d_b-z_0^s}{H}}
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! l = \kappa (d_b+z_0^b)
+   !! \sqrt{1-\frac{d_b-z_0^s}{H}}
+   !! \comma
+   !! \end{equation}
    !!    where it should be noted that only for large water depth
    !!    this equation converges to \(\kappa(z+z_0)\) near the bottom.
    !!    Near the surface, the slope of \(l\) is always different from
@@ -67,17 +67,17 @@
    !!    a parabolic shape, extended by an extra length-scale \(l_a\).
    !!    Using the form of [Luyten et al. (1996)](../page/bibliography.html#Luytenetal96), the algebraic relation
    !!    is expressed by
-   !!    \[
-   !!    l = \left( \frac{1}{\kappa (d_s+z_0^s)}
-   !!    +\frac{1}{\kappa (d_b+z_0^b)}
-   !!    +\dfrac{1}{l_a} \right)
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! l = \left( \frac{1}{\kappa (d_s+z_0^s)}
+   !! +\frac{1}{\kappa (d_b+z_0^b)}
+   !! +\dfrac{1}{l_a} \right)
+   !! \comma
+   !! \end{equation}
    !!    where
-   !!    \[
-   !!    l_a = \gamma_0 \frac{\int_{-H}^\eta k^\frac{1}{2} z dz}
-   !!    {\int_{-H}^\eta k^\frac{1}{2} dz}
-   !!    \]
+   !!    \begin{equation}
+   !! l_a = \gamma_0 \frac{\int_{-H}^\eta k^\frac{1}{2} z dz}
+   !! {\int_{-H}^\eta k^\frac{1}{2} dz}
+   !! \end{equation}
    !!    is the natural kinetic energy scale resulting from the
    !!    first moment of the rms turbulent velocity. The constant
    !!    \(\gamma_0\) usually takes the value \(\gamma_0 = 0.2\).

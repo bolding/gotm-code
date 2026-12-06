@@ -21,7 +21,7 @@
    !! operator split method.
    !!
    !! If the external pressure-gradient is prescribed by the
-   !! surface slope, then it is directly inserted in the momentum equations, see [[uequation]] and [[vequation]].
+   !! surface slope, then it is directly inserted in \(\eqref{uEq}\) and \(\eqref{vEq}\).
    !!
    !! For details of this method, see [Burchard (1999)](../page/bibliography.html#Burchard99).
    !!

@@ -3,74 +3,79 @@
 
    !! The non-local, exact weak-equilibrium stability function
    !!
-   !! The solution of the algebraic equations for the anisotropies of the Reynolds stresses and
+   !! The solution of \(\eqref{bijVertical}\) and
    !! the buoyancy fluxes, simplified for vertical shear and stratification, can be
    !! written in terms of stability functions. This subroutine is used to update the quantities
-   !! \(c_\mu\), \(c'_\mu\) and \(\Gamma\) appearing in this solution, from which all turbulent
+   !! \(c_\mu\), \(c'_\mu\) and \(\Gamma\) appearing in \(\eqref{b13}\), from which all turbulent
    !! fluxes can be computed. The non-linear terms \({\cal N}\) and \({\cal N}_b\) are updated
    !! by evaluating the production-to-dissipation ratios of \(k\) and \(k_b\) at the old time step.
    !!
-   !! The numerators and the denominator of the stability functions
+   !! The numerators and the denominator appearing in \(\eqref{cm}\)
    !! are polynomials of the form
-   !! \[
+   !! \begin{equation}
+   !! \label{vdng}
    !! \begin{array}{rcl}
    !! D         &=& d_0
    !! +  d_1 \overline{N}^2  + d_2 \overline{S}^2
    !! +  d_3 \overline{N}^2 \overline{S}^2
-   !! + d_4 \overline{N}^4   + d_5 \overline{S}^4      , \\[3mm]
+   !! + d_4 \overline{N}^4   + d_5 \overline{S}^4      \comma \\[3mm]
    !! N_n        &=& n_0
    !! +  n_1 \overline{N}^2  + n_2 \overline{S}^2
-   !! +  n_3 \overline{T}                              , \\[3mm]
+   !! +  n_3 \overline{T}                              \comma \\[3mm]
    !! N_b       &=& n_{b0}
-   !! +  n_{b1} \overline{N}^2 + n_{b2} \overline{S}^2 , \\[3mm]
+   !! +  n_{b1} \overline{N}^2 + n_{b2} \overline{S}^2 \comma \\[3mm]
    !! N_\Gamma  &=& ( g_0
    !! +  g_1 \overline{N}^2  + g_2 \overline{S}^2 ) \overline{T}
-   !! .
+   !! \point
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! The coefficients of \(D\) are given by
-   !! \[
+   !! \begin{equation}
+   !! \label{vdi}
    !! \begin{array}{rcl}
-   !! d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                           , \\[3mm]
-   !! d_1 &=& 84 a_5 a_{b3} {\cal N}^2 {\cal N}_b                  , \\[3mm]
+   !! d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                           \comma \\[3mm]
+   !! d_1 &=& 84 a_5 a_{b3} {\cal N}^2 {\cal N}_b                  \comma \\[3mm]
    !! d_2 &=&  9 (a_{b2}^2 - a_{b1}^2) {\cal N}^3
-   !! + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2        , \\[3mm]
+   !! + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2        \comma \\[3mm]
    !! d_3 &=& 12 (a_2 a_{b1} - 3 a_3 a_{b2} ) a_5 a_{b3} {\cal N}
-   !! + 12 ( a_3^2 - a_2^2)  a_5 a_{b3} {\cal N}_b           , \\[3mm]
-   !! d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N}                           , \\[3mm]
+   !! + 12 ( a_3^2 - a_2^2)  a_5 a_{b3} {\cal N}_b           \comma \\[3mm]
+   !! d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N}                           \comma \\[3mm]
    !! d_5 &=&  3 ( 3 a_3^2 - a_2^2)(a_{b2}^2 - a_{b1}^2) {\cal N}
-   !! .
+   !! \point
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! The coefficients of the numerators \(N_n\) and \(N_b\) can be expressed as
-   !! \[
+   !! \begin{equation}
+   !! \label{vni}
    !! \begin{array}{rcl}
-   !! n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                       , \\[3mm]
+   !! n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                       \comma \\[3mm]
    !! n_1 &=&-12 a_5 a_{b3} (a_{b1}+a_{b2}) {\cal N}^2
-   !! -  8 a_5 a_{b3} (-6 a_1+a_2+3 a_3) {\cal N} {\cal N}_b , \\[3mm]
-   !! n_2 &=& 9 a_1 (a_{b2}^2 - a_{b1}^2){\cal N}^2                , \\[3mm]
+   !! -  8 a_5 a_{b3} (-6 a_1+a_2+3 a_3) {\cal N} {\cal N}_b \comma \\[3mm]
+   !! n_2 &=& 9 a_1 (a_{b2}^2 - a_{b1}^2){\cal N}^2                \comma \\[3mm]
    !! n_3 &=& 36 a_5 a_{b4} (a_{b1}+a_{b2}) {\cal N}^2
-   !! + 24 a_5 a_{b4} (a_2+3 a_3) {\cal N} {\cal N}_b        ,
+   !! + 24 a_5 a_{b4} (a_2+3 a_3) {\cal N} {\cal N}_b        \comma
    !! \end{array}
-   !! \]
-   !! \[
+   !! \end{equation}
+   !! \begin{equation}
+   !! \label{vnbi}
    !! \begin{array}{rcl}
-   !! n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                   , \\[3mm]
-   !! n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                        , \\[3mm]
+   !! n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                   \comma \\[3mm]
+   !! n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                        \comma \\[3mm]
    !! n_{b2} &=&  9 a_1 a_{b3} (a_{b1}-a_{b2}) {\cal N}^2
    !! +    a_{b3} (6 a_1 (a_2-3 a_3)
-   !! -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b        ,
+   !! -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b        \comma
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! and the numerator of the term \(\Gamma\) is
-   !! \[
+   !! \begin{equation}
+   !! \label{vgi}
    !! \begin{array}{rcl}
-   !! g_0 &=& 36 a_{b4} {\cal N}^3 {\cal N}_b                      , \\[3mm]
-   !! g_1 &=& 36 a_5 a_{b3}  a_{b4} {\cal N}^2                     , \\[3mm]
-   !! g_2 &=& 12 a_{b4} ( 3 a_3^2 - a_2^2) {\cal N}  {\cal N}_b    .
+   !! g_0 &=& 36 a_{b4} {\cal N}^3 {\cal N}_b                      \comma \\[3mm]
+   !! g_1 &=& 36 a_5 a_{b3}  a_{b4} {\cal N}^2                     \comma \\[3mm]
+   !! g_2 &=& 12 a_{b4} ( 3 a_3^2 - a_2^2) {\cal N}  {\cal N}_b    \point
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

@@ -6,15 +6,15 @@
    !! inhomogeneous turbulence according to [Visser (1997)](../page/bibliography.html#Visser1997) is implemented.
    !! With the random walk, the particle \(i\) is moved from the vertical
    !! position \(z_i^n\) to \(z_i^{n+1}\) according to the following algorithm:
-   !! \[
+   !! \begin{equation}
    !! \begin{array}{rcl}
    !! z_i^{n+1} &=&
-   !! z^n_i + \partial_z \nu_t (z^n_i)\Delta t \ \\[0pt]
+   !! z^n_i + \partial_z \nu_t (z^n_i)\Delta t \\ \\[0pt]
    !! &+&
    !! R \left\{2 r^{-1} \nu_t (z^n_i + \frac12  \partial_z \nu_t (z^n_i)\Delta t)
    !! \Delta t\right\}^{1/2},
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! where \(R\) is a random process with \(\langle R \rangle =0\) (zero mean) and
    !! and the variance \(\langle R^2 \rangle=r\).
    !! Set `visc_corr=.true.` for

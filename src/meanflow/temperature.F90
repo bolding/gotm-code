@@ -3,26 +3,28 @@
    !! The temperature equation
    !!
    !! This subroutine computes the balance of heat in the form
-   !! \[
+   !! \begin{equation}
+   !! \label{TEq}
    !! \dot{\Theta}
    !! = {\cal D}_\Theta
    !! - \frac{1}{\tau^\Theta_R}(\Theta-\Theta_{obs})
-   !! + \frac{1}{C_p \rho_0} dI/dz
-   !! ,
-   !! \]
+   !! + \frac{1}{C_p \rho_0} \partder{I}{z}
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\Theta}\) denotes the material derivative of the mean  potential
    !! temperature \(\Theta\), and
    !! \({\cal D}_\Theta\) is the sum of the turbulent and viscous transport
    !! terms modelled according to
-   !! \[
+   !! \begin{equation}
+   !! \label{DT}
    !! {\cal D}_\Theta
-   !! = d/dz
+   !! = \frstder{z}
    !! \left(
-   !! \left( \nu^\Theta_t + \nu^\Theta \right) d\Theta/dz
+   !! \left( \nu^\Theta_t + \nu^\Theta \right) \partder{\Theta}{z}
    !! - \tilde{\Gamma}_\Theta
    !! \right)
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! In this equation, \(\nu^\Theta_t\) and \(\nu^\Theta\) are the turbulent and
    !! molecular diffusivities of heat, respectively, and \(\tilde{\Gamma}_\Theta\)
    !! denotes the non-local flux of heat, see the description of the turbulence model.
@@ -38,9 +40,10 @@
    !! as a boundary condition. Solar radiation is treated as an inner
    !! source, \(I(z)\). It is computed according the
    !! exponential law (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77))
-   !! \[
+   !! \begin{equation}
+   !! \label{Iz}
    !! I(z) = I_0 \bigg(Ae^{z/\eta_1}+(1-A)e^{z/\eta_2}\bigg)B(z).
-   !! \]
+   !! \end{equation}
    !! The absorbtion coefficients \(\eta_1\) and \(\eta_2\) depend on the water type
    !! and have to be prescribed either by means of choosing a [Jerlov (1968)](../page/bibliography.html#Jerlov68) class
    !! (see [Paulson and Simpson (1977)](../page/bibliography.html#PaulsonSimpson77)) or by reading in a file, both set in

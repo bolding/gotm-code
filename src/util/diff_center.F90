@@ -5,13 +5,14 @@
    !!
    !! This subroutine solves the one-dimensional diffusion equation
    !! including source terms,
-   !! \[
-   !! dY/dt
-   !! = d/dz \left( \nu_Y dY/dz \right)
+   !! \begin{equation}
+   !! \label{YdiffCenter}
+   !! \partder{Y}{t}
+   !! = \partder{}{z} \left( \nu_Y \partder{Y}{z} \right)
    !! - \frac{1}{\tau_R}(Y-Y_{obs})
    !! + Y L_{\text{sour}} + Q_{\text{sour}}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! for al variables defined at the centers of the grid cells, and
    !! a diffusion coefficient \(\nu_Y\) defined at the faces.
    !! Relaxation with time scale \(\tau_R\) towards observed values

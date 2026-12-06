@@ -5,22 +5,24 @@
    !! This subroutine computes the transport of sediment, given
    !! by its concentration, \(C\). The transport equation for this
    !! quantity can be written as
-   !! \[
-   !! dC/dt +  dw_s C/dz
+   !! \begin{equation}
+   !! \label{CEq}
+   !! \partder{C}{t} +  \partder{w_s C}{z}
    !! = {\cal D}_C
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(w_s\) is the constant sinking speed of the sediment, and
    !! \({\cal D}_C\) denotes the sum of the turbulent and viscous transport
    !! terms modelled according to
-   !! \[
+   !! \begin{equation}
+   !! \label{DC}
    !! {\cal D}_C
-   !! = d/dz
+   !! = \frstder{z}
    !! \left(
-   !! \nu_t dC/dz
+   !! \nu_t \partder{C}{z}
    !! \right)
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! For simplicity, we set the turbulent diffusivity of sediment
    !! equal to \(\nu_t\), the turbulent diffusivity of momentum, see
    !! the description of the turbulence model in the GOTM manual. Surface fluxes and inner sources or
@@ -33,18 +35,19 @@
    !! advection (settling) is treated explicitely,
    !! see [[adv_center]].
    !!
-   !! There is an interesting stationary solution of the transport equation above for the case of
+   !! There is an interesting stationary solution of \(\eqref{CEq}\) for the case of
    !! advection by vertical settling and mixing by diffusion to balance exactly. If
    !! one considers only the region of a turbulent flow near to a rigid wall,
    !! where the law-of-the-wall
    !! relation \(\nu_t = \kappa u_* (z+z_0)\) holds, it is easy to show that
-   !! \[
+   !! \begin{equation}
+   !! \label{rouseProfile}
    !! \dfrac{C}{C_0} = \left( \dfrac{z+z_0}{z_0} \right)^R
-   !! \]
-   !! is a solution of the transport equation. Here, \(C_0\) is the reference sediment
+   !! \end{equation}
+   !! is a solution of \(\eqref{CEq}\). Here, \(C_0\) is the reference sediment
    !! concentration at \(z=0\) and \(R=w_s/(\kappa u_*)\) is the so-called
-   !! Rouse number. This Rouse profile can be used to derive boundary
-   !! conditions for the transport equation.
+   !! Rouse number. \(\eqref{rouseProfile}\) can be used to derive boundary
+   !! conditions for \(\eqref{CEq}\).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -290,7 +293,7 @@
    subroutine sediment_eulerian(nlev,dt)
    !! Eularian sediment transport calculation
    !!
-   !! In this subroutine, the dynamical equation for sediment (see [[sediment]])
+   !! In this subroutine, the dynamical equation for sediment \(\eqref{CEq}\)
    !! including turbulent diffusion and settling of suspended matter  is updated.
    !!
    !! The models to compute the boundary  conditions at the lowest grid box are
@@ -301,7 +304,7 @@
    !! With this option, no sediment can
    !! leave the domain. The net zero-flux boundary condition is implemented as zero-flux
    !! for both, advection and diffusion. Note, that this boundary condition
-   !! results in the Rouse profile (see [[sediment]]), however, with unkown
+   !! results in the Rouse-profile \(\eqref{rouseProfile}\), however, with unkown
    !! reference concentration \(C_0\).
    !! - Dirichlet boundary condition suggested by [Smith and McLean (1977)](../page/bibliography.html#SmithMcLean77)
    !! (`sedi_method = 2`). These authors set the concentration
@@ -309,7 +312,7 @@
    !! the friction velocity is larger than a threshold, \(u_*^c\). Then, they
    !! assume that the concentration at the lowest interface, \(C_0\), is a
    !! quadratic function of the ratio \(u_*/u_*^c\). In GOTM, the Rouse profile
-   !! (see [[sediment]]) is assumed to interpolate the value of \(C_0\) (located
+   !! \(\eqref{rouseProfile}\) is assumed to interpolate the value of \(C_0\) (located
    !! at the lowest interface) to the center of the lowest grid cell.
    !!
    !! The sediment induced bottom roughness \(z_a\) (also see [[friction]]) can
@@ -418,7 +421,7 @@
    subroutine sediment_lagrangian(nlev,dt)
    !! Lagrangian sediment transport calculation
    !!
-   !! In this subroutine, the dynamical equation for sediment (see [[sediment]])
+   !! In this subroutine, the dynamical equation for sediment \(\eqref{CEq}\)
    !! including turbulent diffusion and settling of suspended matter is
    !! this routine uses a lagrangian approach.
    !! Should contain more info (KBK).

@@ -4,7 +4,7 @@
    !!
    !! Numerically computes \(c_{\psi 3}\) for two-equation models from  given
    !! steady-state Richardson-number \(Ri_{st}\) and parameters
-   !! \(c_{\psi 1}\) and \(c_{\psi 2}\) according to the steady-state Richardson number condition, see [[generate_model]].
+   !! \(c_{\psi 1}\) and \(c_{\psi 2}\) according to \(\eqref{Ri_st}\).
    !! A Newton-iteration is used to solve the resulting
    !! implicit non-linear equation.
    !!

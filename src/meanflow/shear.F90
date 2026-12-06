@@ -3,11 +3,12 @@
    !! Calculation of the vertical shear
    !!
    !! The (square of the) shear frequency is defined as
-   !! \[
-   !! M^2 = \left( dU/dz \right)^2 +
-   !! \left( dV/dz \right)^2
-   !! .
-   !! \]
+   !! \begin{equation}
+   !! \label{MSquared}
+   !! M^2 = \left( \partder{U}{z} \right)^2 +
+   !! \left( \partder{V}{z} \right)^2
+   !! \point
+   !! \end{equation}
    !! It is an important parameter in almost all turbulence models.
    !! The \(U\)- and \(V\)-contributions to \(M^2\) are computed using a new scheme
    !! which guarantees conservation of kinetic energy for the conversion
@@ -18,7 +19,8 @@
    !! by the eddy viscosity. The correct form of the right hand side of
    !! equation (14) of
    !! [Burchard (2002)](../page/bibliography.html#Burchard2002) should be:
-   !! \[
+   !! \begin{equation}
+   !! \label{mean_kinetic_energy_dissipation}
    !! \begin{array}{rcl}
    !! \displaystyle
    !! \left(D_{kin} \right)_j & = &
@@ -26,19 +28,19 @@
    !! \phantom{+}   \frac{\nu_{j+1/2}}{2}
    !! \frac{\sigma \left(\hat U_{j+1}-\hat U_j\right)\left(\hat U_{j+1}-U_j\right)+
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(U_{j+1}-\hat U_j\right)}
-   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\[0pt]
+   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \\ \\[0pt]
    !! &&
    !! \displaystyle
    !! +
    !! \frac{\nu_{j-1/2}}{2}\frac{\sigma \left(\hat U_{j}-\hat U_{j-1}\right)
    !! \left(U_{j}-\hat U_{j-1}\right)+
    !! (1-\sigma)\left(U_{j}-U_{j-1}\right)\left(\hat U_{j}-U_{j-1}\right)}
-   !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)} \ \\[0pt]
+   !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)} \\ \\[0pt]
    !! & = &
    !! \displaystyle
    !! P_{j+1/2}^l + P_{j-1/2}^u,
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! with the mean kinetic energy dissipation, \(\left(D_{kin} \right)_j\).
    !! The two terms on the right hand side are the contribution
    !! of energy dissipation from below the interface at \(j+1/2\) and the
@@ -46,23 +48,24 @@
    !! With the expression for \(\left(D_{kin} \right)_j\) above,
    !! an energy-conserving discretisation of the shear production at \(j+1/2\) should
    !! be
-   !! \[
+   !! \begin{equation}
    !! P_{j+1/2} = P_{j+1/2}^l + P_{j+1/2}^u,
-   !! \]
+   !! \end{equation}
    !! such that a consistent discretisation of the square of the shear in
    !! \(x\)-direction should be
-   !! \[
+   !! \begin{equation}
+   !! \label{shearsquared}
    !! \begin{array}{rcl}
    !! \displaystyle
-   !! \left( dU/dz \right)^2 & \approx &
+   !! \left( \partder{U}{z} \right)^2 & \approx &
    !! \displaystyle
-   !! \frac{P_{j+1/2}}{\nu_{j+1/2}} \ \\[0pt]
+   !! \frac{P_{j+1/2}}{\nu_{j+1/2}} \\ \\[0pt]
    !! &=&
    !! \displaystyle
    !! \phantom{+}   \frac12\frac{\sigma \left(\hat U_{j+1}-\hat U_j\right)
    !! \left(\hat U_{j+1}-U_j\right)+
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(U_{j+1}-\hat U_j\right)}
-   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \ \\[0pt]
+   !! {(z_{j+1/2}-z_{j-1/2})(z_{j+1}-z_j)} \\ \\[0pt]
    !! &&
    !! \displaystyle
    !! +
@@ -71,11 +74,11 @@
    !! (1-\sigma)\left(U_{j+1}-U_j\right)\left(\hat U_{j+1}-U_j\right)}
    !! {(z_{j+3/2}-z_{j+1/2})(z_{j+1}-z_j)}.
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! The \(V\)-contribution is computed analogously.
-   !! The shear obtained from the equation above
+   !! The shear obtained from \(\eqref{shearsquared}\)
    !! plus the \(V\)-contribution is then used for the computation of the turbulence
-   !! shear production, see [[production]].
+   !! shear production, see equation \(\eqref{computeP}\).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

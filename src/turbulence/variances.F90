@@ -2,39 +2,40 @@
    subroutine variances(nlev,SSU,SSV)
    !! The algebraic velocity variances
    !!
-   !! Using the algebraic equations for the Reynolds stress anisotropies and their solution
-   !! in terms of stability functions,
+   !! Using \(\eqref{bijVertical}\) and their solution
+   !! in \(\eqref{b13}\) and
    !! the variances of the turbulent velocity fluctations can be
    !! evaluated according to
-   !! \[
+   !! \begin{equation}
+   !! \label{variances}
    !! \begin{array}{rcl}
    !! \dfrac{\langle u'^2 \rangle}{k}
-   !! &=& \dfrac23 + \dfrac{1}{\mathcal{N}\epsilon} \left(
-   !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left( dU/dz \right)^2
-   !! -\dfrac23 a_2 \nu_t \left( dV/dz \right)^2
+   !! &=& \dfrac23 + \dfrac{1}{\mathcal{N}\eps} \left(
+   !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left( \partder{U}{z} \right)^2
+   !! -\dfrac23 a_2 \nu_t \left( \partder{V}{z} \right)^2
    !! -\dfrac43 a_5 G \right)
-   !! ,
+   !! \comma
    !! \\[7mm]
    !! \dfrac{\langle v'^2 \rangle}{k}
    !! &=& \dfrac23
-   !! +\dfrac{1}{\mathcal{N}\epsilon} \left(
-   !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left(dV/dz\right)^2
-   !! -\dfrac23 a_2 \nu_t \left(dU/dz\right)^2
+   !! +\dfrac{1}{\mathcal{N}\eps} \left(
+   !! \left(\dfrac{a_2}{3}+a_3\right) \nu_t \left(\partder{V}{z}\right)^2
+   !! -\dfrac23 a_2 \nu_t \left(\partder{U}{z}\right)^2
    !! -\dfrac43 a_5 G \right)
-   !! ,
+   !! \comma
    !! \\[7mm]
    !! \dfrac{\langle w'^2 \rangle}{k}
    !! &=& \dfrac23
-   !! +\dfrac{1}{\mathcal{N}\epsilon} \left(
+   !! +\dfrac{1}{\mathcal{N}\eps} \left(
    !! \left(\dfrac{a_2}{3}-a_3\right) P
    !! +\dfrac83 a_5 G
    !! \right)
-   !! ,
+   !! \comma
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! where the diffusivities are computed as the product of stability functions, \(\sqrt{2k}\) and \(l\)
    !! (also see [[cmue_c]] and [[cmue_d]]),
-   !! and the buoyancy production, \(G\), follows from [[production]].
+   !! and the buoyancy production, \(G\), follows from \(\eqref{computeG}\).
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

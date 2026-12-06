@@ -5,15 +5,15 @@
    !! This subroutine computes the stability functions
    !! according to [Munk and Anderson (1948)](../page/bibliography.html#MunkAnderson48). These are expressed
    !! by the empirical relations
-   !! \[
+   !! \begin{equation}
    !! \begin{array}{ll}
-   !! c_{\mu} = c_\mu^0                          ,             \\[3mm]
+   !! c_{\mu} = c_\mu^0                          \comma             \\[3mm]
    !! c_{\mu}'= \dfrac{c_{\mu}}{Pr_t^0} \,
-   !! \dfrac{(1+10 Ri)^{1/2}}{(1+3.33 Ri)^{3/2}} , &  Ri \geq 0 \\[0pt]
-   !! c_{\mu}'= c_{\mu}                          , &  Ri  <   0
-   !! ,
+   !! \dfrac{(1+10 Ri)^{1/2}}{(1+3.33 Ri)^{3/2}} \comma &  Ri \geq 0 \\[0pt]
+   !! c_{\mu}'= c_{\mu}                          \comma &  Ri  <   0
+   !! \comma
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! where where \(Ri\) is the gradient Richardson-number and \(Pr_t^0\)
    !! is the turbulent Prandtl-number for \(Ri \rightarrow 0\). \(Pr_t^0\)
    !! and the fixed value \(c_\mu^0\) have to be set in `gotm.yaml`.

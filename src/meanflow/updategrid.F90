@@ -11,11 +11,11 @@
    !!     `ddu`=\(d_u\) and  `ddl`=\(d_l\),
    !!     are specified in `gotm.yaml`.
    !!     Zooming is applied according to the formula
-   !!     \[
-   !!     \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
-   !!     +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
-   !!     .
-   !!     \]
+   !!     \begin{equation}\label{formula_Antoine}
+   !! \gamma_i = \frac{\mbox{tanh}\left( (d_l+d_u)\frac{i}{M}-d_l\right)
+   !! +\mbox{tanh}(d_l)}{\mbox{tanh}(d_l)+\mbox{tanh}(d_u)}-1
+   !! \point
+   !! \end{equation}
    !!     with \(\gamma_i\) being the non-dimensional vertical position of the
    !!     \(i\)-th interface, which defines the layer thicknesses
    !!     \(h_i=(\gamma_i-\gamma_{i-1})D\) for the water depth \(D\).

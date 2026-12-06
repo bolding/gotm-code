@@ -10,7 +10,7 @@
    !! see [Verduin and Backhaus (2000)](../page/bibliography.html#VerduinBackhaus2000).
    !! Turbulence generation due to seagrass friction is possible, see
    !! the `seagrass` section of `gotm.yaml`. The extra production term
-   !! in the balance of TKE (see [[tkeeq]]) is included as described in
+   !! in the balance of TKE \(\eqref{tkeA}\), is included as described in
    !! [[production]].
    !!
    !! ### Authors
@@ -133,45 +133,47 @@
    !! explain the basic principle, an idealised example is examined here
    !! with a simplified momentum equation,
    !!
-   !! \[
+   !! \begin{equation}
    !! \partial_t u - \partial_z(\nu_t \partial_z u) = -g\partial_x\zeta-C_fu|u|
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! and the Lagrangian tracer equation for seagrass,
-   !! \[
+   !! \begin{equation}
    !! \partial_t X =
    !! \left\{
    !! \begin{array}{ll}
-   !! u & \mbox{ for } |X|< X_{\max} \mbox{ or } X \cdot u <0,
-   !! \\ 0 & \mbox{ else} ,
+   !! u & \mbox{ for } |X|< X_{\max} \mbox{ or } X \cdot u <0,\\[0pt]
+   !! 0 & \mbox{ else}
+   !! \comma
    !! \end{array}
    !! \right.
-   !! \]
+   !! \end{equation}
    !! where \(X\) is the Langrangian horizontal excursion of the seagrass.
    !! The seagrass friction coefficient, \(C_f\), is only non--zero at heights
    !! where seagrass tracers are at their excursion limits:
    !!
-   !! \[
+   !! \begin{equation}
    !! C_f =
    !! \left\{
    !! \begin{array}{ll}
-   !! C_f^{\max} & \mbox{ for } |X|=X_{\max} ,
-   !! \\ 0 & \mbox{ else} .
+   !! C_f^{\max} & \mbox{ for } |X|=X_{\max} \comma \\[0pt]
+   !! 0 & \mbox{ else} \point
    !! \end{array}
    !! \right.
-   !! \]
+   !! \end{equation}
    !!
    !! The maximum excursion limits \(X_{\max}\) and the friction coefficients
    !! \(C_f^{\max}\) are read from a file.
    !!
    !! The production of turbulence is calculated here as the sum of shear
    !! production and friction loss at the seagrass leaves,
-   !! \[
+   !! \begin{equation}
+   !! \label{sgProduction}
    !! X_P = \alpha_{sg} C_f |u|^3
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! which is added to the usual shear--production term as illustrated in
-   !! [[production]]. The efficiency coefficient of turbulence production
+   !! \(\eqref{computeP}\). The efficiency coefficient of turbulence production
    !! by sea--grass friction, \(\alpha_{sg}\), is denoted as `xP_rat`
    !! in the code. It is read from the configuration.
    !! For details and example calculations, see [Burchard and Bolding (2000)](../page/bibliography.html#BurchardBolding2000).

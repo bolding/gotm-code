@@ -3,23 +3,25 @@
    !! The salinity equation
    !!
    !! This subroutine computes the balance of salinity in the form
-   !! \[
+   !! \begin{equation}
+   !! \label{SEq}
    !! \dot{S}
    !! = {\cal D}_S
    !! - \frac{1}{\tau^S_R}(S-S_{obs})
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{S}\) denotes the material derivative of the salinity \(S\), and
    !! \({\cal D}_S\) is the sum of the turbulent and viscous transport
    !! terms modelled according to
-   !! \[
+   !! \begin{equation}
+   !! \label{DS}
    !! {\cal D}_S
-   !! = d/dz
+   !! = \frstder{z}
    !! \left(
-   !! \left( \nu^S_t + \nu^S \right) dS/dz - \tilde{\Gamma}_S
+   !! \left( \nu^S_t + \nu^S \right) \partder{S}{z} - \tilde{\Gamma}_S
    !! \right)
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! In this equation, \(\nu^S_t\) and \(\nu^S\) are the turbulent and
    !! molecular diffusivities of salinity, respectively,
    !! and \(\tilde{\Gamma}_S\)
@@ -37,10 +39,11 @@
    !! Inner sources or sinks are not considered.
    !! The surface freshwater flux is given by means of the precipitation
    !! - evaporation data read in as \(P-E\) (set in `gotm.yaml`):
-   !! \[
+   !! \begin{equation}
+   !! \label{S_sbc}
    !! {\cal D}_S =  S (P-E),
    !! \qquad \mbox{at } z=\zeta,
-   !! \]
+   !! \end{equation}
    !! with \(P-E\) given as a velocity (note that \({\cal D}_S\) is the flux in the
    !! direction of \(z\), and thus positive for a *loss* of salinity) .
    !! Diffusion is numerically treated implicitly,

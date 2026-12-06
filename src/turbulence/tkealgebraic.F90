@@ -3,23 +3,25 @@
    !! The algebraic k-equation
    !!
    !! This subroutine computes the turbulent kinetic energy based
-   !! on the TKE equation, see [[tkeeq]], but using the local equilibrium assumption
-   !! \[
+   !! on \(\eqref{tkeA}\), but using the local equilibrium assumption
+   !! \begin{equation}
+   !! \label{localEQa}
    !! P+G-\epsilon=0
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! This statement can be re-expressed in the form
-   !! \[
+   !! \begin{equation}
+   !! \label{localEQb}
    !! k= (c_\mu^0)^{-3} \, l^2 ( c_\mu M^2 - c'_\mu N^2 )
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! were we used the expressions for \(P\) and \(G\) (see [[tkeeq]]) together with
-   !! the down-gradient expressions for the turbulent fluxes and the eddy diffusivities.
+   !! \(\eqref{fluxes}\) and \(\eqref{nu}\).
    !! The rate of dissipaton, \(\epsilon\),
    !! has been expressed in terms of \(l\) via the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
    !! This equation has been implemented to update \(k\) in a diagnostic
    !! way. It is possible to compute the value of \(k\) as the weighted average
-   !! of the second equation above and the value of \(k\) at the old timestep. The weighting factor
+   !! of \(\eqref{localEQb}\) and the value of \(k\) at the old timestep. The weighting factor
    !! is defined by the `parameter c_filt`. It is recommended to take this factor
    !! small (e.g. `c_filt = 0.2`) in order to reduce the strong oscillations
    !! associated with this scheme, and to couple it with an algebraically prescribed

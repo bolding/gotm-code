@@ -2,23 +2,24 @@
    MODULE density
    !! density --- the equation of state
    !!
-   !! Computes the density, \(\langle\rho\rangle\), and buoyancy from the
+   !! Computes the density, \(\mean{\rho}\), and buoyancy from the
    !! salinity, \(S\), the temperature, \(\Theta\), and the thermodynamic
    !! pressure, \(P\), according to an *equation of state*,
-   !! \[
-   !! \langle\rho\rangle = \hat{\rho} (S,\Theta,P)
-   !! .
-   !! \]
+   !! \begin{equation}
+   !! \label{DefEOS}
+   !! \mean{\rho} = \hat{\rho} (S,\Theta,P)
+   !! \point
+   !! \end{equation}
    !!
    !! The following remark on the thermodynamic interpretation of
    !! density, temperature, and pressure is useful here.  If \(\Theta\) is
    !! identified with the in-situ temperature, and \(P\) with the in-situ
-   !! pressure, then \(\langle\rho\rangle\) will be the in-situ density.  On the
+   !! pressure, then \(\mean{\rho}\) will be the in-situ density.  On the
    !! other hand, if \(P\) is identified with the surface pressure, and
    !! \(\Theta\) with the potential temperature, the same equation of
-   !! state (the equation above) will yield \(\langle\rho\rangle\) as the potential
+   !! state \(\eqref{DefEOS}\), will yield \(\mean{\rho}\) as the potential
    !! density. Note that the quantity `sigma_t` found in the GOTM output
-   !! is simply computed from  \(\langle\rho\rangle\) - 1000 kg m\(^{-3}\), and may
+   !! is simply computed from  \(\mean{\rho}\) - 1000 kg m\(^{-3}\), and may
    !! therefore adopt different meanings.
    !!
    !!
@@ -201,13 +202,14 @@
    !!
    !! 1. Compute \(\rho\) from the full TEOS-10 equation of state
    !! 2. Compute \(\rho\) from a linear equation of state:
-   !!    \[
-   !!    \frac{\rho}{\rho_0} = 1 - \alpha (T - T_0) + \beta (S - S_0)
-   !!    ,
-   !!    \]
+   !!    \begin{equation}
+   !! \label{eosLinear}
+   !! \frac{\rho}{\rho_0} = 1 - \mathtt{alpha} (T - T_0) + \mathtt{beta} (S - S_0)
+   !! \comma
+   !! \end{equation}
    !!    where  `rho0`, `alpha`, `beta` are computed from TEOS-10 for user-spezified values of
    !!    `T0`,  `S0`,  and `p0`.
-   !! 3. Compute \(\rho\) from the above linear equation of state for user-specified  values of `rho0`,
+   !! 3. Compute \(rho\) from the above linear equation of state for user-specified  values of `rho0`,
    !!    `alpha`, and  `beta`.
    !!
    !! ### Authors

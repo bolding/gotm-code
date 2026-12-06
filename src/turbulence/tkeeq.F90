@@ -7,37 +7,40 @@
    !! follows immediately from the contraction of the Reynolds-stress
    !! tensor. In the case of a Boussinesq-fluid, this equation can
    !! be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{tkeA}
    !! \dot{k}
    !! =
    !! {\cal D}_k +  P + G + P_x + P_s - \epsilon
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{k}\) denotes the material derivative of \(k\). \(P\) and \(G\) are
    !! the production of \(k\) by mean shear and buoyancy, respectively, and
    !! \(\epsilon\) the rate of dissipation.
-   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! \(P_s\) is Stokes shear production defined in \(\eqref{computePs}\)
    !! and \(P_x\) accounts for extra turbulence production.
    !! \({\cal D}_k\) represents the sum of
    !! the viscous and turbulent transport terms.
    !! For horizontally homogeneous flows, the transport term \({\cal D}_k\)
-   !! appearing in the first equation above is presently expressed by a simple
+   !! appearing in \(\eqref{tkeA}\) is presently expressed by a simple
    !! gradient formulation,
-   !! \[
-   !! {\cal D}_k = d/dz \left( \dfrac{\nu_t}{\sigma_k} dk/dz \right)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionTKE}
+   !! {\cal D}_k = \frstder{z} \left( \dfrac{\nu_t}{\sigma_k} \partder{k}{z} \right)
+   !! \comma
+   !! \end{equation}
    !! where \(\sigma_k\) is the constant Schmidt-number for \(k\).
    !!
    !! In horizontally homogeneous flows, the shear and the buoyancy
    !! production, \(P\) and \(G\), can be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{PandG}
    !! \begin{array}{rcl}
-   !! P &=& - <u'w'> dU/dz - <v'w'> dV/dz  , \\[3mm]
-   !! G &=&  <w'b'>                                               ,
+   !! P &=& - \mean{u'w'} \partder{U}{z} - \mean{v'w'} \partder{V}{z}  \comma \\[3mm]
+   !! G &=&  \mean{w'b'}                                               \comma
    !! \end{array}
-   !! \]
-   !! which follows from the general definitions of the shear and buoyancy production.
+   !! \end{equation}
+   !! see \(\eqref{PG}\).
    !! Their computation is discussed in [[production]].
    !!
    !! The rate of dissipation, \(\epsilon\), can be either obtained directly
@@ -46,10 +49,11 @@
    !! an appropriate description of the dissipative length-scale, \(l\).
    !! Then, \(\epsilon\) follows from the well-known cascading relation
    !! of turbulence,
-   !! \[
+   !! \begin{equation}
+   !! \label{epsilon}
    !! \epsilon = (c_\mu^0)^3 \frac{k^{\frac{3}{2}}}{l}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(c_\mu^0\) is a constant of the model.
    !!
    !! ### Authors

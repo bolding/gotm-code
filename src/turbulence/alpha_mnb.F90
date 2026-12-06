@@ -3,14 +3,14 @@
    !! Update dimensionless alpha's
    !!
    !! This subroutine updates the dimensionless numbers \(\alpha_M\), \(\alpha_N\),
-   !! and \(\alpha_b\) according to their definition in terms of the dimensionless shear, buoyancy
-   !! and time scale numbers. Note that for vertical shear and stratification
+   !! and \(\alpha_b\) according to \(\eqref{alphaMN}\). Note that according to \(\eqref{Nbar}\) and \(\eqref{NbarVertical}\)
    !! the following identities are valid
-   !! \[
-   !! \alpha_M = \overline{S}^2 ,
-   !! \alpha_N = \overline{N}^2 ,
-   !! \alpha_b = \overline{T}   .
-   !! \]
+   !! \begin{equation}
+   !! \label{alphaIdentities}
+   !! \alpha_M = \overline{S}^2 \comma
+   !! \alpha_N = \overline{N}^2 \comma
+   !! \alpha_b = \overline{T}   \point
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

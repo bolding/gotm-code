@@ -4,26 +4,28 @@
    !!
    !! This subroutine computes the transport of momentum in
    !! \(y\)-direction according to
-   !! \[
+   !! \begin{equation}
+   !! \label{vEq}
    !! \dot{V}
    !! = {\cal D}_V
-   !! - g d\zeta/dy + \int_z^{\zeta} dB/dy \,dz'
+   !! - g \partder{\zeta}{y} + \int_z^{\zeta} \partder{B}{y} \,dz'
    !! - \frac{1}{\tau^V_R}(V-V_{obs})-C_f V \sqrt{U^2+V^2}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{V}\) denotes the material derivative of \(V\), \(\zeta\)
    !! the free surface elevation and \(B\) the mean buoyancy defined
    !! in [[stratification]]. \({\cal D}_V\) is the sum of the turbulent
    !! and viscous transport terms modelled according to
-   !! \[
+   !! \begin{equation}
+   !! \label{Dv}
    !! {\cal D}_V
-   !! = d/dz
+   !! = \frstder{z}
    !! \left(
-   !! \left( \nu_t + \nu \right) dV/dz
+   !! \left( \nu_t + \nu \right) \partder{V}{z}
    !! - \tilde{\Gamma}_V
    !! \right)
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! In this equation, \(\nu_t\) and \(\nu\) are the turbulent and
    !! molecular diffusivities of momentum, respectively, and
    !! \(\tilde{\Gamma}_V\) denotes the non-local flux of momentum,

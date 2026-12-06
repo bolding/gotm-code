@@ -6,7 +6,8 @@
    !! The \(k\)-\(\epsilon\) model in its form suggested by [Rodi (1987)](../page/bibliography.html#Rodi87) has been
    !! implemented in GOTM.
    !! In this model, the rate of dissipation is balanced according to
-   !! \[
+   !! \begin{equation}
+   !! \label{dissipation}
    !! \dot{\epsilon}
    !! =
    !! {\cal D}_\epsilon
@@ -14,23 +15,24 @@
    !! + c_{\epsilon x} P_x
    !! + c_{\epsilon 4} P_s
    !! - c_{\epsilon 2} \epsilon )
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\epsilon}\) denotes the material derivative of \(\epsilon\).
-   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
-   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! The production terms \(P\) and \(G\) follow from \(\eqref{PandG}\).
+   !! \(P_s\) is Stokes shear production defined in \(\eqref{computePs}\)
    !! and \(P_x\) accounts for extra turbulence production.
    !! \({\cal D}_\epsilon\) represents the sum of the viscous and turbulent
    !! transport terms.
    !!
    !! For horizontally homogeneous flows, the transport term \({\cal D}_\epsilon\)
-   !! appearing in the first equation above is presently expressed by a simple
+   !! appearing in \(\eqref{dissipation}\) is presently expressed by a simple
    !! gradient formulation,
-   !! \[
-   !! {\cal D}_\epsilon = d/dz
-   !! \left( \dfrac{\nu_t}{\sigma_\epsilon} d\epsilon/dz \right)
-   !! ,
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionEps}
+   !! {\cal D}_\epsilon = \frstder{z}
+   !! \left( \dfrac{\nu_t}{\sigma_\epsilon} \partder{\epsilon}{z} \right)
+   !! \comma
+   !! \end{equation}
    !! where \(\sigma_\epsilon\) is the constant Schmidt-number for \(\epsilon\).
    !!
    !! It should be pointed out that not all authors retain the buoyancy term
@@ -40,7 +42,7 @@
    !! However, in both cases, the \(k\)-\(\epsilon\) model cannot
    !! predict a proper state of full equilibrium in stratified flows at a
    !! predefined value of the Richardson number (see
-   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and discussion of the steady-state Richardson number in [[generate_model]]).
+   !! [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003) and discussion around \(\eqref{Ri_st}\)).
    !! Model constants appearing in the \(\epsilon\)-equation and in the cascading
    !! relation for \(\epsilon\) (see [[tkeeq]]) are summarised in the following table:
    !!

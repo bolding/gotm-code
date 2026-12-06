@@ -3,18 +3,20 @@
    !! The algebraic kb-equation
    !!
    !! The algebraic equation for \(k_b\) simply assumes equilibrium in the \(k_b\)-equation, see [[kbeq]],
-   !! \[
+   !! \begin{equation}
+   !! \label{kbEquilibrium}
    !! P_b = \epsilon_b
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! This equation can be re-written as
-   !! \[
+   !! \begin{equation}
+   !! \label{kbAgebraic}
    !! k_b = \dfrac{k_b \epsilon}{k \epsilon_b} \dfrac{k}{\epsilon} P_b
    !! = r \dfrac{k}{\epsilon} P_b = c_b \dfrac{k}{\epsilon} P_b
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where we used the definition of the time scale ratio \(r\)
-   !! (see [[r_ratio]]), and assumed that \(r=c_b\) is a constant.
+   !! in \(\eqref{DefR}\), and assumed that \(r=c_b\) is a constant.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf

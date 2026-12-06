@@ -4,26 +4,28 @@
    !!
    !! This subroutine computes the transport of momentum in
    !! \(x\)-direction according to
-   !! \[
+   !! \begin{equation}
+   !! \label{uEq}
    !! \dot{U}
    !! = {\cal D}_U
-   !! - g d\zeta/dx + \int_z^{\zeta} dB/dx \,dz'
+   !! - g \partder{\zeta}{x} + \int_z^{\zeta} \partder{B}{x} \,dz'
    !! - \frac{1}{\tau^U_R}(U-U_{obs})-C_f U \sqrt{U^2+V^2}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{U}\) denotes the material derivative of \(U\), \(\zeta\)
    !! the free surface elevation and \(B\) the mean buoyancy defined
    !! in [[stratification]]. \({\cal D}_U\) is the sum of the turbulent
    !! and viscous transport terms modelled according to
-   !! \[
+   !! \begin{equation}
+   !! \label{Du}
    !! {\cal D}_U
-   !! = d/dz
+   !! = \frstder{z}
    !! \left(
-   !! \left( \nu_t + \nu \right) dU/dz
+   !! \left( \nu_t + \nu \right) \partder{U}{z}
    !! - \tilde{\Gamma}_U
    !! \right)
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! In this equation, \(\nu_t\) and \(\nu\) are the turbulent and
    !! molecular diffusivities of momentum, respectively, and
    !! \(\tilde{\Gamma}_U\) denotes the non-local flux of momentum,
@@ -47,8 +49,7 @@
    !! applied on all levels in order to allow for inner friction terms such
    !! as seagrass friction (see the seagrass module).
    !!
-   !! Diffusion is numerically treated implicitly, see the
-   !! semi-implicit discretisation of the diffusion equation described in the GOTM manual.
+   !! Diffusion is numerically treated implicitly, see equations \(\eqref{sigmafirst}\)- \(\eqref{sigmalast}\).
    !! The tri-diagonal matrix is solved then by a simplified Gauss elimination.
    !! Vertical advection is included, and it must be non-conservative,
    !! which is ensured by setting the local variable `adv_mode=0`,

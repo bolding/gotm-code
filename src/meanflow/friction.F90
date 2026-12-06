@@ -3,10 +3,11 @@
    !! The vertical friction
    !!
    !! This subroutine updates the bottom roughness
-   !! \[
-   !! z_0^b = 0.1 \frac{\nu}{u_*^b} + 0.03 h_0^b + z_a .
-   !! \]
-   !! The first term on the right hand side of the equation above represents
+   !! \begin{equation}
+   !! \label{Defz0b}
+   !! z_0^b = 0.1 \frac{\nu}{u_*^b} + 0.03 h_0^b + z_a \point
+   !! \end{equation}
+   !! The first term on the right hand side of \(\eqref{Defz0b}\) represents
    !! the limit for hydraulically smooth surfaces, the second term the limit
    !! for completely rough surfaces. Note that the third term, \(z_a\),
    !! is the contribution of suspended sediments to the
@@ -14,17 +15,19 @@
    !! to the sediment-routines.
    !!
    !! The law-of-the-wall relations are used to compute the friction velocity
-   !! \[
+   !! \begin{equation}
+   !! \label{uStar}
    !! u_*^b = r \sqrt{U_1^2 + V_1^2}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(U_1\) and \(V_1\) are the components of the mean velocity
    !! at the center of the lowest cell.
    !! We used the abbreviation
-   !! \[
+   !! \begin{equation}
+   !! \label{rParam}
    !! r=\frac{\kappa}{\ln \left( \frac{0.5h_1+z_0^b}{z^b_0} \right)}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\kappa\) is the von Kármán constant and
    !! the index "1" indicates values at the center of the first
    !! grid box at the bottom (version 1). Another expression for \(r\) can be
@@ -36,10 +39,11 @@
    !! If no breaking surface waves are considered, the law of the wall
    !! also holds at the surface. The surface roughness length may
    !! be calculated according to the [Charnock (1955)](../page/bibliography.html#Charnock55) formula,
-   !! \[
+   !! \begin{equation}
+   !! \label{Charnock}
    !! z_0^s=\alpha \frac{(u_*^s)^2}{g}
-   !! .
-   !! \]
+   !! \point
+   !! \end{equation}
    !! The model constant \(\alpha\) is read in as `charnock_val` from
    !! the `gotm.yaml`.
    !!

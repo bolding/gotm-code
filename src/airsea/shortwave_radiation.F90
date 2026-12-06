@@ -10,9 +10,9 @@
    !! has been taken from [Rosati and Miyakoda (1988)](../page/bibliography.html#RosatiMiyacoda88), who adapted the work
    !! of [Reed (1977)](../page/bibliography.html#Reed77) and [Simpson and Paulson (1999)](../page/bibliography.html#SimpsonPaulson99):
    !!
-   !! \[
+   !! \begin{equation}
    !! Q_s=Q_{tot} (1-0.62 C + 0.0019 \beta) (1-\alpha),
-   !! \]
+   !! \end{equation}
    !!
    !! with the total radiation reaching the surface under clear skies,
    !! \(Q_{tot}\), the fractional cloud cover, \(C\), the solar noon altitude,

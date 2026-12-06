@@ -4,16 +4,17 @@
    !! The dynamic kb-equation
    !!
    !! The transport equation for (half the) buoyancy variance,
-   !! \(k_b=<b'^2>/2\),
+   !! \(k_b=\mean{b'^2}/2\),
    !! follows from the equation for the buoyancy fluctations (see [Sander (1998)](../page/bibliography.html#Sander98a)).
    !! In the case of a Boussinesq-fluid, this equation can
    !! be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{kbeq}
    !! \dot{k_b}
    !! =
    !! {\cal D}_b +  P_b - \epsilon_b
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{k_b}\) denotes the material derivative of \(k_b\). \(P_b\) is
    !! the production of \(k_b\) be mean density gradients,  and
    !! \(\epsilon_b\) the rate of molecular destruction. \({\cal D}_b\) represents
@@ -22,10 +23,11 @@
    !!
    !! The production of buoyancy variance by the vertical density gradient
    !! is
-   !! \[
-   !! P_b = - <w'b'> dB/dz = -<w'b'> N^2
-   !! .
-   !! \]
+   !! \begin{equation}
+   !! \label{Pbvertical}
+   !! P_b = - \mean{w'b'} \partder{B}{z} = -\mean{w'b'} N^2
+   !! \point
+   !! \end{equation}
    !! Its computation is discussed in [[production]].
    !!
    !! The rate of molecular destruction, \(\epsilon_b\),  can be computed

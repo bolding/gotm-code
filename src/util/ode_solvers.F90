@@ -7,10 +7,10 @@
    !! differential equations (ODEs) which are calculated as the second
    !! step of the operational split method for the complete biogeochemical
    !! models. The remaining ODE is
-   !! \[
+   !! \begin{equation}\label{ODESystem}
    !! \partial_t c_i
-   !! =   P_i(\vec{c}) -D_i(\vec{c}), \;\; i = 1,...,I,
-   !! \]
+   !! =   P_i(\vec{c}) -D_i(\vec{c}), \;\; i = 1,\ldots,I,
+   !! \end{equation}
    !! with \(c_i\) denoting the concentrations of state variables.
    !! The right hand side denotes the reaction terms,
    !! which are composed of contributions
@@ -138,14 +138,14 @@
    !!
    !! Here, the first-order Euler-forward (E1) scheme is coded, with one
    !! evaluation of the right-hand sides per time step:
-   !! \[
+   !! \begin{equation}\label{eq:am:euler}
    !! \begin{array}{rcl}
    !! c_i^{n+1} &=&
    !! \displaystyle
    !! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
    !! - D_i\left(\underline{c}^n\right) \right\}.
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -201,13 +201,13 @@
    !!
    !! Here, the second-order Runge-Kutta (RK2) scheme is coded, with two
    !! evaluations of the right hand side per time step:
-   !! \[
+   !! \begin{equation}\label{eq:am:RK}
    !! \left.
    !! \begin{array}{rcl}
    !! c_i^{(1)} &=&
    !! \displaystyle
    !! c_i^n  + \Delta t \left\{P_i\left(\underline{c}^n\right)
-   !! - D_i\left(\underline{c}^n\right) \right), \ \\[0pt]
+   !! - D_i\left(\underline{c}^n\right) \right), \\ \\[0pt]
    !! c_i^{n+1} &=&
    !! \displaystyle
    !! c_i^n  + \dfrac{\Delta t}{2}
@@ -216,7 +216,7 @@
    !! \right\}.
    !! \end{array}
    !! \right\}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -280,33 +280,33 @@
    !! Here, the fourth-order Runge-Kutta (RK4) scheme is coded,
    !! with four evaluations
    !! of the right hand sides per time step:
-   !! \[
+   !! \begin{equation}\label{eq2}
    !! \left.
    !! \begin{array}{rcl}
    !! c_i^{(1)} &=&
    !! \displaystyle
    !! c_i^n+\Delta t \left\{P_i\left(\underline c^n\right)
-   !! -D_i\left(\underline c^n\right)\right\} \ \\[0pt]
+   !! -D_i\left(\underline c^n\right)\right\} \\ \\[0pt]
    !! c_i^{(2)} &=&
    !! \displaystyle
    !! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
    !! c^{(1)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
-   !! c^{(1)}\right)\right)\right\} \ \\[0pt]
+   !! c^{(1)}\right)\right)\right\} \\ \\[0pt]
    !! c_i^{(3)} &=&
    !! \displaystyle
    !! c_i^n+\Delta t \left\{P_i\left(\frac12\left(\underline c^n+\underline
    !! c^{(2)}\right)\right)-D_i\left(\frac12\left(\underline c^n+\underline
-   !! c^{(2)}\right)\right)\right\} \ \\[0pt]
+   !! c^{(2)}\right)\right)\right\} \\ \\[0pt]
    !! c_i^{(4)} &=&
    !! \displaystyle
    !! c_i^n+\Delta t \left\{P_i\left(\underline c^{(3)}\right)-D_i\left(\underline
-   !! c^{(3)}\right)\right\} \ \\[0pt]
+   !! c^{(3)}\right)\right\} \\ \\[0pt]
    !! c_i^{n+1} &=&
    !! \displaystyle
    !! \frac16 \left\{c_i^{(1)}+2c_i^{(2)}+2c_i^{(3)}+c_i^{(4)}   \right\}.
    !! \end{array}
    !! \right\}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -386,7 +386,7 @@
    !!
    !! Here, the first-order Patankar-Euler scheme (PE1) scheme is coded,
    !! with one evaluation of the right hand sides per time step:
-   !! \[
+   !! \begin{equation}\label{eq:am:patankar}
    !! \begin{array}{rcl}
    !! c_i^{n+1} &=&
    !! \displaystyle
@@ -394,7 +394,7 @@
    !! - D_i\left(\underline{c}^n\right)
    !! \frac{c_i^{n+1}}{c_i^n} \right\}.
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -462,7 +462,7 @@
    !! Here, the second-order Patankar-Runge-Kutta (PRK2) scheme is coded,
    !! with two evaluations of the right hand sides per time step:
    !!
-   !! \[
+   !! \begin{equation}\label{eq:am:PRK}
    !! \left.
    !! \begin{array}{rcl}
    !! c_i^{(1)} &=&
@@ -471,7 +471,7 @@
    !! \left\{P_i\left(\underline{c}^n\right)
    !! - D_i\left(\underline{c}^n\right)
    !! \dfrac{c_i^{(1)}}{c_i^n}\right\},
-   !! \ \\[0pt]
+   !! \\ \\[0pt]
    !! c_i^{n+1} &=&
    !! \displaystyle
    !! c_i^n  + \dfrac{\Delta t}{2}
@@ -483,7 +483,7 @@
    !! \right\}.
    !! \end{array}
    !! \right\}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -677,7 +677,7 @@
    !!
    !! Here, the first-order Modified Patankar-Euler scheme (MPE1) scheme is coded,
    !! with one evaluation of the right hand side per time step:
-   !! \[
+   !! \begin{equation}\label{eq:am:MP}
    !! \begin{array}{rcl}
    !! c_i^{n+1} &=&
    !! \displaystyle
@@ -688,7 +688,7 @@
    !! - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
    !! \dfrac{c_i^{n+1}}{c_i^n} \right\}.
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -758,7 +758,7 @@
    !! Here, the second-order Modified Patankar-Runge-Kutta (MPRK2) scheme is coded,
    !! with two evaluations of the right hand sides per time step:
    !!
-   !! \[
+   !! \begin{equation}\label{eq:am:MPRK}
    !! \left. \begin{array}{rcl}
    !! c_i^{(1)} &=&
    !! \displaystyle
@@ -770,7 +770,7 @@
    !! - \sum_{j=1}^I d_{i,j}\left(\underline{c}^n\right)
    !! \dfrac{c_i^{(1)}}{c_i^n}
    !! \right\},
-   !! \ \\[0pt]
+   !! \\ \\[0pt]
    !! c_i^{n+1} &=&
    !! \displaystyle
    !! c_i^n  + \dfrac{\Delta t}{2}
@@ -781,7 +781,7 @@
    !! \right) \dfrac{c_j^{n+1}}{c_j^{(1)}}
    !! + p_{i,i}\left(\underline{c}^n\right)
    !! + p_{i,i}\left(\underline{c}^{(1)}\right)
-   !! \right.\ \\[0pt]
+   !! \right.\\ \\[0pt]
    !! & &
    !! \displaystyle
    !! \left.\phantom{c_i^n  + \dfrac{\Delta t}{2} }
@@ -792,7 +792,7 @@
    !! \right\}.
    !! \end{array}
    !! \right\}
-   !! \]
+   !! \end{equation}
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
@@ -1007,12 +1007,10 @@
    !! biogeochemical models is coded, with one evaluation of the right-hand
    !! side per time step:
    !!
-   !! \[
-   !! \begin{array}{rcl}
-   !! \vec{c}^{n + 1} &=& \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}} \\[0pt]
-   !! & & \text{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
-   !! \end{array}
-   !! \]
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\[0pt]
+   !! & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
+   !! \end{eqnarray}
    !!
    !! This system of non-linear implicit equations is solved in auxiliary subroutine
    !! findp_bisection, using the fact this system can be reduced to a polynomial in one
@@ -1073,32 +1071,26 @@
    !! biogeochemical models is coded, with two evaluations of the right-hand
    !! side per time step:
    !!
-   !! \[
-   !! \begin{array}{rcl}
-   !! \vec{c}^{(1)} & = & \vec{c}^n  + \Delta t \: \vec{f}(t^n ,\vec{c}^n )\prod\limits_{j \in J^n } {\frac{{c_j^{(1)} }}{{c_j^n }}} \\[0pt]
+   !! \begin{eqnarray}
+   !! \vec{c}^{(1)} & = & \vec{c}^n  + \Delta t \: \vec{f}(t^n ,\vec{c}^n )\prod\limits_{j \in J^n } {\frac{{c_j^{(1)} }}{{c_j^n }}} \nonumber \\[0pt]
    !! \vec{c}^{n + 1} & = & \vec{c}^n  + \frac{{\Delta t}}{2}\left( {\vec{f}(t^n ,\vec{c}^n ) + \vec{f}(t^{n + 1} ,\vec{c}^{(1)} )} \right)\prod\limits_{k \in K^n } {\frac{{c_k^{n + 1} }}{{c_k^{(1)} }}}
-   !! \end{array}
-   !! \]
+   !! \end{eqnarray}
    !!
    !! where
    !!
-   !! \[
-   !! \begin{array}{rcl}
-   !! J^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) < 0, i \in \{ 1,...,I\} } \right\} \\[0pt]
+   !! \begin{eqnarray}
+   !! J^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) < 0, i \in \{ 1,...,I\} } \right\} \nonumber \\[0pt]
    !! K^n & = & \left\{ {i:f_i (t^n ,\vec{c}^n ) + f_i (t^{n+1} ,\vec{c}^{(1)} ) < 0, i \in \{ 1,...,I\} } \right\}.
-   !! \end{array}
-   !! \]
+   !! \end{eqnarray}
    !!
    !! The first step is identical to a step with the first-order EMP scheme. The second step mathmatically identical to
    !! a step with the first-order scheme if we rewrite it as
    !!
-   !! \[
-   !! \begin{array}{rcl}
-   !! \vec{c}^{n + 1} &=& \vec{c}^n + \Delta t \: \vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})\prod\limits_{k \in
-   !! K^n} {\frac{c_k^{n + 1} }{c_k^n }} \\[0pt]
-   !! & & \text{with }\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)}) = \frac{1}{2}\left( {\vec{f}(t^n,\vec{c}^n) + \vec{f}(t^{n + 1},\vec{c}^{(1)})} \right)\prod\limits_{k \in K^n} {\frac{c_k^n }{c_k^{(1)} }}.
-   !! \end{array}
-   !! \]
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})\prod\limits_{k \in
+   !! K^n} {\frac{c_k^{n + 1} }{c_k^n }}} \nonumber \\[0pt]
+   !! & & \mbox{with }\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)}) = \frac{1}{2}\left( {\vec{f}(t^n,\vec{c}^n) + \vec{f}(t^{n + 1},\vec{c}^{(1)})} \right)\prod\limits_{k \in K^n} {\frac{c_k^n }{c_k^{(1)} }}.
+   !! \end{eqnarray}
    !!
    !! Therefore, this scheme can be implemented as two consecutive steps with the first-order scheme, the second using
    !! \(\vec{h}(t^n,t^{n + 1},\vec{c}^n,\vec{c}^{(1)})\). The non-linear problem of each consecutive step is solved
@@ -1175,33 +1167,31 @@
    !!
    !! This subroutine solves the non-linear problem
    !!
-   !! \[
-   !! \begin{array}{rcl}
-   !! \vec{c}^{n + 1} &=& \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}} \\[0pt]
-   !! & & \text{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
-   !! \end{array}
-   !! \]
+   !! \begin{eqnarray}
+   !! \lefteqn{\vec{c}^{n + 1} = \vec{c}^n + \Delta t \: \vec{f}(t^n,\vec{c}^n)\prod\limits_{j \in J^n} {\frac{c_j^{n + 1} }{c_j^n}}} \nonumber \\[0pt]
+   !! & & \mbox{with } J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\}
+   !! \end{eqnarray}
    !!
    !! using the fact that it can be reduced to the problem of finding the root of a polynomial
    !! in one unknown \(p: = \prod\limits_{j \in J^n}{{c_j^{n + 1}}/{c_j^n}}\):
    !!
-   !! \[
+   !! \begin{equation}
    !! g(p) = \prod\limits_{j \in J^n} {\left( {1 + \frac{\Delta t \: f_j(t^n,\vec{c}^n)}{c_j^n }p} \right)} - p = 0,
-   !! \]
+   !! \end{equation}
    !!
    !! with
    !!
-   !! \[
+   !! \begin{equation}
    !! J^n = \left\{ {i:f_i (t^n,\vec{c}^n) < 0,i \in \{1,...,I\}} \right\},
-   !! \]
+   !! \end{equation}
    !!
-   !! Additionally, it makes use of the the positivity requirement \(\vec{c}^{n+1}_i>0 \forall i\), which
+   !! Additionally, it makes use of the the positivity requirement \(\vec{c}^{n+1}_i>0\ \forall\ i\), which
    !! imposes restriction
    !!
-   !! \[
+   !! \begin{equation}
    !! p \in \left( 0, \min \left( {1,\mathop {\min }\limits_{j \in J^n} \left( { -
    !! \frac{c_j^n }{\Delta t \: f_j (t^n,\vec{c}^n)}} \right)} \right) \right).
-   !! \]
+   !! \end{equation}
    !!
    !! It has been proved that there exists exactly one \(p\) for which the above is
    !! true, see [Bruggeman et al. (2006)](../page/bibliography.html#Bruggemanetal2005).

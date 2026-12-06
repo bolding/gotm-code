@@ -15,14 +15,14 @@
    !! bulk formulae. Afterwards, these fluxes are calculated according
    !! to the following formulae:
    !!
-   !! \[
+   !! \begin{equation}
    !! \begin{array}{rcl}
-   !! \tau_x^s &=& c_{dd} \rho_a W_x W
-   !! \\ \tau_y^s &=& c_{dd} \rho_a W_y W
-   !! \\ Q_e &=& c_{ed} L \rho_a W (q_s-q_a)
-   !! \\ Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
+   !! \tau_x^s &=& c_{dd} \rho_a W_x W \\ \\[0pt]
+   !! \tau_y^s &=& c_{dd} \rho_a W_y W \\ \\[0pt]
+   !! Q_e &=& c_{ed} L \rho_a W (q_s-q_a) \\ \\[0pt]
+   !! Q_h &=& c_{hd} C_{pa} \rho_a W (T_w-T_a)
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! with the air density \(\rho_a\), the wind speed at 10 m, \(W\),
    !! the \(x\)- and the \(y\)-component of the wind velocity vector,

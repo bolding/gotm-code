@@ -3,68 +3,71 @@
    !! The local, weak-equilibrium stability functions
    !!
    !! This subroutine updates the explicit solution of
-   !! the algebraic equations for the Reynolds stress anisotropies and the buoyancy
-   !! fluxes (vertical shear and stratification). In addition to the simplifications discussed
+   !! \(\eqref{bijVertical}\) and \(\eqref{giVertical}\) with shape indicated by \(\eqref{b13}\). In addition to the simplifications discussed
    !! in [[cmue_b]], \(P_b = \epsilon_b\) is assumed
-   !! in the buoyancy flux equations to eliminate the dependency on \(\overline{T}\).
+   !! in \(\eqref{giVertical}\) to eliminate the dependency on \(\overline{T}\).
    !! As discussed in the GOTM manual (explicit models for vertical shear and stratification),
-   !! this implies that the equation for the vertical buoyancy flux
-   !! is replaced by its equilibrium form. Thus, the \(\Gamma\)-term in the solution drops
+   !! this implies that the last of \(\eqref{giVertical}\)
+   !! is replaced by \(\eqref{giVerticalEq}\). Thus, the \(\Gamma\)-term in \(\eqref{b13}\) drops
    !! out, and the solution is characterized by \(c_\mu\) and \(c'_\mu\) only.
    !!
-   !! As a consequence, the numerators and the denominator of the stability functions
+   !! As a consequence, the numerators and the denominator appearing in \(\eqref{cm}\)
    !! are of somewhat different form compared to the result in [[cmue_a]].
    !! They can be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{vdngEq}
    !! \begin{array}{rcl}
    !! D         &=& d_0
    !! +  d_1 \overline{N}^2  + d_2 \overline{S}^2
    !! +  d_3 \overline{N}^2 \overline{S}^2
-   !! + d_4 \overline{N}^4   + d_5 \overline{S}^4                  , \\[3mm]
+   !! + d_4 \overline{N}^4   + d_5 \overline{S}^4                  \comma \\[3mm]
    !! N_n        &=& n_0
-   !! +  n_1 \overline{N}^2  + n_2 \overline{S}^2                  , \\[3mm]
+   !! +  n_1 \overline{N}^2  + n_2 \overline{S}^2                  \comma \\[3mm]
    !! N_b       &=& n_{b0}
    !! +  n_{b1} \overline{N}^2 + n_{b2} \overline{S}^2
-   !! .
+   !! \point
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! The coefficients of \(D\) are given by
-   !! \[
+   !! \begin{equation}
+   !! \label{vdiEq}
    !! \begin{array}{rcl}
-   !! d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                                     , \\[3mm]
+   !! d_0 &=& 36 {\cal N}^3 {\cal N}_b^2                                     \comma \\[3mm]
    !! d_1 &=& 84 a_5 a_{b3} {\cal N}^2 {\cal N}_b
-   !! +  36 a_{b5} {\cal N}^3 {\cal N}_b                                , \\[3mm]
+   !! +  36 a_{b5} {\cal N}^3 {\cal N}_b                                \comma \\[3mm]
    !! d_2 &=&  9 (a_{b2}^2 - a_{b1}^2) {\cal N}^3
-   !! + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2                  , \\[3mm]
+   !! + 12 ( 3 a_3^2 - a_2^2) {\cal N}   {\cal N}_b^2                  \comma \\[3mm]
    !! d_3 &=& 12 (a_2 a_{b1} - 3 a_3 a_{b2} ) a_5 a_{b3}  {\cal N}
    !! + 12 ( a_3^2 - a_2^2)  a_5 a_{b3} {\cal N}_b                            \\[3mm]
-   !! &+& 12 ( 3 a_3^2 - a_2^2) a_{b5} {\cal N} {\cal N}_b               , \\[3mm]
-   !! d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N} + 36 a_5 a_{b3}  a_{b5} {\cal N}^2  , \\[3mm]
+   !! &+& 12 ( 3 a_3^2 - a_2^2) a_{b5} {\cal N} {\cal N}_b               \comma \\[3mm]
+   !! d_4 &=& 48 a_5^2 a_{b3}^2 {\cal N} + 36 a_5 a_{b3}  a_{b5} {\cal N}^2  \comma \\[3mm]
    !! d_5 &=&  3 ( 3 a_3^2 - a_2^2)(a_{b2}^2 - a_{b1}^2) {\cal N}
-   !! ,
+   !! \comma
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! and the coefficients of the numerators are
-   !! \[
+   !! \begin{equation}
+   !! \label{vniEq}
    !! \begin{array}{rcl}
-   !! n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                                 , \\[3mm]
+   !! n_0 &=& 36 a_1 {\cal N}^2 {\cal N}_b^2                                 \comma \\[3mm]
    !! n_1 &=&-12 a_5 a_{b3} (a_{b1}+a_{b2}) {\cal N}^2
    !! -  8 a_5 a_{b3} (-6 a_1+a_2+3 a_3) {\cal N} {\cal N}_b                  \\[3mm]
-   !! &+& 36 a_1 a_{b5} {\cal N}^2 {\cal N}_b                            , \\[3mm]
+   !! &+& 36 a_1 a_{b5} {\cal N}^2 {\cal N}_b                            \comma \\[3mm]
    !! n_2 &=& 9 a_1 (a_{b2}^2 - a_{b1}^2){\cal N}^2
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !! and
-   !! \[
+   !! \begin{equation}
+   !! \label{vnbiEq}
    !! \begin{array}{rcl}
-   !! n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                             , \\[3mm]
-   !! n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                                  , \\[3mm]
+   !! n_{b0} &=& 12 a_{b3} {\cal N}^3 {\cal N}_b                             \comma \\[3mm]
+   !! n_{b1} &=& 12 a_5 a_{b3}^2 {\cal N}^2                                  \comma \\[3mm]
    !! n_{b2} &=&  9 a_1 a_{b3} (a_{b1}-a_{b2}) {\cal N}^2
    !! +    a_{b3} (6 a_1 (a_2-3 a_3)
-   !! -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b                  ,
+   !! -    4 (a_2^2-3 a_3^2) ) {\cal N} {\cal N}_b                  \comma
    !! \end{array}
-   !! \]
+   !! \end{equation}
    !!
    !! These polynomials correspond to a slightly generalized form of the solution
    !! suggested by [Canuto et al. (2001)](../page/bibliography.html#Canutoetal2001a) and [Cheng et al. (2002)](../page/bibliography.html#Chengetal2002). For cases with

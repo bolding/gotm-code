@@ -5,11 +5,12 @@
    !!
    !! This model has been formulated by [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003),
    !! who introduced a "generic" variable,
-   !! \[
+   !! \begin{equation}
+   !! \label{psi_l}
    !! \psi = (c_\mu^0)^p k^m l^n
-   !! ,
-   !! \]
-   !! where \(k\) is the turbulent kinetic energy computed from the TKE equation, see [[tkeeq]], and
+   !! \comma
+   !! \end{equation}
+   !! where \(k\) is the turbulent kinetic energy computed from \(\eqref{tkeA}\) and
    !! \(l\) is the dissipative length-scale defined by the cascading relation \(\epsilon = (c_\mu^0)^3 k^{3/2}/l\), see [[tkeeq]].
    !! For appropriate choices of the exponents \(p\), \(m\), and \(n\), the variable
    !! \(\psi\) can be directly identified with the classic length-scale determining
@@ -17,7 +18,7 @@
    !! \(kl\) used by [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) (see [[lengthscaleeq]]
    !! and [[dissipationeq]]).
    !! Some examples are compiled in the following table, which shows the exponents
-   !! \(p\), \(n\), \(m\) defined in the equation above, and
+   !! \(p\), \(n\), \(m\) defined in \(\eqref{psi_l}\), and
    !! their relation to the variable of the second equation in some well-known
    !! two-equation models:
    !!
@@ -29,18 +30,19 @@
    !! | \(k \tau\) | [Zeierman and Wolfshtein (1986)](../page/bibliography.html#ZeiermanWolfshtein86) | \(-3\) | \(\frac{1}{2}\) | \(1\) |
    !!
    !! The transport equation for \(\psi\) can written as
-   !! \[
+   !! \begin{equation}
+   !! \label{generic}
    !! \dot{\psi} = {\cal D}_\psi
    !! + \frac{\psi}{k} (  c_{\psi_1} P + c_{\psi_3} G
    !! + c_{\psi x} P_x
    !! + c_{\psi 4} P_s
    !! - c_{\psi 2} \epsilon )
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where \(\dot{\psi}\) denotes the material derivative of \(\psi\),
    !! see [Umlauf and Burchard (2003)](../page/bibliography.html#UmlaufBurchard2003).
-   !! The production terms \(P\) and \(G\) follow from the definitions of shear and buoyancy production, see [[tkeeq]].
-   !! \(P_s\) is Stokes shear production defined in [[production]]
+   !! The production terms \(P\) and \(G\) follow from \(\eqref{PandG}\).
+   !! \(P_s\) is Stokes shear production defined in \(\eqref{computePs}\)
    !! and \(P_x\) accounts for extra turbulence production.
    !! \({\cal D}_\psi\) represents the sum of the viscous and turbulent
    !! transport terms. The rate of dissipation can computed by solving
@@ -49,11 +51,12 @@
    !! For horizontally homogeneous flows, the transport terms \({\cal D}_\psi\)
    !! appearing in the \(\psi\)-equation above are expressed by a simple
    !! gradient formulation,
-   !! \[
-   !! {\cal D}_\psi = d/dz
-   !! \left( \dfrac{\nu_t}{\sigma_\psi} d\psi/dz \right)
-   !! .
-   !! \]
+   !! \begin{equation}
+   !! \label{diffusionGeneric}
+   !! {\cal D}_\psi = \frstder{z}
+   !! \left( \dfrac{\nu_t}{\sigma_\psi} \partder{\psi}{z} \right)
+   !! \point
+   !! \end{equation}
    !!
    !! For appropriate choices of the parameters, most of the classic transport
    !! equations can be directly recovered from the generic equation for \(\psi\).
@@ -62,15 +65,16 @@
    !! and extended to buoyancy affected flows by [Umlauf et al. (2003)](../page/bibliography.html#Umlaufetal2003). The precise
    !! definition of \(\omega\) follows from the first table above, and its transport
    !! equation can be written as
-   !! \[
+   !! \begin{equation}
+   !! \label{KW}
    !! \dot{\omega}
    !! =
    !! {\cal D}_\omega
    !! + \frac{\omega}{k} (  c_{\omega_1} P + c_{\omega_3} G
    !! - c_{\omega 2} \epsilon )
-   !! ,
-   !! \]
-   !! which is clearly a special case of the generic equation. Model constants for this
+   !! \comma
+   !! \end{equation}
+   !! which is clearly a special case of \(\eqref{generic}\). Model constants for this
    !! and other traditional models, converted to the notation used here, are given in
    !! the following table:
    !!
@@ -84,8 +88,8 @@
    !! Where \(c_{\psi 3}\) is marked "see below", it follows from the steady-state Richardson number condition, see [[generate_model]].
    !! The Schmidt-numbers for the model of
    !! [Mellor and Yamada (1982)](../page/bibliography.html#MellorYamada82) are valid only in the logarithmic boundary-layer,
-   !! because the diffusion models of [[q2over2eq]] and [[lengthscaleeq]]
-   !! are slightly different from those of [[tkeeq]] and of the \(\psi\)-equation above.
+   !! because the diffusion models \(\eqref{diffusionMYTKE}\) and \(\eqref{diffusionMYlength}\)
+   !! are slightly different from \(\eqref{diffusionTKE}\) and of the \(\psi\)-equation above.
    !! There is no indication that one class of  diffusion models is superior.
    !!
    !! Apart from having to code only one equation to recover all of the

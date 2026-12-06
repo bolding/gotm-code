@@ -3,17 +3,17 @@
    !! The Schumann and Gerz (1995) stability function
    !!
    !! This subroutine computes stability functions according to
-   !! \[
+   !! \begin{equation}
    !! c_{\mu}=c_{\mu}^0,\qquad c'_{\mu}=\frac{c_{\mu}^0}{Pr_t}
-   !! \]
+   !! \end{equation}
    !! with constant \(c_{\mu}^0\). Based simulation data on stratified homogeneous
    !! shear-flows, [Schumann and Gerz (1995)](../page/bibliography.html#SchumannGerz95) proposed the empirical relation
    !! for the turbulent Prandtl--number,
-   !! \[
+   !! \begin{equation}
    !! Pr_t = Pr_t^0 \exp\left(-\frac{Ri}{Pr_t^0 Ri^{\infty}}\right)
    !! -\frac{Ri}{Ri^{\infty}}
-   !! ,
-   !! \]
+   !! \comma
+   !! \end{equation}
    !! where where \(Ri\) is the gradient Richardson--number and \(Pr_t^0\)
    !! is the turbulent Prandtl--number for \(Ri \rightarrow 0\). \(Pr_t^0\)
    !! and the fixed value \(c_\mu^0\) have to be set in `gotm.yaml`.
