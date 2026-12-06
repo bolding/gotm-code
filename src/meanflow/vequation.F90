@@ -37,6 +37,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of Hans Burchard and Karsten Bolding)
+   use gotm_kinds, only: rk
 
    use meanflow,     only: gravity,avmolu
    use meanflow,     only: h,v,vo,u,w,avh
@@ -55,33 +56,33 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! numerical "implicitness" parameter
-   REALTYPE, intent(in) :: ty
+   real(rk), intent(in) :: ty
       !! wind stress in y-direction divided by rho_0 (m^2/s^2)
-   REALTYPE, intent(in) :: num(0:nlev)
+   real(rk), intent(in) :: num(0:nlev)
       !! diffusivity of momentum (m^2/s)
-   REALTYPE, intent(in) :: nucl(0:nlev)
+   real(rk), intent(in) :: nucl(0:nlev)
       !! eddy coefficient of momentum flux down the Stokes gradient (m^2/s)
-   REALTYPE, intent(in) :: gamv(0:nlev)
+   real(rk), intent(in) :: gamv(0:nlev)
       !! non-local flux of momentum (m^2/s^2)
    integer, intent(in) :: ext_method
       !! method to compute external pressure gradient
-   REALTYPE, parameter                 :: long=1.0D15
+   real(rk), parameter                 :: long=1.0D15
 !
    integer                   :: adv_mode=0
    integer                   :: posconc=0
    integer                   :: i
    integer                   :: DiffBcup,DiffBcdw
    integer                   :: AdvBcup,AdvBcdw
-   REALTYPE                  :: DiffVup,DiffVdw
-   REALTYPE                  :: AdvVup,AdvVdw
-   REALTYPE                  :: dzetady
-   REALTYPE                  :: Lsour(0:nlev)
-   REALTYPE                  :: Qsour(0:nlev)
-   REALTYPE                  :: VRelaxTau(0:nlev)
+   real(rk)                  :: DiffVup,DiffVdw
+   real(rk)                  :: AdvVup,AdvVdw
+   real(rk)                  :: dzetady
+   real(rk)                  :: Lsour(0:nlev)
+   real(rk)                  :: Qsour(0:nlev)
+   real(rk)                  :: VRelaxTau(0:nlev)
 !  save old value
 
    vo = v
@@ -90,18 +91,18 @@
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
    DiffVup        = ty
-   DiffVdw        = _ZERO_   ! bottom friction treated as a source term
+   DiffVdw        = 0._rk   ! bottom friction treated as a source term
 
    AdvBcup        = oneSided
    AdvBcdw        = oneSided
-   AdvVup         = _ZERO_
-   AdvVdw         = _ZERO_
+   AdvVup         = 0._rk
+   AdvVdw         = 0._rk
 
 !  set external pressure gradient
    if (ext_method .eq. 0) then
       dzetady = dpdy_input%value
    else
-      dzetady = _ZERO_
+      dzetady = 0._rk
    endif
 
 !  set vector of relaxation times
@@ -120,8 +121,8 @@
    avh=num+avmolu
 
    do i=1,nlev
-      Qsour(i) = _ZERO_
-      Lsour(i) = _ZERO_
+      Qsour(i) = 0._rk
+      Lsour(i) = 0._rk
 
 !     add external and internal pressure gradients
       Qsour(i) = Qsour(i) - gravity*dzetady + idpdy(i)

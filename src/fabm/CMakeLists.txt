@@ -1,7 +1,7 @@
 add_library(gotm_fabm
    gotm_fabm.F90
 )
-target_link_libraries(gotm_fabm PUBLIC fabm field_manager PRIVATE util yaml)
+target_link_libraries(gotm_fabm PUBLIC gotm_kinds fabm field_manager PRIVATE util yaml)
 target_include_directories(gotm_fabm PUBLIC $<BUILD_INTERFACE:$<TARGET_PROPERTY:gotm_fabm,Fortran_MODULE_DIRECTORY>> $<INSTALL_INTERFACE:include>)
 add_library(gotm::gotm_fabm ALIAS gotm_fabm)
 set_property(TARGET gotm_fabm PROPERTY FOLDER gotm)
@@ -17,7 +17,7 @@ if(NOT GOTM_BUILD_LIBRARIES_ONLY)
    add_library(gotm_fabm_io
                gotm_fabm_input.F90
    )
-   target_link_libraries(gotm_fabm_io PRIVATE input_manager gotm_fabm fabm config)
+   target_link_libraries(gotm_fabm_io PUBLIC gotm_kinds PRIVATE input_manager gotm_fabm fabm config)
    set_property(TARGET gotm_fabm_io PROPERTY FOLDER gotm)
 endif()
 

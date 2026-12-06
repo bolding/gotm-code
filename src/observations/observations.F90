@@ -19,6 +19,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
    use input
    use settings
 
@@ -58,10 +59,10 @@
       type (type_scalar_input), pointer :: Hs_input => null()
       type (type_scalar_input), pointer :: Tz_input => null()
       type (type_scalar_input), pointer :: phiw_input => null()
-      REALTYPE, dimension(:), pointer, contiguous :: idpdx => null()
-      REALTYPE, dimension(:), pointer, contiguous :: idpdy => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SRelaxTau => null()
-      REALTYPE, dimension(:), pointer, contiguous :: TRelaxTau => null()
+      real(rk), dimension(:), pointer, contiguous :: idpdx => null()
+      real(rk), dimension(:), pointer, contiguous :: idpdy => null()
+      real(rk), dimension(:), pointer, contiguous :: SRelaxTau => null()
+      real(rk), dimension(:), pointer, contiguous :: TRelaxTau => null()
    end type type_observations_state
 
    type (type_observations_state), public, target, save :: default_observations_state
@@ -83,66 +84,66 @@
    type (type_profile_input), public, pointer :: o2_prof_input => null() !! 'observed' oxygen profile
    type (type_profile_input), public, pointer :: dsdx_input => null(), dsdy_input => null() !! 'observed' horizontal salinity gradients
    type (type_profile_input), public, pointer :: dtdx_input => null(), dtdy_input => null() !! 'observed' horizontal temperature gradients
-   REALTYPE, public, dimension(:), pointer, contiguous :: idpdx => null(), idpdy => null() !! internal horizontal pressure gradients
+   real(rk), public, dimension(:), pointer, contiguous :: idpdx => null(), idpdy => null() !! internal horizontal pressure gradients
    type (type_profile_input), public, pointer :: uprof_input => null(), vprof_input => null() !! horizontal velocity profiles
    type (type_profile_input), public, pointer :: epsprof_input => null() !! observed profile of turbulent dissipation rates
-   REALTYPE, public, dimension(:), pointer, contiguous :: SRelaxTau => null() !! relaxation times for salinity and temperature
-   REALTYPE, public, dimension(:), pointer, contiguous :: TRelaxTau => null()
+   real(rk), public, dimension(:), pointer, contiguous :: SRelaxTau => null() !! relaxation times for salinity and temperature
+   real(rk), public, dimension(:), pointer, contiguous :: TRelaxTau => null()
    type (type_scalar_input), public, pointer :: zeta_input => null(), dpdx_input => null(), dpdy_input => null(), h_press_input => null() !! sea surface elevation, sea surface gradients and height of velocity obs.
    type (type_scalar_input), public, pointer :: w_adv_input => null(), w_height_input => null() !! vertical advection velocity
    type (type_scalar_input), public, pointer :: A_input => null(), g1_input => null(), g2_input => null() !! Parameters for water classification - default Jerlov type I
-   REALTYPE                  :: z_s1,s_1,z_s2,s_2 !! ------------------------------------------------------------------------------ the following data are not all public, but have been included for clarity here ------------------------------------------------------------------------------ Salinity profile(s)
-   REALTYPE                  :: s_obs_NN
-   REALTYPE                  :: SRelaxTauM
-   REALTYPE                  :: SRelaxTauS
-   REALTYPE                  :: SRelaxTauB
-   REALTYPE                  :: SRelaxSurf
-   REALTYPE                  :: SRelaxBott
-   REALTYPE                  :: z_t1,t_1,z_t2,t_2 !! Temperature profile(s)
-   REALTYPE                  :: t_obs_NN
-   REALTYPE                  :: TRelaxTauM
-   REALTYPE                  :: TRelaxTauS
-   REALTYPE                  :: TRelaxTauB
-   REALTYPE                  :: TRelaxSurf
-   REALTYPE                  :: TRelaxBott
+   real(rk)                  :: z_s1,s_1,z_s2,s_2 !! ------------------------------------------------------------------------------ the following data are not all public, but have been included for clarity here ------------------------------------------------------------------------------ Salinity profile(s)
+   real(rk)                  :: s_obs_NN
+   real(rk)                  :: SRelaxTauM
+   real(rk)                  :: SRelaxTauS
+   real(rk)                  :: SRelaxTauB
+   real(rk)                  :: SRelaxSurf
+   real(rk)                  :: SRelaxBott
+   real(rk)                  :: z_t1,t_1,z_t2,t_2 !! Temperature profile(s)
+   real(rk)                  :: t_obs_NN
+   real(rk)                  :: TRelaxTauM
+   real(rk)                  :: TRelaxTauS
+   real(rk)                  :: TRelaxTauB
+   real(rk)                  :: TRelaxSurf
+   real(rk)                  :: TRelaxBott
    integer, public           :: ext_press_mode !! External pressure
-   REALTYPE, public          :: PeriodM
-   REALTYPE, public          :: AmpMu
-   REALTYPE, public          :: AmpMv
-   REALTYPE, public          :: PhaseMu
-   REALTYPE, public          :: PhaseMv
-   REALTYPE, public          :: PeriodS
-   REALTYPE, public          :: AmpSu
-   REALTYPE, public          :: AmpSv
-   REALTYPE, public          :: PhaseSu
-   REALTYPE, public          :: PhaseSv
+   real(rk), public          :: PeriodM
+   real(rk), public          :: AmpMu
+   real(rk), public          :: AmpMv
+   real(rk), public          :: PhaseMu
+   real(rk), public          :: PhaseMv
+   real(rk), public          :: PeriodS
+   real(rk), public          :: AmpSu
+   real(rk), public          :: AmpSv
+   real(rk), public          :: PhaseSu
+   real(rk), public          :: PhaseSv
    integer, public           :: int_press_type !! Internal pressure
    logical, public           :: s_adv
    logical, public           :: t_adv
    integer, public           :: plume_type !! Plume
-   REALTYPE, public          :: plume_slope_x
-   REALTYPE, public          :: plume_slope_y
+   real(rk), public          :: plume_slope_x
+   real(rk), public          :: plume_slope_y
    integer                   :: extinct_method !! Light extinction
    integer, public           :: w_adv_discr !! Vertical advection velocity
-   REALTYPE, public          :: period_1 !! Sea surface elevations
-   REALTYPE, public          :: amp_1
-   REALTYPE, public          :: phase_1
-   REALTYPE, public          :: period_2
-   REALTYPE, public          :: amp_2
-   REALTYPE, public          :: phase_2
+   real(rk), public          :: period_1 !! Sea surface elevations
+   real(rk), public          :: amp_1
+   real(rk), public          :: phase_1
+   real(rk), public          :: period_2
+   real(rk), public          :: amp_2
+   real(rk), public          :: phase_2
    type (type_scalar_input), public, pointer :: Hs_input => null() !! Wind waves - 'wave_nml'
    type (type_scalar_input), public, pointer :: Tz_input => null()
    type (type_scalar_input), public, pointer :: phiw_input => null()
    integer                   :: vel_prof_method !! Observed velocity profile profiles - typically from ADCP
    CHARACTER(LEN=PATH_MAX)   :: vel_prof_file
-   REALTYPE, public          :: vel_relax_tau
-   REALTYPE, public          :: vel_relax_ramp
+   real(rk), public          :: vel_relax_tau
+   real(rk), public          :: vel_relax_ramp
    integer                   :: e_prof_method !! Observed dissipation profiles
-   REALTYPE                  :: e_obs_const
+   real(rk)                  :: e_obs_const
    CHARACTER(LEN=PATH_MAX)   :: e_prof_file
-   REALTYPE, public          :: b_obs_surf,b_obs_NN !! Buoyancy
-   REALTYPE, public          :: b_obs_sbf
-   REALTYPE,public, parameter:: pi=3.141592654d0
+   real(rk), public          :: b_obs_surf,b_obs_NN !! Buoyancy
+   real(rk), public          :: b_obs_sbf
+   real(rk),public, parameter:: pi=3.141592654d0
    integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: ANALYTICAL=1
    integer, parameter        :: CONSTANT=1
@@ -384,39 +385,39 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! Water depth (m)
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
-   REALTYPE, intent(in) :: gravity
+   real(rk), intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
    integer                   :: rc,i
-   REALTYPE                  :: ds,db
+   real(rk)                  :: ds,db
    LEVEL1 'post_init_observations'
 
    LEVEL2 'allocation observation memory..'
 
    allocate(idpdx(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (idpdx)'
-   idpdx = _ZERO_
+   idpdx = 0._rk
 
    allocate(idpdy(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (idpdy)'
-   idpdy = _ZERO_
+   idpdy = 0._rk
 
    allocate(SRelaxTau(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (SRelaxTau)'
-   SRelaxTau = _ZERO_
+   SRelaxTau = 0._rk
 
    allocate(TRelaxTau(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_observations: Error allocating (TRelaxTau)'
-   TRelaxTau = _ZERO_
+   TRelaxTau = 0._rk
 
    ! The arrays just allocated belong to the default state
    current_observations_state%idpdx => idpdx
@@ -424,7 +425,7 @@
    current_observations_state%SRelaxTau => SRelaxTau
    current_observations_state%TRelaxTau => TRelaxTau
 
-   db=_ZERO_
+   db=0._rk
    ds=depth
    SRelaxTau(0)=SRelaxTauB
    TRelaxTau(0)=TRelaxTauB
@@ -439,7 +440,7 @@
       if (ds.le.TRelaxSurf) TRelaxTau(i)=TRelaxTauS
       db=db+0.5*h(i)
       ds=ds-0.5*h(i)
-      if ((sprof_input%method.ne.0).and.(SRelaxTau(i).le._ZERO_)) then
+      if ((sprof_input%method.ne.0).and.(SRelaxTau(i).le.0._rk)) then
          LEVEL2 ''
          LEVEL2 '***************************************************'
          LEVEL2 'SRelaxTau at i=',i,' is not a positive value.'
@@ -448,7 +449,7 @@
          LEVEL2 '***************************************************'
          stop 'init_observations'
       end if
-      if ((tprof_input%method.ne.0).and.(TRelaxTau(i).le._ZERO_)) then
+      if ((tprof_input%method.ne.0).and.(TRelaxTau(i).le.0._rk)) then
          LEVEL2 ''
          LEVEL2 '***************************************************'
          LEVEL2 'TRelaxTau at i=',i,' is not a positive value.'
@@ -591,7 +592,7 @@
       !! Seconds of day
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(:)
+   real(rk), intent(in) :: z(:)
       !! Height of layer centres above bottom (m)
 
    if (dpdx_input%method==ANALYTICAL) then

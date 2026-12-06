@@ -8,6 +8,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    USE meanflow, only: u,v,cori
    USE stokes_drift, only: usprof, vsprof
@@ -17,12 +18,12 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
 !
    integer                   :: i
-   REALTYPE                  :: ua,omega,cosomega,sinomega
-   REALTYPE                  :: ul, vl
+   real(rk)                  :: ua,omega,cosomega,sinomega
+   real(rk)                  :: ul, vl
 
    omega=cori*dt
    cosomega=cos(omega)

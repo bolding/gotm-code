@@ -5,6 +5,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    use field_manager
 
@@ -29,7 +30,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: lat,lon
+   real(rk), intent(in) :: lat,lon
       !! Latitude and longitude (degrees)
    integer, intent(in) :: nlev
       !! Number of vertical layers
@@ -65,7 +66,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: lat,lon
+   real(rk), intent(in) :: lat,lon
       !! Latitude and longitude (degrees)
    type (type_field), pointer :: field
    LEVEL2 'register_coordinate_variables()'
@@ -389,7 +390,7 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, parameter :: miss_val = -999.0 
+   real(rk), parameter :: miss_val = -999.0 
 
    if (seagrass_calc) then
       LEVEL2 'register_seagrass_variables()'
@@ -483,8 +484,8 @@
 !   LEVEL3 'remeber to add the variables declared and calculated in diagnostics'
 #if 0
 
-   call fm%register('mld_surf','m', 'surface mixed layer depth',fill_value=_ZERO_, data0d=mld_surf,category='surface')
-   call fm%register('mld_bott','m', 'bottom mixed layer depth',fill_value=_ZERO_, data0d=mld_bott,category='bottom')
+   call fm%register('mld_surf','m', 'surface mixed layer depth',fill_value=0._rk, data0d=mld_surf,category='surface')
+   call fm%register('mld_bott','m', 'bottom mixed layer depth',fill_value=0._rk, data0d=mld_bott,category='bottom')
 #else
    call fm%register('mld_surf','m', 'surface mixed layer depth', data0d=mld_surf,category='surface')
    call fm%register('mld_bott','m', 'bottom mixed layer depth', data0d=mld_bott,category='bottom')

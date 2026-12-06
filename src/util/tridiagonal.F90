@@ -7,11 +7,12 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
    public init_tridiagonal, tridiagonal, clean_tridiagonal
-   REALTYPE, dimension(:), allocatable     :: au,bu,cu,du
+   real(rk), dimension(:), allocatable     :: au,bu,cu,du
 !
 !  private data members
-   REALTYPE, private, dimension(:),allocatable  ::  ru,qu
+   real(rk), private, dimension(:),allocatable  ::  ru,qu
 !
 
    contains
@@ -36,27 +37,27 @@
 
    allocate(au(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating au)'
-   au = _ZERO_
+   au = 0._rk
 
    allocate(bu(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating bu)'
-   bu = _ZERO_
+   bu = 0._rk
 
    allocate(cu(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating cu)'
-   cu = _ZERO_
+   cu = 0._rk
 
    allocate(du(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating du)'
-   du = _ZERO_
+   du = 0._rk
 
    allocate(ru(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating ru)'
-   ru = _ZERO_
+   ru = 0._rk
 
    allocate(qu(0:N),stat=rc)
    if (rc /= 0) stop 'init_tridiagonal: Error allocating qu)'
-   qu = _ZERO_
+   qu = 0._rk
 
    return
    end subroutine init_tridiagonal
@@ -82,7 +83,7 @@
       !! Number of first interior layer
    integer, intent(in) :: lt
       !! Number of last interior layer
-   REALTYPE                            :: value(0:N)
+   real(rk)                            :: value(0:N)
       !! Solution; only `value(fi:lt)` is set
 !
    integer                   :: i

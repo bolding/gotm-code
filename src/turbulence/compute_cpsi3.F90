@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-   REALTYPE function compute_cpsi3(c1,c2,Ri)
+   real(rk) function compute_cpsi3(c1,c2,Ri)
    !! Calculate c3 from steady-state Richardson number
    !!
    !! Numerically computes \(c_{\psi 3}\) for two-equation models from  given
@@ -10,6 +10,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Lars Umlauf
+   use gotm_kinds, only: rk
    use turbulence, only:           an,as,cmue1,cmue2
    use turbulence, only:           cm0,cm0_fix,Prandtl0_fix
    use turbulence, only:           turb_method,stab_method
@@ -19,12 +20,12 @@
    use turbulence, only:           ICON
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: c1,c2,Ri
+   real(rk), intent(in) :: c1,c2,Ri
       !! model parameters \(c_{\psi 1}\), \(c_{\psi 2}\) and steady-state Richardson number \(Ri_{st}\)
      integer                       :: i
      integer,parameter             :: imax=100
-     REALTYPE                      :: fc,fp,step,ann
-     REALTYPE,parameter            :: e=1.e-8
+     real(rk)                      :: fc,fp,step,ann
+     real(rk),parameter            :: e=1.e-8
    ann=5.
    do i=0,imax
       an(1)=ann

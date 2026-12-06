@@ -38,6 +38,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal
+   use gotm_kinds, only: rk
 
    use turbulence,    only:            iw_model,alpha,klimiw,rich_cr
    use turbulence,    only:            numiw,nuhiw,numshear
@@ -48,12 +49,12 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! Buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
-   REALTYPE              :: rich(0:nlev)
-   REALTYPE              :: rich2,pot,x
+   real(rk)              :: rich(0:nlev)
+   real(rk)              :: rich2,pot,x
    integer               :: i
 
    if (iw_model.eq.2) then

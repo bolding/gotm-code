@@ -15,6 +15,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips, Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use airsea_variables, only: emiss,bolz
    use airsea_variables, only: ea,qa
@@ -25,11 +26,11 @@
    ! Arguments
    integer, intent(in) :: method
       !! Method selector (integer code)
-   REALTYPE, intent(in) :: dlat,tw,ta,cloud
+   real(rk), intent(in) :: dlat,tw,ta,cloud
       !! `dlat`: Latitude (degrees); `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K); `cloud`: Cloud cover fraction (0–1)
-   REALTYPE, intent(inout) :: ql
+   real(rk), intent(inout) :: ql
       !! Net longwave radiation (W/m^2)
-   REALTYPE, parameter, dimension(91)  :: cloud_correction_factor = (/ &
+   real(rk), parameter, dimension(91)  :: cloud_correction_factor = (/ &
      0.497202,     0.501885,     0.506568,     0.511250,     0.515933, &
      0.520616,     0.525299,     0.529982,     0.534665,     0.539348, &
      0.544031,     0.548714,     0.553397,     0.558080,     0.562763, &
@@ -49,8 +50,8 @@
      0.871838,     0.876521,     0.881204,     0.885887,     0.890570, &
      0.895253,     0.899936,     0.904619,     0.909302,     0.913985, &
      0.918668 /)
-   REALTYPE                  :: ccf
-   REALTYPE                  :: x1,x2,x3
+   real(rk)                  :: ccf
+   real(rk)                  :: x1,x2,x3
 !  calculate cloud correction factor,fortran counts from 1 !
 
    ccf= cloud_correction_factor(nint(abs(dlat))+1)

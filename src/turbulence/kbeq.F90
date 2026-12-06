@@ -35,6 +35,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence,   only: Pb,epsb,nuh
    use turbulence,   only: kb,kb_min
@@ -46,23 +47,23 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s,z0b
+   real(rk), intent(in) :: z0s,z0b
       !! surface and bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev),SS(0:nlev)
       !! square of shear and buoyancy frequency (1/s^2)
 !
-   REALTYPE                  :: DiffKbup,DiffKbdw,pos_bc
-   REALTYPE                  :: prod,diss
-   REALTYPE                  :: prod_pos,prod_neg
-   REALTYPE                  :: cnpar=_ONE_
-   REALTYPE                  :: avh(0:nlev)
-   REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
+   real(rk)                  :: DiffKbup,DiffKbdw,pos_bc
+   real(rk)                  :: prod,diss
+   real(rk)                  :: prod_pos,prod_neg
+   real(rk)                  :: cnpar=1._rk
+   real(rk)                  :: avh(0:nlev)
+   real(rk)                  :: Lsour(0:nlev),Qsour(0:nlev)
 
    integer                   :: i
 !  compute diffusivity
@@ -97,7 +98,7 @@
    end if
 
 !  obtain BC for upper boundary of type "ubc_type"
-   DiffKbup  = _ZERO_
+   DiffKbup  = 0._rk
 
 
 !  position for lower BC
@@ -110,7 +111,7 @@
    end if
 
 !  obtain BC for lower boundary of type "lbc_type"
-   DiffKbdw  = _ZERO_
+   DiffKbdw  = 0._rk
 
 
 !  do diffusion step
@@ -120,8 +121,8 @@
 
 !  fill top and bottom value with something nice
 !  (only for output)
-   kb(nlev)  = _ZERO_
-   kb(0   )  = _ZERO_
+   kb(nlev)  = 0._rk
+   kb(0   )  = 0._rk
 
 !  clip at k_min
    do i=0,nlev

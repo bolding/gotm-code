@@ -21,6 +21,7 @@ add_library(airsea
    shortwave_radiation.F90
 )
 target_compile_definitions(airsea PRIVATE GUSTINESS)
+target_link_libraries(airsea PUBLIC gotm_kinds)
 target_include_directories(airsea PUBLIC $<BUILD_INTERFACE:$<TARGET_PROPERTY:airsea,Fortran_MODULE_DIRECTORY>> $<INSTALL_INTERFACE:include>)
 #target_link_libraries(airsea PUBLIC util input_manager config)
 add_library(gotm::airsea ALIAS airsea)

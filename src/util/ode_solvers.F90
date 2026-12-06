@@ -57,20 +57,22 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer, intent(in) :: solver,nlev,numc
       !! `solver`: Solver method (1-11); `nlev`: Number of vertical layers; `numc`: Number of components
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -78,11 +80,11 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
@@ -90,6 +92,7 @@
       subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -97,9 +100,9 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
@@ -149,6 +152,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -157,14 +161,15 @@
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -172,14 +177,14 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: rhs(1:numc,0:nlev)
+  real(rk) :: rhs(1:numc,0:nlev)
   integer  :: i,ci
    first=.true.
 !   STDERR 'euler_forward ',first
@@ -220,22 +225,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -243,15 +250,15 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,ci
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
@@ -310,22 +317,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -333,16 +342,16 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
-  REALTYPE :: rhs2(1:numc,0:nlev),rhs3(1:numc,0:nlev)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: rhs(1:numc,0:nlev),rhs1(1:numc,0:nlev)
+  real(rk) :: rhs2(1:numc,0:nlev),rhs3(1:numc,0:nlev)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,ci
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
@@ -398,22 +407,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -421,21 +432,21 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: ppsum,ddsum
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: ppsum,ddsum
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_
-   dd=_ZERO_
+   pp=0._rk
+   dd=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -443,8 +454,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum=_ZERO_
-         ddsum=_ZERO_
+         ppsum=0._rk
+         ddsum=0._rk
          do j=1,numc
             ppsum=ppsum+pp(i,j,ci)
             ddsum=ddsum+dd(i,j,ci)
@@ -487,22 +498,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -510,22 +523,22 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_
-   dd=_ZERO_
+   pp=0._rk
+   dd=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -533,8 +546,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum(i,ci)=_ZERO_
-         ddsum(i,ci)=_ZERO_
+         ppsum(i,ci)=0._rk
+         ddsum(i,ci)=0._rk
          do j=1,numc
             ppsum(i,ci)=ppsum(i,ci)+pp(i,j,ci)
             ddsum(i,ci)=ddsum(i,ci)+dd(i,j,ci)
@@ -566,22 +579,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -589,25 +604,25 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
-  REALTYPE :: ppsum1(1:numc,0:nlev),ddsum1(1:numc,0:nlev)
-  REALTYPE :: ppsum2(1:numc,0:nlev),ddsum2(1:numc,0:nlev)
-  REALTYPE :: ppsum3(1:numc,0:nlev),ddsum3(1:numc,0:nlev)
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: ppsum(1:numc,0:nlev),ddsum(1:numc,0:nlev)
+  real(rk) :: ppsum1(1:numc,0:nlev),ddsum1(1:numc,0:nlev)
+  real(rk) :: ppsum2(1:numc,0:nlev),ddsum2(1:numc,0:nlev)
+  real(rk) :: ppsum3(1:numc,0:nlev),ddsum3(1:numc,0:nlev)
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_
-   dd=_ZERO_
+   pp=0._rk
+   dd=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -615,8 +630,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum(i,ci)=_ZERO_
-         ddsum(i,ci)=_ZERO_
+         ppsum(i,ci)=0._rk
+         ddsum(i,ci)=0._rk
          do j=1,numc
             ppsum(i,ci)=ppsum(i,ci)+pp(i,j,ci)
             ddsum(i,ci)=ddsum(i,ci)+dd(i,j,ci)
@@ -629,8 +644,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum1(i,ci)=_ZERO_
-         ddsum1(i,ci)=_ZERO_
+         ppsum1(i,ci)=0._rk
+         ddsum1(i,ci)=0._rk
          do j=1,numc
             ppsum1(i,ci)=ppsum1(i,ci)+pp(i,j,ci)
             ddsum1(i,ci)=ddsum1(i,ci)+dd(i,j,ci)
@@ -643,8 +658,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum2(i,ci)=_ZERO_
-         ddsum2(i,ci)=_ZERO_
+         ppsum2(i,ci)=0._rk
+         ddsum2(i,ci)=0._rk
          do j=1,numc
             ppsum2(i,ci)=ppsum2(i,ci)+pp(i,j,ci)
             ddsum2(i,ci)=ddsum2(i,ci)+dd(i,j,ci)
@@ -657,8 +672,8 @@
 
    do ci=1,nlev
       do i=1,numc
-         ppsum3(i,ci)=_ZERO_
-         ddsum3(i,ci)=_ZERO_
+         ppsum3(i,ci)=0._rk
+         ddsum3(i,ci)=0._rk
          do j=1,numc
             ppsum3(i,ci)=ppsum3(i,ci)+pp(i,j,ci)
             ddsum3(i,ci)=ddsum3(i,ci)+dd(i,j,ci)
@@ -692,22 +707,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -715,21 +732,21 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
-  REALTYPE :: a(1:numc,1:numc),r(1:numc)
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: a(1:numc,1:numc),r(1:numc)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_
-   dd=_ZERO_
+   pp=0._rk
+   dd=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -737,7 +754,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
@@ -796,22 +813,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -819,23 +838,23 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
-  REALTYPE :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
-  REALTYPE :: a(1:numc,1:numc),r(1:numc)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
+  real(rk) :: a(1:numc,1:numc),r(1:numc)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_ ; pp1=_ZERO_
-   dd=_ZERO_ ; dd1=_ZERO_
+   pp=0._rk ; pp1=0._rk
+   dd=0._rk ; dd1=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -843,7 +862,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
@@ -862,7 +881,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc1(j,ci)
@@ -885,22 +904,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -908,25 +929,25 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: pp(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: pp(1:numc,1:numc,0:nlev)
             !! Production terms
-         REALTYPE, intent(out) :: dd(1:numc,1:numc,0:nlev)
+         real(rk), intent(out) :: dd(1:numc,1:numc,0:nlev)
             !! Day of month (1–31)
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
-  REALTYPE :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
-  REALTYPE :: pp2(1:numc,1:numc,0:nlev),dd2(1:numc,1:numc,0:nlev)
-  REALTYPE :: pp3(1:numc,1:numc,0:nlev),dd3(1:numc,1:numc,0:nlev)
-  REALTYPE :: a(1:numc,1:numc),r(1:numc)
-  REALTYPE :: cc1(1:numc,0:nlev)
+  real(rk) :: pp(1:numc,1:numc,0:nlev),dd(1:numc,1:numc,0:nlev)
+  real(rk) :: pp1(1:numc,1:numc,0:nlev),dd1(1:numc,1:numc,0:nlev)
+  real(rk) :: pp2(1:numc,1:numc,0:nlev),dd2(1:numc,1:numc,0:nlev)
+  real(rk) :: pp3(1:numc,1:numc,0:nlev),dd3(1:numc,1:numc,0:nlev)
+  real(rk) :: a(1:numc,1:numc),r(1:numc)
+  real(rk) :: cc1(1:numc,0:nlev)
   integer  :: i,j,ci
 !  absolutely essential since not all elements are calculated
-   pp=_ZERO_ ; pp1=_ZERO_ ; pp2=_ZERO_ ; pp3=_ZERO_
-   dd=_ZERO_ ; dd1=_ZERO_ ; dd2=_ZERO_ ; dd3=_ZERO_
+   pp=0._rk ; pp1=0._rk ; pp2=0._rk ; pp3=0._rk
+   dd=0._rk ; dd1=0._rk ; dd2=0._rk ; dd3=0._rk
 
    first=.true.
    call right_hand_side(first,numc,nlev,cc,pp,dd)
@@ -934,7 +955,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
@@ -950,7 +971,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd1(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp1(i,j,ci)/cc1(j,ci)
@@ -966,7 +987,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd2(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp2(i,j,ci)/cc1(j,ci)
@@ -985,7 +1006,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc1(j,ci)
@@ -1019,22 +1040,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -1042,16 +1065,16 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
   logical  :: first
-  REALTYPE :: derivative(1:numc,0:nlev)
+  real(rk) :: derivative(1:numc,0:nlev)
   integer  :: ci
-  REALTYPE :: pi
+  real(rk) :: pi
    first=.true.
    call right_hand_side(first,numc,nlev,cc,derivative)
    first=.false.
@@ -1100,22 +1123,24 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer, intent(in) :: numc
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(inout) :: cc(1:numc,0:nlev)
+   real(rk), intent(inout) :: cc(1:numc,0:nlev)
       !! Concentrations of the state variables
    interface
       subroutine right_hand_side(first,numc,nlev,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
          ! Arguments
+         use gotm_kinds, only: rk
          logical, intent(in) :: first
             !! Whether this is the first evaluation of the right-hand side in the current time step
 
@@ -1123,15 +1148,15 @@
             !! Number of components
          integer, intent(in) :: nlev
             !! Number of vertical layers
-         REALTYPE, intent(in) :: cc(1:numc,0:nlev)
+         real(rk), intent(in) :: cc(1:numc,0:nlev)
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs(1:numc,0:nlev)
+         real(rk), intent(out) :: rhs(1:numc,0:nlev)
             !! Right-hand side of the ODE
       end subroutine
    end interface
   logical  :: first
   integer  :: i,ci
-  REALTYPE :: pi, rhs(1:numc,0:nlev), cc_med(1:numc,0:nlev), rhs_med(1:numc,0:nlev)
+  real(rk) :: pi, rhs(1:numc,0:nlev), cc_med(1:numc,0:nlev), rhs_med(1:numc,0:nlev)
    first=.true.
    call right_hand_side(first,numc,nlev,cc,rhs)
    first=.false.
@@ -1199,22 +1224,23 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    implicit none
 
    ! Arguments
    integer, intent(in) :: numc
       !! Number of components
-   REALTYPE, intent(in) :: cc(1:numc), derivative(1:numc)
+   real(rk), intent(in) :: cc(1:numc), derivative(1:numc)
       !! Concentrations (`cc`) and their time derivatives (`derivative`)
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: accuracy
+   real(rk), intent(in) :: accuracy
       !! Relative accuracy of \(p\) at which the bisection stops
-   REALTYPE, intent(out) :: pi
+   real(rk), intent(out) :: pi
       !! Extended Modified Patankar product term \(p\)
-   REALTYPE :: pileft, piright, fnow
-   REALTYPE :: relderivative(1:numc)
+   real(rk) :: pileft, piright, fnow
+   real(rk) :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
 ! Sort the supplied derivatives (find out which are negative).
 
@@ -1294,14 +1320,15 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer, intent(in) :: n
       !! Size or count
-  REALTYPE                             :: a(1:n,1:n),r(1:n) !! Matrix (`a`) and right-hand side (`r`) of the linear system, both are overwritten
-  REALTYPE, intent(out) :: c(1:n)
+  real(rk)                             :: a(1:n,1:n),r(1:n) !! Matrix (`a`) and right-hand side (`r`) of the linear system, both are overwritten
+  real(rk), intent(out) :: c(1:n)
      !! Solution vector
   integer  :: i,j,k
 

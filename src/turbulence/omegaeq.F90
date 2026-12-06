@@ -52,6 +52,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence, only: P,B,Px,PSTK,num
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
@@ -66,26 +67,26 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s,z0b
+   real(rk), intent(in) :: z0s,z0b
       !! surface and bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev),SS(0:nlev)
       !! square of shear and buoyancy frequency (1/s^2)
 !
-   REALTYPE                  :: DiffOmgUp,DiffOmgDw,pos_bc
-   REALTYPE                  :: prod,buoyan,diss
-   REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
-   REALTYPE                  :: ki,epslim,OmgOverTke,NN_pos
-   REALTYPE                  :: cnpar=_ONE_
-   REALTYPE                  :: omega(0:nlev)   
-   REALTYPE                  :: avh(0:nlev)
-   REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
-   REALTYPE                  :: cw3
+   real(rk)                  :: DiffOmgUp,DiffOmgDw,pos_bc
+   real(rk)                  :: prod,buoyan,diss
+   real(rk)                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
+   real(rk)                  :: ki,epslim,OmgOverTke,NN_pos
+   real(rk)                  :: cnpar=1._rk
+   real(rk)                  :: omega(0:nlev)   
+   real(rk)                  :: avh(0:nlev)
+   real(rk)                  :: Lsour(0:nlev),Qsour(0:nlev)
+   real(rk)                  :: cw3
 
    integer                   :: i
 !  re-construct omega at "old" timestep

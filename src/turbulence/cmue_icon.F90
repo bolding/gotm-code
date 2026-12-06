@@ -20,6 +20,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence, only: cm0_fix
    use turbulence, only: cmue1,cmue2,as,an
@@ -30,10 +31,10 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
 
-   REALTYPE                  :: Ri(0:nlev), Pr(0:nlev)
-   REALTYPE,parameter        :: RiFac =  6.6
-   REALTYPE,parameter        :: PrMin =  1.0, PrMax = 10.0
-   REALTYPE,parameter        :: Small =  1.e-8
+   real(rk)                  :: Ri(0:nlev), Pr(0:nlev)
+   real(rk),parameter        :: RiFac =  6.6
+   real(rk),parameter        :: PrMin =  1.0, PrMax = 10.0
+   real(rk),parameter        :: Small =  1.e-8
 
    Ri = an / (as + Small)
    Pr = min(PrMax,RiFac*Ri)

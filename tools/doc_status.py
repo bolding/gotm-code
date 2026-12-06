@@ -20,7 +20,7 @@ ROOT = Path(args[0] if args else Path(__file__).resolve().parent.parent)
 files = [p for p in sorted((ROOT/'src').rglob('*.F90')) if 'extras/sediment' not in str(p)]
 files += sorted((ROOT/'python').glob('*.F90'))
 
-PROC = re.compile(r'^\s*(?:(?:pure|elemental|recursive|impure|module|integer|logical|character(?:\([^)]*\))?|real(?:\([^)]*\))?|REALTYPE|double\s+precision|type\s*\([^)]*\)|complex(?:\([^)]*\))?)\s+)*(subroutine|function)\s+(\w+)\s*(\(([^)]*)\))?(.*)$', re.I)
+PROC = re.compile(r'^\s*(?:(?:pure|elemental|recursive|impure|module|integer|logical|character(?:\([^)]*\))?|real(?:\([^)]*\))?|double\s+precision|type\s*\([^)]*\)|complex(?:\([^)]*\))?)\s+)*(subroutine|function)\s+(\w+)\s*(\(([^)]*)\))?(.*)$', re.I)
 MOD = re.compile(r'^\s*module\s+(?!procedure\b)(\w+)\s*$', re.I)
 END = re.compile(r'^\s*end\s*(subroutine|function|module|interface)?\b', re.I)
 IFACE = re.compile(r'^\s*(abstract\s+)?interface\b', re.I)

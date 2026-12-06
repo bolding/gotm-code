@@ -13,5 +13,5 @@ add_library(meanflow
    vequation.F90
    wequation.F90
 )
-target_link_libraries(meanflow PRIVATE gsw_static stokes_drift observations airsea_driver config)
+target_link_libraries(meanflow PUBLIC gotm_kinds PRIVATE gsw_static stokes_drift observations airsea_driver config)
 set_property(TARGET meanflow PROPERTY FOLDER gotm)

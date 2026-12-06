@@ -8,6 +8,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -16,17 +17,17 @@
       !! Size or count
    integer,  intent(in) :: cols
       !! Number of columns
-   REALTYPE, intent(in) :: obs_z(0:N),obs_prof(0:N,cols)
+   real(rk), intent(in) :: obs_z(0:N),obs_prof(0:N,cols)
       !! Vertical positions of the observations (`obs_z`) and observed profiles (`obs_prof`)
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: model_z(0:nlev)
+   real(rk), intent(in) :: model_z(0:nlev)
       !! Vertical positions of the model grid
-   REALTYPE, intent(out) :: model_prof(0:nlev,cols)
+   real(rk), intent(out) :: model_prof(0:nlev,cols)
       !! Profiles interpolated to the model grid
 !
    integer                   :: i,j,ii
-   REALTYPE                  :: rat
+   real(rk)                  :: rat
 !  Set surface values to uppermost input value
 
    do i=nlev,1,-1

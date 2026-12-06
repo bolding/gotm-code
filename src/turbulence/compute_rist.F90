@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-   REALTYPE function  compute_rist(c1,c2,c3)
+   real(rk) function  compute_rist(c1,c2,c3)
    !! Calculate steady-state Richardson number from c3
    !!
    !! Numerically computes the steady-state Richardson-number \(Ri_{st}\)
@@ -11,6 +11,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Lars Umlauf
+   use gotm_kinds, only: rk
    use turbulence, only:           as,an,cmue1,cmue2
    use turbulence, only:           cm0
    use turbulence, only:           turb_method,stab_method
@@ -21,15 +22,15 @@
    use turbulence, only:           ICON
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: c1,c2,c3
+   real(rk), intent(in) :: c1,c2,c3
       !! model parameters \(c_{\psi 1}\), \(c_{\psi 2}\), \(c_{\psi 3}\)
      integer                      :: i,j
      integer,parameter            :: imax=100
-     REALTYPE                     :: cc3,fc,fp,step,ann
-     REALTYPE                     :: ffc,ffp,Ri,Rii
-     REALTYPE                     :: NN(0:2),SS(0:2)
+     real(rk)                     :: cc3,fc,fp,step,ann
+     real(rk)                     :: ffc,ffp,Ri,Rii
+     real(rk)                     :: NN(0:2),SS(0:2)
      logical                      :: converged
-     REALTYPE,parameter           :: e=1.e-9,ee=1.e-4
+     real(rk),parameter           :: e=1.e-9,ee=1.e-4
    NN=0.
    SS=0.
    Ri=0.18  ! Initial guess for Rist

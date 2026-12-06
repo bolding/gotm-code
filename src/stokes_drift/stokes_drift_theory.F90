@@ -7,6 +7,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+   use gotm_kinds, only: rk
 
    use stokes_drift, only:   usprof, vsprof
    use stokes_drift, only:   us0, vs0, ds
@@ -16,32 +17,32 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: gravity
+   real(rk), intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
 !
    ! ratio of surface Stokes drift to U10
-   REALTYPE, parameter :: us0_to_u10 = 0.0162
+   real(rk), parameter :: us0_to_u10 = 0.0162
 
    integer :: k
-   REALTYPE :: stokes_srf(0:nlev), wind_speed, xcomp, ycomp, tmp
+   real(rk) :: stokes_srf(0:nlev), wind_speed, xcomp, ycomp, tmp
 !  initialization
-   usprof%data = _ZERO_
-   vsprof%data = _ZERO_
-   us0%value = _ZERO_
-   vs0%value = _ZERO_
-   ds%value = _ZERO_
+   usprof%data = 0._rk
+   vsprof%data = 0._rk
+   us0%value = 0._rk
+   vs0%value = 0._rk
+   ds%value = 0._rk
 
    wind_speed = sqrt(u10**2+v10**2)
 
-   if (wind_speed .gt. _ZERO_) then
+   if (wind_speed .gt. 0._rk) then
 
 !  wind direction
    xcomp = u10 / wind_speed
@@ -51,7 +52,7 @@
    do k=0,nlev-1
       call stokes_drift_theory_srf(wind_speed,(zi(nlev)-zi(k)),gravity,us0_to_u10,stokes_srf(k))
    enddo
-   stokes_srf(nlev) = _ZERO_
+   stokes_srf(nlev) = 0._rk
 
 !  compute Stokes drift profile
    do k=1,nlev
@@ -77,23 +78,24 @@
    !! ### Authors
    !! - Original author(s): Qing Li
    !! - (Re)added to GOTM: Brandon Reichl
+   use gotm_kinds, only: rk
 
    use stokes_drift, only:   pi
 
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! 10 meter wind (m/s)
-   REALTYPE, intent(in) :: z_srf
+   real(rk), intent(in) :: z_srf
       !! depth of  the layer for averaging (m)
-   REALTYPE, intent(in) :: gravity
+   real(rk), intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
-   REALTYPE, intent(in) :: us0_to_u10
+   real(rk), intent(in) :: us0_to_u10
       !! ratio of surface Stokes drift to U10
-   REALTYPE, intent(out) :: stokes_srf
+   real(rk), intent(out) :: stokes_srf
       !! Stokes drift averaged over the surface layer (m/s)
-   REALTYPE, parameter :: &
+   real(rk), parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
 
    u19p5_to_u10 = 1.075, &
@@ -103,11 +105,11 @@
    ! loss ratio of Stokes transport
    r_loss = 0.667
 
-   REALTYPE :: us0, hm0, fm, fp, stokes_trans, kphil, kstar
-   REALTYPE :: z0, z0i, r1, r2, r3, r4, tmp
-   stokes_srf = _ZERO_
+   real(rk) :: us0, hm0, fm, fp, stokes_trans, kphil, kstar
+   real(rk) :: z0, z0i, r1, r2, r3, r4, tmp
+   stokes_srf = 0._rk
 
-   if (u10 .gt. _ZERO_) then
+   if (u10 .gt. 0._rk) then
 
       ! surface Stokes drift
       us0 = us0_to_u10 * u10
@@ -142,21 +144,21 @@
       ! stokes integral to z_srf
       z0 = abs(z_srf)
       if (z0>1.e-4) then
-         z0i = abs(_ONE_/z0)
+         z0i = abs(1._rk/z0)
          ! term 1 to 4
          r1 = (0.151 / kphil * z0i - 0.84) &
-              *(_ONE_ - exp(-2.0 * kphil * z0))
+              *(1._rk - exp(-2.0 * kphil * z0))
          r2 = -(0.84 + 0.0591 / kphil * z0i) &
               *sqrt(2.0 * pi * kphil * z0) &
               *erfc(sqrt(2.0 * kphil * z0))
          r3 = (0.0632 / kstar * z0i + 0.125) &
-              *(_ONE_ - exp(-2.0 * kstar * z0))
+              *(1._rk - exp(-2.0 * kstar * z0))
          r4 = (0.125 + 0.0946 / kstar * z0i) &
               *sqrt(2.0 * pi * kstar * z0) &
               *erfc(sqrt(2.0 * kstar * z0))
          stokes_srf = us0*(0.715 + r1 + r2 + r3 + r4)
       else
-         stokes_srf = _ZERO_
+         stokes_srf = 0._rk
       endif
    endif
 

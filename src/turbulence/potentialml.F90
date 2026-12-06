@@ -36,6 +36,7 @@
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
+   use gotm_kinds, only: rk
 
    use turbulence, only: L,eps,tke,k_min,eps_min
    use turbulence, only: cde,galp,kappa,length_lim
@@ -45,21 +46,21 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: z0b,z0s
+   real(rk), intent(in) :: z0b,z0s
       !! bottom and surface roughness (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! local depth (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! buoyancy frequency (1/s^2)
 !
    integer                   :: i,j
-   REALTYPE                  :: ds(0:nlev),db(0:nlev)
-   REALTYPE                  :: lu(0:nlev),ld(0:nlev)
-   REALTYPE                  :: lk(0:nlev),leps(0:nlev)
-   REALTYPE                  :: Lcrit,buoydiff,integral,ceps
-   REALTYPE, parameter       :: NNmin=1.e-8
+   real(rk)                  :: ds(0:nlev),db(0:nlev)
+   real(rk)                  :: lu(0:nlev),ld(0:nlev)
+   real(rk)                  :: lk(0:nlev),leps(0:nlev)
+   real(rk)                  :: Lcrit,buoydiff,integral,ceps
+   real(rk), parameter       :: NNmin=1.e-8
 
    db(0)=0.
    ds(nlev)=0.

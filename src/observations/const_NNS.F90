@@ -8,6 +8,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use density, only: get_beta
 
@@ -16,18 +17,18 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
-   REALTYPE, intent(in) :: S_top,T_const,NN
+   real(rk), intent(in) :: S_top,T_const,NN
       !! Surface salinity; constant temperature; buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: gravity
+   real(rk), intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
-   REALTYPE, intent(inout) :: S(0:nlev)
+   real(rk), intent(inout) :: S(0:nlev)
       !! Salinity profile
    integer                               :: i
-    REALTYPE                             :: lbeta   
+    real(rk)                             :: lbeta   
 
     S(nlev) = S_top ! must be done here
 
@@ -36,13 +37,13 @@
       lbeta = get_beta(S(i+1),T_const,-zi(i))
 
       ! use this to estimate S below the interface
-      S(i)  = S(i+1) + _ONE_/(gravity*lbeta)*NN*(z(i+1)-z(i))
+      S(i)  = S(i+1) + 1._rk/(gravity*lbeta)*NN*(z(i+1)-z(i))
 
       ! compute improved interface beta
       lbeta  = get_beta(0.5*(S(i+1)+S(i)),T_const,-zi(i))
 
       ! compute final salinity profile
-      S(i)   = S(i+1) + _ONE_/(gravity*lbeta)*NN*(z(i+1)-z(i))
+      S(i)   = S(i+1) + 1._rk/(gravity*lbeta)*NN*(z(i+1)-z(i))
    end do
    
    end subroutine const_NNS   

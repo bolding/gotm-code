@@ -13,6 +13,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use meanflow    , only: zi,w
    use observations, only: w_adv_input,w_height_input
@@ -22,11 +23,11 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
 !
    integer                   :: i
-   REALTYPE                  :: z_crit
+   real(rk)                  :: z_crit
 
 !  Vertical velocity calculation:
 
@@ -46,8 +47,8 @@
                w(i)=(zi(0)-zi(i))/(zi(0)-w_height_input%value)*w_adv_input%value
             end if
          end do
-         w(0)    =_ZERO_
-         w(nlev) =_ZERO_
+         w(0)    =0._rk
+         w(nlev) =0._rk
       case default
    end select
 

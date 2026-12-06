@@ -62,6 +62,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf (re-write after first version of H. Burchard and K. Bolding
+   use gotm_kinds, only: rk
 
    use turbulence, only: P,B,Px,PSTK
    use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
@@ -76,31 +77,31 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! local water depth (m)
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s,z0b
+   real(rk), intent(in) :: z0s,z0b
       !! surface and bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev),SS(0:nlev)
       !! square of shear and buoyancy frequency (1/s^2)
 !
-   REALTYPE                  :: DiffQ2lup,DiffQ2ldw,pos_bc
-   REALTYPE                  :: prod,buoyan,diss
-   REALTYPE                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
-   REALTYPE                  :: ki,epslim,NN_pos
-   REALTYPE                  :: ds,db,Lcrit
-   REALTYPE                  :: cnpar=_ONE_
-   REALTYPE                  :: q2l(0:nlev),q3(0:nlev)
-   REALTYPE                  :: avh(0:nlev)
-   REALTYPE                  :: Lz(0:nlev)
-   REALTYPE                  :: Lsour(0:nlev),Qsour(0:nlev)
+   real(rk)                  :: DiffQ2lup,DiffQ2ldw,pos_bc
+   real(rk)                  :: prod,buoyan,diss
+   real(rk)                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
+   real(rk)                  :: ki,epslim,NN_pos
+   real(rk)                  :: ds,db,Lcrit
+   real(rk)                  :: cnpar=1._rk
+   real(rk)                  :: q2l(0:nlev),q3(0:nlev)
+   real(rk)                  :: avh(0:nlev)
+   real(rk)                  :: Lz(0:nlev)
+   real(rk)                  :: Lsour(0:nlev),Qsour(0:nlev)
 
-   REALTYPE                  :: l_min
+   real(rk)                  :: l_min
 
    integer                   :: i
 
@@ -115,8 +116,8 @@
    end do
 
 !  diagnostic length scale for wall function
-   db=_ZERO_
-   ds=_ZERO_
+   db=0._rk
+   ds=0._rk
    do i=1,nlev-1
       db=db+h(i)
       ds=depth-db

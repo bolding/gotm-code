@@ -17,6 +17,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence, only: an,as,at
    use turbulence, only: cmue1,cmue2,gam
@@ -33,11 +34,11 @@
       !! number of vertical layers
 
      integer                 ::   i
-     REALTYPE                ::   N,Nt
-     REALTYPE                ::   d0,d1,d2,d3,d4,d5
-     REALTYPE                ::   n0,n1,n2,n3,nt0,nt1,nt2
-     REALTYPE                ::   gam0,gam1,gam2
-     REALTYPE                ::   dCm,nCm,nCmp,nGam,cm3_inv
+     real(rk)                ::   N,Nt
+     real(rk)                ::   d0,d1,d2,d3,d4,d5
+     real(rk)                ::   n0,n1,n2,n3,nt0,nt1,nt2
+     real(rk)                ::   gam0,gam1,gam2
+     real(rk)                ::   dCm,nCm,nCmp,nGam,cm3_inv
 
      N     =   0.5*cc1
      Nt    =   ct1

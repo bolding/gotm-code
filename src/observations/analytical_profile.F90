@@ -10,21 +10,22 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: z1,v1,z2,v2
+   real(rk), intent(in) :: z1,v1,z2,v2
       !! Depth and value at the base of the surface layer; depth and value at the top of the bottom layer
-   REALTYPE, intent(out) :: prof(0:nlev)
+   real(rk), intent(out) :: prof(0:nlev)
       !! Resulting profile
 !
    integer                   :: i
-   REALTYPE                  :: alpha
+   real(rk)                  :: alpha
 
    if (z2-z1 .gt. -1.e-15) then
          alpha = (v2-v1)/(z2-z1+2.e-15)

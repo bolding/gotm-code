@@ -49,6 +49,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use density,       only: rho0
    use meanflow,      only: h,z0b,h0b,MaxItz0b,z0s,za
@@ -63,17 +64,17 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: kappa,avmolu,tx,ty
+   real(rk), intent(in) :: kappa,avmolu,tx,ty
       !! `kappa`: von Kármán constant; `avmolu`: Molecular viscosity of water (m^2/s); `tx`: x-component of surface wind stress divided by rho_0 (m^2/s^2); `ty`: y-component of surface wind stress divided by rho_0 (m^2/s^2)
    integer, intent(in) :: plume_type
       !! Type selector for plume
 !
    integer                             :: i
-   REALTYPE                            :: rr_s,rr_b
+   real(rk)                            :: rr_s,rr_b
 
-   drag = _ZERO_
-   rr_s = _ZERO_
-   rr_b = _ZERO_
+   drag = 0._rk
+   rr_s = 0._rk
+   rr_b = 0._rk
 
 !  use the Charnock formula to compute the surface roughness
    if (charnock) then

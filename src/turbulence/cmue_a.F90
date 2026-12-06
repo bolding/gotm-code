@@ -79,6 +79,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence, only: eps
    use turbulence, only: P,B,Px,Pb,epsb
@@ -96,16 +97,16 @@
    integer, intent(in) :: nlev
       !! number of vertical layers
      integer                 ::   i
-     REALTYPE                ::   N,Nt,Pe,Pbeb
-     REALTYPE                ::   xd0,xd1,xd2,xd3,xd4,xd5,xd6,xd7
-     REALTYPE                ::   xn0,xn1,xn2,xn3,xn4,xn5
-     REALTYPE                ::   xt0,xt1,xt2,xt3
-     REALTYPE                ::   xg0,xg1,xg2
-     REALTYPE                ::   d0,d1,d2,d3,d4,d5
-     REALTYPE                ::   n0,n1,n2,n3,nt0,nt1,nt2
-     REALTYPE                ::   gam0,gam1,gam2
-     REALTYPE                ::   nGam,dCm,nCm,nCmp
-     REALTYPE                ::   cm3_inv,r_i
+     real(rk)                ::   N,Nt,Pe,Pbeb
+     real(rk)                ::   xd0,xd1,xd2,xd3,xd4,xd5,xd6,xd7
+     real(rk)                ::   xn0,xn1,xn2,xn3,xn4,xn5
+     real(rk)                ::   xt0,xt1,xt2,xt3
+     real(rk)                ::   xg0,xg1,xg2
+     real(rk)                ::   d0,d1,d2,d3,d4,d5
+     real(rk)                ::   n0,n1,n2,n3,nt0,nt1,nt2
+     real(rk)                ::   gam0,gam1,gam2
+     real(rk)                ::   nGam,dCm,nCm,nCmp
+     real(rk)                ::   cm3_inv,r_i
 
      cm3_inv = 1./cm0**3.
 

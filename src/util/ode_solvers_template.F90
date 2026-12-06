@@ -90,19 +90,21 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer,  intent(in) :: solver,_SIZE_
       !! `solver`: Solver method (1-11); `numc`: Number of state variables; `ni`: Number of spatial points (1-D case only)
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(inout) :: cc _DIMCC_
+   real(rk), intent(inout) :: cc _DIMCC_
       !! Concentrations of the state variables
    interface
       subroutine get_ppdd(first,_SIZE_,cc,pp,dd)
          !! Right-hand side as production and destruction matrices `pp` and `dd`
+         use gotm_kinds, only: rk
          import
          ! Arguments
          logical,  intent(in) :: first
@@ -110,15 +112,16 @@
 
          integer,  intent(in) :: _SIZE_
             !! Number of state variables (`numc`) and, in the 1-D case, of spatial points (`ni`)
-         REALTYPE, intent(in) :: cc _DIMCC_
+         real(rk), intent(in) :: cc _DIMCC_
             !! Concentrations of the state variables
-         REALTYPE, intent(out), dimension _DIMPP_ :: pp,dd
+         real(rk), intent(out), dimension _DIMPP_ :: pp,dd
             !! `pp`: Production terms; `dd`: Day of month (1–31)
       end subroutine
    end interface
    interface
       subroutine get_rhs(first,_SIZE_,cc,rhs)
          !! Right-hand side `rhs` (rate of change) of the concentrations
+         use gotm_kinds, only: rk
          import
          ! Arguments
          logical,  intent(in) :: first
@@ -126,9 +129,9 @@
 
          integer,  intent(in) :: _SIZE_
             !! Number of state variables (`numc`) and, in the 1-D case, of spatial points (`ni`)
-         REALTYPE, intent(in) :: cc _DIMCC_
+         real(rk), intent(in) :: cc _DIMCC_
             !! Concentrations of the state variables
-         REALTYPE, intent(out) :: rhs _DIMCC_
+         real(rk), intent(out) :: rhs _DIMCC_
             !! Right-hand side of the ODE
       end subroutine
    end interface
@@ -178,7 +181,7 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE :: rhs _LOCDIMCC_
+   real(rk) :: rhs _LOCDIMCC_
    call get_rhs(.true.,_SIZE_,cc,rhs)
    cc = cc + dt*rhs
 
@@ -209,7 +212,7 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE,dimension _LOCDIMCC_ :: rhs,cc1
+   real(rk),dimension _LOCDIMCC_ :: rhs,cc1
    ! Midpoint method
    call get_rhs(.true.,_SIZE_,cc,rhs)
    cc1 = cc + dt*rhs/2
@@ -255,7 +258,7 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE,dimension _LOCDIMCC_ :: rhs,rhs1,cc1
+   real(rk),dimension _LOCDIMCC_ :: rhs,rhs1,cc1
    call get_rhs(.true.,_SIZE_,cc,rhs)
    rhs1 = rhs/2
    cc1 = cc + dt/2*rhs
@@ -289,21 +292,21 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE :: ppsum,ddsum
-   REALTYPE, dimension _LOCDIMPP_ :: pp,dd
+   real(rk) :: ppsum,ddsum
+   real(rk), dimension _LOCDIMPP_ :: pp,dd
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    call get_ppdd(.true.,_SIZE_,cc,pp,dd)
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum=_ZERO_
-         ddsum=_ZERO_
+         ppsum=0._rk
+         ddsum=0._rk
          do j=1,numc
             ppsum=ppsum+pp _INPP_(i,j,ci)
             ddsum=ddsum+dd _INPP_(i,j,ci)
          end do
-         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum)/(_ONE_+dt*ddsum/cc _INCC_(i,ci))
+         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum)/(1._rk+dt*ddsum/cc _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -341,21 +344,21 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE, dimension _LOCDIMPP_ :: pp,dd
-   REALTYPE, dimension _LOCDIMCC_ :: cc1,ppsum,ddsum
+   real(rk), dimension _LOCDIMPP_ :: pp,dd
+   real(rk), dimension _LOCDIMCC_ :: cc1,ppsum,ddsum
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    call get_ppdd(.true.,_SIZE_,cc,pp,dd)
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum _INCC_(i,ci)=_ZERO_
-         ddsum _INCC_(i,ci)=_ZERO_
+         ppsum _INCC_(i,ci)=0._rk
+         ddsum _INCC_(i,ci)=0._rk
          do j=1,numc
             ppsum _INCC_(i,ci)=ppsum _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum _INCC_(i,ci)=ddsum _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
-         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(_ONE_+dt*ddsum _INCC_(i,ci)/cc _INCC_(i,ci))
+         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(1._rk+dt*ddsum _INCC_(i,ci)/cc _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -367,7 +370,7 @@
             ppsum _INCC_(i,ci)=ppsum _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum _INCC_(i,ci)=ddsum _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
-         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt/2*ppsum _INCC_(i,ci))/(_ONE_+dt/2*ddsum _INCC_(i,ci)/cc1 _INCC_(i,ci))
+         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt/2*ppsum _INCC_(i,ci))/(1._rk+dt/2*ddsum _INCC_(i,ci)/cc1 _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -382,21 +385,21 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE, dimension _LOCDIMCC_ :: cc1,ppsum,ddsum,ppsum1,ddsum1,ppsum2,ddsum2,ppsum3,ddsum3
-   REALTYPE, dimension _LOCDIMPP_ :: pp,dd
+   real(rk), dimension _LOCDIMCC_ :: cc1,ppsum,ddsum,ppsum1,ddsum1,ppsum2,ddsum2,ppsum3,ddsum3
+   real(rk), dimension _LOCDIMPP_ :: pp,dd
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    call get_ppdd(.true.,_SIZE_,cc,pp,dd)
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum _INCC_(i,ci)=_ZERO_
-         ddsum _INCC_(i,ci)=_ZERO_
+         ppsum _INCC_(i,ci)=0._rk
+         ddsum _INCC_(i,ci)=0._rk
          do j=1,numc
             ppsum _INCC_(i,ci)=ppsum _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum _INCC_(i,ci)=ddsum _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
-         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(_ONE_+dt*ddsum _INCC_(i,ci)/cc _INCC_(i,ci))
+         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(1._rk+dt*ddsum _INCC_(i,ci)/cc _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -404,13 +407,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum1 _INCC_(i,ci)=_ZERO_
-         ddsum1 _INCC_(i,ci)=_ZERO_
+         ppsum1 _INCC_(i,ci)=0._rk
+         ddsum1 _INCC_(i,ci)=0._rk
          do j=1,numc
             ppsum1 _INCC_(i,ci)=ppsum1 _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum1 _INCC_(i,ci)=ddsum1 _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
-         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum1 _INCC_(i,ci))/(_ONE_+dt*ddsum1 _INCC_(i,ci)/cc1 _INCC_(i,ci))
+         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum1 _INCC_(i,ci))/(1._rk+dt*ddsum1 _INCC_(i,ci)/cc1 _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -418,13 +421,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum2 _INCC_(i,ci)=_ZERO_
-         ddsum2 _INCC_(i,ci)=_ZERO_
+         ppsum2 _INCC_(i,ci)=0._rk
+         ddsum2 _INCC_(i,ci)=0._rk
          do j=1,numc
             ppsum2 _INCC_(i,ci)=ppsum2 _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum2 _INCC_(i,ci)=ddsum2 _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
-         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum2 _INCC_(i,ci))/(_ONE_+dt*ddsum2 _INCC_(i,ci)/cc1 _INCC_(i,ci))
+         cc1 _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum2 _INCC_(i,ci))/(1._rk+dt*ddsum2 _INCC_(i,ci)/cc1 _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -432,15 +435,15 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         ppsum3 _INCC_(i,ci)=_ZERO_
-         ddsum3 _INCC_(i,ci)=_ZERO_
+         ppsum3 _INCC_(i,ci)=0._rk
+         ddsum3 _INCC_(i,ci)=0._rk
          do j=1,numc
             ppsum3 _INCC_(i,ci)=ppsum3 _INCC_(i,ci)+pp _INPP_(i,j,ci)
             ddsum3 _INCC_(i,ci)=ddsum3 _INCC_(i,ci)+dd _INPP_(i,j,ci)
          end do
          ppsum _INCC_(i,ci)=(ppsum _INCC_(i,ci)/2+ppsum1 _INCC_(i,ci)+ppsum2 _INCC_(i,ci)+ppsum3 _INCC_(i,ci)/2)/3
          ddsum _INCC_(i,ci)=(ddsum _INCC_(i,ci)/2+ddsum1 _INCC_(i,ci)+ddsum2 _INCC_(i,ci)+ddsum3 _INCC_(i,ci)/2)/3
-         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(_ONE_+dt*ddsum _INCC_(i,ci)/cc1 _INCC_(i,ci))
+         cc _INCC_(i,ci)=(cc _INCC_(i,ci)+dt*ppsum _INCC_(i,ci))/(1._rk+dt*ddsum _INCC_(i,ci)/cc1 _INCC_(i,ci))
       end do
    _ODE_LOOP_END_
 
@@ -467,21 +470,21 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE,dimension _LOCDIMPP_ :: pp,dd
-   REALTYPE :: a(1:numc,1:numc),r(1:numc)
+   real(rk),dimension _LOCDIMPP_ :: pp,dd
+   real(rk) :: a(1:numc,1:numc),r(1:numc)
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    call get_ppdd(.true.,_SIZE_,cc,pp,dd)
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp _INPP_(i,j,ci)/cc _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc _INCC_(:,ci))
@@ -534,22 +537,22 @@
    !! ### Authors
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
-   REALTYPE,dimension _LOCDIMPP_ :: pp,dd,pp1,dd1
-   REALTYPE :: a(1:numc,1:numc),r(1:numc)
-   REALTYPE :: cc1 _LOCDIMCC_
+   real(rk),dimension _LOCDIMPP_ :: pp,dd,pp1,dd1
+   real(rk) :: a(1:numc,1:numc),r(1:numc)
+   real(rk) :: cc1 _LOCDIMCC_
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    call get_ppdd(.true.,_SIZE_,cc,pp,dd)
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp _INPP_(i,j,ci)/cc _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc1 _INCC_(:,ci))
@@ -562,13 +565,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp _INPP_(i,j,ci)/cc1 _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1 _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc _INCC_(:,ci))
@@ -586,9 +589,9 @@
    !! - Original author(s): Hans Burchard, Karsten Bolding
 
    logical  :: first
-   REALTYPE,dimension _LOCDIMPP_ :: pp,dd,pp1,dd1,pp2,dd2,pp3,dd3
-   REALTYPE :: a(1:numc,1:numc),r(1:numc)
-   REALTYPE :: cc1 _LOCDIMCC_
+   real(rk),dimension _LOCDIMPP_ :: pp,dd,pp1,dd1,pp2,dd2,pp3,dd3
+   real(rk) :: a(1:numc,1:numc),r(1:numc)
+   real(rk) :: cc1 _LOCDIMCC_
    integer  :: i,j
    _ODE_DECLARE_ITERATOR_
    first=.true.
@@ -597,13 +600,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp _INPP_(i,j,ci)/cc _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc1 _INCC_(:,ci))
@@ -613,13 +616,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd1 _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp1 _INPP_(i,j,ci)/cc1 _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1 _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp1 _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc1 _INCC_(:,ci))
@@ -629,13 +632,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd2 _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp2 _INPP_(i,j,ci)/cc1 _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1 _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp2 _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc1 _INCC_(:,ci))
@@ -648,13 +651,13 @@
 
    _ODE_LOOP_BEGIN_
       do i=1,numc
-         a(i,i)=_ZERO_
+         a(i,i)=0._rk
          do j=1,numc
             a(i,i)=a(i,i)+dd _INPP_(i,j,ci)
             if (i.ne.j) a(i,j)=-dt*pp _INPP_(i,j,ci)/cc1 _INCC_(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1 _INCC_(i,ci)
-         a(i,i)=_ONE_+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc _INCC_(i,ci)+dt*pp _INPP_(i,i,ci)
       end do
       call matrix(numc,a,r,cc _INCC_(:,ci))
@@ -682,9 +685,9 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
 
-   REALTYPE :: derivative _LOCDIMCC_
+   real(rk) :: derivative _LOCDIMCC_
    _ODE_DECLARE_ITERATOR_
-   REALTYPE :: pi
+   real(rk) :: pi
    call get_rhs(.true.,_SIZE_,cc,derivative)
 
    _ODE_LOOP_BEGIN_
@@ -733,7 +736,7 @@
 
    integer  :: i
    _ODE_DECLARE_ITERATOR_
-   REALTYPE :: pi, rhs _LOCDIMCC_, cc_med _LOCDIMCC_, rhs_med _LOCDIMCC_
+   real(rk) :: pi, rhs _LOCDIMCC_, cc_med _LOCDIMCC_, rhs_med _LOCDIMCC_
    call get_rhs(.true.,_SIZE_,cc,rhs)
 
    _ODE_LOOP_BEGIN_
@@ -802,20 +805,20 @@
    ! Arguments
    integer, intent(in) :: numc
       !! Number of components
-   REALTYPE, intent(in) :: cc(1:numc), derivative(1:numc)
+   real(rk), intent(in) :: cc(1:numc), derivative(1:numc)
       !! Concentrations (`cc`) and their time derivatives (`derivative`)
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: accuracy
+   real(rk), intent(in) :: accuracy
       !! Relative accuracy of \(p\) at which the bisection stops
-   REALTYPE, intent(out) :: pi
+   real(rk), intent(out) :: pi
       !! Extended Modified Patankar product term \(p\)
-   REALTYPE :: pileft, piright, fnow
-   REALTYPE :: relderivative(1:numc)
+   real(rk) :: pileft, piright, fnow
+   real(rk) :: relderivative(1:numc)
    integer  :: iter, i, potnegcount
 ! Sort the supplied derivatives (find out which are negative).
    potnegcount = 0
-   piright = _ONE_
+   piright = 1._rk
    do i=1,numc
 
       if (derivative(i).lt.0.) then
@@ -826,14 +829,14 @@
          relderivative(potnegcount) = dt*derivative(i)/cc(i)
 
 !        Derivative is negative, and therefore places an upper bound on pi.
-         if (-_ONE_/relderivative(potnegcount).lt.piright) piright = -_ONE_/relderivative(potnegcount)
+         if (-1._rk/relderivative(potnegcount).lt.piright) piright = -1._rk/relderivative(potnegcount)
      end if
 
    end do
 
    if (potnegcount.eq.0) then
 !     All derivatives are positive, just do Euler.
-      pi = _ONE_
+      pi = 1._rk
       return
    end if
 
@@ -848,9 +851,9 @@
       pi = (piright+pileft)/2
 
 !     Calculate polynomial value.
-      fnow = _ONE_
+      fnow = 1._rk
       do i=1,potnegcount
-         fnow = fnow*(_ONE_+relderivative(i)*pi)
+         fnow = fnow*(1._rk+relderivative(i)*pi)
       end do
 
       if (fnow>pi) then
@@ -892,8 +895,8 @@
    ! Arguments
    integer, intent(in) :: n
       !! Size or count
-   REALTYPE                            :: a(1:n,1:n),r(1:n) !! Matrix (`a`) and right-hand side (`r`) of the linear system, both are overwritten
-   REALTYPE, intent(out) :: c(1:n)
+   real(rk)                            :: a(1:n,1:n),r(1:n) !! Matrix (`a`) and right-hand side (`r`) of the linear system, both are overwritten
+   real(rk), intent(out) :: c(1:n)
       !! Solution vector
    integer  :: i,j,k
    do i=1,n

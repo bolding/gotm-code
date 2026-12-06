@@ -12,6 +12,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
    use fabm
    use fabm_types, only: attribute_length
 #if _FABM_API_VERSION_ > 0
@@ -40,11 +41,11 @@
       type (type_horizontal_variable_id)      :: horizontal_id        ! FABM identifier of horizontal variable (not associated if variable is not horizontal)
       type (type_scalar_variable_id)          :: scalar_id            ! FABM identifier of scalar variable (not associated if variable is not scalar)
       integer                                 :: ncid = -1            ! NetCDF id in output file (only used if this variable is included in output)
-      REALTYPE                                :: relax_tau            ! Relaxation times
-      REALTYPE                                :: relax_tau_bot        ! Relaxation times for bottom layer (depth-dependent variables only)
-      REALTYPE                                :: relax_tau_surf       ! Relaxation times for surface layer (depth-dependent variables only)
-      REALTYPE                                :: h_bot, h_surf        ! Thickness of bottom and surface layers (for relaxation rates that vary per layer)
-      REALTYPE, allocatable,dimension(:)      :: relax_tau_1d         ! Relaxation times for profiles (depth-dependent variables)
+      real(rk)                                :: relax_tau            ! Relaxation times
+      real(rk)                                :: relax_tau_bot        ! Relaxation times for bottom layer (depth-dependent variables only)
+      real(rk)                                :: relax_tau_surf       ! Relaxation times for surface layer (depth-dependent variables only)
+      real(rk)                                :: h_bot, h_surf        ! Thickness of bottom and surface layers (for relaxation rates that vary per layer)
+      real(rk), allocatable,dimension(:)      :: relax_tau_1d         ! Relaxation times for profiles (depth-dependent variables)
       type (type_input_variable),pointer      :: next => null()       ! Next variable in current input file
    end type
 
@@ -155,12 +156,12 @@
    ! Arguments
    integer,          intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE,         intent(in) :: h(1:nlev)
+   real(rk),         intent(in) :: h(1:nlev)
       !! Layer thickness (m)
 !
    type (type_input_variable), pointer :: curvariable
    integer                             :: k
-   REALTYPE                            :: db,ds,depth
+   real(rk)                            :: db,ds,depth
 !  Calculate depth (used to determine whether in surface/bottom/bulk for relaxation times)
    depth = sum(h)
 
@@ -173,7 +174,7 @@
          curvariable%relax_tau_1d = curvariable%relax_tau
 
 !        Apply separate relaxation times for bottom and surface layer, if specified.
-         db = _ZERO_
+         db = 0._rk
          ds = depth
          do k=1,nlev
             db = db+0.5*h(k)

@@ -45,6 +45,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use meanflow,     only: grid_ready
    use meanflow,     only: depth0,depth
@@ -55,9 +56,9 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: zeta
+   real(rk), intent(in) :: zeta
       !! Sea surface elevation (m)
 !
    integer                   :: i,j,nlayers
@@ -69,7 +70,7 @@
          LEVEL2 "sigma coordinates (zooming possible)"
          if (ddu .le. 0 .and. ddl .le. 0) then
             do i=1,nlev
-               ga(i)=ga(i-1)+_ONE_/nlev
+               ga(i)=ga(i-1)+1._rk/nlev
             end do
          else
             do i=1,nlev ! This zooming routine is from Antoine Garapon, ICCH, DK
@@ -89,7 +90,7 @@
             FATAL "number of layers spefified in file <> # of model layers"
             stop 'updategrid'
          end if
-         depth = _ZERO_
+         depth = 0._rk
          j = 0
          do i=nlev,1,-1 !The first layer to be read is at the surface
             read(grid_unit,*,ERR=101,END=101) ga(i)
@@ -119,7 +120,7 @@
                    trim(grid_file)
             stop 'updategrid'
          end if
-         depth = _ZERO_
+         depth = 0._rk
          j=0
          do i=nlev,1,-1 !The first layer read is the surface
             read(grid_unit,*,ERR=101) h(i)

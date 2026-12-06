@@ -10,6 +10,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
    use field_manager
    use gsw_mod_toolbox, only: gsw_sa_from_sp, gsw_sp_from_sa
    use gsw_mod_toolbox, only: gsw_ct_from_t, gsw_t_from_ct
@@ -106,12 +107,12 @@
 !  private data members initialised via gotm.yaml
    character(len=80)         :: title
    integer                   :: nlev
-   REALTYPE                  :: dt
-   REALTYPE                  :: cnpar
+   real(rk)                  :: dt
+   real(rk)                  :: cnpar
    integer                   :: buoy_method
 !  station description
    character(len=80)         :: name
-   REALTYPE,target           :: latitude,longitude
+   real(rk),target           :: latitude,longitude
    logical                   :: restart
 
    character(len=1024), public :: restart_file = 'restart'
@@ -134,9 +135,9 @@
       procedure :: calendar_date => gotm_host_calendar_date
    end type
 
-   REALTYPE :: swf=_ZERO_ ! surface water flux
-   REALTYPE :: shf=_ZERO_ ! surface heat flux
-   REALTYPE :: ssf=_ZERO_ ! surface salinity flux
+   real(rk) :: swf=0._rk ! surface water flux
+   real(rk) :: shf=0._rk ! surface heat flux
+   real(rk) :: ssf=0._rk ! surface salinity flux
 
    integer(kind=timestepkind):: progress
 
@@ -160,7 +161,7 @@
       type (type_observations_state) :: observations
       type (type_stokes_drift_state) :: stokes_drift
       type (type_airsea_state)       :: airsea
-      REALTYPE :: latitude = _ZERO_, longitude = _ZERO_
+      real(rk) :: latitude = 0._rk, longitude = 0._rk
    end type type_column
 
    contains
@@ -186,7 +187,6 @@
   IMPLICIT NONE
 
    class (type_settings), pointer :: branch, twig
-   integer, parameter :: rk = kind(_ONE_)
    logical          ::    restart_allow_missing_variable = .false.
    logical          ::    restart_allow_perpetual = .true.
    logical          ::    restart_offline = .false.
@@ -364,7 +364,7 @@
 #endif
    call init_meanflow()
 #ifdef _ICE_
-   if (ice_model > 0 .and. Hice > _ZERO_) zeta = -Hice*rho_ice/rho0
+   if (ice_model > 0 .and. Hice > 0._rk) zeta = -Hice*rho_ice/rho0
 #endif
 
    LEVEL1 'init_eqstate_yaml'
@@ -557,7 +557,7 @@
          select case (initial_temperature_type)
             case(1) ! In-situ
                T(1:nlev) = gsw_ct_from_t(S(1:nlev),Ti(1:nlev),-z(1:nlev))
-               Tp(1:nlev) = gsw_pt_from_t(S(1:nlev),Ti(1:nlev),-z(1:nlev),_ZERO_)
+               Tp(1:nlev) = gsw_pt_from_t(S(1:nlev),Ti(1:nlev),-z(1:nlev),0._rk)
             case(2) ! Potential
                T(1:nlev) = gsw_ct_from_pt(S(1:nlev),Tp(1:nlev))
                Ti(1:nlev) = gsw_t_from_ct(S(1:nlev),T(1:nlev),-z(1:nlev))
@@ -751,7 +751,7 @@
 
    if (.not. restart) then
       LEVEL1 'saving initial conditions'
-      if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),0)
+      if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,1._rk)*1000000),0)
    end if
    end subroutine start_integration
 
@@ -769,7 +769,7 @@
 
 !  prepare time and output
    call update_time(n)
-   if (.not. external_output) call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,_ONE_)*1000000), int(n))
+   if (.not. external_output) call output_manager_prepare_save(julianday, int(fsecondsofday), int(mod(fsecondsofday,1._rk)*1000000), int(n))
 
 !  all observations/data
    call do_input(julianday,secondsofday,nlev,z)
@@ -786,17 +786,17 @@
 
    IMPLICIT NONE
 
-   REALTYPE                  :: Qsw
+   real(rk)                  :: Qsw
 
 !  external forcing
    if(fluxes_method /= 0) then
       if(ice_cover .eq. 0) then
-         call set_sst(gsw_t_from_ct(S(nlev), T(nlev), _ZERO_))
+         call set_sst(gsw_t_from_ct(S(nlev), T(nlev), 0._rk))
          call set_ssuv(u(nlev),v(nlev))
 #ifdef _ICE_
       else
          call set_sst(Tice_surface) !GSW_KB - check for GSW alternative
-         call set_ssuv(_ZERO_,_ZERO_)
+         call set_ssuv(0._rk,0._rk)
 #endif
       end if
    end if
@@ -807,7 +807,7 @@
       albedo = albedo_ice
    end if
 #endif
-   I_0%value = I_0%value*(_ONE_-albedo-bio_albedo)
+   I_0%value = I_0%value*(1._rk-albedo-bio_albedo)
 
 #ifdef _ICE_
    Qsw = I_0%value
@@ -816,10 +816,10 @@
 
 !  reset some quantities
    if(ice_cover .gt. 0) then
-      shf = _ZERO_
-      heat_input%value = _ZERO_
-      tx = _ZERO_
-      ty = _ZERO_
+      shf = 0._rk
+      heat_input%value = 0._rk
+      tx = 0._rk
+      ty = 0._rk
 #ifdef _ICE_
       I_0%value = transmissivity*I_0%value
       swf=melt_rate
@@ -921,7 +921,7 @@
    end if
 #endif
 #ifdef _FABM_
-   call do_gotm_fabm(nlev,real(n,kind(_ONE_)))
+   call do_gotm_fabm(nlev,real(n,rk))
 #endif
    end subroutine step_biogeochemistry
 
@@ -933,9 +933,9 @@
 
    IMPLICIT NONE
 
-   REALTYPE                  :: tFlux,btFlux,sFlux,bsFlux
-   REALTYPE                  :: tRad(0:nlev),bRad(0:nlev)
-   REALTYPE                  :: La, EFactor
+   real(rk)                  :: tFlux,btFlux,sFlux,bsFlux
+   real(rk)                  :: tRad(0:nlev),bRad(0:nlev)
+   real(rk)                  :: La, EFactor
 
 !  compute turbulent mixing
    select case (turb_method)
@@ -951,8 +951,8 @@
 
       select case(sbl_langmuir_method)
       case (0)
-         efactor = _ONE_
-         La = _ONE_/SMALL
+         efactor = 1._rk
+         La = 1._rk/SMALL
       case (1)
          efactor = EFactor_LWF16
          La = La_SL
@@ -1004,7 +1004,7 @@
    integer(kind=timestepkind), intent(in) :: n
       !! Time step number
 
-   if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,_ONE_)*1000000),int(n))
+   if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,1._rk)*1000000),int(n))
    end subroutine step_output
 
    subroutine column_begin(col)

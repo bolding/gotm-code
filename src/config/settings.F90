@@ -8,7 +8,8 @@ module settings
 !! Describe the type hierarchy and how the settings are read and written.
 !! @endtodo
    use yaml_settings
-   use yaml_types, only: rk => real_kind, type_yaml_node => type_node, type_yaml_scalar => type_scalar, type_yaml_null => type_null, type_yaml_dictionary => type_dictionary, type_yaml_error => type_error, type_yaml_list => type_list
+   use gotm_kinds, only: rk
+   use yaml_types, only: yaml_real_kind => real_kind, type_yaml_node => type_node, type_yaml_scalar => type_scalar, type_yaml_null => type_null, type_yaml_dictionary => type_dictionary, type_yaml_error => type_error, type_yaml_list => type_list
    use input, only: type_input, type_scalar_input, type_profile_input, method_unsupported
 
    implicit none
@@ -19,6 +20,10 @@ module settings
 
    ! From yaml_settings module:
    public type_settings, option, display_normal, display_advanced, display_hidden, rk, type_header
+
+   ! GOTM's reals (rk, from gotm_kinds) are read and written by fortran-yaml (yaml_real_kind):
+   ! the two kinds must be the same (a division by zero at compile time if not)
+   integer, parameter :: assert_same_real_kind = 1 / merge(1, 0, rk == yaml_real_kind)
 
    type,extends(type_settings) :: type_gotm_settings
    contains

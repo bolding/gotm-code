@@ -30,6 +30,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use turbulence,   only: tke,tkeo,L,k_min
    use turbulence,   only: cmue2,cde,cmue1,cm0
@@ -39,11 +40,11 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: NN(0:nlev),SS(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev),SS(0:nlev)
       !! square of shear and buoyancy frequency (1/s^2)
-   REALTYPE , parameter                :: c_filt=1.0
+   real(rk) , parameter                :: c_filt=1.0
 !
    integer                   :: i
 !  save value at old time step
@@ -53,7 +54,7 @@
 !  compute new tke as the weighted average of old and new value
    do i=1,nlev-1
       tke(i)= c_filt*( L(i)*L(i)/cde*(cmue1(i)*SS(i)-cmue2(i)*NN(i)) )   &
-             + (_ONE_ - c_filt)*tkeo(i)
+             + (1._rk - c_filt)*tkeo(i)
    end do
 
 !  formally compute BC

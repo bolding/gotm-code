@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-   REALTYPE  function fk_craig(u_tau,eta)
+   real(rk)  function fk_craig(u_tau,eta)
    !! TKE flux from wave-breaking
    !!
    !! This functions returns the flux of \(k\) caused by breaking surface waves
@@ -14,12 +14,13 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! friction velocity (m/s)
-   REALTYPE, intent(in) :: eta
+   real(rk), intent(in) :: eta
       !! empirical wave-breaking parameter \(\eta\) (-)
    fk_craig = eta*u_tau**3.
 

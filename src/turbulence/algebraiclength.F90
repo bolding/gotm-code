@@ -95,6 +95,7 @@
    !!
    !! ### Authors
    !! - Original author(s):  Manuel Ruiz Villarreal, Hans Burchard
+   use gotm_kinds, only: rk
 
    use turbulence, only: L,eps,tke,k_min,eps_min
    use turbulence, only: cde,galp,kappa,length_lim
@@ -107,22 +108,22 @@
       !! type of length scale
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: z0b,z0s
+   real(rk), intent(in) :: z0b,z0s
       !! surface and bottom roughness (m)
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! local depth (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thicknesses (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! buoyancy frequency (1/s^2)
    integer                 :: i
-   REALTYPE                :: ds,db,dbxing
-   REALTYPE                :: beta,gamma,La,int_qz,int_q
-   REALTYPE                :: Lcrit,L_min
+   real(rk)                :: ds,db,dbxing
+   real(rk)                :: beta,gamma,La,int_qz,int_q
+   real(rk)                :: Lcrit,L_min
 ! distance from bottom and surface initialised
 
-   db=_ZERO_
-   ds=_ZERO_
+   db=0._rk
+   ds=0._rk
 ! parabolic shape
    select case (method)
 

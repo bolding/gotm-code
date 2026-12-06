@@ -42,7 +42,7 @@ SCIENCE = ROOT / "docs" / "science"
 FORTRAN = "../fortran"   # the Fortran reference, relative to the chapters' HTML pages
 ENVS = "equation|eqnarray|align|displaymath|gather|multline"
 
-PROC = re.compile(r'^\s*(?:(?:pure|elemental|recursive|impure|module|integer|logical|character(?:\([^)]*\))?|real(?:\([^)]*\))?|REALTYPE|double\s+precision|type\s*\([^)]*\)|complex(?:\([^)]*\))?)\s+)*(subroutine|function)\s+(\w+)', re.I)
+PROC = re.compile(r'^\s*(?:(?:pure|elemental|recursive|impure|module|integer|logical|character(?:\([^)]*\))?|real(?:\([^)]*\))?|double\s+precision|type\s*\([^)]*\)|complex(?:\([^)]*\))?)\s+)*(subroutine|function)\s+(\w+)', re.I)
 MOD = re.compile(r'^\s*module\s+(?!procedure\b)(\w+)\s*$', re.I)
 TYPE = re.compile(r'^\s*type\s*(?:,[^:]*)?(?:::)?\s*(\w+)\s*$', re.I)
 

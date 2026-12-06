@@ -28,6 +28,7 @@
    !!
    !! The turbulence configuration is module-wide: this interface cannot be used in
    !! the same process as a full GOTM simulation at the same time.
+   use gotm_kinds, only: rk
 
    use, intrinsic :: iso_c_binding
    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
@@ -56,7 +57,7 @@
       !! 3D hosts: points that have a column
    integer, allocatable, save :: kbot(:,:)
       !! 3D hosts: number of layers at the bottom that are not part of the column
-   REALTYPE, save :: cmue1_top, cmue2_top
+   real(rk), save :: cmue1_top, cmue2_top
       !! Surface values of the stability functions after initialisation: a column with
       !! fewer layers gets them at its own surface (GOTM sets them only at
       !! initialisation for some closures)
@@ -98,7 +99,7 @@
       !! set to the profile after initialisation
       real(c_double), allocatable, intent(inout) :: all(:,:)
          !! The array, allocated here
-      REALTYPE, intent(in) :: initial(0:)
+      real(rk), intent(in) :: initial(0:)
          !! Profile after initialisation
       integer :: i
       allocate(all(0:nlev_, ncols_))
@@ -176,7 +177,7 @@
 
    subroutine poison_work()
    !! For testing: fill the shared work arrays with NaN (see [[gotm_c_turbulence_poison]])
-      REALTYPE :: nan
+      real(rk) :: nan
       nan = ieee_value(nan, ieee_quiet_nan)
       call fill(work%omega)
       call fill(work%tkeo)
@@ -198,13 +199,13 @@
    contains
       subroutine fill(a)
       !! Fill an array with NaN
-         REALTYPE, pointer, contiguous :: a(:)
+         real(rk), pointer, contiguous :: a(:)
             !! Array to fill (if associated)
          if (associated(a)) a = nan
       end subroutine
       subroutine fill_interior(a)
       !! Fill an array with NaN except its first and last element
-         REALTYPE, pointer, contiguous :: a(:)
+         real(rk), pointer, contiguous :: a(:)
             !! Array whose interior is filled (if associated)
          if (associated(a)) a(lbound(a, 1)+1:ubound(a, 1)-1) = nan
       end subroutine
@@ -237,7 +238,7 @@
          !! One-letter variable code
       real(c_double), intent(out) :: profile(0:nlev_)
          !! The profile
-      profile = _ZERO_
+      profile = 0._rk
       select case (name)
       case ('t'); profile = work%tke
       case ('e'); profile = work%eps
@@ -311,9 +312,9 @@
       ! A block of up to `block` columns of row j is copied into buffers with the
       ! levels first; reads and writes of the host's arrays are contiguous in x.
       ! The persistent arrays of the work set point into the buffers, column by column.
-      REALTYPE :: hb(0:nlev, block), NNb(0:nlev, block), SSb(0:nlev, block), xPb(0:nlev, block)
-      REALTYPE, target :: tkeb(0:nlev, block), epsb_(0:nlev, block), Lb(0:nlev, block), numb(0:nlev, block)
-      REALTYPE, target :: nuhb(0:nlev, block), kbb(0:nlev, block), epsbb(0:nlev, block)
+      real(rk) :: hb(0:nlev, block), NNb(0:nlev, block), SSb(0:nlev, block), xPb(0:nlev, block)
+      real(rk), target :: tkeb(0:nlev, block), epsb_(0:nlev, block), Lb(0:nlev, block), numb(0:nlev, block)
+      real(rk), target :: nuhb(0:nlev, block), kbb(0:nlev, block), epsbb(0:nlev, block)
       type (type_turbulence_state) :: col
       logical :: hkb, hepsb
       integer :: i, i0, i1, j, k, n, kb, nk
@@ -322,7 +323,7 @@
          stop 'gotm_c_turbulence_step_3d: nx/ny/nlev differ from initialisation'
       hkb = iand(flags, has_kb) /= 0
       hepsb = iand(flags, has_epsb) /= 0
-      hb(0, :) = _ZERO_
+      hb(0, :) = 0._rk
       col = work
       do j = 1, ny
          do i0 = 1, nx, block
@@ -348,7 +349,7 @@
                ! the column: interfaces kb..nlev of the host, as 0..nk
                kb = kbot(i0 + i - 1, j)
                nk = nlev - kb
-               hb(kb, i) = _ZERO_   ! h(0) of the column (unused)
+               hb(kb, i) = 0._rk   ! h(0) of the column (unused)
                if (nk < nlev) then
                   work%cmue1(nk) = cmue1_top
                   work%cmue2(nk) = cmue2_top

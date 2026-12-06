@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   REALTYPE function solar_zenith_angle(yday,hh,dlon,dlat)
+   real(rk) function solar_zenith_angle(yday,hh,dlon,dlat)
    !! Calculate the solar zenith angle
    !!
    !! This subroutine calculates the solar zenith angle as being used both
@@ -7,22 +7,23 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    integer, intent(in) :: yday
       !! Year day (1–365/366)
-   REALTYPE, intent(in) :: hh
+   real(rk), intent(in) :: hh
       !! Hour (0–23)
-   REALTYPE, intent(in) :: dlon,dlat
+   real(rk), intent(in) :: dlon,dlat
       !! Longitude and latitude (degrees)
-   REALTYPE, parameter       :: pi=3.14159265358979323846
-   REALTYPE, parameter       :: deg2rad=pi/180.
-   REALTYPE, parameter       :: rad2deg=180./pi
-   REALTYPE                  :: rlon,rlat
-   REALTYPE                  :: yrdays
-   REALTYPE                  :: th0,th02,th03,sundec
-   REALTYPE                  :: thsun,coszen
+   real(rk), parameter       :: pi=3.14159265358979323846
+   real(rk), parameter       :: deg2rad=pi/180.
+   real(rk), parameter       :: rad2deg=180./pi
+   real(rk)                  :: rlon,rlat
+   real(rk)                  :: yrdays
+   real(rk)                  :: th0,th02,th03,sundec
+   real(rk)                  :: thsun,coszen
 !  from now on everything in radians
    rlon = deg2rad*dlon
    rlat = deg2rad*dlat
@@ -41,7 +42,7 @@
 
 !  cosine of the solar zenith angle :
    coszen =sin(rlat)*sin(sundec)+cos(rlat)*cos(sundec)*cos(thsun)
-   if (coszen .lt. _ZERO_) coszen = _ZERO_
+   if (coszen .lt. 0._rk) coszen = 0._rk
 
    solar_zenith_angle = rad2deg*acos(coszen)
 

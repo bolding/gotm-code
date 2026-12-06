@@ -15,18 +15,19 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    private
    public init_seagrass, post_init_seagrass, do_seagrass, end_seagrass
    logical, public :: seagrass_calc = .false.
-   REALTYPE, public, dimension(:), allocatable :: xx,yy
+   real(rk), public, dimension(:), allocatable :: xx,yy
 
-   REALTYPE, dimension(:), allocatable :: exc,vfric,grassz,xxP
+   real(rk), dimension(:), allocatable :: exc,vfric,grassz,xxP
    integer                   :: method
    character(len=PATH_MAX)   :: grassfile='seagrass.dat'
-   REALTYPE                  :: alpha
+   real(rk)                  :: alpha
    integer                   :: grassind
    integer                   :: grassn
 
@@ -74,8 +75,8 @@
       !! Number of vertical layers
    integer                   :: i,rc
    integer                   :: iu
-   REALTYPE                  :: z
-   REALTYPE, parameter       :: miss_val = -999.0  
+   real(rk)                  :: z
+   real(rk), parameter       :: miss_val = -999.0  
 
    if (seagrass_calc) then
       LEVEL2 'post seagrass initialise ...'
@@ -85,27 +86,27 @@
 
       allocate(xx(0:nlev),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (xx)'
-      xx = _ZERO_
+      xx = 0._rk
 
       allocate(yy(0:nlev),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (yy)'
-      yy = _ZERO_
+      yy = 0._rk
 
       allocate(xxP(0:nlev),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (xxP)'
-      xxP= _ZERO_
+      xxP= 0._rk
 
       allocate(exc(0:grassn),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (exc)'
-      exc = _ZERO_
+      exc = 0._rk
 
       allocate(vfric(0:grassn),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (vfric)'
-      vfric = _ZERO_
+      vfric = 0._rk
 
       allocate(grassz(0:grassn),stat=rc)
       if (rc /= 0) STOP 'init_seagrass: Error allocating (grassz)'
-      grassz = _ZERO_
+      grassz = 0._rk
 
       do i=1,grassn
          read(iu,*) grassz(i),exc(i),vfric(i)
@@ -185,13 +186,13 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer                   :: i
-   REALTYPE                  :: dist
-   REALTYPE                  :: grassfric(0:nlev)
-   REALTYPE                  :: excur(0:nlev)
-   REALTYPE                  :: z(0:nlev)
+   real(rk)                  :: dist
+   real(rk)                  :: grassfric(0:nlev)
+   real(rk)                  :: excur(0:nlev)
+   real(rk)                  :: z(0:nlev)
    if (seagrass_calc) then
 
       z(1)=0.5*h(1)
@@ -218,7 +219,7 @@
 !           Extra turbulence production by seagrass friction
             xxP(i)=alpha*grassfric(i)*(sqrt(u(i)**2+v(i)**2))**3
          else
-            xxP(i)=_ZERO_
+            xxP(i)=0._rk
          end if
       end do
 

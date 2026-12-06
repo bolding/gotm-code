@@ -6,27 +6,28 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    private
-   REALTYPE, public, parameter         :: cpa=1008.
-   REALTYPE, public, parameter         :: cpw=3985.
-   REALTYPE, public, parameter         :: emiss=0.97
-   REALTYPE, public, parameter         :: bolz=5.670374419e-8
-   REALTYPE, public, parameter         :: kelvin=273.15
-   REALTYPE, public, parameter         :: const06=0.62198
-   REALTYPE, public, parameter         :: rgas = 287.1    !
-   REALTYPE, public, parameter         :: g = 9.81        ! [m/s2]
-   REALTYPE, public, parameter         :: rho_0 = 1025.   ! [kg/m3]
-   REALTYPE, public, parameter         :: kappa = 0.41    ! von Karman
-   REALTYPE, public                    :: es
-   REALTYPE, public                    :: ea
-   REALTYPE, public                    :: qs
-   REALTYPE, public, target            :: qa              ! specific humidity (kg/kg)
-   REALTYPE, public                    :: L
-   REALTYPE, public                    :: rhoa
-   REALTYPE, public, target            :: ta              ! 2m air temperature (degree_Celsius)
+   real(rk), public, parameter         :: cpa=1008.
+   real(rk), public, parameter         :: cpw=3985.
+   real(rk), public, parameter         :: emiss=0.97
+   real(rk), public, parameter         :: bolz=5.670374419e-8
+   real(rk), public, parameter         :: kelvin=273.15
+   real(rk), public, parameter         :: const06=0.62198
+   real(rk), public, parameter         :: rgas = 287.1    !
+   real(rk), public, parameter         :: g = 9.81        ! [m/s2]
+   real(rk), public, parameter         :: rho_0 = 1025.   ! [kg/m3]
+   real(rk), public, parameter         :: kappa = 0.41    ! von Karman
+   real(rk), public                    :: es
+   real(rk), public                    :: ea
+   real(rk), public                    :: qs
+   real(rk), public, target            :: qa              ! specific humidity (kg/kg)
+   real(rk), public                    :: L
+   real(rk), public                    :: rhoa
+   real(rk), public, target            :: ta              ! 2m air temperature (degree_Celsius)
    logical, public                     :: rain_impact
    logical, public                     :: calc_evaporation
    ! Albedo

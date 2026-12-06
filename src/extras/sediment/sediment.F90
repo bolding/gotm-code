@@ -60,6 +60,7 @@
    !! - boundary values for diffusion and advection
    !! - some parameter of the sediment model
    !! - output unit
+   use gotm_kinds, only: rk
    use util
    use meanflow,     only:    depth,u_taub,gravity,rho_0,z0b,za
    use meanflow,     only:    h,avh,NN,buoy
@@ -78,24 +79,24 @@
    logical         :: sedi_calc=.false.
    logical         :: sedi_eulerian=.true.
    logical         :: sedi_dens=.false.
-   REALTYPE        :: rho_sed=2650.
-   REALTYPE        :: size=62.5e-6
-   REALTYPE        :: init_conc=0.0001
+   real(rk)        :: rho_sed=2650.
+   real(rk)        :: size=62.5e-6
+   real(rk)        :: init_conc=0.0001
    integer         :: adv_method=1
-   REALTYPE        :: cnpar=0.5
+   real(rk)        :: cnpar=0.5
    integer         :: sedi_method
    integer         :: z0bMethod
    integer         :: sedi_npar=10000
    logical         :: take_mean=.true.
 !
 !  sediment concentration
-   REALTYPE, dimension(:), allocatable :: C
+   real(rk), dimension(:), allocatable :: C
 !
 !  sinking speed, observed cocentration, source term
-   REALTYPE, dimension(:), allocatable :: wc,Cobs,Qsour
+   real(rk), dimension(:), allocatable :: wc,Cobs,Qsour
 !
 !  particle postions for lagragian simulation
-   REALTYPE, dimension(:), allocatable :: zp
+   real(rk), dimension(:), allocatable :: zp
    integer,  dimension(:), allocatable :: zi
 !
 !  boundary condition types for diffusion and advection
@@ -105,13 +106,13 @@
    integer         :: AdvBcdw
 !
 !  boundary values for diffusion and advection
-   REALTYPE        :: DiffCup
-   REALTYPE        :: DiffCdw
-   REALTYPE        :: AdvCup
-   REALTYPE        :: AdvCdw
+   real(rk)        :: DiffCup
+   real(rk)        :: DiffCdw
+   real(rk)        :: AdvCup
+   real(rk)        :: AdvCdw
 
 !  some parameter of the sediment model
-   REALTYPE        :: ustarc,gs
+   real(rk)        :: ustarc,gs
 !
 !  output unit
    integer         :: out_unit
@@ -144,16 +145,16 @@
       !! Output unit number
    integer,intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE,intent(in) :: g,rho_0
+   real(rk),intent(in) :: g,rho_0
       !! Gravitational acceleration (m/s^2); reference density (kg/m^3)
    integer          :: rc
    integer          :: i,n
-   REALTYPE         :: x,Dsize,avmolu=1.3e-6
+   real(rk)         :: x,Dsize,avmolu=1.3e-6
    namelist /sedi/ sedi_calc,sedi_eulerian,sedi_dens, &
                    rho_sed,size,init_conc, &
                    adv_method,cnpar,sedi_method,z0bMethod, &
                    sedi_npar,take_mean
-   REALTYPE        :: zlev(0:nlev)
+   real(rk)        :: zlev(0:nlev)
    LEVEL1 'init_sediment'
 
 !  Open and read the namelist
@@ -167,20 +168,20 @@
 
       allocate(C(0:nlev),stat=rc)
       if (rc /= 0) STOP 'InitSediment: Error allocating (C)'
-      C = _ZERO_
+      C = 0._rk
 
       allocate(wc(0:nlev),stat=rc)
       if (rc /= 0) STOP 'InitSediment: Error allocating (wc)'
-      wc = _ZERO_
+      wc = 0._rk
 
       allocate(Cobs(0:nlev),stat=rc)
       if (rc /= 0) STOP 'InitSediment: Error allocating (Cobs)'
-      Cobs = _ZERO_
+      Cobs = 0._rk
 
       allocate(Qsour(0:nlev),stat=rc)
       if (rc /= 0) STOP 'InitSediment: Error allocating (Qsour)'
 
-      Qsour = _ZERO_
+      Qsour = 0._rk
       C     = init_conc
 
       ! reduced gravity
@@ -255,11 +256,11 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer         :: n
-   REALTYPE        :: dcdz,rho_mean
-   REALTYPE        :: rho(0:nlev)
+   real(rk)        :: dcdz,rho_mean
+   real(rk)        :: rho(0:nlev)
 
    if (sedi_calc) then
       if( sedi_eulerian ) then
@@ -329,34 +330,34 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, parameter                 :: g1 =  1.56E-3
-   REALTYPE, parameter                 :: a0 = 26.3
-   REALTYPE                  :: CBott,Cbalg
-   REALTYPE                  :: y,z,ya
-   REALTYPE                  :: dcdz,rho_mean
-   REALTYPE                  :: rho(0:nlev)
-   REALTYPE,save             :: Cb
-   REALTYPE                  :: RelaxT(0:nlev)
+   real(rk), parameter                 :: g1 =  1.56E-3
+   real(rk), parameter                 :: a0 = 26.3
+   real(rk)                  :: CBott,Cbalg
+   real(rk)                  :: y,z,ya
+   real(rk)                  :: dcdz,rho_mean
+   real(rk)                  :: rho(0:nlev)
+   real(rk),save             :: Cb
+   real(rk)                  :: RelaxT(0:nlev)
    integer                   :: i,flag
-   REALTYPE                  :: Cint
-   REALTYPE                  :: rouse
+   real(rk)                  :: Cint
+   real(rk)                  :: rouse
 
    select case(sedi_method)
       case(NoFlux)
 
-         za       = _ZERO_      ! no model to update za
+         za       = 0._rk      ! no model to update za
 
          DiffBcup = Neumann
          DiffBcdw = Neumann
-         DiffCup  = _ZERO_
-         DiffCdw  = _ZERO_
+         DiffCup  = 0._rk
+         DiffCdw  = 0._rk
 
          AdvBcup  = flux
          AdvBcdw  = flux
-         AdvCup   = _ZERO_
-         AdvCdw   = _ZERO_
+         AdvCup   = 0._rk
+         AdvCdw   = 0._rk
 
       case(SmithMcLean)
 
@@ -366,7 +367,7 @@
             if (z0bMethod.ne.1) then
                za = a0/gs*(u_taub**2-ustarc**2)
             else
-               za = _ZERO_
+               za = 0._rk
             end if
 
             ! Compute reference concentration at the interface
@@ -375,20 +376,20 @@
             ! compute Rouse number
             rouse = wc(1)/kappa/u_taub
          else
-            Cbott = _ZERO_
-            za    = _ZERO_
-            rouse = _ZERO_
+            Cbott = 0._rk
+            za    = 0._rk
+            rouse = 0._rk
          end if
 
          DiffBcup = Neumann
          DiffBcdw = Dirichlet
-         DiffCup  = _ZERO_
+         DiffCup  = 0._rk
          DiffCdw  = Cbott*((0.5*h(1)+z0b)/z0b)**rouse
 
          AdvBcup  = flux
          AdvBcdw  = oneSided     ! allow for sinking sediment to leave domain
-         AdvCup   = _ZERO_
-         AdvCdw   = _ZERO_       ! not used
+         AdvCup   = 0._rk
+         AdvCdw   = 0._rk       ! not used
 
       case default
          FATAL 'Invalid method for sedi_calc'
@@ -434,13 +435,13 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
    integer         :: n,np
    integer, save   :: count=0
    logical, save   :: set_C_zero=.true.
    logical         :: active(sedi_npar)
-   REALTYPE        :: zlev(0:nlev)
+   real(rk)        :: zlev(0:nlev)
 
    zlev(0)=-depth
    do n=1,nlev
@@ -452,14 +453,14 @@
    active=.true.
    if (write_results .or. take_mean) then
       if (set_C_zero) then
-         C=_ZERO_
+         C=0._rk
          set_C_zero=.false.
       end if
 
       do np=1,sedi_npar
          if (active(np)) then
             n=zi(np)
-            C(n) = C(n)+_ONE_
+            C(n) = C(n)+1._rk
             active(np)=.false.
          end if
       end do
@@ -517,7 +518,7 @@
    logical, save             :: first=.true.
    integer, save             :: sedi_id,n
    integer                   :: i,iret
-   REALTYPE                  :: z
+   real(rk)                  :: z
 
    select case (out_fmt)
       case (ASCII)
@@ -527,7 +528,7 @@
             first = .false.
          end if
          write(out_unit,*) trim(ts)
-         z = _ZERO_
+         z = 0._rk
          do i=n,1,-1
             z=z-0.5*h(i)
             write(out_unit,*) z,C(i)

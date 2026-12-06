@@ -145,6 +145,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use density,       only: get_rho,rho0
    use meanflow,      only: T,S
@@ -162,17 +163,17 @@
       !! number of vertical layers
 !
    integer                             :: i
-   REALTYPE                            :: z,dx,dy
-   REALTYPE                            :: dSS,dTT,Bl,Br,int
-   REALTYPE                            :: dxB(0:nlev),dyB(0:nlev)
+   real(rk)                            :: z,dx,dy
+   real(rk)                            :: dSS,dTT,Bl,Br,int
+   real(rk)                            :: dxB(0:nlev),dyB(0:nlev)
 
    if (int_press_type == 1) then ! T and S gradients
 
 !     initialize local depth
 !     and pressure gradient
-      z     = _ZERO_
-      idpdx = _ZERO_
-      idpdy = _ZERO_
+      z     = 0._rk
+      idpdx = 0._rk
+      idpdy = 0._rk
 
 !     the spacing for the finite differences
       dx    =  10.

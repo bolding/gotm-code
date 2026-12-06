@@ -7,6 +7,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+   use gotm_kinds, only: rk
 
    use stokes_drift, only:   usprof, vsprof
    use stokes_drift, only:   us0, vs0, ds
@@ -16,16 +17,16 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
    integer                             :: k
-   REALTYPE                            :: tmp
-   REALTYPE                            :: kdz, dz
+   real(rk)                            :: tmp
+   real(rk)                            :: kdz, dz
 !  initialization
-   usprof%data = _ZERO_
-   vsprof%data = _ZERO_
+   usprof%data = 0._rk
+   vsprof%data = 0._rk
 !  Stokes drift averaged over the grid cell, z(0) is not used
 
    do k=1,nlev

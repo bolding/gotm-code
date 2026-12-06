@@ -4,6 +4,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
@@ -13,30 +14,30 @@
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! "implicitness" parameter
-   REALTYPE, intent(in) :: h(0:N)
+   real(rk), intent(in) :: h(0:N)
       !! layer thickness (m)
    integer,  intent(in) :: Bcup
       !! type of upper BC
    integer,  intent(in) :: Bcdw
       !! type of lower BC
-   REALTYPE, intent(in) :: Yup
+   real(rk), intent(in) :: Yup
       !! value of upper BC
-   REALTYPE, intent(in) :: Ydw
+   real(rk), intent(in) :: Ydw
       !! value of lower BC
-   REALTYPE                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y
-   REALTYPE, intent(in) :: Lsour(0:N)
+   real(rk)                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y
+   real(rk), intent(in) :: Lsour(0:N)
       !! linear source term (treated implicitly)
-   REALTYPE, intent(in) :: Qsour(0:N)
+   real(rk), intent(in) :: Qsour(0:N)
       !! constant source term (treated explicitly)
-   REALTYPE, intent(inout) :: Y(0:N)
+   real(rk), intent(inout) :: Y(0:N)
       !! Physical quantity Y
 !
    integer                   :: i
-   REALTYPE                  :: a,c,l
+   real(rk)                  :: a,c,l
 !  in case of two layers set nuY
 
    if( N .eq. 2 ) then ! Bug fix Georg Umgiesser
@@ -55,9 +56,9 @@
 
       cu(i) =-cnpar*c
       au(i) =-cnpar*a
-      bu(i) =  _ONE_ + cnpar*(a + c) - l
-      du(i) = (_ONE_ - (_ONE_-cnpar)*(a + c))*Y(i)                   &
-            + (_ONE_ - cnpar)*( a*Y(i-1) + c*Y(i+1) ) + dt*Qsour(i)
+      bu(i) =  1._rk + cnpar*(a + c) - l
+      du(i) = (1._rk - (1._rk-cnpar)*(a + c))*Y(i)                   &
+            + (1._rk - cnpar)*( a*Y(i-1) + c*Y(i+1) ) + dt*Qsour(i)
    end do
 
 !   set up upper boundary condition
@@ -67,13 +68,13 @@
       l     = dt*Lsour(N-1)
 
       au(N-1) =-cnpar*a
-      bu(N-1) =  _ONE_ + cnpar*a - l
-      du(N-1) = (_ONE_ - (_ONE_-cnpar)*a)*Y(N-1)                  &
-              + (_ONE_ - cnpar)*a*Y(N-2) + dt*Qsour(N-1)                &
+      bu(N-1) =  1._rk + cnpar*a - l
+      du(N-1) = (1._rk - (1._rk-cnpar)*a)*Y(N-1)                  &
+              + (1._rk - cnpar)*a*Y(N-2) + dt*Qsour(N-1)                &
               + 2.0*dt*Yup/( h(N-1)+h(N) )
    case(Dirichlet)
-      au(N-1) = _ZERO_
-      bu(N-1) = _ONE_
+      au(N-1) = 0._rk
+      bu(N-1) = 1._rk
       du(N-1) = Yup
    case default
       FATAL 'invalid boundary condition type for upper boundary'
@@ -87,13 +88,13 @@
       l     = dt*Lsour(1)
 
       cu(1) =-cnpar*c
-      bu(1) =  _ONE_ + cnpar*c - l
-      du(1) = (_ONE_ - (_ONE_-cnpar)*c)*Y(1)                      &
-            + (_ONE_ - cnpar)*c*Y(2)  + dt*Qsour(1)                     &
+      bu(1) =  1._rk + cnpar*c - l
+      du(1) = (1._rk - (1._rk-cnpar)*c)*Y(1)                      &
+            + (1._rk - cnpar)*c*Y(2)  + dt*Qsour(1)                     &
             + 2.0*dt*Ydw/( h(1)+h(2) )
    case(Dirichlet)
-      bu(1) = _ONE_
-      cu(1) = _ZERO_
+      bu(1) = 1._rk
+      cu(1) = 0._rk
       du(1) = Ydw
    case default
       FATAL 'invalid boundary condition type for lower boundary'

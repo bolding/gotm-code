@@ -14,6 +14,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+  use gotm_kinds, only: rk
 
   use turbulence,  only:     tke,eps,kb
   use turbulence,  only:     as,an,at
@@ -24,16 +25,16 @@
   ! Arguments
   integer,  intent(in) :: nlev
      !! Number of vertical layers
-  REALTYPE, intent(in) :: NN(0:nlev)
+  real(rk), intent(in) :: NN(0:nlev)
      !! Buoyancy frequency squared (1/s^2)
-  REALTYPE, intent(in) :: SS(0:nlev)
+  real(rk), intent(in) :: SS(0:nlev)
      !! Shear frequency squared (1/s^2)
-   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+   real(rk), intent(in), optional :: SSCSTK(0:nlev)
       !! Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+   real(rk), intent(in), optional :: SSSTK (0:nlev)
       !! Stokes shear squared (1/s^2)
   integer              :: i
-  REALTYPE             :: tau2(0:nlev)
+  real(rk)             :: tau2(0:nlev)
 
    do i=0,nlev
       tau2(i) = tke(i)*tke(i) / ( eps(i)*eps(i) )
@@ -42,8 +43,8 @@
       at(i)   = tke(i)/eps(i) * kb(i)/eps(i)
 
 !     clip negative values
-      as(i) = max(as(i),1.e-10*_ONE_)
-      at(i) = max(at(i),1.e-10*_ONE_)
+      as(i) = max(as(i),1.e-10*1._rk)
+      at(i) = max(at(i),1.e-10*1._rk)
    end do
 
    if (present(SSCSTK) .and. present(SSSTK)) then
@@ -52,7 +53,7 @@
          aw(i)  = tau2(i) * SSSTK(i)
 
 !        clip negative values
-         aw(i) = max(aw(i),1.e-10*_ONE_)
+         aw(i) = max(aw(i),1.e-10*1._rk)
       end do
    end if
 

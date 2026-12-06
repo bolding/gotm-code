@@ -47,6 +47,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use util,          only  : Dirichlet, Neumann
    use mtridiagonal
@@ -56,37 +57,37 @@
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! "implicitness" parameter
    integer, intent(in) :: posconc
       !! Non-negative concentration (1) or not (0)
-   REALTYPE, intent(in) :: h(0:N)
+   real(rk), intent(in) :: h(0:N)
       !! layer thickness (m)
    integer,  intent(in) :: Bcup
       !! type of upper BC
    integer,  intent(in) :: Bcdw
       !! type of lower BC
-   REALTYPE, intent(in) :: Yup
+   real(rk), intent(in) :: Yup
       !! value of upper BC
-   REALTYPE, intent(in) :: Ydw
+   real(rk), intent(in) :: Ydw
       !! value of lower BC
-   REALTYPE, intent(in) :: nuY(0:N)
+   real(rk), intent(in) :: nuY(0:N)
       !! diffusivity of Y
-   REALTYPE, intent(in) :: Lsour(0:N)
+   real(rk), intent(in) :: Lsour(0:N)
       !! linear source term (treated implicitly)
-   REALTYPE, intent(in) :: Qsour(0:N)
+   real(rk), intent(in) :: Qsour(0:N)
       !! constant source term (treated explicitly)
-   REALTYPE, intent(in) :: Taur(0:N)
+   real(rk), intent(in) :: Taur(0:N)
       !! relaxation time (s)
-   REALTYPE, intent(in) :: Yobs(0:N)
+   real(rk), intent(in) :: Yobs(0:N)
       !! observed value of Y
-   REALTYPE, intent(inout) :: Y(0:N)
+   real(rk), intent(inout) :: Y(0:N)
       !! Physical quantity Y
 !
    integer                   :: i
-   REALTYPE                  :: a,c,l
+   real(rk)                  :: a,c,l
 !  set up matrix
 
    do i=2,N-1
@@ -96,9 +97,9 @@
 
       cu(i) =-cnpar*c
       au(i) =-cnpar*a
-      bu(i) = _ONE_ + cnpar*(a + c) - l
-      du(i) = (_ONE_ - (_ONE_-cnpar)*(a + c))*Y(i)                  &
-            + (_ONE_ - cnpar)*( a*Y(i-1) + c*Y(i+1) ) + dt*Qsour(i)
+      bu(i) = 1._rk + cnpar*(a + c) - l
+      du(i) = (1._rk - (1._rk-cnpar)*(a + c))*Y(i)                  &
+            + (1._rk - cnpar)*( a*Y(i-1) + c*Y(i+1) ) + dt*Qsour(i)
    end do
 
 !   set up upper boundary condition
@@ -108,18 +109,18 @@
       l     = dt*Lsour(N)
 
       au(N) =-cnpar*a
-      if (posconc .eq. 1 .and. Yup.lt._ZERO_) then ! Patankar (1980) trick
-         bu(N) =  _ONE_ - au(N) - l  - dt*Yup/Y(N)/h(N)
+      if (posconc .eq. 1 .and. Yup.lt.0._rk) then ! Patankar (1980) trick
+         bu(N) =  1._rk - au(N) - l  - dt*Yup/Y(N)/h(N)
          du(N) = Y(N) + dt*Qsour(N)   &
-               + (_ONE_ - cnpar)*a*(Y(N-1)-Y(N))
+               + (1._rk - cnpar)*a*(Y(N-1)-Y(N))
       else
-         bu(N) =  _ONE_ - au(N) - l
+         bu(N) =  1._rk - au(N) - l
          du(N) = Y(N) + dt*(Qsour(N)+Yup/h(N))   &
-               + (_ONE_ - cnpar)*a*(Y(N-1)-Y(N))
+               + (1._rk - cnpar)*a*(Y(N-1)-Y(N))
       end if
    case(Dirichlet)
-      au(N) = _ZERO_
-      bu(N) = _ONE_
+      au(N) = 0._rk
+      bu(N) = 1._rk
       du(N) = Yup
    case default
       FATAL 'invalid boundary condition type for upper boundary'
@@ -133,18 +134,18 @@
       l     = dt*Lsour(1)
 
       cu(1) =-cnpar*c
-      if (posconc.eq.1 .and. Ydw.lt._ZERO_) then ! Patankar (1980) trick
-         bu(1) = _ONE_ - cu(1) - l - dt*Ydw/Y(1)/h(1)
+      if (posconc.eq.1 .and. Ydw.lt.0._rk) then ! Patankar (1980) trick
+         bu(1) = 1._rk - cu(1) - l - dt*Ydw/Y(1)/h(1)
          du(1) = Y(1) + dt*(Qsour(1))   &
-               + (_ONE_ - cnpar)*c*(Y(2)-Y(1))
+               + (1._rk - cnpar)*c*(Y(2)-Y(1))
       else
-         bu(1) = _ONE_ - cu(1) - l
+         bu(1) = 1._rk - cu(1) - l
          du(1) = Y(1) + dt*(Qsour(1)+Ydw/h(1))   &
-               + (_ONE_ - cnpar)*c*(Y(2)-Y(1))
+               + (1._rk - cnpar)*c*(Y(2)-Y(1))
       end if
    case(Dirichlet)
-      cu(1) = _ZERO_
-      bu(1) = _ONE_
+      cu(1) = 0._rk
+      bu(1) = 1._rk
       du(1) = Ydw
    case default
       FATAL 'invalid boundary condition type for lower boundary'

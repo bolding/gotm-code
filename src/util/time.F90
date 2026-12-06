@@ -11,6 +11,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -28,8 +29,8 @@
    character(len=19), public           :: timestr
    character(len=19), public           :: start
    character(len=19), public           :: stop
-   REALTYPE,          public           :: timestep
-   REALTYPE,          public           :: fsecs,simtime,fsecondsofday
+   real(rk),          public           :: timestep
+   real(rk),          public           :: fsecs,simtime,fsecondsofday
    integer,target,    public           :: julianday,secondsofday
    integer,target,    public           :: yearday
    integer,           public           :: timefmt
@@ -217,7 +218,7 @@
    fsecs = n*timestep + secs0
    julianday    = jul0 + nsecs/86400
    secondsofday = mod(nsecs,86400_timestepkind)
-   fsecondsofday = mod(fsecs,real(86400,kind(_ONE_)))
+   fsecondsofday = mod(fsecs,real(86400,rk))
 
    call calendar_date(julianday,yyyy,mm,dd)
    call julian_day(yyyy,1,1,jd_firstjan)
@@ -289,7 +290,7 @@
    return
    end subroutine write_time_string
 
-   REALTYPE FUNCTION time_diff(jul1,secs1,jul2,secs2)
+   real(rk) FUNCTION time_diff(jul1,secs1,jul2,secs2)
    !! Return the time difference in seconds
    !!
    !! This functions returns the time difference between two
@@ -309,7 +310,7 @@
       !! Julian day number (end)
    integer, intent(in) :: secs2
       !! Seconds of day (end)
-   time_diff = 86400.0d0 *(jul1-jul2) + _ONE_*(secs1-secs2)
+   time_diff = 86400.0d0 *(jul1-jul2) + 1._rk*(secs1-secs2)
 
    return
    end function  time_diff
@@ -326,11 +327,11 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: latitude,declination
+   real(rk), intent(in) :: latitude,declination
       !! Latitude (`latitude`) and solar declination (`declination`) (degrees)
-   REALTYPE, intent(out) :: sunrise,sunset
+   real(rk), intent(out) :: sunrise,sunset
       !! Time of sunrise (`sunrise`) and sunset (`sunset`) (hours)
-   REALTYPE                  :: omega,hour
+   real(rk)                  :: omega,hour
 
    omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
    hour  = omega*180/3.141516/15.

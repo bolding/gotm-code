@@ -10,31 +10,32 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer, intent(in) :: method
       !! Method selector (integer code)
-   REALTYPE, intent(in) :: sst
+   real(rk), intent(in) :: sst
       !! Sea surface temperature (°C)
-   REALTYPE, intent(in) :: airt
+   real(rk), intent(in) :: airt
       !! Air temperature (°C)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: precip
+   real(rk), intent(in) :: precip
       !! Precipitation rate (m/s)
-   REALTYPE, intent(inout) :: evap
+   real(rk), intent(inout) :: evap
       !! Evaporation rate (m/s)
-   REALTYPE, intent(out) :: taux
+   real(rk), intent(out) :: taux
       !! x-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: tauy
+   real(rk), intent(out) :: tauy
       !! y-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: qe
+   real(rk), intent(out) :: qe
       !! Latent heat flux (W/m^2)
-   REALTYPE, intent(out) :: qh
+   real(rk), intent(out) :: qh
       !! Sensible heat flux (W/m^2)
 
    select case (method)

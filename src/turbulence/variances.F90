@@ -39,6 +39,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+  use gotm_kinds, only: rk
 
   use turbulence,  only:     uu,vv,ww
   use turbulence,  only:     tke,eps,P,B,Px,num
@@ -49,12 +50,12 @@
   ! Arguments
   integer,  intent(in) :: nlev
      !! number of vertical layers
-  REALTYPE, intent(in) :: SSU(0:nlev),SSV(0:nlev)
+  real(rk), intent(in) :: SSU(0:nlev),SSV(0:nlev)
      !! square of shear frequency (1/s^2) (from u- and v-component)
 
    integer                             :: i
-   REALTYPE                            :: N,Nt
-   REALTYPE                            :: fac1,fac2,fac3,fac4,fac5
+   real(rk)                            :: N,Nt
+   real(rk)                            :: fac1,fac2,fac3,fac4,fac5
 
    N    =   0.5*cc1
    Nt   =   ct1

@@ -24,19 +24,20 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: zlev(0:nlev)
+   real(rk), intent(in) :: zlev(0:nlev)
       !! Vertical positions of the layer interfaces (m)
-   REALTYPE, intent(in) :: nuh(0:nlev)
+   real(rk), intent(in) :: nuh(0:nlev)
       !! Turbulent diffusivity of heat (m^2/s)
-   REALTYPE, intent(in) :: w
+   real(rk), intent(in) :: w
       !! Wind speed magnitude (m/s)
    integer, intent(in) :: npar
       !! Number of particles
@@ -44,13 +45,13 @@
       !! Flag for each particle: active or not
    integer, intent(inout) :: zi(npar)
       !! Height of layer interfaces above bottom (m)
-   REALTYPE, intent(inout) :: zp(npar)
+   real(rk), intent(inout) :: zp(npar)
       !! Vertical positions of the particles (m)
    integer            :: i,n
-   REALTYPE           :: rnd(npar),rnd_var_inv
-   REALTYPE,parameter :: visc_back=0.e-6,rnd_var=0.333333333
-   REALTYPE           :: depth,dz(nlev),dzn(nlev),step,zp_old
-   REALTYPE           :: visc,rat,dt_inv,zloc
+   real(rk)           :: rnd(npar),rnd_var_inv
+   real(rk),parameter :: visc_back=0.e-6,rnd_var=0.333333333
+   real(rk)           :: depth,dz(nlev),dzn(nlev),step,zp_old
+   real(rk)           :: visc,rat,dt_inv,zloc
    logical,parameter  :: visc_corr=.false.
 
    dt_inv=1./dt
@@ -69,7 +70,7 @@
 !     local viscosity calculation
       if (visc_corr) then ! correction suggested by Visser [1997]
          zloc=zp(n)+0.5*(dzn(zi(n))+w)*dt
-         do while (zloc .lt. -depth .or. zloc .gt. _ZERO_)
+         do while (zloc .lt. -depth .or. zloc .gt. 0._rk)
             if (zloc .lt. -depth) then
                zloc=-depth+(-depth-zloc)
             else
@@ -96,7 +97,7 @@
       zp_old=zp(n)
       step=dt*(sqrt(2.*rnd_var_inv*dt_inv*visc)*rnd(n)+w+dzn(i))
       zp(n)=zp(n)+step
-      do while (zp(n) .lt. -depth .or. zp(n) .gt. _ZERO_)
+      do while (zp(n) .lt. -depth .or. zp(n) .gt. 0._rk)
          if (zp(n) .lt. -depth) then
             zp(n)=-depth+(-depth-zp(n))
          else

@@ -8,6 +8,7 @@
    !! ### Authors
    !! - Original author(s): Lars Umlauf
    !! - Adapted for CVMix: Qing Li
+   use gotm_kinds, only: rk
    use cvmix_background
    use cvmix_convection
    use cvmix_ddiff
@@ -33,8 +34,8 @@
    interface init_cvmix
       module procedure init_cvmix_yaml
    end interface
-  REALTYPE, public                       ::    zsbl !! z-position of surface boundary layer depth
-  REALTYPE, public                       ::    zbbl !! z-position of bottom boundary layer depth
+  real(rk), public                       ::    zsbl !! z-position of surface boundary layer depth
+  real(rk), public                       ::    zbbl !! z-position of bottom boundary layer depth
    integer, parameter                    ::    CVMIX_LT_NOLANGMUIR = 0 !! method of Langmuir turbulence parameterization
    integer, parameter                    ::    CVMIX_LT_LWF16 = 1
    integer, parameter                    ::    CVMIX_LT_LF17 = 2
@@ -49,10 +50,10 @@
    integer, parameter                    ::    CVMIX_MATCH_PARABOLIC = 4
    integer, parameter                    ::    CVMIX_SHEAR_PP = 1
    integer, parameter                    ::    CVMIX_SHEAR_KPP = 2
-   REALTYPE, parameter                   ::    eps = 1.0e-14
-   REALTYPE                              ::    cvmix_g
-   REALTYPE                              ::    cvmix_rho0
-   REALTYPE                              ::    cvmix_gorho0
+   real(rk), parameter                   ::    eps = 1.0e-14
+   real(rk)                              ::    cvmix_g
+   real(rk)                              ::    cvmix_rho0
+   real(rk)                              ::    cvmix_gorho0
    logical                               ::    use_surface_layer,      &
                                                use_interior,           &
                                                use_bottom_layer
@@ -75,25 +76,25 @@
                                                bbl_OBL_interp_type
    integer                               ::    sbl_match_technique,    &
                                                bbl_match_technique
-   REALTYPE                              ::    sbl_surface_layer_extent,&
+   real(rk)                              ::    sbl_surface_layer_extent,&
                                                bbl_surface_layer_extent
-   REALTYPE                              ::    sbl_Ri_c, bbl_Ri_c
-   REALTYPE                              ::    background_diffusivity, &
+   real(rk)                              ::    sbl_Ri_c, bbl_Ri_c
+   real(rk)                              ::    background_diffusivity, &
                                                background_viscosity
    integer                               ::    shear_mix_scheme
    integer                               ::    shear_num_smooth_Ri
-   REALTYPE                              ::    shear_PP_nu_zero,       &
+   real(rk)                              ::    shear_PP_nu_zero,       &
                                                shear_PP_alpha,         &
                                                shear_PP_exp
-   REALTYPE                              ::    shear_KPP_nu_zero,      &
+   real(rk)                              ::    shear_KPP_nu_zero,      &
                                                shear_KPP_Ri_zero,      &
                                                shear_KPP_exp
-   REALTYPE                              ::    convection_diffusivity, &
+   real(rk)                              ::    convection_diffusivity, &
                                                convection_viscosity
    logical                               ::    convection_basedOnBVF
-   REALTYPE                              ::    convection_triggerBVF
-   REALTYPE, dimension(:), allocatable   ::    z_w, z_r
-   REALTYPE, dimension(:), allocatable   ::    h_r
+   real(rk)                              ::    convection_triggerBVF
+   real(rk), dimension(:), allocatable   ::    z_w, z_r
+   real(rk), dimension(:), allocatable   ::    h_r
    type(cvmix_data_type)                 ::    CVmix_vars,             &
                                                CVmix_vars_tmp
    type(cvmix_kpp_params_type)           ::    CVmix_kpp_params_tmp
@@ -115,7 +116,6 @@
    class (type_settings), intent(inout) :: branch
       !! Settings branch object
    class (type_settings), pointer      :: twig, leaf
-   integer, parameter                  :: rk = kind(_ONE_)
    integer                             :: rc
    LEVEL1 'init_cvmix_yaml'
 
@@ -288,13 +288,12 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: h0
+   real(rk), intent(in) :: h0
       !! bathymetry (m)
-   REALTYPE, intent(in) :: g
+   real(rk), intent(in) :: g
       !! acceleration of gravity (m/s^2)
-   REALTYPE, intent(in) :: rho0
+   real(rk), intent(in) :: rho0
       !! reference density (kg/m^3)
-   integer, parameter                  :: rk = kind(_ONE_)
    integer                             :: k
    integer                             :: rc
    character(len=32)                   :: langmuir_mixing_method
@@ -314,15 +313,15 @@
 
    allocate(z_w(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_cvmix: Error allocating (z_w)'
-   z_w = _ZERO_
+   z_w = 0._rk
 
    allocate(z_r(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_cvmix: Error allocating (z_r)'
-   z_r = _ZERO_
+   z_r = 0._rk
 
    allocate(h_r(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_cvmix: Error allocating (h_r)'
-   h_r = _ZERO_
+   h_r = 0._rk
 
    LEVEL2 'done.'
 
@@ -604,7 +603,7 @@
                           interp_type=trim(sbl_bulk_Ri_interp_method),        &
                           interp_type2=trim(sbl_OBL_interp_method),           &
                           MatchTechnique=trim(sbl_match_method),              &
-                          minVtsqr=_ZERO_,                                    &
+                          minVtsqr=0._rk,                                    &
                           lEkman=sbl_check_Ekman_length,                      &
                           lMonOb=sbl_check_MonOb_length,                      &
                           lnoDGat1=sbl_use_noDGat1,                           &
@@ -621,7 +620,7 @@
                           interp_type=trim(bbl_bulk_Ri_interp_method),        &
                           interp_type2=trim(bbl_OBL_interp_method),           &
                           MatchTechnique=trim(bbl_match_method),              &
-                          minVtsqr=_ZERO_,                                    &
+                          minVtsqr=0._rk,                                    &
                           lEkman=bbl_check_Ekman_length,                      &
                           lMonOb=bbl_check_MonOb_length,                      &
                           lnoDGat1=bbl_use_noDGat1,                           &
@@ -638,8 +637,8 @@
    cvmix_gorho0 = g/rho0
 
    ! initialize boundary layer
-   zsbl = _ZERO_
-   zbbl = _ZERO_
+   zsbl = 0._rk
+   zbbl = 0._rk
 
    ! initialize CVMix variables
    call cvmix_put(CVmix_vars, 'nlev', nlev)
@@ -647,18 +646,18 @@
    call cvmix_put(CVmix_vars, 'OceanDepth', h0)
    call cvmix_put(CVmix_vars, 'zw_iface', z_w(0:nlev))
    call cvmix_put(CVmix_vars, 'zt_cntr',  z_r(1:nlev))
-   call cvmix_put(CVmix_vars, 'Mdiff', _ZERO_)
-   call cvmix_put(CVmix_vars, 'Tdiff', _ZERO_)
-   call cvmix_put(CVmix_vars, 'Sdiff', _ZERO_)
-   call cvmix_put(CVmix_vars, 'ShearRichardson_iface', _ZERO_)
-   call cvmix_put(CVmix_vars, 'BulkRichardson_cntr', _ZERO_)
-   call cvmix_put(CVmix_vars, 'SqrBuoyancyFreq_iface', _ZERO_)
-   call cvmix_put(CVmix_vars, 'strat_param_num', _ZERO_)
-   call cvmix_put(CVmix_vars, 'strat_param_denom', _ZERO_)
+   call cvmix_put(CVmix_vars, 'Mdiff', 0._rk)
+   call cvmix_put(CVmix_vars, 'Tdiff', 0._rk)
+   call cvmix_put(CVmix_vars, 'Sdiff', 0._rk)
+   call cvmix_put(CVmix_vars, 'ShearRichardson_iface', 0._rk)
+   call cvmix_put(CVmix_vars, 'BulkRichardson_cntr', 0._rk)
+   call cvmix_put(CVmix_vars, 'SqrBuoyancyFreq_iface', 0._rk)
+   call cvmix_put(CVmix_vars, 'strat_param_num', 0._rk)
+   call cvmix_put(CVmix_vars, 'strat_param_denom', 0._rk)
 
    ! TODO: the following variables need to be initialized if convection based on density is enabled <20200522, Qing Li> !
-   ! call cvmix_put(CVmix_vars, 'WaterDensity_cntr', _ZERO_)
-   ! call cvmix_put(CVmix_vars, 'AdiabWaterDensity_cntr', _ZERO_)
+   ! call cvmix_put(CVmix_vars, 'WaterDensity_cntr', 0._rk)
+   ! call cvmix_put(CVmix_vars, 'AdiabWaterDensity_cntr', 0._rk)
 
    if (use_bottom_layer) then
       ! initialize CVMix variables for bottom layer
@@ -667,10 +666,10 @@
       call cvmix_put(CVmix_vars_tmp, 'OceanDepth', h0)
       call cvmix_put(CVmix_vars_tmp, 'zw_iface', z_w(0:nlev))
       call cvmix_put(CVmix_vars_tmp, 'zt_cntr',  z_r(1:nlev))
-      call cvmix_put(CVmix_vars_tmp, 'Mdiff', _ZERO_)
-      call cvmix_put(CVmix_vars_tmp, 'Tdiff', _ZERO_)
-      call cvmix_put(CVmix_vars_tmp, 'Sdiff', _ZERO_)
-      call cvmix_put(CVmix_vars_tmp, 'BulkRichardson_cntr', _ZERO_)
+      call cvmix_put(CVmix_vars_tmp, 'Mdiff', 0._rk)
+      call cvmix_put(CVmix_vars_tmp, 'Tdiff', 0._rk)
+      call cvmix_put(CVmix_vars_tmp, 'Sdiff', 0._rk)
+      call cvmix_put(CVmix_vars_tmp, 'BulkRichardson_cntr', 0._rk)
    endif
 
    return
@@ -693,37 +692,37 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
-   REALTYPE, intent(in) :: h0
+   real(rk), intent(in) :: h0
       !! bathymetry (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! thickness of grid cells (m)
-   REALTYPE, intent(in) :: rho(0:nlev)
+   real(rk), intent(in) :: rho(0:nlev)
       !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+   real(rk), intent(in) :: u(0:nlev),v(0:nlev)
       !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in) :: NNT(0:nlev),NNS(0:nlev)
+   real(rk), intent(in) :: NNT(0:nlev),NNS(0:nlev)
       !! square of buoyancy frequency caused by temperature and salinity stratification
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! square of shear frequency (1/s^2)
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocities (m/s)
-   REALTYPE, intent(in) :: tFlux,sFlux
+   real(rk), intent(in) :: tFlux,sFlux
       !! surface temperature flux (K m/s) and salinity flux (psu m/s) (negative for loss)
-   REALTYPE, intent(in) :: btFlux,bsFlux
+   real(rk), intent(in) :: btFlux,bsFlux
       !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
-   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+   real(rk), intent(in) :: tRad(0:nlev),bRad(0:nlev)
       !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in) :: f
+   real(rk), intent(in) :: f
       !! Coriolis parameter (rad/s)
-   REALTYPE, intent(in) :: EFactor
+   real(rk), intent(in) :: EFactor
       !! Langmuir enhancement factor
-   REALTYPE, intent(in) :: LaSL
+   real(rk), intent(in) :: LaSL
       !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
 !
    integer                             :: k
-   REALTYPE, dimension(0:nlev)         :: z_w_tmp, z_r_tmp
+   real(rk), dimension(0:nlev)         :: z_w_tmp, z_r_tmp
 
 ! Update model grid
 
@@ -757,9 +756,9 @@
    if (use_interior) then
       call interior_nonconv(nlev,NN,NNT,NNS,SS)
    else
-      cvmix_num = _ZERO_
-      cvmix_nuh = _ZERO_
-      cvmix_nus = _ZERO_
+      cvmix_num = 0._rk
+      cvmix_nuh = 0._rk
+      cvmix_nus = 0._rk
    endif
 
 ! compute surface boundary layer mixing
@@ -773,7 +772,7 @@
 ! compute bottom boundary layer mixing
 
    if (use_bottom_layer) then
-      z_w_tmp(0) = _ZERO_
+      z_w_tmp(0) = 0._rk
       do k=1,nlev
          z_w_tmp(k) = z_w(0) - z_w(k)
          z_r_tmp(k) = z_w(0) - z_r(k)
@@ -807,24 +806,24 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in) :: NNT(0:nlev),NNS(0:nlev)
+   real(rk), intent(in) :: NNT(0:nlev),NNS(0:nlev)
       !! square of buoyancy frequencies caused by temperature and salinity stratification
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! square of shear frequency (1/s^2)
 !
 
    integer                      :: i, k
-   REALTYPE                     :: cff,shear2
-   REALTYPE                     :: nu_sx,nu_sxc
-   REALTYPE                     :: iwm,iws
-   REALTYPE                     :: drhoT,drhoS,Rrho,nu_dds,nu_ddt
-   REALTYPE, dimension(0:nlev)  :: work
+   real(rk)                     :: cff,shear2
+   real(rk)                     :: nu_sx,nu_sxc
+   real(rk)                     :: iwm,iws
+   real(rk)                     :: drhoT,drhoS,Rrho,nu_dds,nu_ddt
+   real(rk), dimension(0:nlev)  :: work
 
 !  initialize turbulent viscosity and diffusivity
-   CVmix_vars%Mdiff_iface = _ZERO_
-   CVmix_vars%Tdiff_iface = _ZERO_
+   CVmix_vars%Mdiff_iface = 0._rk
+   CVmix_vars%Tdiff_iface = 0._rk
 
 ! Background mixing
 
@@ -848,8 +847,8 @@
       work(k) = NN(k)/(SS(k) + eps)
    enddo
 
-   work(0)    = _ZERO_
-   work(nlev) = _ZERO_
+   work(0)    = 0._rk
+   work(nlev) = 0._rk
 
 !  Smooth gradient Richardson number
    do i=1,shear_num_smooth_Ri
@@ -858,8 +857,8 @@
       enddo
       work(1:nlev-1) = cvmix_Rig(1:nlev-1)
    enddo
-   cvmix_Rig(0) = _ZERO_
-   cvmix_Rig(nlev) = _ZERO_
+   cvmix_Rig(0) = 0._rk
+   cvmix_Rig(nlev) = 0._rk
 
 ! Shear mixing
 
@@ -917,12 +916,12 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! square of buoyancy frequency (1/s^2)
 !
 
    integer                      :: i, k
-   REALTYPE, dimension(0:nlev)  :: work
+   real(rk), dimension(0:nlev)  :: work
 
 !  return if not use convection
 
@@ -970,47 +969,47 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! thickness of grid cells (m)
-   REALTYPE, intent(in) :: rho(0:nlev)
+   real(rk), intent(in) :: rho(0:nlev)
       !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+   real(rk), intent(in) :: u(0:nlev),v(0:nlev)
       !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! surface friction velocities (m/s)
-   REALTYPE, intent(in) :: tFlux,sFlux
+   real(rk), intent(in) :: tFlux,sFlux
       !! surface temperature flux (K m/s) and salinity flux (sal m/s) (negative for loss)
-   REALTYPE, intent(in) :: btFlux,bsFlux
+   real(rk), intent(in) :: btFlux,bsFlux
       !! surface buoyancy fluxes (m^2/s^3) due to heat and salinity fluxes
-   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+   real(rk), intent(in) :: tRad(0:nlev),bRad(0:nlev)
       !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in) :: f
+   real(rk), intent(in) :: f
       !! Coriolis parameter (rad/s)
-   REALTYPE, intent(in) :: EFactor
+   real(rk), intent(in) :: EFactor
       !! Langmuir enhancement factor
-   REALTYPE, intent(in) :: LaSL
+   real(rk), intent(in) :: LaSL
       !! Surface layer averaged Langmuir number to be passed in CVMix for Langmuir enhanced entrainment
 !
    integer                      :: k,ksbl
    integer                      :: kk,kref
 
-   REALTYPE                     :: Bo,Bfsfc
-   REALTYPE                     :: tRadSrf
-   REALTYPE                     :: bRadSrf,bRadSbl
-   REALTYPE                     :: wm, ws
-   REALTYPE                     :: depth
-   REALTYPE                     :: Rk, Rref
-   REALTYPE                     :: Uk, Uref, Vk, Vref
-   REALTYPE                     :: bRad_cntr
-   REALTYPE                     :: NN_max
+   real(rk)                     :: Bo,Bfsfc
+   real(rk)                     :: tRadSrf
+   real(rk)                     :: bRadSrf,bRadSbl
+   real(rk)                     :: wm, ws
+   real(rk)                     :: depth
+   real(rk)                     :: rho_k, Rref
+   real(rk)                     :: Uk, Uref, Vk, Vref
+   real(rk)                     :: bRad_cntr
+   real(rk)                     :: NN_max
 
-   REALTYPE, dimension (0:nlev) :: Bflux
-   REALTYPE, dimension (0:nlev) :: RiBulk
+   real(rk), dimension (0:nlev) :: Bflux
+   real(rk), dimension (0:nlev) :: RiBulk
 
 !  Thickness of surface layer
-   REALTYPE                     :: surfthick
+   real(rk)                     :: surfthick
 
 !  Compute total buoyancy flux at W-points.
 !  Bo is negative, if heat is lost or salinity is gained (convection).
@@ -1041,12 +1040,12 @@
 
 !  Compute bulk Richardson number at grid cell center
 
-   RiBulk = _ZERO_
+   RiBulk = 0._rk
 
    do k=nlev,1,-1
       ! do the calculation at grid cell center
       depth = z_w(nlev)-z_r(k)
-      call cvmix_kpp_compute_turbulent_scales(_ONE_,       &
+      call cvmix_kpp_compute_turbulent_scales(1._rk,       &
           depth,Bflux(k),u_taus,                           &
           w_s=ws,w_m=wm)
 
@@ -1074,7 +1073,7 @@
          Vref = Vref/surfthick
       end if
       ! use the values at grid centers
-      Rk = rho(k)
+      rho_k = rho(k)
       Uk =   u(k)
       Vk =   v(k)
       ! compute the Bulk Richardson number
@@ -1082,7 +1081,7 @@
       NN_max = max(NN(k-1), NN(k))
       RiBulk(k:k) = cvmix_kpp_compute_bulk_Richardson(               &
                 zt_cntr = (/-depth/),                                &
-                delta_buoy_cntr = (/-cvmix_gorho0*(Rref-Rk)/),       &
+                delta_buoy_cntr = (/-cvmix_gorho0*(Rref-rho_k)/),       &
                 delta_Vsqr_cntr = (/(Uref-Uk)**2+(Vref-Vk)**2/),     &
                 ws_cntr = (/ws/),                                    &
                 Nsqr_iface = (/NN_max, NN_max/),                     &
@@ -1168,10 +1167,10 @@
    enddo
 
 !  no non-local fluxes at top and bottom
-   cvmix_gamh(0   ) = _ZERO_
-   cvmix_gams(0   ) = _ZERO_
-   cvmix_gamh(nlev) = _ZERO_
-   cvmix_gams(nlev) = _ZERO_
+   cvmix_gamh(0   ) = 0._rk
+   cvmix_gams(0   ) = 0._rk
+   cvmix_gamh(nlev) = 0._rk
+   cvmix_gams(nlev) = 0._rk
 
    return
 
@@ -1192,40 +1191,40 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of grid cells
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! thickness of grid cells (m)
-   REALTYPE, intent(in) :: rho(0:nlev)
+   real(rk), intent(in) :: rho(0:nlev)
       !! potential density at grid centers (kg/m^3)
-   REALTYPE, intent(in) :: u(0:nlev),v(0:nlev)
+   real(rk), intent(in) :: u(0:nlev),v(0:nlev)
       !! velocity components at grid centers (m/s)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! square of buoyancy frequency (1/s^2)
-   REALTYPE, intent(in) :: u_taub
+   real(rk), intent(in) :: u_taub
       !! bottom friction velocities (m/s)
-   REALTYPE, intent(in) :: tRad(0:nlev),bRad(0:nlev)
+   real(rk), intent(in) :: tRad(0:nlev),bRad(0:nlev)
       !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
-   REALTYPE, intent(in) :: f
+   real(rk), intent(in) :: f
       !! Coriolis parameter (rad/s)
 !
    integer                      :: k,kbbl
    integer                      :: kk,kref
 
-   REALTYPE                     :: Bfbot
-   REALTYPE                     :: tRadBot
-   REALTYPE                     :: bRadBot,bRadBbl
-   REALTYPE                     :: wm, ws
-   REALTYPE                     :: depth
-   REALTYPE                     :: Rk, Rref
-   REALTYPE                     :: Uk, Uref, Vk, Vref
-   REALTYPE                     :: bRad_cntr
-   REALTYPE                     :: NN_max
+   real(rk)                     :: Bfbot
+   real(rk)                     :: tRadBot
+   real(rk)                     :: bRadBot,bRadBbl
+   real(rk)                     :: wm, ws
+   real(rk)                     :: depth
+   real(rk)                     :: rho_k, Rref
+   real(rk)                     :: Uk, Uref, Vk, Vref
+   real(rk)                     :: bRad_cntr
+   real(rk)                     :: NN_max
 
 
-   REALTYPE, dimension (0:nlev) :: Bflux
-   REALTYPE, dimension (0:nlev) :: RiBulk
+   real(rk), dimension (0:nlev) :: Bflux
+   real(rk), dimension (0:nlev) :: RiBulk
 
 !  Thickness of surface layer
-   REALTYPE                     :: surfthick
+   real(rk)                     :: surfthick
 
 !  Compute total buoyancy flux (m2/s3) at W-points.
 
@@ -1250,12 +1249,12 @@
 
 !  Compute bulk Richardson number at grid cell center
 
-   RiBulk = _ZERO_
+   RiBulk = 0._rk
 
    do k=1,nlev
       ! do the calculation at grid cell center
       depth = z_r(k)-z_w(0)
-      call cvmix_kpp_compute_turbulent_scales(_ONE_,       &
+      call cvmix_kpp_compute_turbulent_scales(1._rk,       &
           depth,Bflux(k),u_taub,                           &
           w_s=ws,w_m=wm,                                   &
           CVmix_kpp_params_user=CVmix_kpp_params_tmp)
@@ -1284,7 +1283,7 @@
          Vref = Vref/surfthick
       end if
       ! use the values at grid centers
-      Rk = rho(k)
+      rho_k = rho(k)
       Uk =   u(k)
       Vk =   v(k)
       ! compute the Bulk Richardson number
@@ -1292,7 +1291,7 @@
       NN_max = max(NN(k-1), NN(k))
       RiBulk(k:k) = cvmix_kpp_compute_bulk_Richardson(               &
                 zt_cntr = (/-depth/),                                &
-                delta_buoy_cntr = (/-cvmix_gorho0*(Rk-Rref)/),       &
+                delta_buoy_cntr = (/-cvmix_gorho0*(rho_k-Rref)/),       &
                 delta_Vsqr_cntr = (/(Uk-Uref)**2+(Vk-Vref)**2/),     &
                 ws_cntr = (/ws/),                                    &
                 Nsqr_iface = (/NN_max, NN_max/),                     &

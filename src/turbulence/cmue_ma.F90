@@ -20,6 +20,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use turbulence, only: cm0_fix,Prandtl0_fix
    use turbulence, only: cmue1,cmue2,as,an
@@ -31,7 +32,7 @@
       !! Number of vertical layers
 !
    integer                   :: i
-   REALTYPE                  :: Ri,Prandtl
+   real(rk)                  :: Ri,Prandtl
 
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1e-8)   ! Gradient Richardson number

@@ -14,6 +14,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
+   use gotm_kinds, only: rk
 
    use, intrinsic :: iso_c_binding
    use time, only: MinN, MaxN, timestepkind, julianday, secondsofday, fsecondsofday
@@ -259,7 +260,7 @@
          !! Sea surface temperature (degC)
       real(c_double), intent(out) :: fluxes(6)
          !! Sensible, latent, net longwave (W/m^2), taux, tauy (Pa), evaporation (m/s)
-      REALTYPE :: f(6)
+      real(rk) :: f(6)
       call fluxes_for_sst(real(sst, kind(f)), u(ubound(u, 1)), v(ubound(v, 1)), julianday, secondsofday, &
                           f(1), f(2), f(3), f(4), f(5), f(6))
       fluxes = f
@@ -494,7 +495,7 @@
       !! Adapter between `external_input_hook` (called by `do_input`) and the C callback
       integer,  intent(in) :: jul, secs, nlev
          !! Julian day; seconds of the day; number of layers (-1 when do_input was called without a grid)
-      REALTYPE, intent(in) :: z(:)
+      real(rk), intent(in) :: z(:)
          !! Vertical grid passed to do_input (empty without a grid)
       if (nlev < 0) then
          call input_callback(int(jul, c_int), int(secs, c_int), -1_c_int, c_null_ptr)

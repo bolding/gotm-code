@@ -4,6 +4,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use util
 
@@ -12,35 +13,35 @@
    ! Arguments
    integer,  intent(in) :: N
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: h(0:N)
+   real(rk), intent(in) :: h(0:N)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: ho(0:N)
+   real(rk), intent(in) :: ho(0:N)
       !! old layer thickness (m)
-   REALTYPE, intent(in) :: ww(0:N)
+   real(rk), intent(in) :: ww(0:N)
       !! vertical advection speed
    integer,  intent(in) :: Bcup
       !! type of upper BC
    integer,  intent(in) :: Bcdw
       !! type of lower BC
-   REALTYPE, intent(in) :: Yup
+   real(rk), intent(in) :: Yup
       !! value of upper BC
-   REALTYPE, intent(in) :: Ydw
+   real(rk), intent(in) :: Ydw
       !! value of lower BC
    integer,  intent(in) :: method
       !! type of advection scheme
    integer,  intent(in) :: mode
       !! advection mode (0: non-conservative, 1: conservative)
-   REALTYPE, intent(inout) :: Y(0:N)
+   real(rk), intent(inout) :: Y(0:N)
       !! Physical quantity Y
-   REALTYPE,     parameter             :: one6th=1.0d0/6.0d0
+   real(rk),     parameter             :: one6th=1.0d0/6.0d0
    integer,      parameter             :: itmax=100
 !
    integer                              :: i,k,it
-   REALTYPE                             :: Yu,Yc,Yd
-   REALTYPE                             :: c,cmax
-   REALTYPE                             :: cu(0:N)
+   real(rk)                             :: Yu,Yc,Yd
+   real(rk)                             :: c,cmax
+   real(rk)                             :: cu(0:N)
 #ifdef DEBUG
    integer, save :: Ncall = 0
 
@@ -49,10 +50,10 @@
 #endif
 
 !  initialize interface fluxes with zero
-   cu   = _ZERO_
+   cu   = 0._rk
 
 !  initialize maximum Courant number
-   cmax = _ZERO_
+   cmax = 0._rk
 
 !  compute maximum Courant number
    do k=1,N-1
@@ -81,7 +82,7 @@
       do k=1,N-1
 
 !        compute the slope ration
-         if (ww(k) .gt. _ZERO_) then
+         if (ww(k) .gt. 0._rk) then
 
 !           compute Courant number
             c=ww(k)/float(it)*dt/(0.5*(h(k)+h(k+1)))
@@ -123,10 +124,10 @@
       case (value)
          cu(N) =  ww(N)*Yup
       case (oneSided)
-         if (ww(N).ge._ZERO_) then
+         if (ww(N).ge.0._rk) then
             cu(N) =  ww(N)*Y(N)
          else
-            cu(N) = _ZERO_
+            cu(N) = 0._rk
          end if
       case (zeroDivergence)
          cu(N) = cu(N-1)
@@ -143,10 +144,10 @@
       case (value)
          cu(0) =  ww(0)*Ydw
       case (oneSided)
-         if(ww(0).le._ZERO_) then
+         if(ww(0).le.0._rk) then
             cu(0) =  ww(0)*Y(1)
          else
-            cu(0) = _ZERO_
+            cu(0) = 0._rk
          end if
       case (zeroDivergence)
          cu(0) = cu(1)
@@ -179,7 +180,7 @@
 
    contains
 
-   REALTYPE function adv_reconstruct(scheme,cfl,fuu,fu,fd)
+   real(rk) function adv_reconstruct(scheme,cfl,fuu,fu,fd)
    !! adv_reconstruct
    !!
    !! ### Authors
@@ -189,13 +190,12 @@
 
    integer,intent(in) :: scheme
       !! type of advection scheme
-   REALTYPE,intent(in) :: cfl,fuu,fu,fd
+   real(rk),intent(in) :: cfl,fuu,fu,fd
       !! Courant number (`cfl`), and the upstream (`fuu`), central (`fu`) and downstream (`fd`) values
-#define _TWO_ 2.0d0
-   REALTYPE,parameter :: one3rd=_ONE_/3
-   REALTYPE,parameter :: one6th=_ONE_/6
+   real(rk),parameter :: one3rd=1._rk/3
+   real(rk),parameter :: one6th=1._rk/6
 !
-   REALTYPE           :: ratio,limiter,x,deltaf,deltafu
+   real(rk)           :: ratio,limiter,x,deltaf,deltafu
 #ifdef DEBUG
    integer, save :: Ncall = 0
 
@@ -206,44 +206,44 @@
    deltaf  = fd - fu
    deltafu = fu - fuu
 
-   if (deltaf*deltafu .gt. _ZERO_) then
+   if (deltaf*deltafu .gt. 0._rk) then
 
       ratio = deltafu / deltaf   ! slope ratio
 
       select case (scheme)
          case (SUPERBEE)
-            limiter = max(min(_TWO_*ratio,_ONE_),min(ratio,_TWO_))
+            limiter = max(min(2._rk*ratio,1._rk),min(ratio,2._rk))
          case (P2_PDM)
-            x = one6th*(_ONE_-_TWO_*cfl)
-            limiter = (_HALF_+x) + (_HALF_-x)*ratio
-            limiter = min(_TWO_*ratio/(cfl+1.d-10),limiter,_TWO_/(_ONE_-cfl))
+            x = one6th*(1._rk-2._rk*cfl)
+            limiter = (0.5_rk+x) + (0.5_rk-x)*ratio
+            limiter = min(2._rk*ratio/(cfl+1.d-10),limiter,2._rk/(1._rk-cfl))
          case (SPLMAX13)
-            limiter = min(_TWO_*ratio,one3rd*max(_ONE_+_TWO_*ratio,_TWO_+ratio),_TWO_)
+            limiter = min(2._rk*ratio,one3rd*max(1._rk+2._rk*ratio,2._rk+ratio),2._rk)
          case (MUSCL)
-            limiter = min(_TWO_*ratio,_HALF_*(_ONE_+ratio),_TWO_)
+            limiter = min(2._rk*ratio,0.5_rk*(1._rk+ratio),2._rk)
          case (P2)
-            x = one6th*(_ONE_-_TWO_*cfl)
-            limiter = (_HALF_+x) + (_HALF_-x)*ratio
+            x = one6th*(1._rk-2._rk*cfl)
+            limiter = (0.5_rk+x) + (0.5_rk-x)*ratio
          case (CENTRAL)
-            limiter = _ONE_ / ( _ONE_ -cfl )
+            limiter = 1._rk / ( 1._rk -cfl )
          case default
 !           UPSTREAM
-            limiter = _ZERO_
+            limiter = 0._rk
       end select
 
-      adv_reconstruct = fu + _HALF_*limiter*(_ONE_-cfl)*deltaf
+      adv_reconstruct = fu + 0.5_rk*limiter*(1._rk-cfl)*deltaf
 
    else
 
       select case (scheme)
          case (P2)
-            x = one6th*(_ONE_-_TWO_*cfl)
+            x = one6th*(1._rk-2._rk*cfl)
 !           limiter formulation invalid for deltaf=0
             adv_reconstruct = &
-                        fu + _HALF_*(_ONE_-cfl)*(  (_HALF_+x)*deltaf   &
-                                                 + (_HALF_-x)*deltafu )
+                        fu + 0.5_rk*(1._rk-cfl)*(  (0.5_rk+x)*deltaf   &
+                                                 + (0.5_rk-x)*deltafu )
          case (CENTRAL)
-            adv_reconstruct = _HALF_ * ( fu + fd )
+            adv_reconstruct = 0.5_rk * ( fu + fd )
          case default
 !           UPSTREAM
             adv_reconstruct = fu

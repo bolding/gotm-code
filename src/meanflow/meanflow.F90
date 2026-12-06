@@ -7,6 +7,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -28,53 +29,53 @@
       !! The module-level names (`u`, `T`, `zeta`, `u_taus`, ...) point into the
       !! *current* state, so existing code works unchanged; [[set_meanflow_state]]
       !! makes another column's state current (it re-points, it copies nothing).
-      REALTYPE, dimension(:), pointer, contiguous :: ga => null()
-      REALTYPE, dimension(:), pointer, contiguous :: z => null()
-      REALTYPE, dimension(:), pointer, contiguous :: zi => null()
-      REALTYPE, dimension(:), pointer, contiguous :: h => null()
-      REALTYPE, dimension(:), pointer, contiguous :: ho => null()
-      REALTYPE, dimension(:), pointer, contiguous :: u => null()
-      REALTYPE, dimension(:), pointer, contiguous :: v => null()
-      REALTYPE, dimension(:), pointer, contiguous :: w => null()
-      REALTYPE, dimension(:), pointer, contiguous :: uo => null()
-      REALTYPE, dimension(:), pointer, contiguous :: vo => null()
-      REALTYPE, dimension(:), pointer, contiguous :: T => null()
-      REALTYPE, dimension(:), pointer, contiguous :: S => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Tp => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Sp => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Ti => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Tobs => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Sobs => null()
-      REALTYPE, dimension(:), pointer, contiguous :: NN => null()
-      REALTYPE, dimension(:), pointer, contiguous :: NNT => null()
-      REALTYPE, dimension(:), pointer, contiguous :: NNS => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SS => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SSU => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SSV => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SSCSTK => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SSSTK => null()
-      REALTYPE, dimension(:), pointer, contiguous :: buoy => null()
-      REALTYPE, dimension(:), pointer, contiguous :: rad => null()
-      REALTYPE, dimension(:), pointer, contiguous :: xP => null()
-      REALTYPE, dimension(:), pointer, contiguous :: avh => null()
-      REALTYPE, dimension(:), pointer, contiguous :: fric => null()
-      REALTYPE, dimension(:), pointer, contiguous :: drag => null()
-      REALTYPE, dimension(:), pointer, contiguous :: bioshade => null()
+      real(rk), dimension(:), pointer, contiguous :: ga => null()
+      real(rk), dimension(:), pointer, contiguous :: z => null()
+      real(rk), dimension(:), pointer, contiguous :: zi => null()
+      real(rk), dimension(:), pointer, contiguous :: h => null()
+      real(rk), dimension(:), pointer, contiguous :: ho => null()
+      real(rk), dimension(:), pointer, contiguous :: u => null()
+      real(rk), dimension(:), pointer, contiguous :: v => null()
+      real(rk), dimension(:), pointer, contiguous :: w => null()
+      real(rk), dimension(:), pointer, contiguous :: uo => null()
+      real(rk), dimension(:), pointer, contiguous :: vo => null()
+      real(rk), dimension(:), pointer, contiguous :: T => null()
+      real(rk), dimension(:), pointer, contiguous :: S => null()
+      real(rk), dimension(:), pointer, contiguous :: Tp => null()
+      real(rk), dimension(:), pointer, contiguous :: Sp => null()
+      real(rk), dimension(:), pointer, contiguous :: Ti => null()
+      real(rk), dimension(:), pointer, contiguous :: Tobs => null()
+      real(rk), dimension(:), pointer, contiguous :: Sobs => null()
+      real(rk), dimension(:), pointer, contiguous :: NN => null()
+      real(rk), dimension(:), pointer, contiguous :: NNT => null()
+      real(rk), dimension(:), pointer, contiguous :: NNS => null()
+      real(rk), dimension(:), pointer, contiguous :: SS => null()
+      real(rk), dimension(:), pointer, contiguous :: SSU => null()
+      real(rk), dimension(:), pointer, contiguous :: SSV => null()
+      real(rk), dimension(:), pointer, contiguous :: SSCSTK => null()
+      real(rk), dimension(:), pointer, contiguous :: SSSTK => null()
+      real(rk), dimension(:), pointer, contiguous :: buoy => null()
+      real(rk), dimension(:), pointer, contiguous :: rad => null()
+      real(rk), dimension(:), pointer, contiguous :: xP => null()
+      real(rk), dimension(:), pointer, contiguous :: avh => null()
+      real(rk), dimension(:), pointer, contiguous :: fric => null()
+      real(rk), dimension(:), pointer, contiguous :: drag => null()
+      real(rk), dimension(:), pointer, contiguous :: bioshade => null()
       logical :: grid_ready = .false.
-      REALTYPE :: zeta = _ZERO_
+      real(rk) :: zeta = 0._rk
       logical :: friction_first_call = .true.
-      REALTYPE :: z0b = _ZERO_
-      REALTYPE :: z0s = _ZERO_
-      REALTYPE :: za = _ZERO_
-      REALTYPE :: u_taub = _ZERO_
-      REALTYPE :: u_taubo = _ZERO_
-      REALTYPE :: u_taus = _ZERO_
-      REALTYPE :: taub = _ZERO_
-      REALTYPE :: depth = _ZERO_
-      REALTYPE :: runtimeu = _ZERO_
-      REALTYPE :: runtimev = _ZERO_
-      REALTYPE :: cori = _ZERO_
-      REALTYPE :: depth0 = _ZERO_
+      real(rk) :: z0b = 0._rk
+      real(rk) :: z0s = 0._rk
+      real(rk) :: za = 0._rk
+      real(rk) :: u_taub = 0._rk
+      real(rk) :: u_taubo = 0._rk
+      real(rk) :: u_taus = 0._rk
+      real(rk) :: taub = 0._rk
+      real(rk) :: depth = 0._rk
+      real(rk) :: runtimeu = 0._rk
+      real(rk) :: runtimev = 0._rk
+      real(rk) :: cori = 0._rk
+      real(rk) :: depth0 = 0._rk
    end type type_meanflow_state
 
    type (type_meanflow_state), public, target, save :: default_meanflow_state
@@ -84,62 +85,62 @@
       !! the state that the initialisation sets up
 
    logical, public, pointer :: grid_ready => default_meanflow_state%grid_ready
-   REALTYPE, public, dimension(:), pointer, contiguous  :: ga => null(), z => null(), zi => null(), h => null(), ho => null() !! coordinate z, layer thicknesses
-   REALTYPE, public, pointer :: zeta => default_meanflow_state%zeta !! the sea surface elevation
-   REALTYPE, public, dimension(:), pointer, contiguous  :: u => null(), v => null(), w => null() !! the velocity components
-   REALTYPE, public, dimension(:), pointer, contiguous  :: uo => null(), vo => null() !! velocity at old time step
-   REALTYPE, public, dimension(:), pointer, contiguous  :: T => null(), S => null() !! potential temperature, salinity T -> Tc - conservative temperature, S -> Sa - absolute salinity
-   REALTYPE, public, dimension(:), pointer, contiguous  :: Tp => null(), Sp => null() !! Tp - potential temperature, Sp - practical salinity
-   REALTYPE, public, dimension(:), pointer, contiguous  :: Ti => null() !! Ti - in-situ temperature
-   REALTYPE, public, dimension(:), pointer, contiguous  :: Tobs => null(), Sobs => null() !! Tobs, Sobs - observed profiles as conservative and absolute values
-   REALTYPE, public, dimension(:), pointer, contiguous  :: NN => null(), NNT => null(), NNS => null() !! boyancy frequency squared (total, from temperature only, from salinity only)
-   REALTYPE, public, dimension(:), pointer, contiguous  :: SS => null(), SSU => null(), SSV => null() !! shear-frequency squared (total, from u only, from v only)
-   REALTYPE, public, dimension(:), pointer, contiguous  :: SSCSTK => null(), SSSTK => null() !! Stokes-Eulerian cross-shear and Stokes shear squared
-   REALTYPE, public, dimension(:), pointer, contiguous  :: buoy => null(), rad => null(), xP => null() !! buoyancy, short-wave radiation, extra production of tke by see-grass etc
-   REALTYPE, public, dimension(:), pointer, contiguous  :: avh => null() !! a dummy array (most often used for diffusivities)
-   REALTYPE, public, dimension(:), pointer, contiguous  :: fric => null(), drag => null() !! extra friction terms due to e.g. seagrass
-   REALTYPE, public, dimension(:), pointer, contiguous  :: bioshade => null() !! shading in the water column
+   real(rk), public, dimension(:), pointer, contiguous  :: ga => null(), z => null(), zi => null(), h => null(), ho => null() !! coordinate z, layer thicknesses
+   real(rk), public, pointer :: zeta => default_meanflow_state%zeta !! the sea surface elevation
+   real(rk), public, dimension(:), pointer, contiguous  :: u => null(), v => null(), w => null() !! the velocity components
+   real(rk), public, dimension(:), pointer, contiguous  :: uo => null(), vo => null() !! velocity at old time step
+   real(rk), public, dimension(:), pointer, contiguous  :: T => null(), S => null() !! potential temperature, salinity T -> Tc - conservative temperature, S -> Sa - absolute salinity
+   real(rk), public, dimension(:), pointer, contiguous  :: Tp => null(), Sp => null() !! Tp - potential temperature, Sp - practical salinity
+   real(rk), public, dimension(:), pointer, contiguous  :: Ti => null() !! Ti - in-situ temperature
+   real(rk), public, dimension(:), pointer, contiguous  :: Tobs => null(), Sobs => null() !! Tobs, Sobs - observed profiles as conservative and absolute values
+   real(rk), public, dimension(:), pointer, contiguous  :: NN => null(), NNT => null(), NNS => null() !! boyancy frequency squared (total, from temperature only, from salinity only)
+   real(rk), public, dimension(:), pointer, contiguous  :: SS => null(), SSU => null(), SSV => null() !! shear-frequency squared (total, from u only, from v only)
+   real(rk), public, dimension(:), pointer, contiguous  :: SSCSTK => null(), SSSTK => null() !! Stokes-Eulerian cross-shear and Stokes shear squared
+   real(rk), public, dimension(:), pointer, contiguous  :: buoy => null(), rad => null(), xP => null() !! buoyancy, short-wave radiation, extra production of tke by see-grass etc
+   real(rk), public, dimension(:), pointer, contiguous  :: avh => null() !! a dummy array (most often used for diffusivities)
+   real(rk), public, dimension(:), pointer, contiguous  :: fric => null(), drag => null() !! extra friction terms due to e.g. seagrass
+   real(rk), public, dimension(:), pointer, contiguous  :: bioshade => null() !! shading in the water column
 #ifndef _ICE_
-   REALTYPE, public  :: Hice !! fake ice thickness - switch between 0 and 1 - see temperature.F90
+   real(rk), public  :: Hice !! fake ice thickness - switch between 0 and 1 - see temperature.F90
 #endif
-   REALTYPE, public                    :: h0b !! the 'meanflow' configuration
+   real(rk), public                    :: h0b !! the 'meanflow' configuration
    logical,  public                    :: calc_bottom_stress
    logical, public, pointer :: friction_first_call => default_meanflow_state%friction_first_call !! True until the first call of friction()
-   REALTYPE, public                    :: z0s_min
+   real(rk), public                    :: z0s_min
    logical,  public                    :: charnock
-   REALTYPE, public                    :: charnock_val
-   REALTYPE, public                    :: ddu
-   REALTYPE, public                    :: ddl
+   real(rk), public                    :: charnock_val
+   real(rk), public                    :: ddu
+   real(rk), public                    :: ddl
    integer,  public                    :: grid_method
-   REALTYPE, public                    :: c1ad
-   REALTYPE, public                    :: c2ad
-   REALTYPE, public                    :: c3ad
-   REALTYPE, public                    :: c4ad
-   REALTYPE, public                    :: Tgrid
-   REALTYPE, public                    :: NNnorm
-   REALTYPE, public                    :: SSnorm
-   REALTYPE, public                    :: dsurf
-   REALTYPE, public                    :: dtgrid
+   real(rk), public                    :: c1ad
+   real(rk), public                    :: c2ad
+   real(rk), public                    :: c3ad
+   real(rk), public                    :: c4ad
+   real(rk), public                    :: Tgrid
+   real(rk), public                    :: NNnorm
+   real(rk), public                    :: SSnorm
+   real(rk), public                    :: dsurf
+   real(rk), public                    :: dtgrid
    character(LEN=PATH_MAX), public     :: grid_file
-   REALTYPE, public                    :: gravity
-   REALTYPE, public                    :: rotation_period
-   REALTYPE, public                    :: avmolu
-   REALTYPE, public                    :: avmolT
-   REALTYPE, public                    :: avmolS
+   real(rk), public                    :: gravity
+   real(rk), public                    :: rotation_period
+   real(rk), public                    :: avmolu
+   real(rk), public                    :: avmolT
+   real(rk), public                    :: avmolS
    integer,  public                    :: MaxItz0b
    logical,  public                    :: no_shear
-   REALTYPE, public, pointer :: z0b => default_meanflow_state%z0b !! bottom roughness length
-   REALTYPE, public, pointer :: z0s => default_meanflow_state%z0s !! surface roughness length
-   REALTYPE, public, pointer :: za => default_meanflow_state%za !! roughness caused by suspended sediment
-   REALTYPE, public, pointer :: cori => default_meanflow_state%cori !! the coriolis parameter (depends on the latitude: per column)
-   REALTYPE, public, pointer :: u_taub => default_meanflow_state%u_taub !! bottom friction velocity
-   REALTYPE, public, pointer :: u_taubo => default_meanflow_state%u_taubo !! bottom friction velocity, old time step
-   REALTYPE, public, pointer :: u_taus => default_meanflow_state%u_taus !! surface friction velocity
-   REALTYPE, public, pointer :: taub => default_meanflow_state%taub !! bottom stress
-   REALTYPE, public, pointer :: depth0 => default_meanflow_state%depth0 !! water depth from the configuration (per column)
-   REALTYPE, public, pointer :: depth => default_meanflow_state%depth !! water depth
-   REALTYPE, public, pointer :: runtimeu => default_meanflow_state%runtimeu
-   REALTYPE, public, pointer :: runtimev => default_meanflow_state%runtimev
+   real(rk), public, pointer :: z0b => default_meanflow_state%z0b !! bottom roughness length
+   real(rk), public, pointer :: z0s => default_meanflow_state%z0s !! surface roughness length
+   real(rk), public, pointer :: za => default_meanflow_state%za !! roughness caused by suspended sediment
+   real(rk), public, pointer :: cori => default_meanflow_state%cori !! the coriolis parameter (depends on the latitude: per column)
+   real(rk), public, pointer :: u_taub => default_meanflow_state%u_taub !! bottom friction velocity
+   real(rk), public, pointer :: u_taubo => default_meanflow_state%u_taubo !! bottom friction velocity, old time step
+   real(rk), public, pointer :: u_taus => default_meanflow_state%u_taus !! surface friction velocity
+   real(rk), public, pointer :: taub => default_meanflow_state%taub !! bottom stress
+   real(rk), public, pointer :: depth0 => default_meanflow_state%depth0 !! water depth from the configuration (per column)
+   real(rk), public, pointer :: depth => default_meanflow_state%depth !! water depth
+   real(rk), public, pointer :: runtimeu => default_meanflow_state%runtimeu
+   real(rk), public, pointer :: runtimev => default_meanflow_state%runtimev
 
    contains
 
@@ -206,9 +207,9 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: latitude
+   real(rk), intent(in) :: latitude
       !! Latitude (degrees), used to compute the Coriolis parameter
-   REALTYPE, parameter       :: pi=3.141592654
+   real(rk), parameter       :: pi=3.141592654
    integer                   :: rc
    LEVEL1 'post_init_meanflow'
 
@@ -217,10 +218,10 @@
 !  Initialize bottom and surface stress to zero
 !  They will be set in friction, but also used as input in the same routine.
 
-   u_taub = _ZERO_
-   u_taubo = _ZERO_
-   u_taus = _ZERO_
-   taub = _ZERO_
+   u_taub = 0._rk
+   u_taubo = 0._rk
+   u_taus = 0._rk
+   taub = 0._rk
 
 !  Store initial depth (actual depth will e a function of surface elevation)
    depth0=depth
@@ -228,7 +229,7 @@
 !  Initialize surface and bottom roughness
    z0b=0.03*h0b
    z0s=z0s_min    ! lu (otherwise z0s is not initialized)
-   za=_ZERO_      ! roughness caused by suspended sediment
+   za=0._rk      ! roughness caused by suspended sediment
 
 !  Calculate Coriolis parameter
    cori=2*2*pi/rotation_period * sin(2*pi*latitude/360.)
@@ -238,138 +239,138 @@
    grid_ready = .false.
 
 !  Initialize cumulative run time used to detect u and v ramp.
-   runtimeu = _ZERO_
-   runtimev = _ZERO_
+   runtimeu = 0._rk
+   runtimev = 0._rk
 
    LEVEL2 'allocation meanflow memory..'
 
    allocate(ga(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (ga)'
-   ga = _ZERO_
+   ga = 0._rk
 
    allocate(z(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (z)'
-   z = _ZERO_
+   z = 0._rk
 
    allocate(zi(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (zi)'
-   zi = _ZERO_
+   zi = 0._rk
 
    allocate(h(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (h)'
-   h = _ZERO_
+   h = 0._rk
 
    allocate(ho(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (ho)'
-   ho = _ZERO_
+   ho = 0._rk
 
    allocate(u(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (u)'
-   u = _ZERO_
+   u = 0._rk
 
    allocate(uo(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (uo)'
-   uo = _ZERO_
+   uo = 0._rk
 
    allocate(v(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (v)'
-   v = _ZERO_
+   v = 0._rk
 
    allocate(vo(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (vo)'
-   vo = _ZERO_
+   vo = 0._rk
 
    allocate(w(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (w)'
-   w = _ZERO_
+   w = 0._rk
 
    allocate(fric(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (fric)'
-   fric = _ZERO_
+   fric = 0._rk
 
    allocate(drag(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (drag)'
-   drag = _ZERO_
+   drag = 0._rk
 
    allocate(T(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (T)'
-   T = _ZERO_
+   T = 0._rk
 
    allocate(Tp(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (Tp)'
-   Tp = _ZERO_
+   Tp = 0._rk
 
    allocate(Ti(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (Ti)'
-   Ti = _ZERO_
+   Ti = 0._rk
 
    allocate(Tobs(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (Tobs)'
-   Tobs = _ZERO_
+   Tobs = 0._rk
 
    allocate(S(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (S)'
-   S = _ZERO_
+   S = 0._rk
 
    allocate(Sp(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (Sp)'
-   Sp = _ZERO_
+   Sp = 0._rk
 
    allocate(Sobs(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (Sobs)'
-   Sobs = _ZERO_
+   Sobs = 0._rk
 
    allocate(NN(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (NN)'
-   NN = _ZERO_
+   NN = 0._rk
 
    allocate(NNT(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (NNT)'
-   NNT = _ZERO_
+   NNT = 0._rk
 
    allocate(NNS(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (NNS)'
-   NNS = _ZERO_
+   NNS = 0._rk
 
    allocate(SS(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (SS)'
-   SS = _ZERO_
+   SS = 0._rk
 
    allocate(SSU(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (SSU)'
-   SSU = _ZERO_
+   SSU = 0._rk
 
    allocate(SSV(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (SSV)'
-   SSV = _ZERO_
+   SSV = 0._rk
 
    allocate(SSCSTK(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (SSCSTK)'
-   SSCSTK = _ZERO_
+   SSCSTK = 0._rk
 
    allocate(SSSTK(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (SSSTK)'
-   SSSTK = _ZERO_
+   SSSTK = 0._rk
 
    allocate(xP(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (xP)'
-   xP = _ZERO_
+   xP = 0._rk
 
    allocate(buoy(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (buoy)'
-   buoy = _ZERO_
+   buoy = 0._rk
 
    allocate(rad(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (rad)'
-   rad = _ZERO_
+   rad = 0._rk
 
    allocate(avh(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (avh)'
-   avh = _ZERO_
+   avh = 0._rk
 
    allocate(bioshade(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (bioshade)'
-   bioshade = _ONE_
+   bioshade = 1._rk
 
    ! The arrays just allocated belong to the default state
    current_meanflow_state%ga => ga

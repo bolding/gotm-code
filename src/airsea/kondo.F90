@@ -34,6 +34,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard and Karsten Bolding
+   use gotm_kinds, only: rk
 
    use airsea_variables, only: kelvin,const06,rgas,rho_0
    use airsea_variables, only: qs,qa,rhoa
@@ -43,31 +44,31 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: sst
+   real(rk), intent(in) :: sst
       !! Sea surface temperature (°C)
-   REALTYPE, intent(in) :: airt
+   real(rk), intent(in) :: airt
       !! Air temperature (°C)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: precip
+   real(rk), intent(in) :: precip
       !! Precipitation rate (m/s)
-   REALTYPE, intent(inout) :: evap
+   real(rk), intent(inout) :: evap
       !! Evaporation rate (m/s)
-   REALTYPE, intent(out) :: taux
+   real(rk), intent(out) :: taux
       !! x-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: tauy
+   real(rk), intent(out) :: tauy
       !! y-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: qe
+   real(rk), intent(out) :: qe
       !! Latent heat flux (W/m^2)
-   REALTYPE, intent(out) :: qh
+   real(rk), intent(out) :: qh
       !! Sensible heat flux (W/m^2)
-   REALTYPE                  :: w,L
-   REALTYPE                  :: x1,x2,x3
-   REALTYPE                  :: ta,ta_k,tw,tw_k
-   REALTYPE                  :: cdd,chd,ced
-   REALTYPE                  :: tmp,rainfall,cd_rain
+   real(rk)                  :: w,L
+   real(rk)                  :: x1,x2,x3
+   real(rk)                  :: ta,ta_k,tw,tw_k
+   real(rk)                  :: cdd,chd,ced
+   real(rk)                  :: tmp,rainfall,cd_rain
 
    w = sqrt(u10*u10+v10*v10)
 
@@ -115,7 +116,7 @@
 !     ced from latent heatflux for moisture flux
       evap = rhoa/rho_0*ced*w*(qa-qs)
    else
-      evap = _ZERO_
+      evap = 0._rk
    end if
 
    tmp = cdd*rhoa*w
@@ -138,7 +139,6 @@
    !! Transfer coefficients after [Kondo (1975)](../page/bibliography.html#Kondo75):
    !! the routine `kondo_` of the airsea package (src/kondo.F90 there), unchanged, so that
    !! GOTM and MBW give the same coefficients bit for bit.
-   integer, parameter :: rk = selected_real_kind(13)
    real(rk), intent(in)  :: sst,airt,w
       !! water and air temperature (K, or both in degrees Celsius), wind speed (m/s)
    real(rk), intent(out) :: cdd,chd,ced

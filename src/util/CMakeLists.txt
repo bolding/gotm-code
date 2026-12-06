@@ -8,6 +8,12 @@ configure_file(gotm_version.F90.in gotm_version.F90)
 
 include("jmfwg06/CMakeLists.txt")
 
+# The kind of GOTM's reals (module gotm_kinds), used by all GOTM libraries
+add_library(gotm_kinds gotm_kinds.F90)
+target_include_directories(gotm_kinds PUBLIC $<BUILD_INTERFACE:$<TARGET_PROPERTY:gotm_kinds,Fortran_MODULE_DIRECTORY>> $<INSTALL_INTERFACE:include>)
+add_library(gotm::kinds ALIAS gotm_kinds)
+set_property(TARGET gotm_kinds PROPERTY FOLDER gotm)
+
 add_library(util
    adv_center.F90
    convert_fluxes.F90
@@ -25,7 +31,7 @@ add_library(util
    ${CMAKE_CURRENT_BINARY_DIR}/gotm_version.F90
    ${CMAKE_CURRENT_BINARY_DIR}/compilation.F90
 )
-target_link_libraries(util PRIVATE yaml jmfwg06 gsw_static)
+target_link_libraries(util PUBLIC gotm_kinds PRIVATE yaml jmfwg06 gsw_static)
 target_include_directories(util PUBLIC $<BUILD_INTERFACE:$<TARGET_PROPERTY:util,Fortran_MODULE_DIRECTORY>> $<INSTALL_INTERFACE:include>)
 add_library(gotm::util ALIAS util)
 set_property(TARGET util PROPERTY FOLDER gotm)
@@ -43,12 +49,13 @@ if(GOTM_EMBED_VERSION)
    set_property(TARGET version PROPERTY FOLDER gotm)
 endif()
 
-install(TARGETS util jmfwg06
+install(TARGETS gotm_kinds util jmfwg06
    EXPORT gotmConfig
    LIBRARY DESTINATION lib 
    ARCHIVE DESTINATION lib
 )
 install(FILES 
+   $<TARGET_PROPERTY:gotm_kinds,Fortran_MODULE_DIRECTORY>/\${BUILD_TYPE}/gotm_kinds.mod
    $<TARGET_PROPERTY:util,Fortran_MODULE_DIRECTORY>/\${BUILD_TYPE}/time.mod
    $<TARGET_PROPERTY:util,Fortran_MODULE_DIRECTORY>/\${BUILD_TYPE}/util.mod
    $<TARGET_PROPERTY:util,Fortran_MODULE_DIRECTORY>/\${BUILD_TYPE}/gotm_version.mod

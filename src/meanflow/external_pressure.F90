@@ -27,6 +27,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use meanflow,     only: u,v,h
    use observations, only: dpdx_input,dpdy_input,h_press_input
@@ -40,8 +41,8 @@
       !! number of vertical layers
 !
    integer                             :: i
-   REALTYPE                            :: z(0:nlev)
-   REALTYPE                            :: rat,uint,vint,hint
+   real(rk)                            :: z(0:nlev)
+   real(rk)                            :: rat,uint,vint,hint
 
    select case (method)
       case (1)
@@ -60,9 +61,9 @@
          end do
       case (2)
 !     vertical mean of current prescribed
-         uint=_ZERO_
-         vint=_ZERO_
-         hint=_ZERO_
+         uint=0._rk
+         vint=0._rk
+         hint=0._rk
          do i=1,nlev
             hint=hint+h(i)
             uint=uint+h(i)*u(i)

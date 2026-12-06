@@ -4,6 +4,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    implicit none
 
@@ -26,8 +27,9 @@
    abstract interface
       subroutine external_input_update(jul, secs, nlev, z)
          !! Interface of `external_input_hook`
+         use gotm_kinds, only: rk
          integer,  intent(in) :: jul, secs, nlev
-         REALTYPE, intent(in) :: z(:)
+         real(rk), intent(in) :: z(:)
       end subroutine
    end interface
 
@@ -42,13 +44,13 @@
    type type_input
       character(len=128)            :: name
       integer                       :: method = 0     ! 0: constant, 2: from file
-      REALTYPE                      :: scale_factor = _ONE_
+      real(rk)                      :: scale_factor = 1._rk
       character(len=maxpathlen)     :: path = ''
       integer                       :: index = 1     ! Column index of variable in input file
-      REALTYPE                      :: add_offset = _ZERO_
-      REALTYPE                      :: constant_value = _ZERO_
-      REALTYPE                      :: minimum = -huge(_ZERO_)
-      REALTYPE                      :: maximum = huge(_ZERO_)
+      real(rk)                      :: add_offset = 0._rk
+      real(rk)                      :: constant_value = 0._rk
+      real(rk)                      :: minimum = -huge(0._rk)
+      real(rk)                      :: maximum = huge(0._rk)
 
       integer                       :: method_off = method_unsupported
       integer                       :: method_constant = 0
@@ -59,11 +61,11 @@
 
 !  Information on an observed variable
    type, extends(type_input) :: type_profile_input
-      REALTYPE, allocatable, dimension(:) :: data
+      real(rk), allocatable, dimension(:) :: data
    end type
 
    type, extends(type_input) :: type_scalar_input
-      REALTYPE :: value = _ZERO_
+      real(rk) :: value = 0._rk
    end type
 
    type type_scalar_input_node
@@ -93,7 +95,7 @@
 !  Information on file with observed profiles
    type type_profile_file
       character(len=maxpathlen)             :: path = ''
-      REALTYPE, dimension(:,:), allocatable :: prof1,prof2,alpha
+      real(rk), dimension(:,:), allocatable :: prof1,prof2,alpha
       integer                               :: jul1  = 0
       integer                               :: secs1 = 0
       integer                               :: jul2  = 0
@@ -112,7 +114,7 @@
 !  Information on file with observed scalars (time series)
    type type_timeseries_file
       character(len=maxpathlen)           :: path = ''
-      REALTYPE, dimension(:), allocatable :: obs1,obs2,alpha
+      real(rk), dimension(:), allocatable :: obs1,obs2,alpha
       integer                             :: jul1  = 0
       integer                             :: secs1 = 0
       integer                             :: jul2  = 0
@@ -165,7 +167,7 @@
          !! Column in the input file to read (method file only)
       character(len=*), optional, intent(in) :: path
          !! File system path
-      REALTYPE,         optional, intent(in) :: constant_value, scale_factor, add_offset
+      real(rk),         optional, intent(in) :: constant_value, scale_factor, add_offset
          !! Constant value; scale factor and offset applied to the data read
       character(len=*), optional, intent(in) :: name
          !! Name string
@@ -229,7 +231,7 @@
       if (input%path=='') call fatal_error('input::register_profile_input', 'Empty file path specified to read variable '//input%name//' from.')
       LEVEL2 'Reading ' // trim(input%name) // ' (by the external driver) from:'
       LEVEL3 trim(input%path)
-      input%data = _ZERO_
+      input%data = 0._rk
    elseif (input%method == input%method_file) then
       if (input%path=='') call fatal_error('input::register_profile_input', 'Empty file path specified to read variable '//input%name//' from.')
 
@@ -287,7 +289,7 @@
       if (input%path=='') call fatal_error('input::register_scalar_input', 'Empty file path specified to read variable '//input%name//' from.')
       LEVEL2 'Reading ' // trim(input%name) // ' (by the external driver) from:'
       LEVEL3 trim(input%path)
-      input%value = _ZERO_
+      input%value = 0._rk
    elseif (input%method == input%method_file) then
       if (input%path=='') call fatal_error('input::register_scalar_input', 'Empty file path specified to read variable '//input%name//' from.')
 
@@ -423,12 +425,12 @@
       !! Seconds of day
    integer,  intent(in),optional :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in),optional :: z(:)
+   real(rk), intent(in),optional :: z(:)
       !! Height of layer centres above bottom (m)
 !
    type (type_profile_file),   pointer :: profile_file
    type (type_timeseries_file),pointer :: timeseries_file
-   REALTYPE :: no_grid(0)
+   real(rk) :: no_grid(0)
    if (associated(first_profile_file) .and. .not. (present(nlev).and.present(z))) &
       call fatal_error('input::do_input', 'do_input must receive nlev and z since one or more depth-varying inputs have been registered.')
 
@@ -523,14 +525,14 @@
       !! Seconds of day
    integer,                 intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE,                intent(in) :: z(0:nlev)
+   real(rk),                intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
    class(type_profile_file), intent(inout) :: self
       !! Object instance (type_profile_file)
 !
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,min,ss
-   REALTYPE                     :: t,dt
+   real(rk)                     :: t,dt
    type (type_profile_input_node), pointer :: curvar
    character(len=128)           :: strline
    if (self%unit==-1) call self%initialize(nlev)
@@ -672,7 +674,7 @@
 !
    integer                      :: rc
    integer                      :: yy,mm,dd,hh,mins,ss
-   REALTYPE                     :: t,dt
+   real(rk)                     :: t,dt
    type (type_scalar_input_node),pointer :: curvar
    character(len=128)           :: strline
    if (self%unit==-1) call self%initialize()
@@ -802,7 +804,7 @@
       !! Size or count
    integer, intent(out) :: yy,mm,dd,hh,min,ss
       !! Date and time of the observation: year, month, day, hour, minute, second
-   REALTYPE,intent(out) :: obs(:)
+   real(rk),intent(out) :: obs(:)
       !! Observed  profile
    integer, intent(out) :: ios
       !! I/O status (0 on success)
@@ -845,13 +847,13 @@
       !! Number of vertical layers
    integer, intent(in) :: cols
       !! Number of columns
-   REALTYPE, intent(in) :: z(:)
+   real(rk), intent(in) :: z(:)
       !! Height of layer centres above bottom (m)
    integer, intent(inout) :: lines
       !! Line counter of the input file
    integer, intent(out) :: yy,mm,dd,hh,min,ss
       !! Date and time of the observation: year, month, day, hour, minute, second
-   REALTYPE, intent(out) :: profiles(:,:)
+   real(rk), intent(out) :: profiles(:,:)
       !! Profiles interpolated to the model grid
    integer, intent(out) :: ios
       !! I/O status (0 on success)
@@ -859,8 +861,8 @@
    character                 :: c1,c2,c3,c4
    integer                   :: i,j,rc
    integer                   :: N,up_down
-   REALTYPE,allocatable,dimension(:)   :: tmp_depth
-   REALTYPE,allocatable,dimension(:,:) :: tmp_profs
+   real(rk),allocatable,dimension(:)   :: tmp_depth
+   real(rk),allocatable,dimension(:,:) :: tmp_profs
    character(len=128)        :: cbuf
    integer                   :: idx1,idx2,stride
    do

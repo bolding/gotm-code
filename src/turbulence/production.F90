@@ -58,6 +58,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard
+   use gotm_kinds, only: rk
 
    use turbulence, only: P,B,Pb,Px,PSTK
    use turbulence, only: num,nuh, nucl
@@ -68,20 +69,20 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! boyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! shear-frequency squared (1/s^2)
-   REALTYPE, intent(in), optional :: xP(0:nlev)
+   real(rk), intent(in), optional :: xP(0:nlev)
       !! TKE production due to seagrass friction (m^2/s^3)
-   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+   real(rk), intent(in), optional :: SSCSTK(0:nlev)
       !! Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+   real(rk), intent(in), optional :: SSSTK (0:nlev)
       !! Stokes shear squared (1/s^2)
-   REALTYPE                      :: alpha_eff
+   real(rk)                      :: alpha_eff
    integer                       :: i
 
-   alpha_eff=_ZERO_
+   alpha_eff=0._rk
    if (iw_model.eq.1) then
       alpha_eff=alpha
    end if
@@ -109,7 +110,7 @@
       end do
    end if
    if ( PRESENT(SSSTK) ) then
-      if ( .not. PRESENT(SSCSTK) ) PSTK = _ZERO_
+      if ( .not. PRESENT(SSCSTK) ) PSTK = 0._rk
       do i=0,nlev
          PSTK(i) =  PSTK(i) + nucl(i)*SSSTK(i)
       end do

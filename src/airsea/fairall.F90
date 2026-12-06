@@ -22,6 +22,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Adolf Stips
+   use gotm_kinds, only: rk
 
    use airsea_variables, only: kelvin,const06,rgas,rho_0,g,rho_0,kappa
    use airsea_variables, only: qs,qa,rhoa
@@ -31,72 +32,72 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: sst
+   real(rk), intent(in) :: sst
       !! Sea surface temperature (°C)
-   REALTYPE, intent(in) :: airt
+   real(rk), intent(in) :: airt
       !! Air temperature (°C)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: precip
+   real(rk), intent(in) :: precip
       !! Precipitation rate (m/s)
-   REALTYPE, intent(inout) :: evap
+   real(rk), intent(inout) :: evap
       !! Evaporation rate (m/s)
-   REALTYPE, intent(out) :: taux
+   real(rk), intent(out) :: taux
       !! x-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: tauy
+   real(rk), intent(out) :: tauy
       !! y-component of surface wind stress (N/m^2)
-   REALTYPE, intent(out) :: qe
+   real(rk), intent(out) :: qe
       !! Latent heat flux (W/m^2)
-   REALTYPE, intent(out) :: qh
+   real(rk), intent(out) :: qh
       !! Sensible heat flux (W/m^2)
-   REALTYPE,parameter        :: fdg = 1.0          ! non-dimensional !! Fairall LKB roughness Reynolds number to Von Karman
-   REALTYPE,parameter        :: beta = 1.2         ! non-dimensional !! Beta parameter evaluated from Fairall low windspeed turbulence data.
-   REALTYPE,parameter        :: Zabl = 600.0       ! in [m] !! Zabl      Height (m) of atmospheric boundary layer.
-   REALTYPE, parameter       :: r3 = 1.0/3.0
-   REALTYPE,parameter, dimension(8,2) :: Liu_a = reshape ( &
+   real(rk),parameter        :: fdg = 1.0          ! non-dimensional !! Fairall LKB roughness Reynolds number to Von Karman
+   real(rk),parameter        :: beta = 1.2         ! non-dimensional !! Beta parameter evaluated from Fairall low windspeed turbulence data.
+   real(rk),parameter        :: Zabl = 600.0       ! in [m] !! Zabl      Height (m) of atmospheric boundary layer.
+   real(rk), parameter       :: r3 = 1.0/3.0
+   real(rk),parameter, dimension(8,2) :: Liu_a = reshape ( &
                  (/ 0.177,  1.376,    1.026,      1.625,   &
                     4.661, 34.904, 1667.190, 588000.0,     &
                     0.292,  1.808,    1.393,      1.956,   &
                     4.994, 30.709, 1448.680, 298000.0 /),  &
                  (/ 8, 2 /) )
-   REALTYPE,parameter, dimension(8,2) :: Liu_b = reshape ( &
+   real(rk),parameter, dimension(8,2) :: Liu_b = reshape ( &
                  (/  0.0,    0.929, -0.599, -1.018,        &
                     -1.475, -2.067, -2.907, -3.935,        &
                      0.0,    0.826, -0.528, -0.870,        &
                     -1.297, -1.845, -2.682, -3.616 /),     &
                  (/ 8, 2 /) )
-   REALTYPE,parameter, dimension(9) :: Liu_Rr =            &
+   real(rk),parameter, dimension(9) :: Liu_Rr =            &
                  (/    0.0,  0.11,   0.825,   3.0,         &
                       10.0, 30.0,  100.0,   300.0,         &
                     1000.0 /)
-   REALTYPE, parameter       ::  zt= 2.0 !! Height (m) of surface air temperature measurement.
-   REALTYPE, parameter       ::  zq= 2.0 !! Height (m) of surface air humidity measurement
-   REALTYPE, parameter       ::  zw= 10.0 !! Height (m) of surface winds measurement
+   real(rk), parameter       ::  zt= 2.0 !! Height (m) of surface air temperature measurement.
+   real(rk), parameter       ::  zq= 2.0 !! Height (m) of surface air humidity measurement
+   real(rk), parameter       ::  zw= 10.0 !! Height (m) of surface winds measurement
    integer,  parameter       :: itermax = 20
 #ifdef GUSTINESS
-   REALTYPE, parameter       :: wgust=0.2
+   real(rk), parameter       :: wgust=0.2
 #else
-   REALTYPE, parameter       :: wgust=0.0
+   real(rk), parameter       :: wgust=0.0
 #endif
-   REALTYPE,external         :: psi
-   REALTYPE                  :: tmp,cff,wgus
-   REALTYPE                  :: L
-   REALTYPE                  :: Cd
-   REALTYPE                  :: ta,ta_k,tw,tw_k
+   real(rk),external         :: psi
+   real(rk)                  :: tmp,cff,wgus
+   real(rk)                  :: L
+   real(rk)                  :: Cd
+   real(rk)                  :: ta,ta_k,tw,tw_k
    integer                   :: ier,iter,k
-   REALTYPE                  :: vis_air
-   REALTYPE                  :: tpsi,qpsi,wpsi,ZWoL,oL,ZToL,ZQoL,ZoW,ZoT, ZoQ
-   REALTYPE                  :: Wstar,Tstar, Qstar, delQ, delT, rr,rt,rq
-   REALTYPE                  :: TVstar,Bf, upvel,delw,Wspeed, w
-   REALTYPE                  :: ri,cd_rain
-   REALTYPE                  :: x1,x2,x3
-   REALTYPE                  :: x
-   REALTYPE                  :: rainfall
-   REALTYPE, parameter       :: eps=1.0e-12
+   real(rk)                  :: vis_air
+   real(rk)                  :: tpsi,qpsi,wpsi,ZWoL,oL,ZToL,ZQoL,ZoW,ZoT, ZoQ
+   real(rk)                  :: Wstar,Tstar, Qstar, delQ, delT, rr,rt,rq
+   real(rk)                  :: TVstar,Bf, upvel,delw,Wspeed, w
+   real(rk)                  :: ri,cd_rain
+   real(rk)                  :: x1,x2,x3
+   real(rk)                  :: x
+   real(rk)                  :: rainfall
+   real(rk), parameter       :: eps=1.0e-12
 
-   evap = _ZERO_
+   evap = 0._rk
    w = sqrt(u10*u10+v10*v10)
 
    if (sst .lt. 100.) then
@@ -118,10 +119,10 @@
 !
 !  Initialize.
 !
-   qe   = _ZERO_
-   qh   = _ZERO_
-   taux = _ZERO_
-   tauy = _ZERO_
+   qe   = 0._rk
+   qh   = 0._rk
+   taux = 0._rk
+   tauy = 0._rk
    delw=sqrt(w*w+wgust*wgust)
    if (delw .ne. 0.0) then
 !     Compute Monin-Obukhov similarity parameters for wind (Wstar),
@@ -199,7 +200,7 @@
                   if (bf .gt. 0) then
                      wgus=beta*(bf*Zabl)**r3
                   else
-                     wgus=_ZERO_
+                     wgus=0._rk
                   end if
                   delw=sqrt(w*w+wgus*wgus)
                else
@@ -241,7 +242,7 @@
             if (rain_impact .and. calc_evaporation) then
                evap = rhoa/rho_0*Wstar*Qstar
             else
-               evap = _ZERO_
+               evap = 0._rk
             end if
 
 !           Compute wind stress components (N/m2), Tau.
@@ -282,7 +283,8 @@
 !        the interface, J. Atmos. Sci, 36, 1722-1735.                  !
 !                                                                      !
 !
-      REALTYPE  :: psi
+      use gotm_kinds, only: rk
+      real(rk)  :: psi
 !
 !  Imported variable declarations.
 !
@@ -290,15 +292,15 @@
    integer,  intent(in) :: iflag
       !! Stability function for wind speed (1) or for air temperature and moisture (2)
 
-   REALTYPE, intent(in) :: ZoL
+   real(rk), intent(in) :: ZoL
       !! Stability parameter z/L
 !
 !  Local variable declarations.
 !
-   REALTYPE, parameter :: r3 = 1.0/3.0
-   REALTYPE, parameter :: sqr3 = 1.7320508
-   REALTYPE, parameter :: pi=3.141592653589
-   REALTYPE            :: Fw, chic, chik, psic, psik
+   real(rk), parameter :: r3 = 1.0/3.0
+   real(rk), parameter :: sqr3 = 1.7320508
+   real(rk), parameter :: pi=3.141592653589
+   real(rk)            :: Fw, chic, chik, psic, psik
 
 !  Initialize for the zero "ZoL" case.
 !

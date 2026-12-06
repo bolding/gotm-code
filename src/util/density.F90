@@ -41,6 +41,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
    use gsw_mod_teos10_constants, only: gsw_cp0
    use gsw_mod_toolbox, only: gsw_rho,gsw_sigma0,gsw_alpha,gsw_beta
    IMPLICIT NONE
@@ -49,16 +50,16 @@
    public init_density, do_density, get_rho, get_alpha, get_beta, clean_density
    public set_density_state, clone_density_state, free_density_state
    integer, public :: density_method
-   REALTYPE, public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
+   real(rk), public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
    type, public :: type_density_state
       !! The state of the equation of state (density, expansion coefficients) in one water column: the variables that change during a
       !! simulation. Configuration (the other variables of this module) is shared.
       !! The module-level names point into the *current* state, so existing code works
       !! unchanged; [[set_density_state]] makes another column's state current.
-      REALTYPE, dimension(:), pointer, contiguous :: alpha => null()
-      REALTYPE, dimension(:), pointer, contiguous :: beta => null()
-      REALTYPE, dimension(:), pointer, contiguous :: rho => null()
-      REALTYPE, dimension(:), pointer, contiguous :: rho_p => null()
+      real(rk), dimension(:), pointer, contiguous :: alpha => null()
+      real(rk), dimension(:), pointer, contiguous :: beta => null()
+      real(rk), dimension(:), pointer, contiguous :: rho => null()
+      real(rk), dimension(:), pointer, contiguous :: rho_p => null()
 
    end type type_density_state
 
@@ -67,11 +68,9 @@
    type (type_density_state), public, pointer :: current_density_state => default_density_state
       !! The current state: the state that the module-level names point to, and
       !! the state that the initialisation sets up
-   REALTYPE, public, dimension(:), pointer, contiguous :: alpha => null(), beta => null()
-   REALTYPE, public, dimension(:), pointer, contiguous :: rho => null(), rho_p => null()
-   REALTYPE :: rhob
-   integer, parameter :: rk = kind(_ONE_)
-
+   real(rk), public, dimension(:), pointer, contiguous :: alpha => null(), beta => null()
+   real(rk), public, dimension(:), pointer, contiguous :: rho => null(), rho_p => null()
+   real(rk) :: rhob
    contains
 
    subroutine init_density(nlev)
@@ -125,10 +124,10 @@
    beta =  beta0
    allocate(rho(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (rho)'  
-   rho = _ZERO_
+   rho = 0._rk
    allocate(rho_p(0:nlev),stat=rc)
    if (rc /= 0) STOP 'init_meanflow: Error allocating (rho_p)'  
-   rho_p = _ZERO_
+   rho_p = 0._rk
 
    ! The arrays just allocated belong to the default state
    current_density_state%alpha => alpha
@@ -157,17 +156,17 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
 
-   REALTYPE, intent(in), dimension(0:nlev) :: S
+   real(rk), intent(in), dimension(0:nlev) :: S
       !! Absolute salinity (g/kg)
-   REALTYPE, intent(in), dimension(0:nlev) :: T
+   real(rk), intent(in), dimension(0:nlev) :: T
       !! Conservative temperature (°C)
-   REALTYPE, intent(in), dimension(0:nlev) :: p
+   real(rk), intent(in), dimension(0:nlev) :: p
       !! Pressure at the layer centres (dbar)
-   REALTYPE, intent(in), dimension(0:nlev) :: pi
+   real(rk), intent(in), dimension(0:nlev) :: pi
       !! Pressure at the interfaces (dbar)
 
 
-   REALTYPE, dimension(0:nlev)             :: Si, Ti
+   real(rk), dimension(0:nlev)             :: Si, Ti
       !! interface salnity and temperature
    
 
@@ -186,14 +185,14 @@
          alpha           =  gsw_alpha(Si,Ti,pi)
          beta            =  gsw_beta(Si,Ti,pi)
       case(2,3)
-         rho_p(1:nlev)   = rhob*(_ONE_ - alpha0*(T(1:nlev)-T0) + beta0*(S(1:nlev)-S0) )
+         rho_p(1:nlev)   = rhob*(1._rk - alpha0*(T(1:nlev)-T0) + beta0*(S(1:nlev)-S0) )
          rho             = rho_p   ! Lars: here, we should implement some sort of pressure dependency
       case default
    end select
 
    end subroutine do_density
 
-   elemental REALTYPE function get_rho(S,T,p)
+   elemental real(rk) function get_rho(S,T,p)
    !! Compute in-situ or potential density
    !!
    !! Compute in-situ density \(\rho\) or potential density \(\rho_p\)  based on absolute salinity, conservative temperature,
@@ -217,11 +216,11 @@
 
    IMPLICIT NONE
 
-   REALTYPE,intent(in) :: S
+   real(rk),intent(in) :: S
       !! Absolute salinity (g/kg)
-   REALTYPE,intent(in) :: T
+   real(rk),intent(in) :: T
       !! Conservative temperature (°C)
-   REALTYPE,intent(in), optional :: p
+   real(rk),intent(in), optional :: p
       !! Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)
@@ -231,7 +230,7 @@
             get_rho = gsw_sigma0(S,T) + 1000.
          end if
       case (2,3)
-         get_rho = rhob*( _ONE_ - alpha0*(T-T0) + beta0*(S-S0) )
+         get_rho = rhob*( 1._rk - alpha0*(T-T0) + beta0*(S-S0) )
          ! Lars: here, we should implement some pressure dependency 
       case default
    end select
@@ -239,7 +238,7 @@
    end function get_rho
 
    
-   elemental REALTYPE function get_alpha(S,T,p)
+   elemental real(rk) function get_alpha(S,T,p)
    !! Compute thermal expansion coefficient
    !!
    !! ### Authors
@@ -247,11 +246,11 @@
 
    IMPLICIT NONE
 
-   REALTYPE,intent(in) :: S
+   real(rk),intent(in) :: S
       !! Absolute salinity (g/kg)
-   REALTYPE,intent(in) :: T
+   real(rk),intent(in) :: T
       !! Conservative temperature (°C)
-   REALTYPE,intent(in) :: p
+   real(rk),intent(in) :: p
       !! Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)
@@ -264,7 +263,7 @@
    end function get_alpha
 
 
-   elemental REALTYPE function get_beta(S,T,p)
+   elemental real(rk) function get_beta(S,T,p)
    !! Compute haline contraction coefficient
    !!
    !! ### Authors
@@ -272,11 +271,11 @@
 
    IMPLICIT NONE
 
-   REALTYPE,intent(in) :: S
+   real(rk),intent(in) :: S
       !! Absolute salinity (g/kg)
-   REALTYPE,intent(in) :: T
+   real(rk),intent(in) :: T
       !! Conservative temperature (°C)
-   REALTYPE,intent(in) :: p
+   real(rk),intent(in) :: p
       !! Shear production of TKE (m^2/s^3)
    select case (density_method)
       case(1)

@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   REALTYPE function albedo_water(method,zenith_angle,yday)
+   real(rk) function albedo_water(method,zenith_angle,yday)
    !! Calculate the albeo over water
    !!
    !! The albedo of water is returned as function of solar zenith
@@ -12,20 +12,21 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
    use airsea_variables, only: CONST, PAYNE, COGLEY
 
    IMPLICIT NONE
 
    integer, intent(in) :: method
       !! Method selector (integer code)
-   REALTYPE, intent(in) :: zenith_angle
+   real(rk), intent(in) :: zenith_angle
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yday
       !! Year day (1–365/366)
-   REALTYPE                  :: albedo_payne,albedo_cogley
+   real(rk)                  :: albedo_payne,albedo_cogley
    select case (method)
       case (CONST)
-         albedo_water = _ZERO_
+         albedo_water = 0._rk
       case (PAYNE)
 !        calculates the albedo as a function of the solar zenith angle :
 !        (after Payne jas 1972)
@@ -40,7 +41,7 @@
    return
    end function albedo_water
 
-   REALTYPE function albedo_payne(zen)
+   real(rk) function albedo_payne(zen)
    !! Albedo over water asccording to Payne(1972)
    !!
    !! The albedo monthly values from [Payne (1972)](../page/bibliography.html#Payne72) are given  here
@@ -49,21 +50,22 @@
    !! Mediterranean Sea).
    !! Linear interpolation is done in latitude - time variation is included
    !! via the solar zenith angle.
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: zen
+   real(rk), intent(in) :: zen
       !! Solar zenith angle (degrees)
-   REALTYPE, parameter       :: alb1(20) = & !! albedo values for 0.7 transmittance
+   real(rk), parameter       :: alb1(20) = & !! albedo values for 0.7 transmittance
                  (/.719,.656,.603,.480,.385,.300,.250,.193,.164,.131, &
                    .103,.084,.071,.061,.054,.043,.039,.036,.034,.034 /)
-   REALTYPE, parameter       :: za(20) = &
+   real(rk), parameter       :: za(20) = &
                  (/90.,88.,86.,84.,82.,80.,78.,76.,74.,70.,  &
                    66.,62.,58.,54.,50.,40.,30.,20.,10.,0.0 /)
-   REALTYPE                  :: dza(19)
+   real(rk)                  :: dza(19)
    data           dza/8*2.0, 6*4.0, 5*10.0/
    integer                   :: jab
-   REALTYPE                  :: dzen
+   real(rk)                  :: dzen
    if(zen .ge. 74.)then
       jab=.5*(90.-zen)+1.
    else if (zen .ge. 50.) then
@@ -72,7 +74,7 @@
       jab=.10*(50.-zen)+15.
    endif
    if (jab .eq. 20) then
-      dzen = _ZERO_
+      dzen = 0._rk
       albedo_payne=alb1(jab)
    else
       dzen=(za(jab)-zen)/dza(jab)
@@ -81,7 +83,7 @@
 
    end function albedo_payne
 
-   REALTYPE function albedo_cogley(zen,yd)
+   real(rk) function albedo_cogley(zen,yd)
    !! Albedo over water asccording to Cogley()
    !!
    !! The albedo monthly values are from  Graham Cogley (1979)
@@ -89,14 +91,15 @@
    !! Likely the search of the indices used to look up values in the
    !! different tables icould be optimized. This is a reference implementation
    !! based on code provided by Adolf Stips, JRC.
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: zen
+   real(rk), intent(in) :: zen
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yd
       !! Year day
-   REALTYPE, parameter       :: a1(12,10) = reshape( &
+   real(rk), parameter       :: a1(12,10) = reshape( &
       (/1.   ,1.   ,0.301,0.293,0.171,0.148,0.160,0.246,0.342,1.   ,1.   ,1.   ,  & !! Maybe 0.293 should be changed to 0.239 to give a smooth curve - KB 2015-05-06 From Table 5 in Cogley 1979
         1.   ,0.301,0.319,0.225,0.16 ,0.131,0.145,0.206,0.294,0.305,1.   ,1.   ,  &
         0.301,0.338,0.229,0.148,0.116,0.112,0.114,0.134,0.202,0.313,0.301,1.   ,  &
@@ -108,21 +111,21 @@
         0.072,0.067,0.064,0.063,0.064,0.064,0.064,0.063,0.063,0.066,0.071,0.074,  &
         0.066,0.064,0.063,0.064,0.066,0.068,0.067,0.064,0.063,0.064,0.066,0.068/) &
        , shape(a1))
-   REALTYPE, parameter       :: za(10) = (/90.,80.,70.,60.,50.,40.,30.,20.,10.,0.0/)
-   REALTYPE, parameter       :: dz =  10.0
+   real(rk), parameter       :: za(10) = (/90.,80.,70.,60.,50.,40.,30.,20.,10.,0.0/)
+   real(rk), parameter       :: dz =  10.0
 #if 0
-   REALTYPE, parameter       :: tim(12)= (/ & !! This is the original provided by AS - as Fortran code
+   real(rk), parameter       :: tim(12)= (/ & !! This is the original provided by AS - as Fortran code
                                            15.21,45.62,76.03,106.44,136.85,167.26, &
                                           197.67,228.08,258.49,288.90, 319.31, 349.72 &
                                          /)
 #else
-   REALTYPE, parameter       :: tim(12)= (/ & !! The corresponds to the R test code  - also from AS
+   real(rk), parameter       :: tim(12)= (/ & !! The corresponds to the R test code  - also from AS
                                  1,32,60,91,121,152,182,213,244,274,305,335 &
                                          /)
 #endif
-   REALTYPE, parameter       :: dt= 365.25/12.
+   real(rk), parameter       :: dt= 365.25/12.
    integer                   :: jab,tab,jab1,tab1
-   REALTYPE                  :: dzen,dti,r1,r2,x
+   real(rk)                  :: dzen,dti,r1,r2,x
    jab=min(max(((90.-zen)/dz+1d0),1d0),10d0)
    tab=min(max(floor(yd/dt)+1d0,1d0),12d0)
 

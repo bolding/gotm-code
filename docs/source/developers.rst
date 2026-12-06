@@ -73,6 +73,9 @@ name in each.
   and ``doc/gotm_pub.bib``. The LaTeX macros of the GOTM manual (``\pder``, ``\mean``,
   ...) are defined in ``docs/science/macros.tex``. A new source file goes into
   ``chapters.yaml`` as well.
+* Reals are ``real(rk)`` and real constants carry the kind, ``1._rk``, ``0.5_rk``;
+  ``rk`` comes from the module ``gotm_kinds`` (``use gotm_kinds, only: rk``,
+  ``src/util/gotm_kinds.F90``). There are no precision macros in ``cppdefs.h``.
 * New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 

@@ -24,6 +24,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard, Manuel Ruiz Villarreal, Lars Umlauf
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -42,28 +43,28 @@
       module procedure init_turbulence_yaml
    end interface
 
-   REALTYPE, public, dimension(:), pointer, contiguous :: tke => null(), eps => null(), omega => null(), L => null() !! TKE, rate of dissipation, omega, turbulent length-scale
-   REALTYPE, public, dimension(:), pointer, contiguous   :: tkeo => null() !! TKE at old time level
-   REALTYPE, public, dimension(:), pointer, contiguous   :: kb => null(), epsb => null() !! buoyancy variance and its destruction
-   REALTYPE, public, dimension(:), pointer, contiguous   :: P => null(), B => null(), Pb => null() !! shear and buoyancy production of tke and buoyancy variance
-   REALTYPE, public, dimension(:), pointer, contiguous   :: Px => null() !! extra production term
-   REALTYPE, public, dimension(:), pointer, contiguous   :: PSTK => null() !! Stokes production
-   REALTYPE, public, dimension(:), pointer, contiguous :: num => null() !! turbulent diffusivities of momentum, temperature, salinity
-   REALTYPE, public, dimension(:), pointer, contiguous :: nuh => null()
-   REALTYPE, public, dimension(:), pointer, contiguous         :: nus => null()
-   REALTYPE, public, dimension(:), pointer, contiguous         :: nucl => null() !! turbulent eddy coefficient for momentum flux down Stokes gradient in second moment closures with Craik-Leibovich vortex force in the algebraic Reynolds stress and flux models.
-   REALTYPE, public, dimension(:), pointer, contiguous   :: gamu => null(), gamv => null() !! non-local fluxes of momentum
-   REALTYPE, public, dimension(:), pointer, contiguous   :: gamb => null(), gamh => null(), gams => null() !! non-local fluxes of buoyancy, temperature, salinity
-   REALTYPE, public, dimension(:), pointer, contiguous   :: cmue1 => null(), cmue2 => null(), cmue3 => null() !! non-dimensional  stability functions
-   REALTYPE, public, dimension(:), pointer, contiguous   :: sq_var => null(), sl_var => null() !! spatially varying sq and sl for q2over2 and lengthscale
-   REALTYPE, public, dimension(:), pointer, contiguous   :: gam => null() !! non-dimensional counter-gradient term
-   REALTYPE, public, dimension(:), pointer, contiguous   :: as => null(), an => null(), at => null() !! alpha_M, alpha_N, and alpha_B
-   REALTYPE, public, dimension(:), pointer, contiguous   :: av => null(), aw => null() !! alpha_V, alpha_W dimensionless Stokes-Eulerian cross-shear and Stokes shear^2
-   REALTYPE, public, dimension(:), pointer, contiguous   :: SPF => null() !! surface proximity function
-   REALTYPE, public, dimension(:), pointer, contiguous   :: r => null() !! time scale ratio r
-   REALTYPE, public, dimension(:), pointer, contiguous   :: Rig => null() !! the gradient Richardson number
-   REALTYPE, public, dimension(:), pointer, contiguous   :: xRf => null() !! the flux Richardson number
-   REALTYPE, public, dimension(:), pointer, contiguous   :: uu => null(), vv => null(), ww => null() !! turbulent velocity variances
+   real(rk), public, dimension(:), pointer, contiguous :: tke => null(), eps => null(), omega => null(), L => null() !! TKE, rate of dissipation, omega, turbulent length-scale
+   real(rk), public, dimension(:), pointer, contiguous   :: tkeo => null() !! TKE at old time level
+   real(rk), public, dimension(:), pointer, contiguous   :: kb => null(), epsb => null() !! buoyancy variance and its destruction
+   real(rk), public, dimension(:), pointer, contiguous   :: P => null(), B => null(), Pb => null() !! shear and buoyancy production of tke and buoyancy variance
+   real(rk), public, dimension(:), pointer, contiguous   :: Px => null() !! extra production term
+   real(rk), public, dimension(:), pointer, contiguous   :: PSTK => null() !! Stokes production
+   real(rk), public, dimension(:), pointer, contiguous :: num => null() !! turbulent diffusivities of momentum, temperature, salinity
+   real(rk), public, dimension(:), pointer, contiguous :: nuh => null()
+   real(rk), public, dimension(:), pointer, contiguous         :: nus => null()
+   real(rk), public, dimension(:), pointer, contiguous         :: nucl => null() !! turbulent eddy coefficient for momentum flux down Stokes gradient in second moment closures with Craik-Leibovich vortex force in the algebraic Reynolds stress and flux models.
+   real(rk), public, dimension(:), pointer, contiguous   :: gamu => null(), gamv => null() !! non-local fluxes of momentum
+   real(rk), public, dimension(:), pointer, contiguous   :: gamb => null(), gamh => null(), gams => null() !! non-local fluxes of buoyancy, temperature, salinity
+   real(rk), public, dimension(:), pointer, contiguous   :: cmue1 => null(), cmue2 => null(), cmue3 => null() !! non-dimensional  stability functions
+   real(rk), public, dimension(:), pointer, contiguous   :: sq_var => null(), sl_var => null() !! spatially varying sq and sl for q2over2 and lengthscale
+   real(rk), public, dimension(:), pointer, contiguous   :: gam => null() !! non-dimensional counter-gradient term
+   real(rk), public, dimension(:), pointer, contiguous   :: as => null(), an => null(), at => null() !! alpha_M, alpha_N, and alpha_B
+   real(rk), public, dimension(:), pointer, contiguous   :: av => null(), aw => null() !! alpha_V, alpha_W dimensionless Stokes-Eulerian cross-shear and Stokes shear^2
+   real(rk), public, dimension(:), pointer, contiguous   :: SPF => null() !! surface proximity function
+   real(rk), public, dimension(:), pointer, contiguous   :: r => null() !! time scale ratio r
+   real(rk), public, dimension(:), pointer, contiguous   :: Rig => null() !! the gradient Richardson number
+   real(rk), public, dimension(:), pointer, contiguous   :: xRf => null() !! the flux Richardson number
+   real(rk), public, dimension(:), pointer, contiguous   :: uu => null(), vv => null(), ww => null() !! turbulent velocity variances
 
    type type_turbulence_state
       !! The state of the turbulence model in one water column: the arrays that
@@ -74,50 +75,50 @@
       !! *current* state, so existing code that uses them works unchanged. Several
       !! columns are run by making each column's state current before its step
       !! ([[set_turbulence_state]]); this re-points the arrays, it copies nothing.
-      REALTYPE, dimension(:), pointer, contiguous :: tke => null()
-      REALTYPE, dimension(:), pointer, contiguous :: eps => null()
-      REALTYPE, dimension(:), pointer, contiguous :: omega => null()
-      REALTYPE, dimension(:), pointer, contiguous :: L => null()
-      REALTYPE, dimension(:), pointer, contiguous :: tkeo => null()
-      REALTYPE, dimension(:), pointer, contiguous :: kb => null()
-      REALTYPE, dimension(:), pointer, contiguous :: epsb => null()
-      REALTYPE, dimension(:), pointer, contiguous :: P => null()
-      REALTYPE, dimension(:), pointer, contiguous :: B => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Pb => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Px => null()
-      REALTYPE, dimension(:), pointer, contiguous :: PSTK => null()
-      REALTYPE, dimension(:), pointer, contiguous :: num => null()
-      REALTYPE, dimension(:), pointer, contiguous :: nuh => null()
-      REALTYPE, dimension(:), pointer, contiguous :: nus => null()
-      REALTYPE, dimension(:), pointer, contiguous :: nucl => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gamu => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gamv => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gamb => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gamh => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gams => null()
-      REALTYPE, dimension(:), pointer, contiguous :: cmue1 => null()
-      REALTYPE, dimension(:), pointer, contiguous :: cmue2 => null()
-      REALTYPE, dimension(:), pointer, contiguous :: cmue3 => null()
-      REALTYPE, dimension(:), pointer, contiguous :: sq_var => null()
-      REALTYPE, dimension(:), pointer, contiguous :: sl_var => null()
-      REALTYPE, dimension(:), pointer, contiguous :: gam => null()
-      REALTYPE, dimension(:), pointer, contiguous :: as => null()
-      REALTYPE, dimension(:), pointer, contiguous :: an => null()
-      REALTYPE, dimension(:), pointer, contiguous :: at => null()
-      REALTYPE, dimension(:), pointer, contiguous :: av => null()
-      REALTYPE, dimension(:), pointer, contiguous :: aw => null()
-      REALTYPE, dimension(:), pointer, contiguous :: SPF => null()
-      REALTYPE, dimension(:), pointer, contiguous :: r => null()
-      REALTYPE, dimension(:), pointer, contiguous :: Rig => null()
-      REALTYPE, dimension(:), pointer, contiguous :: xRf => null()
-      REALTYPE, dimension(:), pointer, contiguous :: uu => null()
-      REALTYPE, dimension(:), pointer, contiguous :: vv => null()
-      REALTYPE, dimension(:), pointer, contiguous :: ww => null()
+      real(rk), dimension(:), pointer, contiguous :: tke => null()
+      real(rk), dimension(:), pointer, contiguous :: eps => null()
+      real(rk), dimension(:), pointer, contiguous :: omega => null()
+      real(rk), dimension(:), pointer, contiguous :: L => null()
+      real(rk), dimension(:), pointer, contiguous :: tkeo => null()
+      real(rk), dimension(:), pointer, contiguous :: kb => null()
+      real(rk), dimension(:), pointer, contiguous :: epsb => null()
+      real(rk), dimension(:), pointer, contiguous :: P => null()
+      real(rk), dimension(:), pointer, contiguous :: B => null()
+      real(rk), dimension(:), pointer, contiguous :: Pb => null()
+      real(rk), dimension(:), pointer, contiguous :: Px => null()
+      real(rk), dimension(:), pointer, contiguous :: PSTK => null()
+      real(rk), dimension(:), pointer, contiguous :: num => null()
+      real(rk), dimension(:), pointer, contiguous :: nuh => null()
+      real(rk), dimension(:), pointer, contiguous :: nus => null()
+      real(rk), dimension(:), pointer, contiguous :: nucl => null()
+      real(rk), dimension(:), pointer, contiguous :: gamu => null()
+      real(rk), dimension(:), pointer, contiguous :: gamv => null()
+      real(rk), dimension(:), pointer, contiguous :: gamb => null()
+      real(rk), dimension(:), pointer, contiguous :: gamh => null()
+      real(rk), dimension(:), pointer, contiguous :: gams => null()
+      real(rk), dimension(:), pointer, contiguous :: cmue1 => null()
+      real(rk), dimension(:), pointer, contiguous :: cmue2 => null()
+      real(rk), dimension(:), pointer, contiguous :: cmue3 => null()
+      real(rk), dimension(:), pointer, contiguous :: sq_var => null()
+      real(rk), dimension(:), pointer, contiguous :: sl_var => null()
+      real(rk), dimension(:), pointer, contiguous :: gam => null()
+      real(rk), dimension(:), pointer, contiguous :: as => null()
+      real(rk), dimension(:), pointer, contiguous :: an => null()
+      real(rk), dimension(:), pointer, contiguous :: at => null()
+      real(rk), dimension(:), pointer, contiguous :: av => null()
+      real(rk), dimension(:), pointer, contiguous :: aw => null()
+      real(rk), dimension(:), pointer, contiguous :: SPF => null()
+      real(rk), dimension(:), pointer, contiguous :: r => null()
+      real(rk), dimension(:), pointer, contiguous :: Rig => null()
+      real(rk), dimension(:), pointer, contiguous :: xRf => null()
+      real(rk), dimension(:), pointer, contiguous :: uu => null()
+      real(rk), dimension(:), pointer, contiguous :: vv => null()
+      real(rk), dimension(:), pointer, contiguous :: ww => null()
    end type type_turbulence_state
 
-   REALTYPE, public                              :: cm0,cmsf,cde,rcm, b1 !! some additional constants
-   REALTYPE, public                              :: Prandtl0 !! Prandtl-number in neutrally stratified flow
-   REALTYPE, public                              :: craig_m,sig_e0 !! parameters for wave-breaking
+   real(rk), public                              :: cm0,cmsf,cde,rcm, b1 !! some additional constants
+   real(rk), public                              :: Prandtl0 !! Prandtl-number in neutrally stratified flow
+   real(rk), public                              :: craig_m,sig_e0 !! parameters for wave-breaking
    integer, public                               :: turb_method !! the 'turbulence' settings
    integer, public                               :: tke_method
    integer, public                               :: len_scale_method
@@ -130,79 +131,79 @@
    integer, public                               :: psi_lbc
    integer, public                               :: ubc_type
    integer, public                               :: lbc_type
-   REALTYPE, public                              :: cm0_fix !! the 'turb_param' settings
-   REALTYPE, public                              :: Prandtl0_fix
-   REALTYPE, public                              :: cw
+   real(rk), public                              :: cm0_fix !! the 'turb_param' settings
+   real(rk), public                              :: Prandtl0_fix
+   real(rk), public                              :: cw
    logical                                       :: compute_kappa
-   REALTYPE, public                              :: kappa
+   real(rk), public                              :: kappa
    logical                                       :: compute_c3
-   REALTYPE                                      :: ri_st
+   real(rk)                                      :: ri_st
    logical,  public                              :: length_lim
-   REALTYPE, public                              :: galp
-   REALTYPE, public                              :: const_num
-   REALTYPE, public                              :: const_nuh
-   REALTYPE, public                              :: k_min
-   REALTYPE, public                              :: eps_min
-   REALTYPE, public                              :: kb_min
-   REALTYPE, public                              :: epsb_min
+   real(rk), public                              :: galp
+   real(rk), public                              :: const_num
+   real(rk), public                              :: const_nuh
+   real(rk), public                              :: k_min
+   real(rk), public                              :: eps_min
+   real(rk), public                              :: kb_min
+   real(rk), public                              :: epsb_min
    logical                                       :: compute_param !! the 'generic' settings
-   REALTYPE, public                              :: gen_m
-   REALTYPE, public                              :: gen_n
-   REALTYPE, public                              :: gen_p
-   REALTYPE, public                              :: cpsi1
-   REALTYPE, public                              :: cpsi2
-   REALTYPE, public                              :: cpsi3minus
-   REALTYPE, public                              :: cpsi3plus
-   REALTYPE, public                              :: cpsix
-   REALTYPE, public                              :: cpsi4
-   REALTYPE                                      :: sig_kpsi
-   REALTYPE, public                              :: sig_psi
-   REALTYPE                                      :: gen_d
-   REALTYPE                                      :: gen_alpha
-   REALTYPE                                      :: gen_l
-   REALTYPE, public                              :: ce1 !! the 'keps' settings
-   REALTYPE, public                              :: ce2
-   REALTYPE, public                              :: ce3minus
-   REALTYPE, public                              :: ce3plus
-   REALTYPE, public                              :: cex
-   REALTYPE, public                              :: ce4
-   REALTYPE, public                              :: sig_k
-   REALTYPE, public                              :: sig_e
+   real(rk), public                              :: gen_m
+   real(rk), public                              :: gen_n
+   real(rk), public                              :: gen_p
+   real(rk), public                              :: cpsi1
+   real(rk), public                              :: cpsi2
+   real(rk), public                              :: cpsi3minus
+   real(rk), public                              :: cpsi3plus
+   real(rk), public                              :: cpsix
+   real(rk), public                              :: cpsi4
+   real(rk)                                      :: sig_kpsi
+   real(rk), public                              :: sig_psi
+   real(rk)                                      :: gen_d
+   real(rk)                                      :: gen_alpha
+   real(rk)                                      :: gen_l
+   real(rk), public                              :: ce1 !! the 'keps' settings
+   real(rk), public                              :: ce2
+   real(rk), public                              :: ce3minus
+   real(rk), public                              :: ce3plus
+   real(rk), public                              :: cex
+   real(rk), public                              :: ce4
+   real(rk), public                              :: sig_k
+   real(rk), public                              :: sig_e
    logical,  public                              :: sig_peps
-   REALTYPE, public                              :: cw1 !! the 'kw' settings
-   REALTYPE, public                              :: cw2
-   REALTYPE, public                              :: cw3minus
-   REALTYPE, public                              :: cw3plus
-   REALTYPE, public                              :: cwx
-   REALTYPE, public                              :: cw4
-   REALTYPE, public                              :: sig_kw   
-   REALTYPE, public                              :: sig_w
-   REALTYPE, public                              :: e1 !! the 'my' settings
-   REALTYPE, public                              :: e2
-   REALTYPE, public                              :: e3
-   REALTYPE, public                              :: ex
-   REALTYPE, public                              :: e6
-   REALTYPE, public                              :: sq
-   REALTYPE, public                              :: sl
+   real(rk), public                              :: cw1 !! the 'kw' settings
+   real(rk), public                              :: cw2
+   real(rk), public                              :: cw3minus
+   real(rk), public                              :: cw3plus
+   real(rk), public                              :: cwx
+   real(rk), public                              :: cw4
+   real(rk), public                              :: sig_kw   
+   real(rk), public                              :: sig_w
+   real(rk), public                              :: e1 !! the 'my' settings
+   real(rk), public                              :: e2
+   real(rk), public                              :: e3
+   real(rk), public                              :: ex
+   real(rk), public                              :: e6
+   real(rk), public                              :: sq
+   real(rk), public                              :: sl
    integer,  public                              :: my_length
    logical,  public                              :: new_constr
    integer                                       ::  scnd_method !! the 'scnd' settings
    integer                                       ::  kb_method
    integer                                       ::  epsb_method
    integer                                       ::  scnd_coeff
-   REALTYPE ,public                              ::  cc1
-   REALTYPE, public                              ::  ct1,ctt
-   REALTYPE, public                              ::  cc2,cc3,cc4,cc5,cc6
-   REALTYPE, public                              ::  ct2,ct3,ct4,ct5
-   REALTYPE, public                              ::  a1,a2,a3,a4,a5 !! the a_i's for the ASM
-   REALTYPE, public                              ::  at1,at2,at3,at4,at5
+   real(rk) ,public                              ::  cc1
+   real(rk), public                              ::  ct1,ctt
+   real(rk), public                              ::  cc2,cc3,cc4,cc5,cc6
+   real(rk), public                              ::  ct2,ct3,ct4,ct5
+   real(rk), public                              ::  a1,a2,a3,a4,a5 !! the a_i's for the ASM
+   real(rk), public                              ::  at1,at2,at3,at4,at5
    integer,  public                              :: iw_model !! the 'iw' settings
-   REALTYPE, public                              :: alpha
-   REALTYPE, public                              :: klimiw
-   REALTYPE, public                              :: rich_cr
-   REALTYPE, public                              :: numiw
-   REALTYPE, public                              :: nuhiw
-   REALTYPE, public                              :: numshear
+   real(rk), public                              :: alpha
+   real(rk), public                              :: klimiw
+   real(rk), public                              :: rich_cr
+   real(rk), public                              :: numiw
+   real(rk), public                              :: nuhiw
+   real(rk), public                              :: numshear
    integer, parameter, public                    :: no_model=0 !! general outline of the turbulence model
    integer, parameter, public                    :: algebraic=1
    integer, parameter, public                    :: first_order=2
@@ -308,30 +309,30 @@
                             numiw,nuhiw,numshear
    LEVEL1 'init_turbulence_nml'
 
-   a1 = _ZERO_
-   a2 = _ZERO_
-   a3 = _ZERO_
-   a4 = _ZERO_
-   a5 = _ZERO_
+   a1 = 0._rk
+   a2 = 0._rk
+   a3 = 0._rk
+   a4 = 0._rk
+   a5 = 0._rk
 
-   at1 = _ZERO_
-   at2 = _ZERO_
-   at3 = _ZERO_
-   at4 = _ZERO_
-   at5 = _ZERO_
+   at1 = 0._rk
+   at2 = 0._rk
+   at3 = 0._rk
+   at4 = 0._rk
+   at5 = 0._rk
 
-   cm0 = _ZERO_
-   cmsf = _ZERO_
-   cde = _ZERO_
-   rcm = _ZERO_
-   b1 = _ZERO_
+   cm0 = 0._rk
+   cmsf = 0._rk
+   cde = 0._rk
+   rcm = 0._rk
+   b1 = 0._rk
 
 !  Prandtl-number in neutrally stratified flow
-   Prandtl0 = _ZERO_
+   Prandtl0 = 0._rk
 
 !  parameters for wave-breaking
-   craig_m = _ZERO_
-   sig_e0 = _ZERO_
+   craig_m = 0._rk
+   sig_e0 = 0._rk
 
    ! Initialize all configuration variables to reasonable defaults.
    turb_method=2
@@ -376,7 +377,7 @@
    cpsi3minus=0.0
    cpsi3plus=1.0
    cpsix=cpsi1
-   cpsi4=_ZERO_
+   cpsi4=0._rk
    sig_kpsi=1.0
    sig_psi=1.3
    gen_d=-1.2
@@ -389,7 +390,7 @@
    ce3minus=0.0
    ce3plus=1.5
    cex=ce1
-   ce4=_ZERO_
+   ce4=0._rk
    sig_k=1.0
    sig_e=1.3
    sig_peps=.false.
@@ -419,18 +420,18 @@
    kb_method   = 0
    epsb_method = 0
    scnd_coeff  = 0
-   cc1 = _ZERO_
-   ct1 = _ZERO_
-   ctt = _ZERO_
-   cc2 = _ZERO_
-   cc3 = _ZERO_
-   cc4 = _ZERO_
-   cc5 = _ZERO_
-   cc6 = _ZERO_
-   ct2 = _ZERO_
-   ct3 = _ZERO_
-   ct4 = _ZERO_
-   ct5 = _ZERO_
+   cc1 = 0._rk
+   ct1 = 0._rk
+   ctt = 0._rk
+   cc2 = 0._rk
+   cc3 = 0._rk
+   cc4 = 0._rk
+   cc5 = 0._rk
+   cc6 = 0._rk
+   ct2 = 0._rk
+   ct3 = 0._rk
+   ct4 = 0._rk
+   ct5 = 0._rk
 
 !  the 'iw' settings
    iw_model=0
@@ -522,7 +523,6 @@
    class (type_settings), intent(inout) :: branch
       !! Settings branch object
    class (type_settings), pointer :: twig
-   integer, parameter :: rk = kind(_ONE_)
    integer                            :: rc
    LEVEL1 'init_turbulence_yaml'
 
@@ -754,35 +754,35 @@
    integer,          intent(in) :: nlev
       !! Number of vertical layers
    integer                            :: rc
-   REALTYPE                           :: L_min
+   real(rk)                           :: L_min
    LEVEL1 'post_init_turbulence'
 
 #if 0
 
-   a1 = _ZERO_
-   a2 = _ZERO_
-   a3 = _ZERO_
-   a4 = _ZERO_
-   a5 = _ZERO_
+   a1 = 0._rk
+   a2 = 0._rk
+   a3 = 0._rk
+   a4 = 0._rk
+   a5 = 0._rk
 
-   at1 = _ZERO_
-   at2 = _ZERO_
-   at3 = _ZERO_
-   at4 = _ZERO_
-   at5 = _ZERO_
+   at1 = 0._rk
+   at2 = 0._rk
+   at3 = 0._rk
+   at4 = 0._rk
+   at5 = 0._rk
 
-   cm0 = _ZERO_
-   cmsf = _ZERO_
-   cde = _ZERO_
-   rcm = _ZERO_
-   b1 = _ZERO_
+   cm0 = 0._rk
+   cmsf = 0._rk
+   cde = 0._rk
+   rcm = 0._rk
+   b1 = 0._rk
 
 !  Prandtl-number in neutrally stratified flow
-   Prandtl0 = _ZERO_
+   Prandtl0 = 0._rk
 
 !  parameters for wave-breaking
-   craig_m = _ZERO_
-   sig_e0 = _ZERO_
+   craig_m = 0._rk
+   sig_e0 = 0._rk
 
    ! Initialize all configuration variables to reasonable defaults.
    turb_method=2
@@ -807,7 +807,7 @@
 
    allocate(L(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (L)'
-   L = _ZERO_
+   L = 0._rk
 
    allocate(kb(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (kb)'
@@ -819,24 +819,24 @@
 
    allocate(P(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (P)'
-   P = _ZERO_
+   P = 0._rk
 
    allocate(B(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (B)'
-   B = _ZERO_
+   B = 0._rk
 
    allocate(Pb(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (Pb)'
-   Pb = _ZERO_
+   Pb = 0._rk
 
    allocate(Px(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (Px)'
-   Px = _ZERO_
+   Px = 0._rk
 
    ! Stokes production
    allocate(PSTK(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (PSTK)'
-   PSTK = _ZERO_
+   PSTK = 0._rk
 
    allocate(num(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (num)'
@@ -852,39 +852,39 @@
 
    allocate(nucl(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (nucl)'
-   nucl = _ZERO_
+   nucl = 0._rk
 
    allocate(gamu(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gamu)'
-   gamu = _ZERO_
+   gamu = 0._rk
 
    allocate(gamv(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gamv)'
-   gamv = _ZERO_
+   gamv = 0._rk
 
    allocate(gamb(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gamb)'
-   gamb = _ZERO_
+   gamb = 0._rk
 
    allocate(gamh(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gamh)'
-   gamh = _ZERO_
+   gamh = 0._rk
 
    allocate(gams(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gams)'
-   gams = _ZERO_
+   gams = 0._rk
 
    allocate(cmue1(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (cmue1)'
-   cmue1 = _ZERO_
+   cmue1 = 0._rk
 
    allocate(cmue2(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (cmue2)'
-   cmue2 = _ZERO_
+   cmue2 = 0._rk
 
    allocate(cmue3(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (cmue3)'
-   cmue3 = _ZERO_
+   cmue3 = 0._rk
 
    allocate(sq_var(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (sq_var)'
@@ -896,55 +896,55 @@
 
    allocate(gam(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (gam)'
-   gam = _ZERO_
+   gam = 0._rk
 
    allocate(an(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (an)'
-   an = _ZERO_
+   an = 0._rk
 
    allocate(as(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (as)'
-   as = _ZERO_
+   as = 0._rk
 
    allocate(at(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (at)'
-   at = _ZERO_
+   at = 0._rk
 
    allocate(av(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (av)'
-   av = _ZERO_
+   av = 0._rk
 
    allocate(aw(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (aw)'
-   aw = _ZERO_
+   aw = 0._rk
 
    allocate(SPF(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (SPF)'
-   SPF = _ONE_
+   SPF = 1._rk
 
    allocate(r(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (r)'
-   r = _ZERO_
+   r = 0._rk
 
    allocate(Rig(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (Rig)'
-   Rig = _ZERO_
+   Rig = 0._rk
 
    allocate(xRf(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (xRf)'
-   xRf = _ZERO_
+   xRf = 0._rk
 
    allocate(uu(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (uu)'
-   uu = _ZERO_
+   uu = 0._rk
 
    allocate(vv(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (vv)'
-   vv = _ZERO_
+   vv = 0._rk
 
    allocate(ww(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (ww)'
-   ww = _ZERO_
+   ww = 0._rk
 
    LEVEL2 'done.'
 
@@ -1006,90 +1006,90 @@
    ! Arguments
    integer, intent(in) :: scnd_coeff
       !! Selector for the set of second-order model coefficients
-   REALTYPE,  parameter                :: cc1GL78     =  3.6000
-   REALTYPE,  parameter                :: cc2GL78     =  0.8000
-   REALTYPE,  parameter                :: cc3GL78     =  1.2000
-   REALTYPE,  parameter                :: cc4GL78     =  1.2000
-   REALTYPE,  parameter                :: cc5GL78     =  0.0000
-   REALTYPE,  parameter                :: cc6GL78     =  0.5000
-   REALTYPE,  parameter                :: ct1GL78     =  3.0000
-   REALTYPE,  parameter                :: ct2GL78     =  0.3333
-   REALTYPE,  parameter                :: ct3GL78     =  0.3333
-   REALTYPE,  parameter                :: ct4GL78     =  0.0000
-   REALTYPE,  parameter                :: ct5GL78     =  0.3333
-   REALTYPE,  parameter                :: cttGL78     =  0.8000
-   REALTYPE,  parameter                :: cc1MY82     =  6.0000
-   REALTYPE,  parameter                :: cc2MY82     =  0.3200
-   REALTYPE,  parameter                :: cc3MY82     =  0.0000
-   REALTYPE,  parameter                :: cc4MY82     =  0.0000
-   REALTYPE,  parameter                :: cc5MY82     =  0.0000
-   REALTYPE,  parameter                :: cc6MY82     =  0.0000
-   REALTYPE,  parameter                :: ct1MY82     =  3.7280
-   REALTYPE,  parameter                :: ct2MY82     =  0.0000
-   REALTYPE,  parameter                :: ct3MY82     =  0.0000
-   REALTYPE,  parameter                :: ct4MY82     =  0.0000
-   REALTYPE,  parameter                :: ct5MY82     =  0.0000
-   REALTYPE,  parameter                :: cttMY82     =  0.6102
-   REALTYPE,  parameter                :: cc1KC94     =  6.0000
-   REALTYPE,  parameter                :: cc2KC94     =  0.3200
-   REALTYPE,  parameter                :: cc3KC94     =  0.0000
-   REALTYPE,  parameter                :: cc4KC94     =  0.0000
-   REALTYPE,  parameter                :: cc5KC94     =  0.0000
-   REALTYPE,  parameter                :: cc6KC94     =  0.0000
-   REALTYPE,  parameter                :: ct1KC94     =  3.7280
-   REALTYPE,  parameter                :: ct2KC94     =  0.7000
-   REALTYPE,  parameter                :: ct3KC94     =  0.7000
-   REALTYPE,  parameter                :: ct4KC94     =  0.0000
-   REALTYPE,  parameter                :: ct5KC94     =  0.2000
-   REALTYPE,  parameter                :: cttKC94     =  0.6102
-   REALTYPE,  parameter                :: cc1LDOR96   =  3.0000
-   REALTYPE,  parameter                :: cc2LDOR96   =  0.8000
-   REALTYPE,  parameter                :: cc3LDOR96   =  2.0000
-   REALTYPE,  parameter                :: cc4LDOR96   =  1.1180
-   REALTYPE,  parameter                :: cc5LDOR96   =  0.0000
-   REALTYPE,  parameter                :: cc6LDOR96   =  0.5000
-   REALTYPE,  parameter                :: ct1LDOR96   =  3.0000
-   REALTYPE,  parameter                :: ct2LDOR96   =  0.3333
-   REALTYPE,  parameter                :: ct3LDOR96   =  0.3333
-   REALTYPE,  parameter                :: ct4LDOR96   =  0.0000
-   REALTYPE,  parameter                :: ct5LDOR96   =  0.3333
-   REALTYPE,  parameter                :: cttLDOR96   =  0.8000
-   REALTYPE,  parameter                :: cc1CHCD01A  =  5.0000
-   REALTYPE,  parameter                :: cc2CHCD01A  =  0.8000
-   REALTYPE,  parameter                :: cc3CHCD01A  =  1.9680
-   REALTYPE,  parameter                :: cc4CHCD01A  =  1.1360
-   REALTYPE,  parameter                :: cc5CHCD01A  =  0.0000
-   REALTYPE,  parameter                :: cc6CHCD01A  =  0.4000
-   REALTYPE,  parameter                :: ct1CHCD01A  =  5.9500
-   REALTYPE,  parameter                :: ct2CHCD01A  =  0.6000
-   REALTYPE,  parameter                :: ct3CHCD01A  =  1.0000
-   REALTYPE,  parameter                :: ct4CHCD01A  =  0.0000
-   REALTYPE,  parameter                :: ct5CHCD01A  =  0.3333
-   REALTYPE,  parameter                :: cttCHCD01A  =  0.7200
-   REALTYPE,  parameter                :: cc1CHCD01B  =  5.0000
-   REALTYPE,  parameter                :: cc2CHCD01B  =  0.6983
-   REALTYPE,  parameter                :: cc3CHCD01B  =  1.9664
-   REALTYPE,  parameter                :: cc4CHCD01B  =  1.0940
-   REALTYPE,  parameter                :: cc5CHCD01B  =  0.0000
-   REALTYPE,  parameter                :: cc6CHCD01B  =  0.4950
-   REALTYPE,  parameter                :: ct1CHCD01B  =  5.6000
-   REALTYPE,  parameter                :: ct2CHCD01B  =  0.6000
-   REALTYPE,  parameter                :: ct3CHCD01B  =  1.0000
-   REALTYPE,  parameter                :: ct4CHCD01B  =  0.0000
-   REALTYPE,  parameter                :: ct5CHCD01B  =  0.3333
-   REALTYPE,  parameter                :: cttCHCD01B  =  0.4770
-   REALTYPE,  parameter                :: cc1CCH02    =  5.0000
-   REALTYPE,  parameter                :: cc2CCH02    =  0.7983
-   REALTYPE,  parameter                :: cc3CCH02    =  1.9680
-   REALTYPE,  parameter                :: cc4CCH02    =  1.1360
-   REALTYPE,  parameter                :: cc5CCH02    =  0.0000
-   REALTYPE,  parameter                :: cc6CCH02    =  0.5000
-   REALTYPE,  parameter                :: ct1CCH02    =  5.5200
-   REALTYPE,  parameter                :: ct2CCH02    =  0.2134
-   REALTYPE,  parameter                :: ct3CCH02    =  0.3570
-   REALTYPE,  parameter                :: ct4CCH02    =  0.0000
-   REALTYPE,  parameter                :: ct5CCH02    =  0.3333
-   REALTYPE,  parameter                :: cttCCH02    =  0.8200
+   real(rk),  parameter                :: cc1GL78     =  3.6000
+   real(rk),  parameter                :: cc2GL78     =  0.8000
+   real(rk),  parameter                :: cc3GL78     =  1.2000
+   real(rk),  parameter                :: cc4GL78     =  1.2000
+   real(rk),  parameter                :: cc5GL78     =  0.0000
+   real(rk),  parameter                :: cc6GL78     =  0.5000
+   real(rk),  parameter                :: ct1GL78     =  3.0000
+   real(rk),  parameter                :: ct2GL78     =  0.3333
+   real(rk),  parameter                :: ct3GL78     =  0.3333
+   real(rk),  parameter                :: ct4GL78     =  0.0000
+   real(rk),  parameter                :: ct5GL78     =  0.3333
+   real(rk),  parameter                :: cttGL78     =  0.8000
+   real(rk),  parameter                :: cc1MY82     =  6.0000
+   real(rk),  parameter                :: cc2MY82     =  0.3200
+   real(rk),  parameter                :: cc3MY82     =  0.0000
+   real(rk),  parameter                :: cc4MY82     =  0.0000
+   real(rk),  parameter                :: cc5MY82     =  0.0000
+   real(rk),  parameter                :: cc6MY82     =  0.0000
+   real(rk),  parameter                :: ct1MY82     =  3.7280
+   real(rk),  parameter                :: ct2MY82     =  0.0000
+   real(rk),  parameter                :: ct3MY82     =  0.0000
+   real(rk),  parameter                :: ct4MY82     =  0.0000
+   real(rk),  parameter                :: ct5MY82     =  0.0000
+   real(rk),  parameter                :: cttMY82     =  0.6102
+   real(rk),  parameter                :: cc1KC94     =  6.0000
+   real(rk),  parameter                :: cc2KC94     =  0.3200
+   real(rk),  parameter                :: cc3KC94     =  0.0000
+   real(rk),  parameter                :: cc4KC94     =  0.0000
+   real(rk),  parameter                :: cc5KC94     =  0.0000
+   real(rk),  parameter                :: cc6KC94     =  0.0000
+   real(rk),  parameter                :: ct1KC94     =  3.7280
+   real(rk),  parameter                :: ct2KC94     =  0.7000
+   real(rk),  parameter                :: ct3KC94     =  0.7000
+   real(rk),  parameter                :: ct4KC94     =  0.0000
+   real(rk),  parameter                :: ct5KC94     =  0.2000
+   real(rk),  parameter                :: cttKC94     =  0.6102
+   real(rk),  parameter                :: cc1LDOR96   =  3.0000
+   real(rk),  parameter                :: cc2LDOR96   =  0.8000
+   real(rk),  parameter                :: cc3LDOR96   =  2.0000
+   real(rk),  parameter                :: cc4LDOR96   =  1.1180
+   real(rk),  parameter                :: cc5LDOR96   =  0.0000
+   real(rk),  parameter                :: cc6LDOR96   =  0.5000
+   real(rk),  parameter                :: ct1LDOR96   =  3.0000
+   real(rk),  parameter                :: ct2LDOR96   =  0.3333
+   real(rk),  parameter                :: ct3LDOR96   =  0.3333
+   real(rk),  parameter                :: ct4LDOR96   =  0.0000
+   real(rk),  parameter                :: ct5LDOR96   =  0.3333
+   real(rk),  parameter                :: cttLDOR96   =  0.8000
+   real(rk),  parameter                :: cc1CHCD01A  =  5.0000
+   real(rk),  parameter                :: cc2CHCD01A  =  0.8000
+   real(rk),  parameter                :: cc3CHCD01A  =  1.9680
+   real(rk),  parameter                :: cc4CHCD01A  =  1.1360
+   real(rk),  parameter                :: cc5CHCD01A  =  0.0000
+   real(rk),  parameter                :: cc6CHCD01A  =  0.4000
+   real(rk),  parameter                :: ct1CHCD01A  =  5.9500
+   real(rk),  parameter                :: ct2CHCD01A  =  0.6000
+   real(rk),  parameter                :: ct3CHCD01A  =  1.0000
+   real(rk),  parameter                :: ct4CHCD01A  =  0.0000
+   real(rk),  parameter                :: ct5CHCD01A  =  0.3333
+   real(rk),  parameter                :: cttCHCD01A  =  0.7200
+   real(rk),  parameter                :: cc1CHCD01B  =  5.0000
+   real(rk),  parameter                :: cc2CHCD01B  =  0.6983
+   real(rk),  parameter                :: cc3CHCD01B  =  1.9664
+   real(rk),  parameter                :: cc4CHCD01B  =  1.0940
+   real(rk),  parameter                :: cc5CHCD01B  =  0.0000
+   real(rk),  parameter                :: cc6CHCD01B  =  0.4950
+   real(rk),  parameter                :: ct1CHCD01B  =  5.6000
+   real(rk),  parameter                :: ct2CHCD01B  =  0.6000
+   real(rk),  parameter                :: ct3CHCD01B  =  1.0000
+   real(rk),  parameter                :: ct4CHCD01B  =  0.0000
+   real(rk),  parameter                :: ct5CHCD01B  =  0.3333
+   real(rk),  parameter                :: cttCHCD01B  =  0.4770
+   real(rk),  parameter                :: cc1CCH02    =  5.0000
+   real(rk),  parameter                :: cc2CCH02    =  0.7983
+   real(rk),  parameter                :: cc3CCH02    =  1.9680
+   real(rk),  parameter                :: cc4CCH02    =  1.1360
+   real(rk),  parameter                :: cc5CCH02    =  0.0000
+   real(rk),  parameter                :: cc6CCH02    =  0.5000
+   real(rk),  parameter                :: ct1CCH02    =  5.5200
+   real(rk),  parameter                :: ct2CCH02    =  0.2134
+   real(rk),  parameter                :: ct3CCH02    =  0.3570
+   real(rk),  parameter                :: ct4CCH02    =  0.0000
+   real(rk),  parameter                :: ct5CCH02    =  0.3333
+   real(rk),  parameter                :: cttCCH02    =  0.8200
 !
 
    select case (scnd_coeff)
@@ -1574,8 +1574,8 @@
   IMPLICIT NONE
 
 !
-   REALTYPE                   ::  rad
-   REALTYPE, external         ::  compute_cpsi3,compute_rist
+   real(rk)                   ::  rad
+   real(rk), external         ::  compute_cpsi3,compute_rist
 ! do some checks
 
    if (tke_method.ne.tke_keps) then
@@ -1806,8 +1806,8 @@
    IMPLICIT NONE
 
 !
-   REALTYPE                   :: rad,one=1.0
-   REALTYPE, external         :: compute_cpsi3,compute_rist
+   real(rk)                   :: rad,one=1.0
+   real(rk), external         :: compute_cpsi3,compute_rist
 !  compute the basic properties of all models available
 
    select case(len_scale_method)
@@ -2323,58 +2323,60 @@
    interface
       subroutine production(nlev,NN,SS,xP, SSCSTK, SSSTK)
         ! Arguments
+        use gotm_kinds, only: rk
         integer,  intent(in) :: nlev
            !! Number of vertical layers
 
-        REALTYPE, intent(in) :: NN(0:nlev)
+        real(rk), intent(in) :: NN(0:nlev)
            !! Buoyancy frequency squared (1/s^2)
-        REALTYPE, intent(in) :: SS(0:nlev)
+        real(rk), intent(in) :: SS(0:nlev)
            !! Shear frequency squared (1/s^2)
-        REALTYPE, intent(in), optional :: xP(0:nlev)
+        real(rk), intent(in), optional :: xP(0:nlev)
            !! Extra production of TKE (m^2/s^3)
-        REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+        real(rk), intent(in), optional :: SSCSTK(0:nlev)
            !! Stokes-Eulerian cross-shear squared (1/s^2)
-        REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+        real(rk), intent(in), optional :: SSSTK (0:nlev)
            !! Stokes shear squared (1/s^2)
       end subroutine production
 
       subroutine alpha_mnb(nlev,NN,SS, SSCSTK, SSSTK)
         ! Arguments
+        use gotm_kinds, only: rk
         integer,  intent(in) :: nlev
            !! Number of vertical layers
 
-        REALTYPE, intent(in) :: NN(0:nlev)
+        real(rk), intent(in) :: NN(0:nlev)
            !! Buoyancy frequency squared (1/s^2)
-        REALTYPE, intent(in) :: SS(0:nlev)
+        real(rk), intent(in) :: SS(0:nlev)
            !! Shear frequency squared (1/s^2)
-        REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+        real(rk), intent(in), optional :: SSCSTK(0:nlev)
            !! Stokes-Eulerian cross-shear squared (1/s^2)
-        REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+        real(rk), intent(in), optional :: SSSTK (0:nlev)
            !! Stokes shear squared (1/s^2)
       end subroutine alpha_mnb
    end interface
 
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! distance between surface and bottom(m)
-   REALTYPE, intent(in) :: u_taus,u_taub
+   real(rk), intent(in) :: u_taus,u_taub
       !! surface and bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s,z0b
+   real(rk), intent(in) :: z0s,z0b
       !! surface and bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! boyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! shear-frequency squared (1/s^2)
-   REALTYPE, intent(in), optional :: xP(0:nlev)
+   real(rk), intent(in), optional :: xP(0:nlev)
       !! TKE production due to seagrass friction (m^2/s^3)
-   REALTYPE, intent(in), optional :: SSCSTK(0:nlev)
+   real(rk), intent(in), optional :: SSCSTK(0:nlev)
       !! Stokes-Eulerian cross-shear (1/s^2)
-   REALTYPE, intent(in), optional :: SSSTK (0:nlev)
+   real(rk), intent(in), optional :: SSSTK (0:nlev)
       !! Stokes shear squared (1/s^2)
 
    select case (turb_method)
@@ -2502,21 +2504,21 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! Surface friction velocity (m/s)
-   REALTYPE, intent(in) :: u_taub
+   real(rk), intent(in) :: u_taub
       !! Bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s
+   real(rk), intent(in) :: z0s
       !! Surface roughness length (m)
-   REALTYPE, intent(in) :: z0b
+   real(rk), intent(in) :: z0b
       !! Bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! Buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
    select case (tke_method)
@@ -2553,21 +2555,21 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! Surface friction velocity (m/s)
-   REALTYPE, intent(in) :: u_taub
+   real(rk), intent(in) :: u_taub
       !! Bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s
+   real(rk), intent(in) :: z0s
       !! Surface roughness length (m)
-   REALTYPE, intent(in) :: z0b
+   real(rk), intent(in) :: z0b
       !! Bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! Buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
    select case (kb_method)
@@ -2616,23 +2618,23 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! Water depth (m)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! Surface friction velocity (m/s)
-   REALTYPE, intent(in) :: u_taub
+   real(rk), intent(in) :: u_taub
       !! Bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s
+   real(rk), intent(in) :: z0s
       !! Surface roughness length (m)
-   REALTYPE, intent(in) :: z0b
+   real(rk), intent(in) :: z0b
       !! Bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! Buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
    select case(len_scale_method)
@@ -2671,21 +2673,21 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! Surface friction velocity (m/s)
-   REALTYPE, intent(in) :: u_taub
+   real(rk), intent(in) :: u_taub
       !! Bottom friction velocity (m/s)
-   REALTYPE, intent(in) :: z0s
+   real(rk), intent(in) :: z0s
       !! Surface roughness length (m)
-   REALTYPE, intent(in) :: z0b
+   real(rk), intent(in) :: z0b
       !! Bottom roughness length (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
-   REALTYPE, intent(in) :: NN(0:nlev)
+   real(rk), intent(in) :: NN(0:nlev)
       !! Buoyancy frequency squared (1/s^2)
-   REALTYPE, intent(in) :: SS(0:nlev)
+   real(rk), intent(in) :: SS(0:nlev)
       !! Shear frequency squared (1/s^2)
 
    select case (epsb_method)
@@ -2740,7 +2742,7 @@
       !! Number of vertical layers
 !
    integer                   :: i
-   REALTYPE                  :: x
+   real(rk)                  :: x
 
 !  update the turbulent diffusivities
 
@@ -2888,7 +2890,7 @@
    integer, intent(in) :: scnd_method
       !! Type of second-order model (`scnd_method`)
 !
-     REALTYPE                :: a1,a3,N
+     real(rk)                :: a1,a3,N
 
      if (turb_method.eq.first_order) then
 
@@ -2954,27 +2956,27 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: depth
+   real(rk), intent(in) :: depth
       !! Water depth (m)
-   REALTYPE, intent(in) :: h(0:nlev)
+   real(rk), intent(in) :: h(0:nlev)
       !! Layer thickness (m)
 !
    integer                  :: i
-   REALTYPE                 :: lS, znrm, dz
-   REALTYPE                 :: fzS(0:nlev), zz(0:nlev)
-   REALTYPE, parameter      :: ClS = 0.25
+   real(rk)                 :: lS, znrm, dz
+   real(rk)                 :: fzS(0:nlev), zz(0:nlev)
+   real(rk), parameter      :: ClS = 0.25
 
    ! find the length scale
 
-   lS = _ZERO_
-   znrm = _ZERO_
+   lS = 0._rk
+   znrm = 0._rk
    do i=1,nlev-1
       dz = 0.5*(h(i)+h(i+1))
-      znrm = znrm + max(_ZERO_,PSTK(i))*dz
-      lS = lS + L(i)*max(_ZERO_,PSTK(i))*dz
+      znrm = znrm + max(0._rk,PSTK(i))*dz
+      lS = lS + L(i)*max(0._rk,PSTK(i))*dz
    end do
-   znrm = znrm + 0.5*max(_ZERO_,PSTK(nlev))*h(nlev)
-   lS = lS + 0.5*L(nlev)*max(_ZERO_,PSTK(nlev))*h(nlev)
+   znrm = znrm + 0.5*max(0._rk,PSTK(nlev))*h(nlev)
+   lS = lS + 0.5*L(nlev)*max(0._rk,PSTK(nlev))*h(nlev)
    lS = lS/max(SMALL,znrm)
 
    ! get depth at cell interface
@@ -2983,18 +2985,18 @@
       zz(i) = zz(i-1) + h(i)
    end do
 
-   fzS = _ZERO_
+   fzS = 0._rk
    do i=0,nlev
       ! compute fzS
-      fzS(i) = _ONE_ + tanh(ClS*zz(i)/lS)
+      fzS(i) = 1._rk + tanh(ClS*zz(i)/lS)
       ! surface proximity function
-      SPF(i) = _ONE_ - fzS(i)
+      SPF(i) = 1._rk - fzS(i)
    end do
 
    end subroutine surface_proximity_function
 
 
-   REALTYPE function k_bc(bc,type,zi,z0,u_tau)
+   real(rk) function k_bc(bc,type,zi,z0,u_tau)
  !! Boundary conditions for the k-equation (k-epsilon style)
  !!
  !! Computes prescribed and flux boundary conditions for  the transport
@@ -3079,16 +3081,16 @@
       !! Boundary condition type
    integer, intent(in) :: type
       !! Type selector
-   REALTYPE, intent(in) :: zi
+   real(rk), intent(in) :: zi
       !! Distance from the boundary (m)
-   REALTYPE, intent(in) :: z0
+   real(rk), intent(in) :: z0
       !! Roughness length of the boundary (m)
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! Friction velocity at the boundary (m/s)
 !
-   REALTYPE                  :: K
-   REALTYPE                  :: f_k
-   REALTYPE, external        :: fk_craig
+   real(rk)                  :: K
+   real(rk)                  :: f_k
+   real(rk), external        :: fk_craig
 ! check for correct function call
 
    select case(type)
@@ -3127,7 +3129,7 @@
    return
    end function k_bc
 
-   REALTYPE function  q2over2_bc(bc,type,zi,z0,u_tau)
+   real(rk) function  q2over2_bc(bc,type,zi,z0,u_tau)
    !! Boundary conditions for the k-equation (Mellor-Yamada style)
    !!
    !! Computes prescribed and flux boundary conditions for  the transport
@@ -3214,16 +3216,16 @@
      !! Boundary condition type
   integer, intent(in) :: type
      !! Type selector
-  REALTYPE, intent(in) :: zi
+  real(rk), intent(in) :: zi
      !! Distance from the boundary (m)
-  REALTYPE, intent(in) :: z0
+  real(rk), intent(in) :: z0
      !! Roughness length of the boundary (m)
-  REALTYPE, intent(in) :: u_tau
+  real(rk), intent(in) :: u_tau
      !! Friction velocity at the boundary (m/s)
 !
-      REALTYPE               :: K
-      REALTYPE               :: f_k
-      REALTYPE, external     :: fk_craig
+      real(rk)               :: K
+      real(rk)               :: f_k
+      real(rk), external     :: fk_craig
 ! Compute the boundary conditions
    select case(type)
 
@@ -3260,7 +3262,7 @@
    end select
    end function q2over2_bc
 
-   REALTYPE function  epsilon_bc(bc,type,zi,ki,z0,u_tau)
+   real(rk) function  epsilon_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the epsilon-equation
    !!
    !! ### Authors
@@ -3272,18 +3274,18 @@
       !! Boundary condition type
    integer, intent(in) :: type
       !! Type selector
-   REALTYPE, intent(in) :: zi
+   real(rk), intent(in) :: zi
       !! Distance from the boundary (m)
-   REALTYPE, intent(in) :: ki
+   real(rk), intent(in) :: ki
       !! TKE at the distance `zi` from the boundary (m^2/s^2)
-   REALTYPE, intent(in) :: z0
+   real(rk), intent(in) :: z0
       !! Roughness length of the boundary (m)
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! Friction velocity at the boundary (m/s)
 !
-     REALTYPE                :: K
-     REALTYPE                :: f_k
-     REALTYPE, external      :: fk_craig
+     real(rk)                :: K
+     real(rk)                :: f_k
+     real(rk), external      :: fk_craig
 ! Compute the boundary conditions
    select case(type)
       case(viscous)
@@ -3316,7 +3318,7 @@
     end function epsilon_bc
 
 
-   REALTYPE function  omega_bc(bc,type,zi,ki,z0,u_tau)
+   real(rk) function  omega_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the omega-equation
    !!
    !! ### Authors
@@ -3328,18 +3330,18 @@
       !! Boundary condition type
    integer, intent(in) :: type
       !! Type selector
-   REALTYPE, intent(in) :: zi
+   real(rk), intent(in) :: zi
       !! Distance from the boundary (m)
-   REALTYPE, intent(in) :: ki
+   real(rk), intent(in) :: ki
       !! TKE at the distance `zi` from the boundary (m^2/s^2)
-   REALTYPE, intent(in) :: z0
+   real(rk), intent(in) :: z0
       !! Roughness length of the boundary (m)
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! Friction velocity at the boundary (m/s)
 !
-     REALTYPE                :: K
-     REALTYPE                :: f_k
-     REALTYPE, external      :: fk_craig
+     real(rk)                :: K
+     real(rk)                :: f_k
+     real(rk), external      :: fk_craig
 ! Compute the boundary conditions
    select case(type)
       case(viscous)
@@ -3372,7 +3374,7 @@
     end function omega_bc
     
 
-   REALTYPE function  psi_bc(bc,type,zi,ki,z0,u_tau)
+   real(rk) function  psi_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the psi-equation
    !!
    !! ### Authors
@@ -3384,18 +3386,18 @@
       !! Boundary condition type
    integer, intent(in) :: type
       !! Type selector
-   REALTYPE, intent(in) :: zi
+   real(rk), intent(in) :: zi
       !! Distance from the boundary (m)
-   REALTYPE, intent(in) :: ki
+   real(rk), intent(in) :: ki
       !! TKE at the distance `zi` from the boundary (m^2/s^2)
-   REALTYPE, intent(in) :: z0
+   real(rk), intent(in) :: z0
       !! Roughness length of the boundary (m)
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! Friction velocity at the boundary (m/s)
 !
-     REALTYPE                            :: K
-     REALTYPE                            :: f_k
-     REALTYPE, EXTERNAL                  :: fk_craig
+     real(rk)                            :: K
+     real(rk)                            :: f_k
+     real(rk), EXTERNAL                  :: fk_craig
 ! Compute the boundary conditions
    select case(type)
       case(viscous)
@@ -3431,7 +3433,7 @@
    end select
    end function psi_bc
 
-   REALTYPE function  q2l_bc(bc,type,zi,ki,z0,u_tau)
+   real(rk) function  q2l_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the q2l-equation
    !!
    !! Computes prescribed and flux boundary conditions for  the transport
@@ -3515,18 +3517,18 @@
       !! Boundary condition type
    integer, intent(in) :: type
       !! Type selector
-   REALTYPE, intent(in) :: zi
+   real(rk), intent(in) :: zi
       !! Distance from the boundary (m)
-   REALTYPE, intent(in) :: ki
+   real(rk), intent(in) :: ki
       !! TKE at the distance `zi` from the boundary (m^2/s^2)
-   REALTYPE, intent(in) :: z0
+   real(rk), intent(in) :: z0
       !! Roughness length of the boundary (m)
-   REALTYPE, intent(in) :: u_tau
+   real(rk), intent(in) :: u_tau
       !! Friction velocity at the boundary (m/s)
 !
-     REALTYPE                            :: K
-     REALTYPE                            :: f_k
-     REALTYPE, EXTERNAL                  :: fk_craig
+     real(rk)                            :: K
+     real(rk)                            :: f_k
+     real(rk), EXTERNAL                  :: fk_craig
 ! Compute the boundary conditions
    select case(type)
       case(viscous)

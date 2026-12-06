@@ -4,6 +4,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding and Jorn Bruggeman
+   use gotm_kinds, only: rk
    use time, only: julianday, secondsofday
    use time, only: read_time_string, write_time_string
 #ifdef NETCDF_FMT
@@ -118,9 +119,9 @@
       !! Variable name string
    logical                             :: allow_missing_variable
       !! Whether a missing variable is skipped with a message (otherwise an error)
-   REALTYPE, optional                  :: data_0d
+   real(rk), optional                  :: data_0d
       !! Scalar to read into
-   REALTYPE, optional                  :: data_1d(:)
+   real(rk), optional                  :: data_1d(:)
       !! Profile to read into
    integer                   :: ierr, id
    integer                   :: start(4), edges(4)

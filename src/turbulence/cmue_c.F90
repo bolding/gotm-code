@@ -78,6 +78,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use turbulence, only: an,as,at
    use turbulence, only: cmue1,cmue2
@@ -92,16 +93,16 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, parameter       :: asLimitFact=1.0d0
-   REALTYPE, parameter       :: anLimitFact=0.5d0
+   real(rk), parameter       :: asLimitFact=1.0d0
+   real(rk), parameter       :: anLimitFact=0.5d0
      integer                 ::   i
-     REALTYPE                ::   N,Nt
-     REALTYPE                ::   d0,d1,d2,d3,d4,d5
-     REALTYPE                ::   n0,n1,n2,nt0,nt1,nt2
-     REALTYPE                ::   dCm,nCm,nCmp,cm3_inv
-     REALTYPE                ::   tmp0,tmp1,tmp2
-     REALTYPE                ::   asMax,asMaxNum,asMaxDen
-     REALTYPE                ::   anMin,anMinNum,anMinDen
+     real(rk)                ::   N,Nt
+     real(rk)                ::   d0,d1,d2,d3,d4,d5
+     real(rk)                ::   n0,n1,n2,nt0,nt1,nt2
+     real(rk)                ::   dCm,nCm,nCmp,cm3_inv
+     real(rk)                ::   tmp0,tmp1,tmp2
+     real(rk)                ::   asMax,asMaxNum,asMaxDen
+     real(rk)                ::   anMin,anMinNum,anMinDen
 
      N    =   0.5*cc1
      Nt   =   ct1

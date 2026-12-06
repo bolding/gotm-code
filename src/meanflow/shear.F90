@@ -82,6 +82,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use meanflow,   only: h,u,v,uo,vo
    use meanflow,   only: SS,SSU,SSV
@@ -93,7 +94,7 @@
    ! Arguments
    integer,  intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! numerical "implicitness" parameter
 !
    integer                   :: i

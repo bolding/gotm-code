@@ -56,6 +56,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use meanflow,     only: avmols
    use meanflow,     only: h,u,v,w,S,avh
@@ -71,17 +72,17 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! numerical "implicitness" parameter
-   REALTYPE, intent(in) :: wflux
+   real(rk), intent(in) :: wflux
       !! precip-evap - or - melt rate under glacial ice (m/s)
-   REALTYPE, intent(in) :: sflux
+   real(rk), intent(in) :: sflux
       !! upward surface salinity flux under glacial ice (psu m/s)
-   REALTYPE, intent(in) :: nus(0:nlev)
+   real(rk), intent(in) :: nus(0:nlev)
       !! diffusivity of salinity (m^2/s)
-   REALTYPE, intent(in) :: gams(0:nlev)
+   real(rk), intent(in) :: gams(0:nlev)
       !! non-local salinity flux (psu m/s)
 !
    integer                   :: adv_mode=0
@@ -89,21 +90,21 @@
    integer                   :: i
    integer                   :: DiffBcup,DiffBcdw
    integer                   :: AdvBcup,AdvBcdw
-   REALTYPE                  :: DiffSup,DiffSdw
-   REALTYPE                  :: AdvSup,AdvSdw
-   REALTYPE                  :: Lsour(0:nlev)
-   REALTYPE                  :: Qsour(0:nlev)
+   real(rk)                  :: DiffSup,DiffSdw
+   real(rk)                  :: AdvSup,AdvSdw
+   real(rk)                  :: Lsour(0:nlev)
+   real(rk)                  :: Qsour(0:nlev)
 !  set boundary conditions
 
    DiffBcup       = Neumann
    DiffBcdw       = Neumann
    DiffSup        = -sflux
-   DiffSdw        = _ZERO_
+   DiffSdw        = 0._rk
 
    AdvBcup       = oneSided
    AdvBcdw       = oneSided
-   AdvSup        = _ZERO_
-   AdvSdw        = _ZERO_
+   AdvSup        = 0._rk
+   AdvSdw        = 0._rk
 
 !  compute total diffusivity
    do i=0,nlev
@@ -111,8 +112,8 @@
    end do
 
 !  add contributions to source term
-   Lsour=_ZERO_
-   Qsour=_ZERO_
+   Lsour=0._rk
+   Qsour=0._rk
 
    do i=1,nlev
 !     from non-local turbulence

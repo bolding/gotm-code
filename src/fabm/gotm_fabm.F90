@@ -8,9 +8,10 @@
    !!
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
+   use gotm_kinds, only: rk
 
    use fabm
-   use fabm_types
+   use fabm_types, fabm_rk => rk
    use fabm_expressions
    use fabm_config
    use fabm_driver
@@ -23,6 +24,10 @@
    implicit none
 
    private
+
+   ! GOTM's arrays (rk, from gotm_kinds) are passed to FABM (fabm_rk): the two kinds must
+   ! be the same (a division by zero at compile time if not)
+   integer, parameter :: assert_same_real_kind = 1 / merge(1, 0, rk == fabm_rk)
 
    public configure_gotm_fabm, gotm_fabm_create_model, init_gotm_fabm, init_gotm_fabm_state, start_gotm_fabm
    public set_env_gotm_fabm,do_gotm_fabm
@@ -51,19 +56,19 @@
       procedure :: fatal_error => gotm_driver_fatal_error
       procedure :: log_message => gotm_driver_log_message
    end type
-   REALTYPE,allocatable,dimension(:,:),public,target :: cc !! Arrays for state and diagnostic variables
-   REALTYPE,allocatable,dimension(:,:),public        :: cc_diag
-   REALTYPE,allocatable,dimension(:),  public        :: cc_diag_hz
+   real(rk),allocatable,dimension(:,:),public,target :: cc !! Arrays for state and diagnostic variables
+   real(rk),allocatable,dimension(:,:),public        :: cc_diag
+   real(rk),allocatable,dimension(:),  public        :: cc_diag_hz
    type type_1d_state_info !! Arrays for observations, relaxation times and FABM variable identifiers associated with the observations.
-      REALTYPE, pointer, dimension(:) :: obs       => null()
-      REALTYPE, pointer, dimension(:) :: relax_tau => null()
-      REALTYPE, allocatable, dimension(:) :: diff_flux
+      real(rk), pointer, dimension(:) :: obs       => null()
+      real(rk), pointer, dimension(:) :: relax_tau => null()
+      real(rk), allocatable, dimension(:) :: diff_flux
    end type
    type type_0d_state_info
-      REALTYPE, pointer :: obs       => null()
-      REALTYPE, pointer :: relax_tau => null()
+      real(rk), pointer :: obs       => null()
+      real(rk), pointer :: relax_tau => null()
    end type
-   REALTYPE,allocatable,dimension(:),target :: horizontal_expression_data
+   real(rk),allocatable,dimension(:),target :: horizontal_expression_data
    type (type_1d_state_info), allocatable :: cc_info(:) !! Observation indices (from obs_0d, obs_1d) for pelagic and benthic state variables.
    type (type_0d_state_info), allocatable :: cc_ben_info(:)
    interface register_observation
@@ -74,42 +79,42 @@
    type (type_bulk_variable_id),      save :: temp_id,salt_id,rho_id,h_id,swr_id,par_id,pres_id,nuh_id
    type (type_horizontal_variable_id),save :: lon_id,lat_id,windspeed_id,par_sf_id,cloud_id,taub_id,swr_sf_id
    integer(8) :: clock_adv,clock_diff,clock_source !! Variables to hold time spent on advection, diffusion, sink/source terms.
-   REALTYPE                  :: cnpar
+   real(rk)                  :: cnpar
    integer                   :: w_adv_method,w_adv_discr,ode_method,split_factor,configuration_method
    logical                   :: fabm_calc,repair_state, &
                                 bioshade_feedback,bioalbedo_feedback,biodrag_feedback, &
                                 freshwater_impact,salinity_relaxation_to_freshwater_flux, &
                                 save_inputs, no_surface
    ! Arrays for work, vertical movement, and cross-boundary fluxes
-   REALTYPE,allocatable,dimension(:,:) :: ws
-   REALTYPE,allocatable,dimension(:)   :: sfl,bfl,Qsour,Lsour,DefaultRelaxTau,cc_old,curh,curnuh,iweights
+   real(rk),allocatable,dimension(:,:) :: ws
+   real(rk),allocatable,dimension(:)   :: sfl,bfl,Qsour,Lsour,DefaultRelaxTau,cc_old,curh,curnuh,iweights
    logical,allocatable, dimension(:)   :: cc_transport
    integer,allocatable, dimension(:)   :: posconc
    ! Arrays for environmental variables not supplied externally.
-   REALTYPE,allocatable,dimension(:),target :: par,pres,swr,k_par,z,nuh_ct
+   real(rk),allocatable,dimension(:),target :: par,pres,swr,k_par,z,nuh_ct
    ! External variables
-   REALTYPE, target :: dt,dt_eff   ! External and internal time steps
+   real(rk), target :: dt,dt_eff   ! External and internal time steps
    integer  :: w_adv_ctr   ! Scheme for vertical advection (0 if not used)
-   REALTYPE,pointer,dimension(:) :: nuh,h,bioshade,w,rho
-   REALTYPE,pointer,dimension(:) :: SRelaxTau,sProf,salt
-   REALTYPE,pointer              :: precip,evap,bio_drag_scale,bio_albedo
-   REALTYPE,pointer :: I_0,A,g1,g2
+   real(rk),pointer,dimension(:) :: nuh,h,bioshade,w,rho
+   real(rk),pointer,dimension(:) :: SRelaxTau,sProf,salt
+   real(rk),pointer              :: precip,evap,bio_drag_scale,bio_albedo
+   real(rk),pointer :: I_0,A,g1,g2
    integer,pointer  :: yearday,secondsofday
-   REALTYPE, target :: decimal_yearday
-   REALTYPE, target :: decimal_year
+   real(rk), target :: decimal_yearday
+   real(rk), target :: decimal_year
    logical          :: fabm_ready
-   REALTYPE,pointer :: fabm_airp
+   real(rk),pointer :: fabm_airp
    integer, pointer :: fabm_julianday
    logical              :: check_conservation
-   REALTYPE,allocatable :: local(:,:)
-   REALTYPE,allocatable :: total0(:)
-   REALTYPE,allocatable :: change_in_total(:)
+   real(rk),allocatable :: local(:,:)
+   real(rk),allocatable :: total0(:)
+   real(rk),allocatable :: change_in_total(:)
    integer :: repair_interior_count
    integer :: repair_surface_count
    integer :: repair_bottom_count
    logical, save :: save_diag = .true.
    logical, save :: compute_light = .false.
-   integer, parameter :: gotmrk = kind(_ONE_)
+   integer, parameter :: gotmrk = rk
    interface 
       subroutine calendar_date_interface(julian,yyyy,mm,dd)
          integer :: julian
@@ -167,7 +172,7 @@
                 option(Superbee, 'third-order TVD with Superbee limiter', 'Superbee'), option(MUSCL, 'third-order TVD with MUSCL limiter', 'MUSCL'), &
                 option(P2_PDM, 'third-order TVD with ULTIMATE QUICKEST limiter', 'P2_PDM') /), default=P2_PDM)
    call branch%get(cnpar, 'cnpar', '"implicitness" of diffusion scheme', '1', &
-                minimum=_ZERO_,default=_ONE_)
+                minimum=0._rk,default=1._rk)
 #if 0
    call cfg%get(salinity_relaxation_to_freshwater_flux, 'salinity_relaxation_to_freshwater_flux', '', &
                 default=.false.)
@@ -241,7 +246,7 @@
    ! Arguments
    integer,                   intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE,optional,         intent(in) :: dt
+   real(rk),optional,         intent(in) :: dt
       !! Time step (s)
    class (type_field_manager),intent(inout), optional :: field_manager
       !! Manager object (field_manager)
@@ -377,7 +382,7 @@
                 dimensions=(/id_dim_zi/), category='fabm', output_level=output_level_debug, used=in_output)
             if (in_output) then
                allocate(cc_info(i)%diff_flux(0:nlev))
-               cc_info(i)%diff_flux = _ZERO_
+               cc_info(i)%diff_flux = 0._rk
                call field_manager%send_data(trim(model%state_variables(i)%name)//'_diff', cc_info(i)%diff_flux)
             end if
          end do
@@ -431,7 +436,7 @@
    ! storing bottom-bound and surface-bound values together with the pelagic, in a fully depth-explicit array.
    allocate(cc(0:nlev, 1:size(model%state_variables) + size(model%bottom_state_variables) + size(model%surface_state_variables)), stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (cc)'
-   cc = _ZERO_
+   cc = 0._rk
    do i = 1, size(model%state_variables)
       cc(:, i) = model%state_variables(i)%initial_value
    end do
@@ -450,7 +455,7 @@
    if (rc /= 0) stop 'init_var_gotm_fabm: Error allocating (local)'
    allocate(total0(1:size(model%conserved_quantities)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm: Error allocating (total0)'
-   total0 = huge(_ZERO_)
+   total0 = huge(0._rk)
    allocate(change_in_total(1:size(model%conserved_quantities)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm: Error allocating (change_in_total)'
    change_in_total = 0
@@ -467,29 +472,29 @@
       ! (zeroing is needed because time-integrated/averaged variables will increment rather than set the array)
       allocate(cc_diag(1:nlev,1:size(model%diagnostic_variables)),stat=rc)
       if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (cc_diag)'
-      cc_diag = _ZERO_
+      cc_diag = 0._rk
 
       ! Allocate array for diagnostic variables on horizontal surfaces; set all values to zero.
       ! (zeroing is needed because time-integrated/averaged variables will increment rather than set the array)
       allocate(cc_diag_hz(1:size(model%horizontal_diagnostic_variables)),stat=rc)
       if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (cc_diag_hz)'
-      cc_diag_hz = _ZERO_
+      cc_diag_hz = 0._rk
    end if
 
    ! Allocate array for vertical movement rates (m/s, positive for upwards)
    allocate(ws(0:nlev,1:size(model%state_variables)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (ws)'
-   ws = _ZERO_
+   ws = 0._rk
 
    ! Allocate array for surface fluxes and initialize these to zero (no flux).
    allocate(sfl(1:size(model%state_variables)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (sfl)'
-   sfl = _ZERO_
+   sfl = 0._rk
 
    ! Allocate array for bottom fluxes and initialize these to zero (no flux).
    allocate(bfl(1:size(model%state_variables)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (bfl)'
-   bfl = _ZERO_
+   bfl = 0._rk
 
    ! Allocate array for surface fluxes and initialize these to zero (no flux).
    allocate(cc_transport(1:size(model%state_variables)),stat=rc)
@@ -506,21 +511,21 @@
    ! This will be calculated internally during each time step.
    allocate(par(1:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (par)'
-   par = _ZERO_
+   par = 0._rk
    if (model%variable_needs_values(par_id)) call model%link_interior_data(par_id,par)
 
    ! Allocate array for attenuation coefficient pf photosynthetically active radiation (PAR).
    ! This will be calculated internally during each time step.
    allocate(k_par(1:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (k_par)'
-   k_par = _ZERO_
+   k_par = 0._rk
    call model%link_interior_data(standard_variables%attenuation_coefficient_of_photosynthetic_radiative_flux,k_par)
 
    ! Allocate array for shortwave radiation (swr).
    ! This will be calculated internally during each time step.
    allocate(swr(1:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (swr)'
-   swr = _ZERO_
+   swr = 0._rk
    if (model%variable_needs_values(swr_id)) call model%link_interior_data(swr_id,swr)
 
    ! Allocate array for local pressure.
@@ -528,7 +533,7 @@
    if (model%variable_needs_values(pres_id)) then
       allocate(pres(1:nlev),stat=rc)
       if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (pres)'
-      pres = _ZERO_
+      pres = 0._rk
       call model%link_interior_data(pres_id,pres)
    end if
 
@@ -537,7 +542,7 @@
    if (model%variable_needs_values(nuh_id)) then
       allocate(nuh_ct(1:nlev),stat=rc)
       if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (nuh_ct)'
-      nuh_ct = _ZERO_
+      nuh_ct = 0._rk
       call model%link_interior_data(nuh_id, nuh_ct)
    end if
 
@@ -545,21 +550,21 @@
    ! This will be calculated from layer depths.
    allocate(z(1:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (z)'
-   z = _ZERO_
+   z = 0._rk
    call model%link_interior_data(standard_variables%depth,z)
 
    ! Initialize scalar to hold day of the year (floating point value),
    ! and link it to FABM.
-   decimal_yearday = _ZERO_
+   decimal_yearday = 0._rk
    call model%link_scalar(standard_variables%number_of_days_since_start_of_the_year,decimal_yearday)
 
    allocate(Qsour(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (Qsour)'
-   Qsour = _ZERO_
+   Qsour = 0._rk
 
    allocate(Lsour(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (Lsour)'
-   Lsour = _ZERO_
+   Lsour = 0._rk
 
    allocate(DefaultRelaxTau(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (DefaultRelaxTau)'
@@ -567,24 +572,24 @@
 
    allocate(curh(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (curh)'
-   curh = _ZERO_
+   curh = 0._rk
 
    allocate(curnuh(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (curnuh)'
-   curnuh = _ZERO_
+   curnuh = 0._rk
 
    allocate(cc_old(1:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (cc_old)'
 
    allocate(iweights(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (iweights)'
-   iweights = _ZERO_
+   iweights = 0._rk
 
    allocate(posconc(1:size(model%state_variables)),stat=rc)
    if (rc /= 0) stop 'init_var_gotm_fabm(): Error allocating (posconc)'
    posconc = 0
    do i=1,size(model%state_variables)
-      if (model%state_variables(i)%minimum>=_ZERO_) posconc(i) = 1
+      if (model%state_variables(i)%minimum>=0._rk) posconc(i) = 1
    end do
 
    end subroutine init_var_gotm_fabm
@@ -611,7 +616,7 @@
       !! Name prefix string
    integer,         optional,      intent(in) :: dimensions(:)
       !! Dimension ids of the field
-   REALTYPE,target, optional                     :: data0d, data1d(:)
+   real(rk),target, optional                     :: data0d, data1d(:)
       !! Data of the field: a scalar (data0d) or a profile (data1d)
    logical,         optional,      intent(in) :: part_of_state
       !! Whether the field is part of the model state
@@ -640,7 +645,7 @@
    ! Arguments
    type(type_scalar_variable_id),intent(inout) :: scalar_id
       !! FABM identifier of the scalar variable
-   REALTYPE,target                    :: data
+   real(rk),target                    :: data
       !! Observed value
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
@@ -657,7 +662,7 @@
    ! Arguments
    type(type_bulk_variable_id),intent(inout) :: id
       !! FABM identifier of the interior variable
-   REALTYPE,target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
+   real(rk),target,dimension(0:) _CONTIGUOUS_ :: data,relax_tau
       !! Observed profile; relaxation time scale (s)
    integer                         :: i
    character(len=attribute_length) :: varname
@@ -681,7 +686,7 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
 
-   REALTYPE, target                 :: data,relax_tau
+   real(rk), target                 :: data,relax_tau
       !! Observed value; relaxation time scale (s)
    ! Arguments
    type(type_horizontal_variable_id),intent(inout) :: horizontal_id
@@ -755,8 +760,8 @@
    class (type_field_manager), intent(inout), optional :: field_manager
       !! Manager object (field_manager)
    integer :: i
-   REALTYPE :: rhs(1:nlev,1:size(model%state_variables)),bottom_flux(size(model%bottom_state_variables)),surface_flux(size(model%surface_state_variables))
-   REALTYPE :: total(size(model%conserved_quantities))
+   real(rk) :: rhs(1:nlev,1:size(model%state_variables)),bottom_flux(size(model%bottom_state_variables)),surface_flux(size(model%surface_state_variables))
+   real(rk) :: total(size(model%conserved_quantities))
 
    if (.not. fabm_calc) return
 
@@ -783,7 +788,7 @@
    ! Compute pressure, depth, day of the year
    call calculate_derived_input(nlev)
 
-   call fabm_update_time(model, _ZERO_)
+   call fabm_update_time(model, 0._rk)
 
 #if _FABM_API_VERSION_ == 0
    call fabm_get_light_extinction(model,1,nlev,k_par(1:nlev))
@@ -792,7 +797,7 @@
 
    ! Call fabm_do here to make sure diagnostic variables all have an initial value.
    ! Note that rhs (biogeochemical source-sink terms) is a dummy variable that remains unused.
-   rhs = _ZERO_
+   rhs = 0._rk
    call fabm_do_bottom(model,rhs(1,:),bottom_flux)
    call fabm_do_surface(model,rhs(nlev,:),surface_flux)
    call fabm_do(model,1,nlev,rhs)
@@ -819,7 +824,7 @@
 
    ! Use updated totals unless values were already provided from the restart.
    do i=1,size(model%conserved_quantities)
-      if (total0(i) == huge(_ZERO_)) total0(i) = total(i)
+      if (total0(i) == huge(0._rk)) total0(i) = total(i)
    end do
 
    end subroutine start_gotm_fabm
@@ -836,37 +841,37 @@
    !! - Original author(s): Jorn Bruggeman
 
    ! Arguments
-   REALTYPE, intent(in),target :: latitude,longitude
+   real(rk), intent(in),target :: latitude,longitude
       !! Latitude and longitude (degrees)
-   REALTYPE, intent(in) :: dt_
+   real(rk), intent(in) :: dt_
       !! Time step (s)
    integer,  intent(in) :: w_adv_method_,w_adv_ctr_
       !! Vertical advection method; discretisation scheme for vertical advection
-   REALTYPE, intent(in),target,dimension(:) _CONTIGUOUS_ :: temp,salt_,rho_,nuh_,h_,w_,bioshade_,z_
+   real(rk), intent(in),target,dimension(:) _CONTIGUOUS_ :: temp,salt_,rho_,nuh_,h_,w_,bioshade_,z_
       !! Profiles of temperature, salinity, density, diffusivity, layer thickness, vertical velocity, bioshade and depth
-   REALTYPE, intent(in),target :: I_0_
+   real(rk), intent(in),target :: I_0_
       !! Surface short-wave radiation (W/m^2)
-   REALTYPE, intent(in),target :: cloud
+   real(rk), intent(in),target :: cloud
       !! Cloud cover fraction (0–1)
-   REALTYPE, intent(in),target :: wnd
+   real(rk), intent(in),target :: wnd
       !! Wind speed at 10 m (m/s)
-   REALTYPE, intent(in),target :: precip_
+   real(rk), intent(in),target :: precip_
       !! Precipitation (m/s)
-   REALTYPE, intent(in),target :: evap_
+   real(rk), intent(in),target :: evap_
       !! Evaporation (m/s)
-   REALTYPE, intent(in),target :: taub
+   real(rk), intent(in),target :: taub
       !! Bottom stress (Pa)
-   REALTYPE, intent(in),target :: A_
+   real(rk), intent(in),target :: A_
       !! Fraction of short-wave radiation in the first absorption band
-   REALTYPE, intent(in),target :: g1_
+   real(rk), intent(in),target :: g1_
       !! e-folding depth of the non-visible short-wave radiation (m)
-   REALTYPE, intent(in),target :: g2_
+   real(rk), intent(in),target :: g2_
       !! e-folding depth of the visible short-wave radiation (m)
    integer,  intent(in),target :: yearday_,secondsofday_
       !! Day of the year; seconds since midnight
-   REALTYPE, intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
+   real(rk), intent(in),optional,target,dimension(:) :: SRelaxTau_,sProf_
       !! Salinity relaxation times (s); salinity relaxation profile
-   REALTYPE, intent(in),optional,target :: bio_albedo_,bio_drag_scale_
+   real(rk), intent(in),optional,target :: bio_albedo_,bio_drag_scale_
       !! Albedo due to biogeochemistry; scale factor for surface drag due to biogeochemistry
    if (.not. fabm_calc) return
 
@@ -945,8 +950,8 @@
       !! Number of vertical layers
 
    integer :: i
-   REALTYPE,parameter :: gravity = 9.81_gotmrk
-   REALTYPE :: p0
+   real(rk),parameter :: gravity = 9.81_gotmrk
+   real(rk) :: p0
    ! Update contiguous arrays with layer heights and diffusivity, needed in calls to adv_center and diff_center.
    curh   = h
    curnuh = nuh
@@ -1001,17 +1006,17 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE,intent(in),optional :: itime
+   real(rk),intent(in),optional :: itime
       !! Model time passed to FABM
    integer, parameter        :: adv_mode_0=0
    integer, parameter        :: adv_mode_1=1
-   REALTYPE,dimension(0:nlev):: ws1d
-   REALTYPE                  :: dilution,virtual_dilution
+   real(rk),dimension(0:nlev):: ws1d
+   real(rk)                  :: dilution,virtual_dilution
    integer                   :: i, ilev
    integer                   :: split
    integer(8)                :: clock_start,clock_end
-   REALTYPE                  :: bioext
-   REALTYPE                  :: localexts(1:nlev)
+   real(rk)                  :: bioext
+   real(rk)                  :: localexts(1:nlev)
    logical                   :: has_date
    integer                   :: yyyy, mm, dd
    if (.not. fabm_calc) return
@@ -1025,7 +1030,7 @@
 
    ! Start building surface flux (dilution due to precipitation/concentration due to evaporation only,
    ! as biogeochemical processes that cause surface fluxes are handled as part of the sink/source terms.
-   sfl = _ZERO_
+   sfl = 0._rk
 
    ! Calculate dilution due to surface freshwater flux (m/s)
    dilution = precip+evap
@@ -1034,7 +1039,7 @@
    ! a virtual freshwater flux. Optionally, this freshwater flux can be imposed at the surface on biogeochemical
    ! variables, effectively mimicking precipitation or evaporation. This makes sense only if the salinity change
    ! is primarily due to surface fluxes - not if it is meant to represent lateral input of other water masses.
-   virtual_dilution = _ZERO_
+   virtual_dilution = 0._rk
    if (salinity_relaxation_to_freshwater_flux) then
       ! NB unit of virtual_dilution is relative dilution across column, i.e., fraction/s
       if (any(SRelaxTau(1:nlev)<1.e10) .and. any(salt>0.)) &
@@ -1045,23 +1050,23 @@
    do i=1,size(model%state_variables)
       if (freshwater_impact .and. .not. model%state_variables(i)%no_precipitation_dilution) then
          sfl(i) = sfl(i)-cc(nlev,i)*dilution
-         if (virtual_dilution/=_ZERO_) sfl(i) = sfl(i)-sum(cc(1:nlev,i)*curh(1:nlev))*virtual_dilution
+         if (virtual_dilution/=0._rk) sfl(i) = sfl(i)-sum(cc(1:nlev,i)*curh(1:nlev))*virtual_dilution
       end if
    end do
 
    ! Vertical advection and residual movement (sinking/floating)
-   ws1d(0   ) = _ZERO_
-   ws1d(nlev) = _ZERO_
+   ws1d(0   ) = 0._rk
+   ws1d(nlev) = 0._rk
    iweights(1:nlev-1) = curh(2:nlev) / ( curh(1:nlev-1) + curh(2:nlev) )
    call system_clock(clock_start)
    do i=1,size(model%state_variables)
       if (cc_transport(i)) then
          ! Do advection step due to settling or rising
-         ws1d(1:nlev-1) = iweights(1:nlev-1)*ws(1:nlev-1,i) + (_ONE_-iweights(1:nlev-1))*ws(2:nlev,i)
-         call adv_center(nlev,dt,curh,curh,ws1d,flux,flux,_ZERO_,_ZERO_,w_adv_discr,adv_mode_1,cc(:,i))
+         ws1d(1:nlev-1) = iweights(1:nlev-1)*ws(1:nlev-1,i) + (1._rk-iweights(1:nlev-1))*ws(2:nlev,i)
+         call adv_center(nlev,dt,curh,curh,ws1d,flux,flux,0._rk,0._rk,w_adv_discr,adv_mode_1,cc(:,i))
 
          ! Do advection step due to vertical velocity
-         if (w_adv_method/=0) call adv_center(nlev,dt,curh,curh,w,flux,flux,_ZERO_,_ZERO_,w_adv_ctr,adv_mode_0,cc(:,i))
+         if (w_adv_method/=0) call adv_center(nlev,dt,curh,curh,w,flux,flux,0._rk,0._rk,w_adv_ctr,adv_mode_0,cc(:,i))
       end if
    end do
    call system_clock(clock_end)
@@ -1206,9 +1211,9 @@
       !! Number of components
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: cc(0:nlev,1:numc)
+   real(rk), intent(in) :: cc(0:nlev,1:numc)
       !! Concentrations of the state variables
-   REALTYPE, intent(out) :: rhs(0:nlev,1:numc)
+   real(rk), intent(out) :: rhs(0:nlev,1:numc)
       !! Temporal derivatives of the state variables
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
@@ -1225,7 +1230,7 @@
 
    ! Initialization is needed because biogeochemical models increment or decrement
    ! the temporal derivatives, rather than setting them directly.
-   rhs = _ZERO_
+   rhs = 0._rk
 
    ! Calculate temporal derivatives due to bottom processes (e.g. sedimentation, benthic biota).
    call fabm_do_bottom(model,rhs(1,1:n),rhs(1,n+1:n+size(model%bottom_state_variables)))
@@ -1271,9 +1276,9 @@
       !! Number of components
    integer,  intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE, intent(in) :: cc(0:nlev,1:numc)
+   real(rk), intent(in) :: cc(0:nlev,1:numc)
       !! Concentrations of the state variables
-   REALTYPE, intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd
+   real(rk), intent(out),dimension(0:nlev,1:numc,1:numc) :: pp,dd
       !! Production and destruction matrices
    integer :: i,n
    ! Shortcut to the number of pelagic state variables.
@@ -1290,8 +1295,8 @@
 
    ! Initialize production and destruction matrices to zero because FABM
    ! biogeochemical models increment these, rather than set these.
-   pp = _ZERO_
-   dd = _ZERO_
+   pp = 0._rk
+   dd = 0._rk
 
    ! Calculate temporal derivatives due to benthic processes.
    call fabm_do_bottom(model,pp(1,:,:),dd(1,:,:),n)
@@ -1321,8 +1326,8 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    integer :: i
-   REALTYPE :: bioext
-   REALTYPE :: localexts(1:nlev)
+   real(rk) :: bioext
+   real(rk) :: localexts(1:nlev)
    bioext = 0
 
    call fabm_get_light_extinction(model,1,nlev,localexts(1:nlev))
@@ -1386,13 +1391,13 @@
    !! - Original author(s): Jorn Bruggeman
 
    integer(8) :: clock,ticks_per_sec
-   REALTYPE :: tick_rate
+   real(rk) :: tick_rate
    if (.not. fabm_calc) return
 
    LEVEL1 'clean_gotm_fabm'
 
    call system_clock( count=clock, count_rate=ticks_per_sec)
-   tick_rate = _ONE_/ticks_per_sec
+   tick_rate = 1._rk/ticks_per_sec
 
    if (repair_state) then
       LEVEL1 'FABM interior state was repaired',repair_interior_count,'times.'
@@ -1509,7 +1514,7 @@
       integer, intent(in) :: nlev
          !! Number of vertical layers
 
-      REALTYPE,intent(out) :: total(:)
+      real(rk),intent(out) :: total(:)
          !! Depth-integrated totals of the conserved quantities
 
       integer :: n

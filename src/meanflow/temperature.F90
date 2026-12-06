@@ -59,6 +59,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
+   use gotm_kinds, only: rk
 
    use density,      only: rho0,cp
    use meanflow,     only: avmolt
@@ -81,32 +82,32 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! time step (s)
-   REALTYPE, intent(in) :: cnpar
+   real(rk), intent(in) :: cnpar
       !! numerical "implicitness" parameter
-   REALTYPE, intent(in) :: I_0
+   real(rk), intent(in) :: I_0
       !! surface short waves radiation  (W/m^2)
-   REALTYPE, intent(in) :: wflux
+   real(rk), intent(in) :: wflux
       !! surface water flux (m/s) - e.g. precip-evap or melt rate under ice
-   REALTYPE, intent(in) :: hflux
+   real(rk), intent(in) :: hflux
       !! surface heat flux (W/m^2) (negative for heat loss)
-   REALTYPE, intent(in) :: nuh(0:nlev)
+   real(rk), intent(in) :: nuh(0:nlev)
       !! diffusivity of heat (m^2/s)
-   REALTYPE, intent(in) :: gamh(0:nlev)
+   real(rk), intent(in) :: gamh(0:nlev)
       !! non-local heat flux (Km/s)
-   REALTYPE                            :: rad(0:nlev) !! shortwave radiation profile (W/m^2)
+   real(rk)                            :: rad(0:nlev) !! shortwave radiation profile (W/m^2)
 !
    integer                   :: adv_mode=0
    integer                   :: posconc=0
    integer                   :: i
    integer                   :: DiffBcup,DiffBcdw
    integer                   :: AdvBcup,AdvBcdw
-   REALTYPE                  :: DiffTup,DiffTdw
-   REALTYPE                  :: AdvTup,AdvTdw
-   REALTYPE                  :: Lsour(0:nlev)
-   REALTYPE                  :: Qsour(0:nlev)
-   REALTYPE                  :: z
+   real(rk)                  :: DiffTup,DiffTdw
+   real(rk)                  :: AdvTup,AdvTdw
+   real(rk)                  :: Lsour(0:nlev)
+   real(rk)                  :: Qsour(0:nlev)
+   real(rk)                  :: z
 !  set boundary conditions
 
    DiffBcup       = Neumann
@@ -119,19 +120,19 @@
 #ifndef _ICE_
    ! simple sea ice model: surface heat flux switched off for sst < freezing temp
    if (T(nlev) .le. -0.0575*S(nlev)) then
-       DiffTup    = min(_ZERO_,DiffTup)
+       DiffTup    = min(0._rk,DiffTup)
    end if
 #endif
-   DiffTdw        = _ZERO_
+   DiffTdw        = 0._rk
 
    AdvBcup        = oneSided
    AdvBcdw        = oneSided
-   AdvTup         = _ZERO_
-   AdvTdw         = _ZERO_
+   AdvTup         = 0._rk
+   AdvTdw         = 0._rk
 
 !  initalize radiation
    rad(nlev)  = I_0
-   z          =_ZERO_
+   z          =0._rk
 
    do i=nlev-1,0,-1
 
@@ -146,8 +147,8 @@
 
 
 !  add contributions to source term
-   Lsour=_ZERO_
-   Qsour=_ZERO_
+   Lsour=0._rk
+   Qsour=0._rk
 
    Qsour(nlev)=(I_0-rad(nlev-1))/(rho0*cp*h(nlev))
    do i=1,nlev-1

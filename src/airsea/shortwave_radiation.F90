@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   REALTYPE function shortwave_radiation(zenith_angle,yday,dlon,dlat,cloud)
+   real(rk) function shortwave_radiation(zenith_angle,yday,dlon,dlat,cloud)
    !! Calculate the short--wave radiation
    !!
    !! This subroutine calculates the short--wave net radiation based on
@@ -23,39 +23,40 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
-   REALTYPE, intent(in) :: zenith_angle
+   real(rk), intent(in) :: zenith_angle
       !! Solar zenith angle (degrees)
    integer, intent(in) :: yday
       !! Year day (1–365/366)
-   REALTYPE, intent(in) :: dlon,dlat
+   real(rk), intent(in) :: dlon,dlat
       !! Longitude and latitude (degrees)
-   REALTYPE, intent(in) :: cloud
+   real(rk), intent(in) :: cloud
       !! Cloud cover fraction (0–1)
-   REALTYPE, parameter       :: pi=3.14159265358979323846
-   REALTYPE, parameter       :: deg2rad=pi/180.
-   REALTYPE, parameter       :: rad2deg=180./pi
-   REALTYPE, parameter       :: solar=1350.
-   REALTYPE, parameter       :: eclips=23.439*deg2rad
-   REALTYPE, parameter       :: tau=0.7
-   REALTYPE, parameter       :: aozone=0.09
-   REALTYPE                  :: coszen,sunbet
-   REALTYPE                  :: qatten,qzer,qdir,qdiff,qtot,qshort
-   REALTYPE                  :: rlon,rlat,eqnx
-   REALTYPE                  :: yrdays
+   real(rk), parameter       :: pi=3.14159265358979323846
+   real(rk), parameter       :: deg2rad=pi/180.
+   real(rk), parameter       :: rad2deg=180./pi
+   real(rk), parameter       :: solar=1350.
+   real(rk), parameter       :: eclips=23.439*deg2rad
+   real(rk), parameter       :: tau=0.7
+   real(rk), parameter       :: aozone=0.09
+   real(rk)                  :: coszen,sunbet
+   real(rk)                  :: qatten,qzer,qdir,qdiff,qtot,qshort
+   real(rk)                  :: rlon,rlat,eqnx
+   real(rk)                  :: yrdays
    coszen = cos(deg2rad*zenith_angle)
    if (coszen .le. 0.0) then
       coszen = 0.0
       qatten = 0.0
    else
-      qatten = tau**(_ONE_/coszen)
+      qatten = tau**(1._rk/coszen)
    end if
 
    qzer  = coszen * solar
    qdir  = qzer * qatten
-   qdiff = ((_ONE_-aozone)*qzer - qdir) * 0.5
+   qdiff = ((1._rk-aozone)*qzer - qdir) * 0.5
    qtot  =  qdir + qdiff
 
 !  from now on everything in radians

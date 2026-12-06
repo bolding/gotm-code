@@ -41,29 +41,5 @@
 ! To avoid dividing by zero
 #define SMALL 1e-8
 
-! What precision will we use in this compilation
-#define SINGLE
-#undef  SINGLE
-
-#ifdef SINGLE
-#define REALTYPE real(kind=selected_real_kind(6))
-!#define MPI_REALTYPE	MPI_REAL
-#define _ZERO_ 0.0
-#define _HALF_ 0.5
-#define _ONE_  1.0
-#else
-#define REALTYPE real(kind=selected_real_kind(13))
-!#define MPI_REALTYPE	MPI_DOUBLE_PRECISION
-#define _ZERO_ 0.0d0
-#define _HALF_ 0.5d0
-#define _ONE_  1.0d0
-#endif
-
-! Definition to write NetCDF output reals as single or double precision:
-#ifdef _NCDF_SAVE_DOUBLE_
-#define NCDF_FLOAT_PRECISION NF90_DOUBLE
-#define NCDF_REAL real(kind=selected_real_kind(13))
-#else
-#define NCDF_FLOAT_PRECISION NF90_REAL
-#define NCDF_REAL real(kind=selected_real_kind(6))
-#endif
+! The kind of the reals is no longer set here: module gotm_kinds (src/util/gotm_kinds.F90),
+! real(rk) :: x = 1._rk

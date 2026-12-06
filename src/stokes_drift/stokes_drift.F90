@@ -7,6 +7,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Qing Li
+   use gotm_kinds, only: rk
    use input
    use settings
 
@@ -32,14 +33,14 @@
       type (type_scalar_input), pointer :: ds => null()
       type (type_scalar_input), pointer :: uwnd => null()
       type (type_scalar_input), pointer :: vwnd => null()
-      REALTYPE :: La_Turb = _ZERO_
-      REALTYPE :: La_SL = _ZERO_
-      REALTYPE :: La_SLP_VR12 = _ZERO_
-      REALTYPE :: La_SLP_RWH16 = _ZERO_
-      REALTYPE :: EFactor_LWF16 = _ZERO_
-      REALTYPE :: EFactor_RWH16 = _ZERO_
-      REALTYPE :: theta_WW = _ZERO_
-      REALTYPE :: theta_WL = _ZERO_
+      real(rk) :: La_Turb = 0._rk
+      real(rk) :: La_SL = 0._rk
+      real(rk) :: La_SLP_VR12 = 0._rk
+      real(rk) :: La_SLP_RWH16 = 0._rk
+      real(rk) :: EFactor_LWF16 = 0._rk
+      real(rk) :: EFactor_RWH16 = 0._rk
+      real(rk) :: theta_WW = 0._rk
+      real(rk) :: theta_WL = 0._rk
    end type type_stokes_drift_state
 
    type (type_stokes_drift_state), public, target, save :: default_stokes_drift_state
@@ -57,20 +58,20 @@
    type (type_profile_input), public, pointer :: dvsdz => null() !! Stokes drift shear - y component
    type (type_scalar_input), public, pointer :: us0 => null(), vs0 => null(), ds => null() !! Surface Stokes drift x and y components, Stokes depth
    type (type_scalar_input), public, pointer :: uwnd => null(), vwnd => null() !! Surface wind for computing Stokes drift
-   REALTYPE, public, pointer :: La_Turb => default_stokes_drift_state%La_Turb !! Turbulent Langmuir number (McWilliams et al., 1997)
-   REALTYPE, public, pointer :: La_SL => default_stokes_drift_state%La_SL !! Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
-   REALTYPE, public, pointer :: La_SLP_VR12 => default_stokes_drift_state%La_SLP_VR12 !! Surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
-   REALTYPE, public, pointer :: La_SLP_RWH16 => default_stokes_drift_state%La_SLP_RWH16 !! Surface layer averaged and projected Langmuir number (Reichl et al., 2016)
-   REALTYPE, public, pointer :: EFactor_LWF16 => default_stokes_drift_state%EFactor_LWF16 !! Enhancement factor for Langmuir mixing (Li et al., 2016)
-   REALTYPE, public, pointer :: EFactor_RWH16 => default_stokes_drift_state%EFactor_RWH16 !! Enhancement factor for Langmuir mixing (Reichl et al., 2016)
-   REALTYPE, public, pointer :: theta_WW => default_stokes_drift_state%theta_WW, theta_WL => default_stokes_drift_state%theta_WL !! Angles between wind and waves and between wind and Langmuir cells
+   real(rk), public, pointer :: La_Turb => default_stokes_drift_state%La_Turb !! Turbulent Langmuir number (McWilliams et al., 1997)
+   real(rk), public, pointer :: La_SL => default_stokes_drift_state%La_SL !! Surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
+   real(rk), public, pointer :: La_SLP_VR12 => default_stokes_drift_state%La_SLP_VR12 !! Surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
+   real(rk), public, pointer :: La_SLP_RWH16 => default_stokes_drift_state%La_SLP_RWH16 !! Surface layer averaged and projected Langmuir number (Reichl et al., 2016)
+   real(rk), public, pointer :: EFactor_LWF16 => default_stokes_drift_state%EFactor_LWF16 !! Enhancement factor for Langmuir mixing (Li et al., 2016)
+   real(rk), public, pointer :: EFactor_RWH16 => default_stokes_drift_state%EFactor_RWH16 !! Enhancement factor for Langmuir mixing (Reichl et al., 2016)
+   real(rk), public, pointer :: theta_WW => default_stokes_drift_state%theta_WW, theta_WL => default_stokes_drift_state%theta_WL !! Angles between wind and waves and between wind and Langmuir cells
    integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: CONSTANT=1
    integer, parameter        :: FROMFILE=2
    integer, parameter        :: EXPONENTIAL=3
    integer, parameter        :: THEORYWAVE=4
    integer, parameter        :: FROMUS=3
-   REALTYPE, parameter, public    :: pi = 4.*atan(_ONE_)
+   real(rk), parameter, public    :: pi = 4.*atan(1._rk)
 !
 
    contains
@@ -186,14 +187,14 @@
    end select
 
    ! Langmuir number
-   La_Turb = _ONE_/SMALL
-   La_SL = _ONE_/SMALL
-   La_SLP_VR12 = _ONE_/SMALL
-   La_SLP_RWH16 = _ONE_/SMALL
-   theta_WW = _ZERO_
-   theta_WL = _ZERO_
-   EFactor_LWF16 = _ONE_
-   EFactor_RWH16 = _ONE_
+   La_Turb = 1._rk/SMALL
+   La_SL = 1._rk/SMALL
+   La_SLP_VR12 = 1._rk/SMALL
+   La_SLP_RWH16 = 1._rk/SMALL
+   theta_WW = 0._rk
+   theta_WL = 0._rk
+   EFactor_LWF16 = 1._rk
+   EFactor_RWH16 = 1._rk
 
    LEVEL2 'done.'
 
@@ -216,20 +217,20 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    ! depth at the grid center and interface
-   REALTYPE, intent(in) :: z(0:nlev)
+   real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
    ! gravity (m/s^2)
-   REALTYPE, intent(in) :: gravity
+   real(rk), intent(in) :: gravity
       !! Gravitational acceleration (m/s^2)
    ! 10-meter wind (m/s)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
    integer                   :: k
-   REALTYPE                  :: ustran
+   real(rk)                  :: ustran
 
    ! Stokes drift profile
 
@@ -244,7 +245,7 @@
          endif
       case DEFAULT
          ! Stokes transport
-         ustran = _ZERO_
+         ustran = 0._rk
          do k=1,nlev
             ustran = ustran + sqrt(usprof%data(k)**2+vsprof%data(k)**2)*(zi(k)-zi(k-1))
          end do
@@ -283,26 +284,26 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    ! depth at the grid interface
-   REALTYPE, intent(in) :: zi(0:nlev)
+   real(rk), intent(in) :: zi(0:nlev)
       !! Height of layer interfaces above bottom (m)
    ! significant wave height (m)
-   REALTYPE, intent(in) :: hsw
+   real(rk), intent(in) :: hsw
       !! Significant wave height (m)
    ! friction velocity (m/s)
-   REALTYPE, intent(in) :: u_taus
+   real(rk), intent(in) :: u_taus
       !! Surface friction velocity (m/s)
    ! boundary layer depth (m)
-   REALTYPE, intent(in) :: hbl
+   real(rk), intent(in) :: hbl
       !! Boundary layer depth (m)
    ! 10-meter wind (m/s)
-   REALTYPE, intent(in) :: u10
+   real(rk), intent(in) :: u10
       !! x-component of wind speed at 10 m height (m/s)
-   REALTYPE, intent(in) :: v10
+   real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   REALTYPE, parameter                 :: kappa = 0.4
+   real(rk), parameter                 :: kappa = 0.4
    integer                             :: k, ksl, kbl
-   REALTYPE                            :: ussl, vssl, us_srf
-   REALTYPE                            :: hsl, dz, z0
+   real(rk)                            :: ussl, vssl, us_srf
+   real(rk)                            :: hsl, dz, z0
 
 !  magnitude of surface Stokes drift
 
@@ -358,25 +359,25 @@
       ! (approximate from law of the wall, Van Roekel et al., 2012)
       z0 = max(0.02, hsw)*4.
       theta_WL = atan(sin(theta_WW) &
-            /(u_taus/us_srf/kappa*log(max(hbl/z0,_ONE_))+cos(theta_WW)))
+            /(u_taus/us_srf/kappa*log(max(hbl/z0,1._rk))+cos(theta_WW)))
       ! surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
       La_SLP_VR12 = La_SL*sqrt(abs(cos(theta_WL))/(abs(cos(theta_WW-theta_WL))+SMALL))
       ! surface layer averaged and projected Langmuir number (Reichl et al., 2016)
-      La_SLP_RWH16 = La_SL*sqrt(_ONE_/(abs(cos(theta_WW-theta_WL))+SMALL))
+      La_SLP_RWH16 = La_SL*sqrt(1._rk/(abs(cos(theta_WW-theta_WL))+SMALL))
    else
-      La_Turb = _ONE_/SMALL
-      La_SL = _ONE_/SMALL
-      La_SLP_VR12 = _ONE_/SMALL
-      La_SLP_RWH16 = _ONE_/SMALL
-      theta_WW = _ZERO_
-      theta_WL = _ZERO_
+      La_Turb = 1._rk/SMALL
+      La_SL = 1._rk/SMALL
+      La_SLP_VR12 = 1._rk/SMALL
+      La_SLP_RWH16 = 1._rk/SMALL
+      theta_WW = 0._rk
+      theta_WL = 0._rk
    end if
 
    ! enhancement factor for Langmuir mixing (Li et al., 2016)
    EFactor_LWF16 = min(2.0, abs(cos(theta_WL)) &
-                 *sqrt(_ONE_+(1.5*La_SLP_VR12)**(-2)+(5.4*La_SLP_VR12)**(-4)))
+                 *sqrt(1._rk+(1.5*La_SLP_VR12)**(-2)+(5.4*La_SLP_VR12)**(-4)))
    ! enhancement factor for Langmuir mixing (Reichl et al., 2016)
-   EFactor_RWH16 = min(2.25, _ONE_ + _ONE_/La_SLP_RWH16)
+   EFactor_RWH16 = min(2.25, 1._rk + 1._rk/La_SLP_RWH16)
 
    end subroutine langmuir_number
 

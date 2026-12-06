@@ -28,6 +28,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Hans Burchard
+   use gotm_kinds, only: rk
    use airsea_variables
    use time,         only: julian_day, yearday, time_diff
    use input,        only: read_obs, type_scalar_input, method_unsupported, register_input
@@ -71,26 +72,26 @@
       type (type_scalar_input), pointer :: precip_input => null()
       type (type_scalar_input), pointer :: sst_obs_input => null()
       type (type_scalar_input), pointer :: sss_input => null()
-      REALTYPE :: w = _ZERO_
-      REALTYPE :: albedo = _ZERO_
-      REALTYPE :: qe = _ZERO_
-      REALTYPE :: qh = _ZERO_
-      REALTYPE :: tx = _ZERO_
-      REALTYPE :: ty = _ZERO_
-      REALTYPE :: evap = _ZERO_
-      REALTYPE :: sst = _ZERO_
-      REALTYPE :: ssu = _ZERO_
-      REALTYPE :: ssv = _ZERO_
-      REALTYPE :: int_precip = _ZERO_
-      REALTYPE :: int_evap = _ZERO_
-      REALTYPE :: int_fwf = _ZERO_
-      REALTYPE :: int_swr = _ZERO_
-      REALTYPE :: int_heat = _ZERO_
-      REALTYPE :: int_total = _ZERO_
-      REALTYPE :: bio_drag_scale = _ZERO_
-      REALTYPE :: bio_albedo = _ZERO_
-      REALTYPE :: dlon = _ZERO_
-      REALTYPE :: dlat = _ZERO_
+      real(rk) :: w = 0._rk
+      real(rk) :: albedo = 0._rk
+      real(rk) :: qe = 0._rk
+      real(rk) :: qh = 0._rk
+      real(rk) :: tx = 0._rk
+      real(rk) :: ty = 0._rk
+      real(rk) :: evap = 0._rk
+      real(rk) :: sst = 0._rk
+      real(rk) :: ssu = 0._rk
+      real(rk) :: ssv = 0._rk
+      real(rk) :: int_precip = 0._rk
+      real(rk) :: int_evap = 0._rk
+      real(rk) :: int_fwf = 0._rk
+      real(rk) :: int_swr = 0._rk
+      real(rk) :: int_heat = 0._rk
+      real(rk) :: int_total = 0._rk
+      real(rk) :: bio_drag_scale = 0._rk
+      real(rk) :: bio_albedo = 0._rk
+      real(rk) :: dlon = 0._rk
+      real(rk) :: dlat = 0._rk
       integer :: mjul = 0
       integer :: msecs = 0
    end type type_airsea_state
@@ -114,24 +115,24 @@
    type (type_scalar_input), public, pointer :: airt_input => null()
    type (type_scalar_input), public, pointer :: hum_input => null()
    type (type_scalar_input), public, pointer :: cloud_input => null()
-   REALTYPE, public, pointer :: w => default_airsea_state%w !! wind speed (m/s)
+   real(rk), public, pointer :: w => default_airsea_state%w !! wind speed (m/s)
    type (type_scalar_input), public, pointer :: I_0 => null(), ql_input => null() !! surface shortwave radiation and surface heat flux (W/m^2)
-   REALTYPE, public, pointer :: albedo => default_airsea_state%albedo
+   real(rk), public, pointer :: albedo => default_airsea_state%albedo
    type (type_scalar_input), public, pointer :: heat_input => null()
-   REALTYPE, public, pointer :: qe => default_airsea_state%qe, qh => default_airsea_state%qh
-   REALTYPE, public, pointer :: tx => default_airsea_state%tx, ty => default_airsea_state%ty !! surface stress components (Pa)
+   real(rk), public, pointer :: qe => default_airsea_state%qe, qh => default_airsea_state%qh
+   real(rk), public, pointer :: tx => default_airsea_state%tx, ty => default_airsea_state%ty !! surface stress components (Pa)
    type (type_scalar_input), public, pointer :: tx_input => null(), ty_input => null()
    type (type_scalar_input), public, pointer :: precip_input => null() !! precipitation and  evaporation (m/s)
-   REALTYPE, public, pointer :: evap => default_airsea_state%evap
-   REALTYPE, public, pointer :: sst => default_airsea_state%sst !! sea surface temperature (degC), sea surface salinity (psu), sea surface current components (m/s)
+   real(rk), public, pointer :: evap => default_airsea_state%evap
+   real(rk), public, pointer :: sst => default_airsea_state%sst !! sea surface temperature (degC), sea surface salinity (psu), sea surface current components (m/s)
    type (type_scalar_input), public, pointer :: sst_obs_input => null()
    type (type_scalar_input), public, pointer :: sss_input => null()
-   REALTYPE, public, pointer :: ssu => default_airsea_state%ssu
-   REALTYPE, public, pointer :: ssv => default_airsea_state%ssv
-   REALTYPE, public, pointer :: int_precip => default_airsea_state%int_precip, int_evap => default_airsea_state%int_evap, int_fwf => default_airsea_state%int_fwf !! integrated precipitationa and evaporation + sum (m)
-   REALTYPE, public, pointer :: int_swr => default_airsea_state%int_swr, int_heat => default_airsea_state%int_heat !! integrated short-wave radiation, surface heat flux (J/m^2)
-   REALTYPE, public, pointer :: int_total => default_airsea_state%int_total !! sum of short wave radiation and surface heat flux (J/m^2)
-   REALTYPE, public, pointer :: bio_drag_scale => default_airsea_state%bio_drag_scale, bio_albedo => default_airsea_state%bio_albedo !! feedbacks to drag and albedo by biogeochemistry
+   real(rk), public, pointer :: ssu => default_airsea_state%ssu
+   real(rk), public, pointer :: ssv => default_airsea_state%ssv
+   real(rk), public, pointer :: int_precip => default_airsea_state%int_precip, int_evap => default_airsea_state%int_evap, int_fwf => default_airsea_state%int_fwf !! integrated precipitationa and evaporation + sum (m)
+   real(rk), public, pointer :: int_swr => default_airsea_state%int_swr, int_heat => default_airsea_state%int_heat !! integrated short-wave radiation, surface heat flux (J/m^2)
+   real(rk), public, pointer :: int_total => default_airsea_state%int_total !! sum of short wave radiation and surface heat flux (J/m^2)
+   real(rk), public, pointer :: bio_drag_scale => default_airsea_state%bio_drag_scale, bio_albedo => default_airsea_state%bio_albedo !! feedbacks to drag and albedo by biogeochemistry
 #ifndef INTERPOLATE_METEO
    integer,  parameter                 :: meteo_unit=20
 #endif
@@ -141,10 +142,10 @@
    logical                   :: init_saved_vars
 #endif
    integer, public           :: albedo_method
-   REALTYPE, public          :: const_albedo
+   real(rk), public          :: const_albedo
    integer, public           :: fluxes_method
    integer                   :: ssuv_method
-   REALTYPE, pointer :: dlon => default_airsea_state%dlon, dlat => default_airsea_state%dlat
+   real(rk), pointer :: dlon => default_airsea_state%dlon, dlat => default_airsea_state%dlat
    integer, pointer :: mjul => default_airsea_state%mjul, msecs => default_airsea_state%msecs
 
    contains
@@ -326,7 +327,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: lat,lon
+   real(rk), intent(in) :: lat,lon
       !! latitude and longitude (degrees)
    LEVEL1 'post_init_airsea'
 
@@ -337,40 +338,40 @@
 #endif
 
 !  wind speed (m/s)
-   w = _ZERO_
+   w = 0._rk
 
 !  surface short-wave radiation and surface heat flux (W/m^2)
-   albedo = _ZERO_
+   albedo = 0._rk
 
 !  precipitation and  evaporation (m/s)
-   evap   = _ZERO_
+   evap   = 0._rk
 
 !  sea surface temperature (degC) and sea surface salinity (psu)
-   sst     = _ZERO_
+   sst     = 0._rk
 
 !  sea surface velocities (m/s)
-   ssu = _ZERO_
-   ssv = _ZERO_
+   ssu = 0._rk
+   ssv = 0._rk
 
 !  initialize additional variables defined in airsea_variables module
-   es   = _ZERO_
-   ea   = _ZERO_
-   qs   = _ZERO_
-   qa   = _ZERO_
-   L    = _ZERO_
-   rhoa = _ZERO_
+   es   = 0._rk
+   ea   = 0._rk
+   qs   = 0._rk
+   qa   = 0._rk
+   L    = 0._rk
+   rhoa = 0._rk
 
 !  Initialize feedbacks to drag and albedo from biogeochemistry
-   bio_drag_scale = _ONE_
-   bio_albedo     = _ZERO_
+   bio_drag_scale = 1._rk
+   bio_albedo     = 0._rk
 
 !  initialize integrated freshwater and heat fluxes
-   int_precip= _ZERO_
-   int_evap  = _ZERO_
-   int_fwf   = _ZERO_
-   int_swr   = _ZERO_
-   int_heat  = _ZERO_
-   int_total = _ZERO_
+   int_precip= 0._rk
+   int_evap  = 0._rk
+   int_fwf   = 0._rk
+   int_swr   = 0._rk
+   int_heat  = 0._rk
+   int_total = 0._rk
 
 !  store provided longitude and latitude
    dlon = lon
@@ -482,9 +483,9 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: surface_temp
+   real(rk), intent(in) :: surface_temp
       !! sea surface temperature (degC)
-   REALTYPE, intent(out) :: sensible,latent,longwave_radiation
+   real(rk), intent(out) :: sensible,latent,longwave_radiation
       !! sensible and latent heat flux and net longwave radiation (W/m^2)
 
    call set_sst(surface_temp)
@@ -492,7 +493,7 @@
    sensible = qh
    latent = qe
 #if 0
-   if (qe .lt. _ZERO_) then
+   if (qe .lt. 0._rk) then
       STDERR 'Stefan# ',qh/qe
    end if
 #endif
@@ -521,11 +522,11 @@
       !! Julian day
    integer, intent(in) :: secs
       !! Seconds of day
-   REALTYPE        :: hh
-   REALTYPE        :: solar_zenith_angle
-   REALTYPE        :: shortwave_radiation
-   REALTYPE        :: zenith_angle
-   REALTYPE        :: albedo_water
+   real(rk)        :: hh
+   real(rk)        :: solar_zenith_angle
+   real(rk)        :: shortwave_radiation
+   real(rk)        :: zenith_angle
+   real(rk)        :: albedo_water
    logical         :: have_zenith_angle
 
    have_zenith_angle = .false.
@@ -535,7 +536,7 @@
 
 !     Optionally calculate surface shortwave radiation from location, time, cloud cover.
       if (I_0%method .eq. 3) then
-         hh = secs*(_ONE_/3600)
+         hh = secs*(1._rk/3600)
          zenith_angle = solar_zenith_angle(yearday,hh,dlon,dlat)
          have_zenith_angle = .true.
          I_0%value = I_0%scale_factor*shortwave_radiation(zenith_angle,yearday,dlon,dlat,cloud_input%value)
@@ -545,7 +546,7 @@
 
    if (I_0%method .eq. 3 .or. shortwave_type .eq. 2) then
       if (.not. have_zenith_angle) then
-         hh = secs*(_ONE_/3600)
+         hh = secs*(1._rk/3600)
          zenith_angle = solar_zenith_angle(yearday,hh,dlon,dlat)
       end if
       if (albedo_method .eq. 0) then
@@ -605,22 +606,22 @@
 
    IMPLICIT NONE
 
-   REALTYPE, intent(in)  :: sst_in
+   real(rk), intent(in)  :: sst_in
       !! Sea surface temperature (degC)
-   REALTYPE, intent(in)  :: ssu_in, ssv_in
+   real(rk), intent(in)  :: ssu_in, ssv_in
       !! Surface current (m/s), for the wind relative to it (as the surface stage
       !! sets it, if the configuration uses it)
    integer,  intent(in)  :: jul, secs
       !! Model time (Julian day, seconds of day)
-   REALTYPE, intent(out) :: sensible, latent, longwave, taux, tauy, evaporation
+   real(rk), intent(out) :: sensible, latent, longwave, taux, tauy, evaporation
       !! Sensible and latent heat flux, net longwave radiation (W/m^2), surface
       !! stress (Pa), evaporation (m/s)
    type (type_airsea_state) :: saved
-   REALTYPE :: ql_saved, heat_saved, tx_saved, ty_saved
-   REALTYPE :: es_saved, ea_saved, qs_saved, qa_saved, L_saved, rhoa_saved, ta_saved
+   real(rk) :: ql_saved, heat_saved, tx_saved, ty_saved
+   real(rk) :: es_saved, ea_saved, qs_saved, qa_saved, L_saved, rhoa_saved, ta_saved
 
-   sensible = _ZERO_; latent = _ZERO_; longwave = _ZERO_
-   taux = _ZERO_; tauy = _ZERO_; evaporation = _ZERO_
+   sensible = 0._rk; latent = 0._rk; longwave = 0._rk
+   taux = 0._rk; tauy = 0._rk; evaporation = 0._rk
    if (fluxes_method == 0) return
 
    ! Save everything that the flux calculation changes
@@ -749,27 +750,27 @@
 !
 #ifndef INTERPOLATE_METEO
    integer                   :: yy,mm,dd,hh,min,ss
-   REALTYPE                  :: t
-   REALTYPE, SAVE            :: dt
+   real(rk)                  :: t
+   real(rk), SAVE            :: dt
    integer, save             :: meteo_jul1,meteo_secs1
    integer, save             :: meteo_jul2,meteo_secs2
-   REALTYPE, save            :: obs(7)
-   REALTYPE, save            :: alpha(5)
-   REALTYPE, save            :: h1,tx1,ty1,cloud1
-   REALTYPE, save            :: h2,tx2,ty2,cloud2
+   real(rk), save            :: obs(7)
+   real(rk), save            :: alpha(5)
+   real(rk), save            :: h1,tx1,ty1,cloud1
+   real(rk), save            :: h2,tx2,ty2,cloud2
    integer, save             :: line
    integer                   :: rc
 #endif
-   REALTYPE                  :: ta_k,tw,tw_k
+   real(rk)                  :: ta_k,tw,tw_k
 #ifndef INTERPOLATE_METEO
 
    if (init_saved_vars) then
       meteo_jul2  = 0
       meteo_secs2 = 0
-      h2     = _ZERO_
-      tx2    = _ZERO_
-      ty2    = _ZERO_
-      cloud2 = _ZERO_
+      h2     = 0._rk
+      tx2    = 0._rk
+      ty2    = 0._rk
+      cloud2 = 0._rk
       line = 0
    end if
 !  This part initialises and reads in new values if necessary.
@@ -914,7 +915,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: dt
+   real(rk), intent(in) :: dt
       !! Time step (s)
 
    int_precip= int_precip + dt*precip_input%value
@@ -939,7 +940,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: temp
+   real(rk), intent(in) :: temp
       !! simulated sea surface temperature (degC)
 
    sst = temp
@@ -959,7 +960,7 @@
    IMPLICIT NONE
 
    ! Arguments
-   REALTYPE, intent(in) :: uvel,vvel
+   real(rk), intent(in) :: uvel,vvel
       !! simulated sea surface velocity components (m/s)
 
    if (ssuv_method.ne.0) then

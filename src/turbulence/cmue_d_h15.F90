@@ -42,6 +42,7 @@
    !! - Stability fcns cmue1,cmue2,cmue3. length.lim=false allows the elevated length scale within
    !! - the mixed layer to impact the transition zone, while restraining the Stability functions
    !! - to the stability-limited length scale regime.
+   use gotm_kinds, only: rk
 
    use turbulence, only: an,as,at
    use turbulence, only: av, aw, SPF
@@ -56,33 +57,32 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! number of vertical layers
-   REALTYPE, parameter       :: small       = 1.0D-8
-   integer, parameter :: rk = kind(_ONE_)
+   real(rk), parameter       :: small       = 1.0D-8
      integer                 ::   i
-     REALTYPE            ::   Gv, Gs, Gh, Gm
-     REALTYPE            ::   Sm, Ss, Sh
+     real(rk)            ::   Gv, Gs, Gh, Gm
+     real(rk)            ::   Sm, Ss, Sh
 
-     REALTYPE, parameter :: my_A1 = 0.92D0
-     REALTYPE, parameter :: my_A2 = 0.74D0
-     REALTYPE, parameter :: my_B1 = 16.6D0
-     REALTYPE, parameter :: my_B2 = 10.1D0
-     REALTYPE, parameter :: my_C1 = 0.08D0
-     REALTYPE, parameter :: my_C2 = 0.7D0
-     REALTYPE, parameter :: my_C3 = 0.2D0
-     REALTYPE, parameter :: h15_Ghmin = -0.28D0
-     REALTYPE, parameter :: h15_Ghoff = 0.003D0
-     REALTYPE, parameter :: h15_Gvoff = 0.006D0
-     REALTYPE, parameter :: h15_Sxmax = 2.12D0
+     real(rk), parameter :: my_A1 = 0.92D0
+     real(rk), parameter :: my_A2 = 0.74D0
+     real(rk), parameter :: my_B1 = 16.6D0
+     real(rk), parameter :: my_B2 = 10.1D0
+     real(rk), parameter :: my_C1 = 0.08D0
+     real(rk), parameter :: my_C2 = 0.7D0
+     real(rk), parameter :: my_C3 = 0.2D0
+     real(rk), parameter :: h15_Ghmin = -0.28D0
+     real(rk), parameter :: h15_Ghoff = 0.003D0
+     real(rk), parameter :: h15_Gvoff = 0.006D0
+     real(rk), parameter :: h15_Sxmax = 2.12D0
 
-     REALTYPE :: h15_Shn0, h15_Shnh, h15_Shns, h15_Shnv
-     REALTYPE :: h15_Shdah, h15_Shdav, h15_Shdbh
-     REALTYPE :: h15_Shdv, h15_Shdvh, h15_Shdvv
-     REALTYPE :: h15_Ssn0, h15_Ssdh, h15_Ssdv
-     REALTYPE :: h15_Smn0, h15_SmnhSh, h15_SmnsSs
-     REALTYPE :: h15_Smdh, h15_Smdv
+     real(rk) :: h15_Shn0, h15_Shnh, h15_Shns, h15_Shnv
+     real(rk) :: h15_Shdah, h15_Shdav, h15_Shdbh
+     real(rk) :: h15_Shdv, h15_Shdvh, h15_Shdvv
+     real(rk) :: h15_Ssn0, h15_Ssdh, h15_Ssdv
+     real(rk) :: h15_Smn0, h15_SmnhSh, h15_SmnsSs
+     real(rk) :: h15_Smdh, h15_Smdv
 
-     REALTYPE :: tmp0,tmp1,tmp2,tmp3,tmp4
-     REALTYPE :: Ghcrit, Gvcrit
+     real(rk) :: tmp0,tmp1,tmp2,tmp3,tmp4
+     real(rk) :: Ghcrit, Gvcrit
 
 ! These constants  above & below could all be set or computed elsewhere in advance,
 ! subject to adjustments in A's, B's & C's. Just sticking them all in here for now.
@@ -144,7 +144,7 @@
 
          tmp0=2.D0
 
-         if(Gv.gt._ZERO_) then
+         if(Gv.gt.0._rk) then
 
 ! Coefficient of linear R with contributions from offsets in terms ~Gx*Gy
         tmp1= (h15_Shdah+h15_Shdbh)*Gh+(h15_Shdav+h15_Shdv)*Gv
@@ -166,9 +166,9 @@
         tmp3=tmp1*tmp1-4.D0*tmp2*tmp4
 
 ! We need the smallest positive root R
-        if ((tmp3.ge._ZERO_).and.(tmp2.lt._ZERO_)) then
+        if ((tmp3.ge.0._rk).and.(tmp2.lt.0._rk)) then
                tmp3=(-tmp1+sqrt(tmp3))/(2.D0*tmp2)
-        elseif ((tmp3.ge._ZERO_).and.(tmp3.gt._ZERO_)) then
+        elseif ((tmp3.ge.0._rk).and.(tmp3.gt.0._rk)) then
                tmp3=(-tmp1-sqrt(tmp3))/(2.D0*tmp2)
         else
 ! there is no root i.e. direction of [Gh, Gv] is in stable sector. Set tmp3>1 for no rescaling
@@ -189,7 +189,7 @@
         Gs =  Gs*SPF(i)**2.
 
 ! Second limitation after Umlauf & Burchard (2005), Eq 47, approximating -d( Sh/Gh )/d(Gh) > 0
-         if(Gh.gt._ZERO_) then
+         if(Gh.gt.0._rk) then
 
 ! This curve is approximated on the Gs=0 plane using the critical Den{Sh}=0 curve but with
 ! Sh(Gh->2*Gh) when Gh>0, no offsets needed. Bit of a coincidence that hasn't yet been worked out.
@@ -206,9 +206,9 @@
 
         tmp3=tmp1*tmp1-4.D0*tmp2*tmp4
 
-        if ((tmp3.ge._ZERO_).and.(tmp2.lt._ZERO_)) then
+        if ((tmp3.ge.0._rk).and.(tmp2.lt.0._rk)) then
                tmp3=(-tmp1+sqrt(tmp3))/(2.D0*tmp2)
-        elseif ((tmp3.ge._ZERO_).and.(tmp3.gt._ZERO_)) then
+        elseif ((tmp3.ge.0._rk).and.(tmp3.gt.0._rk)) then
                tmp3=(-tmp1-sqrt(tmp3))/(2.D0*tmp2)
         else
 ! there is no root i.e. direction of [Gh, Gv] is in stable sector say tmp3>1 for no rescaling
@@ -230,13 +230,13 @@
         endif
 
         tmp1=(h15_Shn0+h15_Shnh*Gh+h15_Shns*Gs+h15_Shnv*Gv)
-        if (tmp1.lt._ZERO_) then
+        if (tmp1.lt.0._rk) then
            Sh=small
         else
            tmp2=(1.D0+h15_Shdah*Gh+h15_Shdav*Gv)*                                       &
                 (1.D0+h15_Shdbh*Gh)+                                                    &
                 (h15_Shdv+h15_Shdvh*Gh+h15_Shdvv*Gv)*Gv
-           if (tmp2.le._ZERO_) then
+           if (tmp2.le.0._rk) then
               Sh=h15_Sxmax
            else
               Sh=min(max(small,tmp1/tmp2),h15_Sxmax)
@@ -244,7 +244,7 @@
         endif
 
         tmp2=(1.D0+h15_Ssdh*Gh+h15_Ssdv*Gv)
-        if (tmp2.lt._ZERO_) then
+        if (tmp2.lt.0._rk) then
            Ss=h15_Sxmax
         else
            Ss=min(max(small,h15_Ssn0/tmp2),h15_Sxmax)
@@ -252,21 +252,21 @@
 
         tmp1 = (h15_Smn0+h15_SmnhSh*Gh*Sh+h15_SmnsSs*Gs*Ss)
 ! avoid singularity in Sm from denominator that would cancel -- still need to derive the expression but for now just sidestep
-        if ((tmp1.lt.small).and.(tmp1.ge._ZERO_)) then
+        if ((tmp1.lt.small).and.(tmp1.ge.0._rk)) then
            Gh=Gh+small
            Gv=Gv+small
            tmp1 = (h15_Smn0+h15_SmnhSh*Gh*Sh+h15_SmnsSs*Gs*Ss)
-        elseif((tmp1.gt.-small).and.(tmp1.lt._ZERO_)) then
+        elseif((tmp1.gt.-small).and.(tmp1.lt.0._rk)) then
            Gh=Gh-small
            Gv=Gv-small
            tmp1 = (h15_Smn0+h15_SmnhSh*Gh*Sh+h15_SmnsSs*Gs*Ss)
         endif
 
-        if (tmp1.lt._ZERO_) then
+        if (tmp1.lt.0._rk) then
            Sm=small
         else
            tmp2=(1.D0+h15_Smdh*Gh+h15_Smdv*Gv)
-           if (tmp2.le._ZERO_) then
+           if (tmp2.le.0._rk) then
               Sm=h15_Sxmax
            else
               Sm=min(max(small,tmp1/tmp2),h15_Sxmax)

@@ -61,6 +61,7 @@
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
+   use gotm_kinds, only: rk
 
    use density,    only: alpha,beta
    use density,    only: rho0,rho_p
@@ -75,11 +76,9 @@
    integer,  intent(in) :: nlev
       !! number of vertical layers
 !
-   REALTYPE :: idz(0:nlev)
-   REALTYPE :: dT(0:nlev)
-   REALTYPE :: dS(0:nlev)
-   integer, parameter :: rk = kind(_ONE_)
-
+   real(rk) :: idz(0:nlev)
+   real(rk) :: dT(0:nlev)
+   real(rk) :: dS(0:nlev)
    idz(1:nlev-1)=2.0_rk/(h(1:nlev-1)+h(2:nlev))
    dT(1:nlev-1)=T(2:nlev)-T(1:nlev-1)
    dS(1:nlev-1)=S(2:nlev)-S(1:nlev-1)
@@ -89,12 +88,12 @@
    NN(1:nlev-1)  = NNT(1:nlev-1)+NNS(1:nlev-1)
 
    ! set boundary values
-   NNT(nlev) = _ZERO_
-   NNT(0)    = _ZERO_
-   NNS(nlev) = _ZERO_
-   NNS(0)    = _ZERO_
-   NN(nlev)  = _ZERO_
-   NN(0)     = _ZERO_   
+   NNT(nlev) = 0._rk
+   NNT(0)    = 0._rk
+   NNS(nlev) = 0._rk
+   NNS(0)    = 0._rk
+   NN(nlev)  = 0._rk
+   NN(0)     = 0._rk   
    end subroutine stratification
 
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org

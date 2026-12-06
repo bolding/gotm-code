@@ -11,6 +11,7 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding, Jorn Bruggeman and Hans Burchard
    !! - !PRIVATE DATA MEMBERS:
+   use gotm_kinds, only: rk
 
    IMPLICIT NONE
 
@@ -22,14 +23,14 @@
       !! simulation. Configuration (the other variables of this module) is shared.
       !! The module-level names point into the *current* state, so existing code works
       !! unchanged; [[set_diagnostics_state]] makes another column's state current.
-      REALTYPE, dimension(:), pointer, contiguous :: taux => null()
-      REALTYPE, dimension(:), pointer, contiguous :: tauy => null()
-      REALTYPE :: ekin = _ZERO_
-      REALTYPE :: epot = _ZERO_
-      REALTYPE :: eturb = _ZERO_
-      REALTYPE :: epot0 = _ZERO_
-      REALTYPE :: mld_surf = _ZERO_
-      REALTYPE :: mld_bott = _ZERO_
+      real(rk), dimension(:), pointer, contiguous :: taux => null()
+      real(rk), dimension(:), pointer, contiguous :: tauy => null()
+      real(rk) :: ekin = 0._rk
+      real(rk) :: epot = 0._rk
+      real(rk) :: eturb = 0._rk
+      real(rk) :: epot0 = 0._rk
+      real(rk) :: mld_surf = 0._rk
+      real(rk) :: mld_bott = 0._rk
    end type type_diagnostics_state
 
    type (type_diagnostics_state), public, target, save :: default_diagnostics_state
@@ -37,16 +38,16 @@
    type (type_diagnostics_state), public, pointer :: current_diagnostics_state => default_diagnostics_state
       !! The current state: the state that the module-level names point to, and
       !! the state that the initialisation sets up
-   REALTYPE, public, pointer :: ekin => default_diagnostics_state%ekin
-   REALTYPE, public, pointer :: epot => default_diagnostics_state%epot
-   REALTYPE, public, pointer :: eturb => default_diagnostics_state%eturb
-   REALTYPE, pointer :: epot0 => default_diagnostics_state%epot0
-   REALTYPE, public, dimension(:), pointer, contiguous :: taux => null(), tauy => null()
+   real(rk), public, pointer :: ekin => default_diagnostics_state%ekin
+   real(rk), public, pointer :: epot => default_diagnostics_state%epot
+   real(rk), public, pointer :: eturb => default_diagnostics_state%eturb
+   real(rk), pointer :: epot0 => default_diagnostics_state%epot0
+   real(rk), public, dimension(:), pointer, contiguous :: taux => null(), tauy => null()
    integer, public                     :: mld_method=2
-   REALTYPE, public, pointer :: mld_surf => default_diagnostics_state%mld_surf
-   REALTYPE, public, pointer :: mld_bott => default_diagnostics_state%mld_bott
-   REALTYPE                            :: diff_k = 1e-05
-   REALTYPE                            :: Ri_crit = 0.5
+   real(rk), public, pointer :: mld_surf => default_diagnostics_state%mld_surf
+   real(rk), public, pointer :: mld_bott => default_diagnostics_state%mld_bott
+   real(rk)                            :: diff_k = 1e-05
+   real(rk)                            :: Ri_crit = 0.5
 
    contains
    subroutine init_diagnostics(nlev)
@@ -68,10 +69,10 @@
 
    allocate(taux(0:nlev),stat=rc)
    if (rc /= 0) stop 'diagnostics: Error allocating (taux)'
-   taux = _ZERO_
+   taux = 0._rk
    allocate(tauy(0:nlev),stat=rc)
    if (rc /= 0) stop 'diagnostics: Error allocating (tauy)'
-   tauy = _ZERO_
+   tauy = 0._rk
 
    ! The arrays just allocated belong to the default state
    current_diagnostics_state%taux => taux
@@ -105,7 +106,7 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   REALTYPE                  :: z
+   real(rk)                  :: z
    integer                   :: i
    integer                   :: j(1)
 
@@ -116,19 +117,19 @@
    select case(mld_method)
       case(1)          ! MLD according to TKE criterium
          if (turb_method.ne.100) then
-            mld_surf = _ZERO_
+            mld_surf = 0._rk
             do i=nlev,1,-1
                if (tke(i) .lt. diff_k) exit
                mld_surf=mld_surf+h(i)
             end do
-            mld_bott = _ZERO_
+            mld_bott = 0._rk
             do i=1,nlev
                if (tke(i) .lt. diff_k) exit
                mld_bott=mld_bott+h(i)
             end do
          else
-            mld_surf = _ZERO_
-            mld_bott = _ZERO_
+            mld_surf = 0._rk
+            mld_bott = 0._rk
          endif
       case(2)          ! MLD according to critical Ri number
          mld_surf    = h(nlev)
@@ -139,7 +140,7 @@
       case(3)          ! MLD according to maxiumun NN
          j = maxloc(NN(1:nlev))
          mld_surf = sum(h(j(1):nlev))
-         mld_bott = _ZERO_
+         mld_bott = 0._rk
       case default
    end select
 
@@ -155,16 +156,16 @@
    taux(0)=-drag(1)*u(1)*sqrt(u(1)**2+v(1)**2)
    tauy(0)=-drag(1)*v(1)*sqrt(u(1)**2+v(1)**2)
 
-   ekin=_ZERO_
-   epot=_ZERO_
-   eturb=_ZERO_
-   z=_ZERO_
+   ekin=0._rk
+   epot=0._rk
+   eturb=0._rk
+   z=0._rk
    do i=1,nlev
-      z=z-_HALF_*h(i)
-      ekin=ekin+_HALF_*h(i)*(u(i)**2+v(i)**2)
+      z=z-0.5_rk*h(i)
+      ekin=ekin+0.5_rk*h(i)*(u(i)**2+v(i)**2)
       eturb=eturb+h(i)*(tke(i)+tke(i-1))
       epot=epot+h(i)*buoy(i)*z
-      z=z-_HALF_*h(i)
+      z=z-0.5_rk*h(i)
    end do
    epot=epot-epot0
    ekin=ekin*rho0

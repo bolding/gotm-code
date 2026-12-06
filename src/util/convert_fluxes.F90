@@ -25,6 +25,7 @@
     !!
     !! ### Authors
     !! - Original author(s): Lars Umlauf
+   use gotm_kinds, only: rk
 
    use density,        only: rho0,cp
    use density,        only: get_alpha,get_beta
@@ -35,32 +36,32 @@
   ! Arguments
   integer,  intent(in) :: nlev
      !! Number of vertical layers
-  REALTYPE, intent(in) :: gravity
+  real(rk), intent(in) :: gravity
      !! Gravitational acceleration (m/s^2)
-  REALTYPE, intent(in) :: swf,shf,ssf
+  real(rk), intent(in) :: swf,shf,ssf
      !! Surface water flux (`swf`), heat flux (`shf`) and salinity flux (`ssf`)
-  REALTYPE, intent(in) :: Tsrf
+  real(rk), intent(in) :: Tsrf
      !! Surface temperature
-  REALTYPE, intent(in) :: Ssrf
+  real(rk), intent(in) :: Ssrf
      !! Surface salinity
-  REALTYPE, intent(in) :: rad(0:nlev)
+  real(rk), intent(in) :: rad(0:nlev)
      !! Penetrating short-wave radiation profile (W/m^2)
-  REALTYPE, intent(out) :: tFlux,sFlux
+  real(rk), intent(out) :: tFlux,sFlux
      !! Surface temperature flux (`tFlux`) and salinity flux (`sFlux`)
-  REALTYPE, intent(out) :: btFlux,bsFlux
+  real(rk), intent(out) :: btFlux,bsFlux
      !! Surface buoyancy fluxes due to temperature (`btFlux`) and salinity (`bsFlux`)
-  REALTYPE, intent(out) :: tRad(0:nlev)
+  real(rk), intent(out) :: tRad(0:nlev)
      !! Profile of the radiative temperature flux
-  REALTYPE, intent(out) :: bRad(0:nlev)
+  real(rk), intent(out) :: bRad(0:nlev)
      !! Profile of the radiative buoyancy flux
 !
    integer                   :: i
-   REALTYPE                  :: alpha0,beta0
+   real(rk)                  :: alpha0,beta0
 
    ! alpha, beta at surface
 
-   alpha0  = get_alpha(Ssrf,Tsrf,_ZERO_)
-   beta0   = get_beta(Ssrf,Tsrf,_ZERO_)
+   alpha0  = get_alpha(Ssrf,Tsrf,0._rk)
+   beta0   = get_beta(Ssrf,Tsrf,0._rk)
 
    ! temperature flux and associated buoyancy flux
    tFlux   = - shf/(rho0*cp)
