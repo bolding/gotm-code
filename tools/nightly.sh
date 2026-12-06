@@ -68,9 +68,10 @@ sync() {  # sync <url> <branch> <dir>
   else
     git -C "$3" remote set-url origin "$1"
     git -C "$3" fetch -q origin "$2" || return 1
-    git -C "$3" checkout -q -B "$2" FETCH_HEAD && git -C "$3" reset -q --hard FETCH_HEAD && git -C "$3" clean -qfdx -e build/ -e build-default/ -e build-py/
+    git -C "$3" checkout -q -f -B "$2" FETCH_HEAD || return 1
+    git -C "$3" clean -qfdx -e build/ -e build-default/ -e build-py/ || return 1
   fi
-  git -C "$3" submodule -q sync --recursive && git -C "$3" submodule -q update --init --recursive
+  git -C "$3" submodule -q sync --recursive && git -C "$3" submodule -q update --init --recursive --force
 }
 CODE="$WORK/code"; CASES="$WORK/gotm-cases"; RESULTS="$WORK/results"
 sync "$REPO" "$BRANCH" "$CODE" || { echo "could not update the code clone"; exit 1; }
