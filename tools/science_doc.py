@@ -22,7 +22,7 @@ FORD uses for the Fortran reference; it is converted to MyST (Markdown for Sphin
 
 The LaTeX macros of docs/science/macros.tex are defined for MathJax and LaTeX (conf.py).
 Also written: OUTDIR/index.md (the table of contents), OUTDIR/references.md (the
-bibliography) and OUTDIR/labels.json (equation label -> chapter, for the Fortran reference).
+bibliography), OUTDIR/../publications.md (the GOTM publications, doc/gotm_pub.bib) and OUTDIR/labels.json (equation label -> chapter, for the Fortran reference).
 """
 
 import json
@@ -175,11 +175,19 @@ class Converter:
 # ------------------------------------------------------------------ bibliography
 def combined_bib(out):
     """doc/gotm.bib and doc/gotm_pub.bib as one file: the @string definitions first (pybtex
-    does not share them between files), undefined abbreviations defined as themselves."""
+    does not share them between files), undefined abbreviations defined as themselves. The
+    entries of gotm_pub.bib (the list of GOTM publications) get the field gotmpub = {yes},
+    for the Publications page. Returns the years of those entries."""
     texts = [(ROOT / "doc" / f).read_text(encoding="utf-8", errors="replace") for f in ("gotm_pub.bib", "gotm.bib")]
     strings, entries = [], []
-    for t in texts:
+    years = set()
+    for i, t in enumerate(texts):
         t = "\n".join(l for l in t.splitlines() if not l.lstrip().startswith("%"))
+        if i == 0:
+            t = re.sub(r"(?m)^(@(?!string)\w+\s*\{\s*[^,\s]+\s*,)", r"\1\n  gotmpub = {yes},", t, flags=re.I)
+            years = set(re.findall(r"(?im)^\s*year\s*=\s*[\"{]?\s*(\d{4})", t))
+            if len(re.findall(r"(?im)^\s*year\s*=", t)) < len(re.findall(r"(?im)^\s*gotmpub = ", t)):
+                years.add("")  # some without a year
         strings += re.findall(r"@string\s*\{[^}]*\}", t, flags=re.I)
         entries.append(re.sub(r"@string\s*\{[^}]*\}", "", t, flags=re.I))
     defined = {re.match(r"@string\s*\{\s*(\w+)", s, re.I).group(1).lower() for s in strings}
@@ -196,7 +204,38 @@ def combined_bib(out):
                 continue
             seen.add(m.group(1))
         kept.append(chunk)
-    out.write_text("\n".join(strings + extra) + "\n\n" + plain_math("".join(kept)))
+    text = plain_math("".join(kept))
+    # doi = {https://doi.org/10...} -> doi = {10...} (the style adds the link)
+    text = re.sub(r"(?im)^(\s*doi\s*=\s*[{\"]\s*)(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", r"\1", text)
+    out.write_text("\n".join(strings + extra) + "\n\n" + text)
+    return years
+
+
+def publications_page(years):
+    """docs/source/publications.md: the entries of doc/gotm_pub.bib by year, newest first."""
+    head = """# Publications
+
+Publications that use GOTM, mostly as a water-column model (3D model applications that
+only use GOTM's turbulence models are not included). The list also contains studies with
+GOTM in lake mode: the lake code is no longer maintained (since about 2018) and not part
+of GOTM; an alternative for lakes is
+[Simstrat](https://www.eawag.ch/en/department/surf/projects/simstrat/).
+
+The list is kept by hand in `doc/gotm_pub.bib`. To add your publication, open a pull
+request that adds its BibTeX entry (with the DOI) to that file, or send the entry in an
+[issue](https://github.com/gotm-model/code/issues).
+
+The references of the scientific documentation are listed in
+[](science/references.md).
+"""
+    parts = [head]
+    for y in sorted(years - {""}, reverse=True):
+        parts.append(f"## {y}\n\n```{{bibliography}}\n:filter: gotmpub and year == \"{y}\"\n"
+                     f":keyprefix: pub-\n:list: bullet\n```\n")
+    if "" in years:
+        parts.append("## Undated\n\n```{bibliography}\n:filter: gotmpub and not year\n"
+                     ":keyprefix: pub-\n:list: bullet\n```\n")
+    return "\n".join(parts)
 
 
 GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε",
@@ -238,7 +277,8 @@ def main():
                          f"*{kind.capitalize()} `{name}` in `{src}`{ref}*\n\n"
                          + conv.convert(body.strip(), heading_level=3))
         (out / f"{ch['name']}.md").write_text("\n".join(parts).rstrip() + "\n")
-    combined_bib(out / "gotm.bib")
+    years = combined_bib(out / "gotm.bib")
+    (out.parent / "publications.md").write_text(publications_page(years))
     (out / "references.md").write_text("# References\n\n```{bibliography}\n```\n")
     (out / "index.md").write_text(
         "# Scientific documentation\n\n"

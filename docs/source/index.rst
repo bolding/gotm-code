@@ -34,6 +34,7 @@ All contributors, and the users who helped improve GOTM: :doc:`authors`.
    components
    cases
    science/index
+   publications
    fortran
    developers
    tests
