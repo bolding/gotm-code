@@ -8,6 +8,8 @@
 #
 # The Tests page (source/tests.md) is written from the nightly results in _nightly/
 # (results.json, history.json from the branch "nightly"; see tools/nightly.sh).
+# The What's new page (source/releases.md) is written from the git history and the
+# highlights in releases/ (tools/release_notes.py).
 
 SPHINXBUILD ?= sphinx-build
 FORD        ?= ford
@@ -21,6 +23,7 @@ html: python fortran
 python:
 	python ../tools/science_doc.py source/science
 	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
+	python ../tools/release_notes.py > source/releases.md
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 
 fortran:

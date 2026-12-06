@@ -28,6 +28,7 @@ All contributors, and the users who helped improve GOTM: :doc:`authors`.
 .. toctree::
    :maxdepth: 2
 
+   releases
    building
    running_fortran
    python

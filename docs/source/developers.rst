@@ -165,6 +165,12 @@ maintenance branch ``release/MAJOR.MINOR`` is made from a release tag only when 
 release is needed; fixes go to ``main`` first and are then cherry-picked
 (``git cherry-pick -x``). ``main`` and ``release/*`` accept pull requests only.
 
+The :doc:`What's new <releases>` page is written from the history: the first line of
+each commit on ``main`` (with squash merges, the title of the pull request) since the
+release before. So give a pull request a title that says what changes for the user.
+Highlights for a release go into ``docs/releases/vMAJOR.MINOR.PATCH.md`` before it is
+tagged; until then the page shows them as "in preparation".
+
 Reporting problems
 ------------------
 

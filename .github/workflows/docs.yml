@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # tags and history for the What's new page
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,6 +47,8 @@ jobs:
           fi
       - name: Build
         run: make -C docs html
+        env:
+          GOTM_REPO: ${{ github.repository }}
       - name: Scientific documentation as PDF (gotm.pdf)
         run: make -C docs pdf
       - uses: actions/upload-pages-artifact@v3
