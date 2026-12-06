@@ -39,7 +39,7 @@
 #define WRITING 1
 
 ! To avoid dividing by zero
-#define SMALL 1e-8
+#define SMALL 1.e-8_rk
 
 ! The kind of the reals is no longer set here: module gotm_kinds (src/util/gotm_kinds.F90),
 ! real(rk) :: x = 1._rk

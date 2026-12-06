@@ -80,8 +80,8 @@
    logical         :: sedi_eulerian=.true.
    logical         :: sedi_dens=.false.
    real(rk)        :: rho_sed=2650._rk
-   real(rk)        :: size=62.5e-6
-   real(rk)        :: init_conc=0.0001
+   real(rk)        :: size=62.5e-6_rk
+   real(rk)        :: init_conc=0.0001_rk
    integer         :: adv_method=1
    real(rk)        :: cnpar=0.5_rk
    integer         :: sedi_method
@@ -149,7 +149,7 @@
       !! Gravitational acceleration (m/s^2); reference density (kg/m^3)
    integer          :: rc
    integer          :: i,n
-   real(rk)         :: x,Dsize,avmolu=1.3e-6
+   real(rk)         :: x,Dsize,avmolu=1.3e-6_rk
    namelist /sedi/ sedi_calc,sedi_eulerian,sedi_dens, &
                    rho_sed,size,init_conc, &
                    adv_method,cnpar,sedi_method,z0bMethod, &
@@ -188,7 +188,7 @@
       gs=g*(rho_sed-rho_0)/rho_0
 
       ! Zanke formula for fall velocity of sediment
-      x = -10.0_rk*avmolu/size*(sqrt(1+(0.01*gs*size**3)/avmolu/avmolu)-1.0_rk)
+      x = -10.0_rk*avmolu/size*(sqrt(1+(0.01_rk*gs*size**3)/avmolu/avmolu)-1.0_rk)
       wc= x
 
       if (sedi_eulerian) then
@@ -199,9 +199,9 @@
             case(SmithMcLean)
                LEVEL2 'Computing sediment concentration in lowest box'
                LEVEL2 'according to Smith and McLean (1977)'
-               Dsize=size*(gs/avmolu/avmolu)**0.3333333
+               Dsize=size*(gs/avmolu/avmolu)**0.3333333_rk
                if (Dsize.gt.10.0_rk) then
-                  ustarc=-0.4*wc(1)
+                  ustarc=-0.4_rk*wc(1)
                else
                   ustarc=-4.0_rk/Dsize*wc(1)
                endif
@@ -219,7 +219,7 @@
 
          do n=1,sedi_npar
 !           Equidist. particle distribution
-            zp(n)=-depth+n/float(sedi_npar+1)*depth
+            zp(n)=-depth+n/real(sedi_npar+1,rk)*depth
          end do
          zlev(0)=-depth
          do n=1,nlev
@@ -332,8 +332,8 @@
       !! Number of vertical layers
    real(rk), intent(in) :: dt
       !! Time step (s)
-   real(rk), parameter                 :: g1 =  1.56E-3
-   real(rk), parameter                 :: a0 = 26.3
+   real(rk), parameter                 :: g1 =  1.56E-3_rk
+   real(rk), parameter                 :: a0 = 26.3_rk
    real(rk)                  :: CBott,Cbalg
    real(rk)                  :: y,z,ya
    real(rk)                  :: dcdz,rho_mean
@@ -411,7 +411,7 @@
 
    call advection_mean(nlev,dt,h,h,wc,AdvBcup,AdvBcdw,AdvCup,AdvCdw,adv_method,conserv,C)
 
-   RelaxT = 1.e15  ! no relaxation to observed value
+   RelaxT = 1.e15_rk  ! no relaxation to observed value
 
    call diffusion_mean(nlev,dt,cnpar,h,DiffBcup,DiffBcdw,DiffCup,DiffCdw,        &
         num,Qsour,RelaxT,Cobs,C)

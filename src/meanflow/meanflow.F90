@@ -209,7 +209,7 @@
       !! Number of vertical layers
    real(rk), intent(in) :: latitude
       !! Latitude (degrees), used to compute the Coriolis parameter
-   real(rk), parameter       :: pi=3.141592654
+   real(rk), parameter       :: pi=3.141592654_rk
    integer                   :: rc
    LEVEL1 'post_init_meanflow'
 
@@ -227,7 +227,7 @@
    depth0=depth
 
 !  Initialize surface and bottom roughness
-   z0b=0.03*h0b
+   z0b=0.03_rk*h0b
    z0s=z0s_min    ! lu (otherwise z0s is not initialized)
    za=0._rk      ! roughness caused by suspended sediment
 

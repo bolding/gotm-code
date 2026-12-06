@@ -678,8 +678,8 @@
             ppsum3(i,ci)=ppsum3(i,ci)+pp(i,j,ci)
             ddsum3(i,ci)=ddsum3(i,ci)+dd(i,j,ci)
          end do
-         ppsum(i,ci)=1./3.*(0.5*ppsum(i,ci)+ppsum1(i,ci)+ppsum2(i,ci)+0.5*ppsum3(i,ci))
-         ddsum(i,ci)=1./3.*(0.5*ddsum(i,ci)+ddsum1(i,ci)+ddsum2(i,ci)+0.5*ddsum3(i,ci))
+         ppsum(i,ci)=1._rk/3._rk*(0.5_rk*ppsum(i,ci)+ppsum1(i,ci)+ppsum2(i,ci)+0.5_rk*ppsum3(i,ci))
+         ddsum(i,ci)=1._rk/3._rk*(0.5_rk*ddsum(i,ci)+ddsum1(i,ci)+ddsum2(i,ci)+0.5_rk*ddsum3(i,ci))
          cc(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1._rk+dt*ddsum(i,ci)/cc1(i,ci))
       end do
    end do
@@ -1001,8 +1001,8 @@
 
    call right_hand_side(first,numc,nlev,cc1,pp3,dd3)
 
-   pp=1./3.*(0.5*pp+pp1+pp2+0.5*pp3)
-   dd=1./3.*(0.5*dd+dd1+dd2+0.5*dd3)
+   pp=1._rk/3._rk*(0.5_rk*pp+pp1+pp2+0.5_rk*pp3)
+   dd=1._rk/3._rk*(0.5_rk*dd+dd1+dd2+0.5_rk*dd3)
 
    do ci=1,nlev
       do i=1,numc

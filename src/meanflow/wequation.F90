@@ -36,9 +36,9 @@
          ! no vertical advection
       case(1,2)
          ! linearly varying advection velocity with peak at "w_height"
-         z_crit=zi(nlev)-0.01*(zi(nlev)-zi(0))
+         z_crit=zi(nlev)-0.01_rk*(zi(nlev)-zi(0))
          if (w_height_input%value.gt.z_crit) w_height_input%value=z_crit
-         z_crit=zi(0)+0.01*(zi(nlev)-zi(0))
+         z_crit=zi(0)+0.01_rk*(zi(nlev)-zi(0))
          if (w_height_input%value.lt.z_crit) w_height_input%value=z_crit
          do i=1,nlev-1
             if (zi(i).gt.w_height_input%value) then

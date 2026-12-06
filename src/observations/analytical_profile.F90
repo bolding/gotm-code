@@ -27,8 +27,8 @@
    integer                   :: i
    real(rk)                  :: alpha
 
-   if (z2-z1 .gt. -1.e-15) then
-         alpha = (v2-v1)/(z2-z1+2.e-15)
+   if (z2-z1 .gt. -1.e-15_rk) then
+         alpha = (v2-v1)/(z2-z1+2.e-15_rk)
    else
       STDERR '**********************************************'
       STDERR '* Error detected by analytical_profile.F90:  *'
@@ -42,7 +42,7 @@
       if(-1._rk*z(i) .le. z1-z(nlev)) then
          prof(i) = v1
       end if
-      if (alpha.le.1.e15) then
+      if (alpha.le.1.e15_rk) then
          if(-1._rk*z(i) .gt. z1-z(nlev) .and. -1._rk*z(i) .le. z2-z(nlev)) then
             prof(i) = v1 + alpha*(-1._rk*z(i)-(z1-z(nlev)))
          end if

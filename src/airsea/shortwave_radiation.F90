@@ -35,13 +35,13 @@
       !! Longitude and latitude (degrees)
    real(rk), intent(in) :: cloud
       !! Cloud cover fraction (0–1)
-   real(rk), parameter       :: pi=3.14159265358979323846
+   real(rk), parameter       :: pi=3.14159265358979323846_rk
    real(rk), parameter       :: deg2rad=pi/180._rk
    real(rk), parameter       :: rad2deg=180._rk/pi
    real(rk), parameter       :: solar=1350._rk
-   real(rk), parameter       :: eclips=23.439*deg2rad
-   real(rk), parameter       :: tau=0.7
-   real(rk), parameter       :: aozone=0.09
+   real(rk), parameter       :: eclips=23.439_rk*deg2rad
+   real(rk), parameter       :: tau=0.7_rk
+   real(rk), parameter       :: aozone=0.09_rk
    real(rk)                  :: coszen,sunbet
    real(rk)                  :: qatten,qzer,qdir,qdiff,qtot,qshort
    real(rk)                  :: rlon,rlat,eqnx
@@ -64,7 +64,7 @@
    rlat = deg2rad*dlat
 
    yrdays=365._rk
-   eqnx = (yday-81.)/yrdays*2.*pi
+   eqnx = (yday-81._rk)/yrdays*2._rk*pi
 !  sin of the solar noon altitude in radians :
    sunbet=sin(rlat)*sin(eclips*sin(eqnx))+cos(rlat)*cos(eclips*sin(eqnx))
 !  solar noon altitude in degrees :
@@ -75,16 +75,16 @@
 !  Rosati,Miyakoda 1988 ; eq. 3.8
 !  clouds from COADS perpetual data set
 #if 1
-   qshort  = qtot*(1-0.62*cloud + .0019*sunbet)
+   qshort  = qtot*(1-0.62_rk*cloud + .0019_rk*sunbet)
    if(qshort .gt. qtot ) then
       qshort  = qtot
    end if
 #else
 !  original implementation
-   if(cloud .lt. 0.3) then
+   if(cloud .lt. 0.3_rk) then
       qshort  = qtot
    else
-      qshort  = qtot*(1-0.62*cloud + 0.0019*sunbet)
+      qshort  = qtot*(1-0.62_rk*cloud + 0.0019_rk*sunbet)
    endif
 #endif
    shortwave_radiation = qshort

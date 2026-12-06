@@ -32,9 +32,9 @@
       !! Number of vertical layers
 
    real(rk)                  :: Ri(0:nlev), Pr(0:nlev)
-   real(rk),parameter        :: RiFac =  6.6
+   real(rk),parameter        :: RiFac =  6.6_rk
    real(rk),parameter        :: PrMin =  1.0_rk, PrMax = 10.0_rk
-   real(rk),parameter        :: Small =  1.e-8
+   real(rk),parameter        :: Small =  1.e-8_rk
 
    Ri = an / (as + Small)
    Pr = min(PrMax,RiFac*Ri)

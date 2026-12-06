@@ -17,7 +17,7 @@
       !! Hour (0–23)
    real(rk), intent(in) :: dlon,dlat
       !! Longitude and latitude (degrees)
-   real(rk), parameter       :: pi=3.14159265358979323846
+   real(rk), parameter       :: pi=3.14159265358979323846_rk
    real(rk), parameter       :: deg2rad=pi/180._rk
    real(rk), parameter       :: rad2deg=180._rk/pi
    real(rk)                  :: rlon,rlat
@@ -34,9 +34,9 @@
    th02 = 2._rk*th0
    th03 = 3._rk*th0
 !  sun declination :
-   sundec = 0.006918 - 0.399912*cos(th0) + 0.070257*sin(th0)         &
-           - 0.006758*cos(th02) + 0.000907*sin(th02)                 &
-           - 0.002697*cos(th03) + 0.001480*sin(th03)
+   sundec = 0.006918_rk - 0.399912_rk*cos(th0) + 0.070257_rk*sin(th0)         &
+           - 0.006758_rk*cos(th02) + 0.000907_rk*sin(th02)                 &
+           - 0.002697_rk*cos(th03) + 0.001480_rk*sin(th03)
 !  sun hour angle :
    thsun = (hh-12._rk)*15._rk*deg2rad + rlon
 

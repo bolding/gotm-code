@@ -50,7 +50,7 @@
    integer, parameter                    ::    CVMIX_MATCH_PARABOLIC = 4
    integer, parameter                    ::    CVMIX_SHEAR_PP = 1
    integer, parameter                    ::    CVMIX_SHEAR_KPP = 2
-   real(rk), parameter                   ::    eps = 1.0e-14
+   real(rk), parameter                   ::    eps = 1.0e-14_rk
    real(rk)                              ::    cvmix_g
    real(rk)                              ::    cvmix_rho0
    real(rk)                              ::    cvmix_gorho0

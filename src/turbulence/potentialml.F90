@@ -60,7 +60,7 @@
    real(rk)                  :: lu(0:nlev),ld(0:nlev)
    real(rk)                  :: lk(0:nlev),leps(0:nlev)
    real(rk)                  :: Lcrit,buoydiff,integral,ceps
-   real(rk), parameter       :: NNmin=1.e-8
+   real(rk), parameter       :: NNmin=1.e-8_rk
 
    db(0)=0._rk
    ds(nlev)=0._rk
@@ -87,7 +87,7 @@
                else
 !           To avoid lu(i) from becoming too large if NN(i) is too small
                if(NN(i).gt.NNmin) then
-                     lu(i)=sqrt(2.)*sqrt(tke(i))/sqrt(NN(i))
+                     lu(i)=sqrt(2._rk)*sqrt(tke(i))/sqrt(NN(i))
                   else
                      lu(i)=h(i)
                   end if
@@ -117,7 +117,7 @@
                else
 !              To avoid ld(i) from becoming too large if NN(i) is too small
                   if(NN(i).gt.NNmin) then
-                     ld(i)=sqrt(2.)*sqrt(tke(i))/sqrt(NN(i))
+                     ld(i)=sqrt(2._rk)*sqrt(tke(i))/sqrt(NN(i))
                   else
                      ld(i)=h(i)
                   end if
@@ -139,7 +139,7 @@
    end do
 
 !  We set L=lk because it is the one we use to calculate num and nuh
-   ceps=0.7
+   ceps=0.7_rk
    do i=1,nlev-1
       L(i)=lk(i)
    end do

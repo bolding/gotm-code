@@ -43,8 +43,8 @@
       at(i)   = tke(i)/eps(i) * kb(i)/eps(i)
 
 !     clip negative values
-      as(i) = max(as(i),1.e-10*1._rk)
-      at(i) = max(at(i),1.e-10*1._rk)
+      as(i) = max(as(i),1.e-10_rk*1._rk)
+      at(i) = max(at(i),1.e-10_rk*1._rk)
    end do
 
    if (present(SSCSTK) .and. present(SSSTK)) then
@@ -53,7 +53,7 @@
          aw(i)  = tau2(i) * SSSTK(i)
 
 !        clip negative values
-         aw(i) = max(aw(i),1.e-10*1._rk)
+         aw(i) = max(aw(i),1.e-10_rk*1._rk)
       end do
    end if
 

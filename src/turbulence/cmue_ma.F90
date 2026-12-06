@@ -35,9 +35,9 @@
    real(rk)                  :: Ri,Prandtl
 
    do i=1,nlev-1
-      Ri=an(i)/(as(i)+1e-8)   ! Gradient Richardson number
-      if (Ri.ge.1e-10) then
-         Prandtl=Prandtl0_fix*(1._rk+3.33*Ri)**1.5_rk/sqrt(1._rk+10.0_rk*Ri)
+      Ri=an(i)/(as(i)+1e-8_rk)   ! Gradient Richardson number
+      if (Ri.ge.1e-10_rk) then
+         Prandtl=Prandtl0_fix*(1._rk+3.33_rk*Ri)**1.5_rk/sqrt(1._rk+10.0_rk*Ri)
       else
          Prandtl=Prandtl0_fix
       end if

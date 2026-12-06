@@ -46,7 +46,7 @@
    integer, public                     :: mld_method=2
    real(rk), public, pointer :: mld_surf => default_diagnostics_state%mld_surf
    real(rk), public, pointer :: mld_bott => default_diagnostics_state%mld_bott
-   real(rk)                            :: diff_k = 1e-05
+   real(rk)                            :: diff_k = 1e-05_rk
    real(rk)                            :: Ri_crit = 0.5_rk
 
    contains
@@ -112,7 +112,7 @@
 
 !  gradient Richardson number
 
-   Rig  = NN/(SS  + 1.E-10)
+   Rig  = NN/(SS  + 1.E-10_rk)
 
    select case(mld_method)
       case(1)          ! MLD according to TKE criterium

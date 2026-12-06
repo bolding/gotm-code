@@ -29,7 +29,7 @@
       !! Gravitational acceleration (m/s^2)
 !
    ! ratio of surface Stokes drift to U10
-   real(rk), parameter :: us0_to_u10 = 0.0162
+   real(rk), parameter :: us0_to_u10 = 0.0162_rk
 
    integer :: k
    real(rk) :: stokes_srf(0:nlev), wind_speed, xcomp, ycomp, tmp
@@ -98,12 +98,12 @@
    real(rk), parameter :: &
    ! ratio of U19.5 to U10 (Holthuijsen, 2007)
 
-   u19p5_to_u10 = 1.075, &
+   u19p5_to_u10 = 1.075_rk, &
    ! ratio of mean frequency to peak frequency for
    ! Pierson-Moskowitz spectrum (Webb, 2011)
-   fm_to_fp = 1.296, &
+   fm_to_fp = 1.296_rk, &
    ! loss ratio of Stokes transport
-   r_loss = 0.667
+   r_loss = 0.667_rk
 
    real(rk) :: us0, hm0, fm, fp, stokes_trans, kphil, kstar
    real(rk) :: z0, z0i, r1, r2, r3, r4, tmp
@@ -116,11 +116,11 @@
       !
       ! significant wave height from Pierson-Moskowitz
       ! spectrum (Bouws, 1998)
-      hm0 = 0.0246 * u10**2
+      hm0 = 0.0246_rk * u10**2
       !
       ! peak frequency (PM, Bouws, 1998)
       tmp = 2.0_rk *  pi * u19p5_to_u10 * u10
-      fp = 0.877 * gravity/tmp
+      fp = 0.877_rk * gravity/tmp
       !
       ! mean frequency
       fm = fm_to_fp * fp
@@ -133,30 +133,30 @@
       !
       ! the general peak wavenumber for Phillips' spectrum
       ! (Breivik et al., 2016) with correction of directional spreading
-      kphil = 0.176 * us0 / stokes_trans
+      kphil = 0.176_rk * us0 / stokes_trans
       !
       ! surface layer averaged Stokes dirft with Stokes drift profile
       ! estimated from Phillips' spectrum (Breivik et al., 2016)
       ! the directional spreading effect from Webb and Fox-Kemper, 2015
       ! is also included
-      kstar = kphil * 2.56
+      kstar = kphil * 2.56_rk
       !
       ! stokes integral to z_srf
       z0 = abs(z_srf)
-      if (z0>1.e-4) then
+      if (z0>1.e-4_rk) then
          z0i = abs(1._rk/z0)
          ! term 1 to 4
-         r1 = (0.151 / kphil * z0i - 0.84) &
+         r1 = (0.151_rk / kphil * z0i - 0.84_rk) &
               *(1._rk - exp(-2.0_rk * kphil * z0))
-         r2 = -(0.84 + 0.0591 / kphil * z0i) &
+         r2 = -(0.84_rk + 0.0591_rk / kphil * z0i) &
               *sqrt(2.0_rk * pi * kphil * z0) &
               *erfc(sqrt(2.0_rk * kphil * z0))
-         r3 = (0.0632 / kstar * z0i + 0.125_rk) &
+         r3 = (0.0632_rk / kstar * z0i + 0.125_rk) &
               *(1._rk - exp(-2.0_rk * kstar * z0))
-         r4 = (0.125_rk + 0.0946 / kstar * z0i) &
+         r4 = (0.125_rk + 0.0946_rk / kstar * z0i) &
               *sqrt(2.0_rk * pi * kstar * z0) &
               *erfc(sqrt(2.0_rk * kstar * z0))
-         stokes_srf = us0*(0.715 + r1 + r2 + r3 + r4)
+         stokes_srf = us0*(0.715_rk + r1 + r2 + r3 + r4)
       else
          stokes_srf = 0._rk
       endif

@@ -134,21 +134,21 @@
 !
    integer, parameter        :: IGREG=2299161
    integer                   :: ja,jb,jc,jd,je
-   REAL                      :: x
+   real(rk)                  :: x
 
    if(julian .ge. IGREG ) then
-      x = ((julian-1867216)-0.25)/36524.25
-      ja = julian+1+int(x)-int(0.25*x)
+      x = ((julian-1867216)-0.25_rk)/36524.25_rk
+      ja = julian+1+int(x)-int(0.25_rk*x)
    else
       ja = julian
    end if
 
    jb = ja+1524
-   jc = int(6680 + ((jb-2439870)-122.1)/365.25)
-   jd = int(365*jc+(0.25*jc))
-   je = int((jb-jd)/30.6001)
+   jc = int(6680 + ((jb-2439870)-122.1_rk)/365.25_rk)
+   jd = int(365*jc+(0.25_rk*jc))
+   je = int((jb-jd)/30.6001_rk)
 
-   dd = jb-jd-int(30.6001*je)
+   dd = jb-jd-int(30.6001_rk*je)
    mm = je-1
    if (mm .gt. 12) mm = mm-12
    yyyy = jc - 4715
@@ -185,10 +185,10 @@
       jy = jy-1
       jm = mm+13
    end if
-   julian = int(floor(365.25*jy)+floor(30.6001*jm)+dd+1720995)
+   julian = int(floor(365.25_rk*jy)+floor(30.6001_rk*jm)+dd+1720995)
    if (dd+31*(mm+12*yyyy) .ge. IGREG) then
-      ja = int(0.01*jy)
-      julian = julian+2-ja+int(0.25*ja)
+      ja = int(0.01_rk*jy)
+      julian = julian+2-ja+int(0.25_rk*ja)
    end if
 
    return
@@ -333,8 +333,8 @@
       !! Time of sunrise (`sunrise`) and sunset (`sunset`) (hours)
    real(rk)                  :: omega,hour
 
-   omega = acos(-tan(latitude*3.141516/180._rk)*tan(declination*3.141516/180._rk))
-   hour  = omega*180/3.141516/15._rk
+   omega = acos(-tan(latitude*3.141516_rk/180._rk)*tan(declination*3.141516_rk/180._rk))
+   hour  = omega*180/3.141516_rk/15._rk
    sunrise = 12._rk - hour
    sunset  = 12._rk + hour
    return

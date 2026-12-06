@@ -119,7 +119,7 @@
    DiffTup = -hflux/(rho0*cp)
 #ifndef _ICE_
    ! simple sea ice model: surface heat flux switched off for sst < freezing temp
-   if (T(nlev) .le. -0.0575*S(nlev)) then
+   if (T(nlev) .le. -0.0575_rk*S(nlev)) then
        DiffTup    = min(0._rk,DiffTup)
    end if
 #endif

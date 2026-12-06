@@ -49,7 +49,7 @@
       !! Vertical positions of the particles (m)
    integer            :: i,n
    real(rk)           :: rnd(npar),rnd_var_inv
-   real(rk),parameter :: visc_back=0.e-6_rk,rnd_var=0.333333333
+   real(rk),parameter :: visc_back=0.e-6_rk,rnd_var=0.333333333_rk
    real(rk)           :: depth,dz(nlev),dzn(nlev),step,zp_old
    real(rk)           :: visc,rat,dt_inv,zloc
    logical,parameter  :: visc_corr=.false.

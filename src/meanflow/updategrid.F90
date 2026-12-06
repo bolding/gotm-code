@@ -102,7 +102,7 @@
             stop 'updategrid'
          end if
          close (grid_unit)
-         if (abs(depth-1._rk).gt.1.e-8) then
+         if (abs(depth-1._rk).gt.1.e-8_rk) then
             FATAL "sum of all layers in grid_file should be 1."
             stop 'updategrid'
          end if
@@ -132,7 +132,7 @@
             stop 'updategrid'
          end if
          close (grid_unit)
-         if (abs(depth-depth0).gt.1.e-5) then
+         if (abs(depth-depth0).gt.1.e-5_rk) then
             FATAL "sum of all layers should be equal to the total depth",depth0,depth
             stop 'updategrid'
          end if
@@ -140,7 +140,7 @@
           ga(0)=-1._rk
           if (ddu.le.0.and.ddl.le.0) then
              do i=1,nlev
-                ga(i)=ga(i-1)+1/float(nlev)
+                ga(i)=ga(i-1)+1._rk/real(nlev,rk)
              end do
           else
              do i=1,nlev ! This zooming is from Antoine Garapon, ICCH, DK

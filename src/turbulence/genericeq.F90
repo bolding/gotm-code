@@ -248,7 +248,7 @@
          NN_pos = 0.5_rk*( NN(i) + abs( NN(i) ) )
 
 !        compute limit
-         epslim = cde/sqrt(2.)/galp*tke(i)*sqrt(NN_pos)
+         epslim = cde/sqrt(2._rk)/galp*tke(i)*sqrt(NN_pos)
 
 !        clip at limit
          eps(i) = max(eps(i),epslim)

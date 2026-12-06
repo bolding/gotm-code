@@ -226,7 +226,7 @@
          if (ww(k) .gt. 0._rk) then
 
 !           compute Courant number
-            c=ww(k)/float(it)*dt/(0.5_rk*(h(k)+h(k+1)))
+            c=ww(k)/real(it,rk)*dt/(0.5_rk*(h(k)+h(k+1)))
 
             if (k .gt. 1) then
                Yu=Y(k-1)                              ! upstream value
@@ -240,7 +240,7 @@
          else
 
 !           compute Courant number
-            c=-ww(k)/float(it)*dt/(0.5_rk*(h(k)+h(k+1)))
+            c=-ww(k)/real(it,rk)*dt/(0.5_rk*(h(k)+h(k+1)))
 
             if (k .lt. N-1) then
                Yu=Y(k+2)                              ! upstream value
@@ -302,12 +302,12 @@
 
       if (mode.eq.0) then ! non-conservative
          do k=1,N
-            Y(k)=Y(k)-1./float(it)*dt*((cu(k)-cu(k-1))/        &
+            Y(k)=Y(k)-1._rk/real(it,rk)*dt*((cu(k)-cu(k-1))/        &
                  h(k)-Y(k)*(ww(k)-ww(k-1))/h(k))
          enddo
       else                ! conservative
          do k=1,N
-            Y(k)=Y(k)-1./float(it)*dt*((cu(k)-cu(k-1))/h(k))
+            Y(k)=Y(k)-1._rk/real(it,rk)*dt*((cu(k)-cu(k-1))/h(k))
          enddo
       end if
 

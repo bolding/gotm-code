@@ -95,9 +95,9 @@
       do i=1,MaxItz0b
 
          if (avmolu.le.0) then
-            z0b=0.03*h0b + za
+            z0b=0.03_rk*h0b + za
          else
-            z0b=0.1*avmolu/max(avmolu,u_taub)+0.03*h0b + za
+            z0b=0.1_rk*avmolu/max(avmolu,u_taub)+0.03_rk*h0b + za
          end if
 
 !        compute the factor r (version 1, with log-law)

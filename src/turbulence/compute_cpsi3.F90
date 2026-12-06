@@ -25,7 +25,7 @@
      integer                       :: i
      integer,parameter             :: imax=100
      real(rk)                      :: fc,fp,step,ann
-     real(rk),parameter            :: e=1.e-8
+     real(rk),parameter            :: e=1.e-8_rk
    ann=5._rk
    do i=0,imax
       an(1)=ann
@@ -76,7 +76,7 @@
          STDERR 'Program aborts now in turbulence.F90.'
          stop
       endif
-      if (abs(step).lt.1.e-10) goto 111
+      if (abs(step).lt.1.e-10_rk) goto 111
    end do
 111   an(1)=ann
    as(1)=an(1)/Ri

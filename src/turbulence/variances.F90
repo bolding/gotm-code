@@ -62,19 +62,19 @@
 
    do i=0,nlev
 
-      fac1 = 2./3.
+      fac1 = 2._rk/3._rk
       fac2 = 1.0_rk/( N*eps(i) )
       fac3 = a2/3.0_rk + a3
       fac4 = a2/3.0_rk - a3
-      fac5 = 2./3.*a2
+      fac5 = 2._rk/3._rk*a2
 
       uu(i) = tke(i)*( fac1 + fac2*( fac3*num(i)*SSU(i)                &
-                          - fac5*num(i)*SSV(i) - 4./3.*a5*B(i) ) )
+                          - fac5*num(i)*SSV(i) - 4._rk/3._rk*a5*B(i) ) )
 
       vv(i) = tke(i)*( fac1 + fac2*( fac3*num(i)*SSV(i)                &
-                          - fac5*num(i)*SSU(i) - 4./3.*a5*B(i) ) )
+                          - fac5*num(i)*SSU(i) - 4._rk/3._rk*a5*B(i) ) )
 
-      ww(i) = tke(i)*( fac1 + fac2*( fac4*(P(i)+Px(i)) + 8./3.*a5*B(i) ) )
+      ww(i) = tke(i)*( fac1 + fac2*( fac4*(P(i)+Px(i)) + 8._rk/3._rk*a5*B(i) ) )
 
    enddo
 

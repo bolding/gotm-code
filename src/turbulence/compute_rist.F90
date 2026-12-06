@@ -30,15 +30,15 @@
      real(rk)                     :: ffc,ffp,Ri,Rii
      real(rk)                     :: NN(0:2),SS(0:2)
      logical                      :: converged
-     real(rk),parameter           :: e=1.e-9,ee=1.e-4
+     real(rk),parameter           :: e=1.e-9_rk,ee=1.e-4_rk
    NN=0._rk
    SS=0._rk
-   Ri=0.18  ! Initial guess for Rist
+   Ri=0.18_rk  ! Initial guess for Rist
    converged = .true.
 
    do j=0,imax
       Rii=Ri
-      ann=0.1
+      ann=0.1_rk
       do i=0,imax
          an(1)=ann
          as(1)=an(1)/Rii
@@ -95,7 +95,7 @@
             goto 333
          endif
 
-         if (abs(step).lt.1.e-10) goto 111
+         if (abs(step).lt.1.e-10_rk) goto 111
       end do
 111   an(1)=ann
       as(1)=an(1)/Rii
@@ -118,7 +118,7 @@
       ffc=cc3-c3
 
       Rii=Ri+ee
-      ann=0.1
+      ann=0.1_rk
       do i=0,imax
          an(1)=ann
          as(1)=an(1)/Rii
@@ -172,7 +172,7 @@
             converged=.false.
             goto 333
          endif
-         if (abs(step).lt.1.e-10) goto 222
+         if (abs(step).lt.1.e-10_rk) goto 222
       end do
 222   an(1)=ann
       as(1)=an(1)/Rii
@@ -211,7 +211,7 @@
          converged=.false.
          goto 333
     endif
-      if (abs(step).lt.1.e-10) goto 333
+      if (abs(step).lt.1.e-10_rk) goto 333
    end do
 
 333   compute_rist=Ri

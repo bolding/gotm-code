@@ -351,68 +351,68 @@
    lbc_type=1
 
 !  the 'turb_param' settings
-   cm0_fix=0.5477
-   Prandtl0_fix=0.74
+   cm0_fix=0.5477_rk
+   Prandtl0_fix=0.74_rk
    cw=100.0_rk
    compute_kappa=.true.
-   kappa=0.4
+   kappa=0.4_rk
    compute_c3=.true.
    ri_st=0.25_rk
    length_lim=.true.
-   galp=0.27
-   const_num=5.0e-4
-   const_nuh=5.0e-4
-   k_min=1.0e-8
-   eps_min=1.0e-12
-   kb_min=1.0e-8
-   epsb_min=1.0e-12
+   galp=0.27_rk
+   const_num=5.0e-4_rk
+   const_nuh=5.0e-4_rk
+   k_min=1.0e-8_rk
+   eps_min=1.0e-12_rk
+   kb_min=1.0e-8_rk
+   epsb_min=1.0e-12_rk
 
 !  the 'generic' settings
    compute_param=.false.
    gen_m=1.5_rk
    gen_n=-1.0_rk
    gen_p=3.0_rk
-   cpsi1=1.44
-   cpsi2=1.92
+   cpsi1=1.44_rk
+   cpsi2=1.92_rk
    cpsi3minus=0.0_rk
    cpsi3plus=1.0_rk
    cpsix=cpsi1
    cpsi4=0._rk
    sig_kpsi=1.0_rk
-   sig_psi=1.3
-   gen_d=-1.2
+   sig_psi=1.3_rk
+   gen_d=-1.2_rk
    gen_alpha=-2.0_rk
-   gen_l=0.2
+   gen_l=0.2_rk
 
 !  the 'keps' settings
-   ce1=1.44
-   ce2=1.92
+   ce1=1.44_rk
+   ce2=1.92_rk
    ce3minus=0.0_rk
    ce3plus=1.5_rk
    cex=ce1
    ce4=0._rk
    sig_k=1.0_rk
-   sig_e=1.3
+   sig_e=1.3_rk
    sig_peps=.false.
 
 !  the 'kw' settings
-   cw1=0.555
-   cw2=0.833
+   cw1=0.555_rk
+   cw2=0.833_rk
    cw3minus=0.0_rk
    cw3plus=0.5_rk
    cwx=cw1
-   cw4=0.15
+   cw4=0.15_rk
    sig_kw=2.0_rk
    sig_w=2.0_rk
 
 !  the 'my' settings
-   e1=1.8
-   e2=1.33
-   e3=1.8
+   e1=1.8_rk
+   e2=1.33_rk
+   e3=1.8_rk
    ex=e1
    e6=4.0_rk
-   sq=0.2
-   sl=0.2
+   sq=0.2_rk
+   sl=0.2_rk
    my_length=1
 
 !  the 'scnd' settings
@@ -436,11 +436,11 @@
 !  the 'iw' settings
    iw_model=0
    alpha=0.0_rk
-   klimiw=1e-6
-   rich_cr=0.7
-   numiw=1.e-4
-   nuhiw=5.e-5
-   numshear=5.e-3
+   klimiw=1e-6_rk
+   rich_cr=0.7_rk
+   numiw=1.e-4_rk
+   nuhiw=5.e-5_rk
+   numshear=5.e-3_rk
 
    ! read the variables from the namelist file
    open(namlst,file=fn,status='old',action='read',err=80)
@@ -970,7 +970,7 @@
    rcm  = cm0/cmsf
 
 !  cm0 is related to B1 of Mellor and Yamada (1982)
-   b1   = 2.**1.5/cde
+   b1   = 2._rk**1.5_rk/cde
 
 !  initialise some things
    L_min=cde*k_min**1.5_rk/eps_min
@@ -1006,90 +1006,90 @@
    ! Arguments
    integer, intent(in) :: scnd_coeff
       !! Selector for the set of second-order model coefficients
-   real(rk),  parameter                :: cc1GL78     =  3.6000
-   real(rk),  parameter                :: cc2GL78     =  0.8000
-   real(rk),  parameter                :: cc3GL78     =  1.2000
-   real(rk),  parameter                :: cc4GL78     =  1.2000
+   real(rk),  parameter                :: cc1GL78     =  3.6000_rk
+   real(rk),  parameter                :: cc2GL78     =  0.8000_rk
+   real(rk),  parameter                :: cc3GL78     =  1.2000_rk
+   real(rk),  parameter                :: cc4GL78     =  1.2000_rk
    real(rk),  parameter                :: cc5GL78     =  0.0000_rk
    real(rk),  parameter                :: cc6GL78     =  0.5000_rk
    real(rk),  parameter                :: ct1GL78     =  3.0000_rk
-   real(rk),  parameter                :: ct2GL78     =  0.3333
-   real(rk),  parameter                :: ct3GL78     =  0.3333
+   real(rk),  parameter                :: ct2GL78     =  0.3333_rk
+   real(rk),  parameter                :: ct3GL78     =  0.3333_rk
    real(rk),  parameter                :: ct4GL78     =  0.0000_rk
-   real(rk),  parameter                :: ct5GL78     =  0.3333
-   real(rk),  parameter                :: cttGL78     =  0.8000
+   real(rk),  parameter                :: ct5GL78     =  0.3333_rk
+   real(rk),  parameter                :: cttGL78     =  0.8000_rk
    real(rk),  parameter                :: cc1MY82     =  6.0000_rk
-   real(rk),  parameter                :: cc2MY82     =  0.3200
+   real(rk),  parameter                :: cc2MY82     =  0.3200_rk
    real(rk),  parameter                :: cc3MY82     =  0.0000_rk
    real(rk),  parameter                :: cc4MY82     =  0.0000_rk
    real(rk),  parameter                :: cc5MY82     =  0.0000_rk
    real(rk),  parameter                :: cc6MY82     =  0.0000_rk
-   real(rk),  parameter                :: ct1MY82     =  3.7280
+   real(rk),  parameter                :: ct1MY82     =  3.7280_rk
    real(rk),  parameter                :: ct2MY82     =  0.0000_rk
    real(rk),  parameter                :: ct3MY82     =  0.0000_rk
    real(rk),  parameter                :: ct4MY82     =  0.0000_rk
    real(rk),  parameter                :: ct5MY82     =  0.0000_rk
-   real(rk),  parameter                :: cttMY82     =  0.6102
+   real(rk),  parameter                :: cttMY82     =  0.6102_rk
    real(rk),  parameter                :: cc1KC94     =  6.0000_rk
-   real(rk),  parameter                :: cc2KC94     =  0.3200
+   real(rk),  parameter                :: cc2KC94     =  0.3200_rk
    real(rk),  parameter                :: cc3KC94     =  0.0000_rk
    real(rk),  parameter                :: cc4KC94     =  0.0000_rk
    real(rk),  parameter                :: cc5KC94     =  0.0000_rk
    real(rk),  parameter                :: cc6KC94     =  0.0000_rk
-   real(rk),  parameter                :: ct1KC94     =  3.7280
-   real(rk),  parameter                :: ct2KC94     =  0.7000
-   real(rk),  parameter                :: ct3KC94     =  0.7000
+   real(rk),  parameter                :: ct1KC94     =  3.7280_rk
+   real(rk),  parameter                :: ct2KC94     =  0.7000_rk
+   real(rk),  parameter                :: ct3KC94     =  0.7000_rk
    real(rk),  parameter                :: ct4KC94     =  0.0000_rk
-   real(rk),  parameter                :: ct5KC94     =  0.2000
-   real(rk),  parameter                :: cttKC94     =  0.6102
+   real(rk),  parameter                :: ct5KC94     =  0.2000_rk
+   real(rk),  parameter                :: cttKC94     =  0.6102_rk
    real(rk),  parameter                :: cc1LDOR96   =  3.0000_rk
-   real(rk),  parameter                :: cc2LDOR96   =  0.8000
+   real(rk),  parameter                :: cc2LDOR96   =  0.8000_rk
    real(rk),  parameter                :: cc3LDOR96   =  2.0000_rk
-   real(rk),  parameter                :: cc4LDOR96   =  1.1180
+   real(rk),  parameter                :: cc4LDOR96   =  1.1180_rk
    real(rk),  parameter                :: cc5LDOR96   =  0.0000_rk
    real(rk),  parameter                :: cc6LDOR96   =  0.5000_rk
    real(rk),  parameter                :: ct1LDOR96   =  3.0000_rk
-   real(rk),  parameter                :: ct2LDOR96   =  0.3333
-   real(rk),  parameter                :: ct3LDOR96   =  0.3333
+   real(rk),  parameter                :: ct2LDOR96   =  0.3333_rk
+   real(rk),  parameter                :: ct3LDOR96   =  0.3333_rk
    real(rk),  parameter                :: ct4LDOR96   =  0.0000_rk
-   real(rk),  parameter                :: ct5LDOR96   =  0.3333
-   real(rk),  parameter                :: cttLDOR96   =  0.8000
+   real(rk),  parameter                :: ct5LDOR96   =  0.3333_rk
+   real(rk),  parameter                :: cttLDOR96   =  0.8000_rk
    real(rk),  parameter                :: cc1CHCD01A  =  5.0000_rk
-   real(rk),  parameter                :: cc2CHCD01A  =  0.8000
-   real(rk),  parameter                :: cc3CHCD01A  =  1.9680
-   real(rk),  parameter                :: cc4CHCD01A  =  1.1360
+   real(rk),  parameter                :: cc2CHCD01A  =  0.8000_rk
+   real(rk),  parameter                :: cc3CHCD01A  =  1.9680_rk
+   real(rk),  parameter                :: cc4CHCD01A  =  1.1360_rk
    real(rk),  parameter                :: cc5CHCD01A  =  0.0000_rk
-   real(rk),  parameter                :: cc6CHCD01A  =  0.4000
-   real(rk),  parameter                :: ct1CHCD01A  =  5.9500
-   real(rk),  parameter                :: ct2CHCD01A  =  0.6000
+   real(rk),  parameter                :: cc6CHCD01A  =  0.4000_rk
+   real(rk),  parameter                :: ct1CHCD01A  =  5.9500_rk
+   real(rk),  parameter                :: ct2CHCD01A  =  0.6000_rk
    real(rk),  parameter                :: ct3CHCD01A  =  1.0000_rk
    real(rk),  parameter                :: ct4CHCD01A  =  0.0000_rk
-   real(rk),  parameter                :: ct5CHCD01A  =  0.3333
-   real(rk),  parameter                :: cttCHCD01A  =  0.7200
+   real(rk),  parameter                :: ct5CHCD01A  =  0.3333_rk
+   real(rk),  parameter                :: cttCHCD01A  =  0.7200_rk
    real(rk),  parameter                :: cc1CHCD01B  =  5.0000_rk
-   real(rk),  parameter                :: cc2CHCD01B  =  0.6983
-   real(rk),  parameter                :: cc3CHCD01B  =  1.9664
-   real(rk),  parameter                :: cc4CHCD01B  =  1.0940
+   real(rk),  parameter                :: cc2CHCD01B  =  0.6983_rk
+   real(rk),  parameter                :: cc3CHCD01B  =  1.9664_rk
+   real(rk),  parameter                :: cc4CHCD01B  =  1.0940_rk
    real(rk),  parameter                :: cc5CHCD01B  =  0.0000_rk
-   real(rk),  parameter                :: cc6CHCD01B  =  0.4950
-   real(rk),  parameter                :: ct1CHCD01B  =  5.6000
-   real(rk),  parameter                :: ct2CHCD01B  =  0.6000
+   real(rk),  parameter                :: cc6CHCD01B  =  0.4950_rk
+   real(rk),  parameter                :: ct1CHCD01B  =  5.6000_rk
+   real(rk),  parameter                :: ct2CHCD01B  =  0.6000_rk
    real(rk),  parameter                :: ct3CHCD01B  =  1.0000_rk
    real(rk),  parameter                :: ct4CHCD01B  =  0.0000_rk
-   real(rk),  parameter                :: ct5CHCD01B  =  0.3333
-   real(rk),  parameter                :: cttCHCD01B  =  0.4770
+   real(rk),  parameter                :: ct5CHCD01B  =  0.3333_rk
+   real(rk),  parameter                :: cttCHCD01B  =  0.4770_rk
    real(rk),  parameter                :: cc1CCH02    =  5.0000_rk
-   real(rk),  parameter                :: cc2CCH02    =  0.7983
-   real(rk),  parameter                :: cc3CCH02    =  1.9680
-   real(rk),  parameter                :: cc4CCH02    =  1.1360
+   real(rk),  parameter                :: cc2CCH02    =  0.7983_rk
+   real(rk),  parameter                :: cc3CCH02    =  1.9680_rk
+   real(rk),  parameter                :: cc4CCH02    =  1.1360_rk
    real(rk),  parameter                :: cc5CCH02    =  0.0000_rk
    real(rk),  parameter                :: cc6CCH02    =  0.5000_rk
-   real(rk),  parameter                :: ct1CCH02    =  5.5200
-   real(rk),  parameter                :: ct2CCH02    =  0.2134
-   real(rk),  parameter                :: ct3CCH02    =  0.3570
+   real(rk),  parameter                :: ct1CCH02    =  5.5200_rk
+   real(rk),  parameter                :: ct2CCH02    =  0.2134_rk
+   real(rk),  parameter                :: ct3CCH02    =  0.3570_rk
    real(rk),  parameter                :: ct4CCH02    =  0.0000_rk
-   real(rk),  parameter                :: ct5CCH02    =  0.3333
-   real(rk),  parameter                :: cttCCH02    =  0.8200
+   real(rk),  parameter                :: ct5CCH02    =  0.3333_rk
+   real(rk),  parameter                :: cttCCH02    =  0.8200_rk
 !
 
    select case (scnd_coeff)
@@ -1196,7 +1196,7 @@
 
    !  compute the a_i's for the Algebraic Stress Model
 
-   a1   =  2./3. - cc2/2.
+   a1   =  2._rk/3._rk - cc2/2._rk
    a2   =  1._rk    - cc3/2._rk
    a3   =  1._rk    - cc4/2._rk
    a4   =          cc5/2._rk
@@ -1813,25 +1813,25 @@
    select case(len_scale_method)
    case(Parabolic)
 
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       gen_l     = kappa
-      gen_alpha = -sqrt(2./3.*cm0**2.*rcm*sig_k/gen_l**2.)
+      gen_alpha = -sqrt(2._rk/3._rk*cm0**2._rk*rcm*sig_k/gen_l**2._rk)
 
    case(Triangular)
 
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       gen_l     = kappa
-      gen_alpha = -sqrt(2./3.*cm0**2.*rcm*sig_k/gen_l**2.)
+      gen_alpha = -sqrt(2._rk/3._rk*cm0**2._rk*rcm*sig_k/gen_l**2._rk)
 
    case(Xing_Davies)
 
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       gen_l     = kappa
-      gen_alpha = -sqrt(2./3.*cm0**2.*rcm*sig_k/gen_l**2.)
+      gen_alpha = -sqrt(2._rk/3._rk*cm0**2._rk*rcm*sig_k/gen_l**2._rk)
 
    case(Robert_Ouellet)
 
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       ! Slope at the surface computed from the analytical profile
       ! of Robert and Ouellet (1987) (see algebraiclength.F90):
       ! gen_l and gen_alpha will not be computed since they require
@@ -1841,16 +1841,16 @@
 
    case(Blackadar)
 
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       gen_l     = kappa
-      gen_alpha = -sqrt(2./3.*cm0**2.*rcm*sig_k/gen_l**2.)
+      gen_alpha = -sqrt(2._rk/3._rk*cm0**2._rk*rcm*sig_k/gen_l**2._rk)
 
    case(Bougeault_Andre)
 
       !     This needs a check
-      if (compute_kappa) kappa=0.4
+      if (compute_kappa) kappa=0.4_rk
       gen_l     = kappa
-      gen_alpha = -sqrt(2./3.*cm0**2.*rcm*sig_k/gen_l**2.)
+      gen_alpha = -sqrt(2._rk/3._rk*cm0**2._rk*rcm*sig_k/gen_l**2._rk)
 
    case(diss_eq)
 
@@ -1886,7 +1886,7 @@
          ! compute Schmidt-number for Burchard (2001) wave-breaking
          if (sig_peps) then
             craig_m=sqrt(1.5_rk*cmsf**2*sig_k/kappa**2)
-            sig_e0=(4./3.*craig_m+1.)*(craig_m+1.)*kappa**2/(ce2*cmsf**2)
+            sig_e0=(4._rk/3._rk*craig_m+1._rk)*(craig_m+1._rk)*kappa**2/(ce2*cmsf**2)
          else
             sig_e0=sig_e
          endif
@@ -2919,7 +2919,7 @@
 
        if (turb_method.eq.second_order) then
 
-          a1    =  2./3. - cc2/2.
+          a1    =  2._rk/3._rk - cc2/2._rk
           a3    =  1._rk    - cc4/2._rk
 
           N     =  cc1/2._rk
@@ -3115,7 +3115,7 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             k_bc = K*(zi+z0)**gen_alpha
@@ -3237,7 +3237,7 @@
 
       case(logarithmic)
          if (bc.eq.Dirichlet) then
-            q2over2_bc = u_tau**2.*b1**(2./3.)/2.
+            q2over2_bc = u_tau**2._rk*b1**(2._rk/3._rk)/2._rk
          else
             q2over2_bc = 0._rk
          endif
@@ -3249,12 +3249,12 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K = ( -f_k/(sqrt(2.)*sq*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K = ( -f_k/(sqrt(2._rk)*sq*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             q2over2_bc = K*(zi+z0)**gen_alpha
          else
-            q2over2_bc = -sqrt(2.)*sq*K**1.5*gen_alpha*gen_l* &
+            q2over2_bc = -sqrt(2._rk)*sq*K**1.5_rk*gen_alpha*gen_l* &
                          (zi+z0)**(1.5_rk*gen_alpha)
          endif
 
@@ -3368,7 +3368,7 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             epsilon_bc = cde*K**1.5_rk/gen_l*(zi+z0)**(1.5_rk*gen_alpha-1._rk)
@@ -3427,7 +3427,7 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             omega_bc = K**0.5_rk/(cm0*gen_l)*(zi+z0)**(0.5_rk*gen_alpha-1._rk)
@@ -3546,7 +3546,7 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K    = (-sig_k*f_k/(cmsf*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             psi_bc = cm0**gen_p*K**gen_m*gen_l**gen_n &
@@ -3667,7 +3667,7 @@
          if (bc.eq.Dirichlet) then
             q2l_bc = 2._rk*kappa*ki*(zi+z0)
          else
-            q2l_bc = -2.*sqrt(2.)*sl*kappa**2.*ki**1.5*(zi+z0)
+            q2l_bc = -2._rk*sqrt(2._rk)*sl*kappa**2._rk*ki**1.5_rk*(zi+z0)
          endif
       case(injection)
          ! compute the capital K from the analytical solution
@@ -3676,12 +3676,12 @@
          ! compute the flux of k from the wave-breaking model
          f_k  = fk_craig(u_tau,cw)
 
-         K = ( -f_k/(sqrt(2.)*sq*gen_alpha*gen_l) )**(2./3.) / z0**gen_alpha
+         K = ( -f_k/(sqrt(2._rk)*sq*gen_alpha*gen_l) )**(2._rk/3._rk) / z0**gen_alpha
 
          if (bc.eq.Dirichlet) then
             q2l_bc = 2._rk*K*gen_l*(zi+z0)**(gen_alpha+1._rk)
          else
-            q2l_bc = -2.*sqrt(2.)*sl*(gen_alpha+1.)*K**1.5 &
+            q2l_bc = -2._rk*sqrt(2._rk)*sl*(gen_alpha+1._rk)*K**1.5_rk &
                         *gen_l**2._rk*(zi+z0)**(1.5_rk*gen_alpha+1._rk)
          endif
       case default

@@ -61,7 +61,7 @@
       rich2 = rich_cr*rich_cr
       do i=1,nlev-1
          if (tke(i).le.klimiw) then
-            rich(i)=NN(i)/(SS(i)+1.e-10)
+            rich(i)=NN(i)/(SS(i)+1.e-10_rk)
             if (rich(i).lt.rich_cr) then
                if (rich(i).gt.0) then
                   pot=1-rich(i)*rich(i)/rich2

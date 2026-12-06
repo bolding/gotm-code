@@ -53,31 +53,31 @@
    real(rk), intent(out) :: qh
       !! Sensible heat flux (W/m^2)
    real(rk),parameter        :: fdg = 1.0_rk          ! non-dimensional !! Fairall LKB roughness Reynolds number to Von Karman
-   real(rk),parameter        :: beta = 1.2         ! non-dimensional !! Beta parameter evaluated from Fairall low windspeed turbulence data.
+   real(rk),parameter        :: beta = 1.2_rk         ! non-dimensional !! Beta parameter evaluated from Fairall low windspeed turbulence data.
    real(rk),parameter        :: Zabl = 600.0_rk       ! in [m] !! Zabl      Height (m) of atmospheric boundary layer.
-   real(rk), parameter       :: r3 = 1.0/3.0
+   real(rk), parameter       :: r3 = 1.0_rk/3.0_rk
    real(rk),parameter, dimension(8,2) :: Liu_a = reshape ( &
-                 (/ 0.177,  1.376,    1.026,      1.625,   &
-                    4.661, 34.904, 1667.190, 588000.0,     &
-                    0.292,  1.808,    1.393,      1.956,   &
-                    4.994, 30.709, 1448.680, 298000.0 /),  &
+                 (/ 0.177_rk,  1.376_rk,    1.026_rk,      1.625_rk,   &
+                    4.661_rk, 34.904_rk, 1667.190_rk, 588000.0_rk,     &
+                    0.292_rk,  1.808_rk,    1.393_rk,      1.956_rk,   &
+                    4.994_rk, 30.709_rk, 1448.680_rk, 298000.0_rk /),  &
                  (/ 8, 2 /) )
    real(rk),parameter, dimension(8,2) :: Liu_b = reshape ( &
-                 (/  0.0,    0.929, -0.599, -1.018,        &
-                    -1.475, -2.067, -2.907, -3.935,        &
-                     0.0,    0.826, -0.528, -0.870,        &
-                    -1.297, -1.845, -2.682, -3.616 /),     &
+                 (/  0.0_rk,    0.929_rk, -0.599_rk, -1.018_rk,        &
+                    -1.475_rk, -2.067_rk, -2.907_rk, -3.935_rk,        &
+                     0.0_rk,    0.826_rk, -0.528_rk, -0.870_rk,        &
+                    -1.297_rk, -1.845_rk, -2.682_rk, -3.616_rk /),     &
                  (/ 8, 2 /) )
    real(rk),parameter, dimension(9) :: Liu_Rr =            &
-                 (/    0.0,  0.11,   0.825,   3.0,         &
-                      10.0, 30.0,  100.0,   300.0,         &
-                    1000.0 /)
+                 (/    0.0_rk,  0.11_rk,   0.825_rk,   3.0_rk,         &
+                      10.0_rk, 30.0_rk,  100.0_rk,   300.0_rk,         &
+                    1000.0_rk /)
    real(rk), parameter       ::  zt= 2.0_rk !! Height (m) of surface air temperature measurement.
    real(rk), parameter       ::  zq= 2.0_rk !! Height (m) of surface air humidity measurement
    real(rk), parameter       ::  zw= 10.0_rk !! Height (m) of surface winds measurement
    integer,  parameter       :: itermax = 20
 #ifdef GUSTINESS
-   real(rk), parameter       :: wgust=0.2
+   real(rk), parameter       :: wgust=0.2_rk
 #else
    real(rk), parameter       :: wgust=0.0_rk
 #endif
@@ -95,7 +95,7 @@
    real(rk)                  :: x1,x2,x3
    real(rk)                  :: x
    real(rk)                  :: rainfall
-   real(rk), parameter       :: eps=1.0e-12
+   real(rk), parameter       :: eps=1.0e-12_rk
 
    evap = 0._rk
    w = sqrt(u10*u10+v10*v10)
@@ -129,10 +129,10 @@
 !     heat (Tstar), and moisture (Qstar), Liu et al. (1979).
 
 !     Kinematic viscosity of dry air (m2/s), Andreas (1989).
-      vis_air=1.326e-5*(1.0_rk+ta*(6.542e-3+ta*(8.301e-6-4.84e-9*ta)))
+      vis_air=1.326e-5_rk*(1.0_rk+ta*(6.542e-3_rk+ta*(8.301e-6_rk-4.84e-9_rk*ta)))
 
 !     Compute latent heat of vaporization (J/kg) at sea surface
-      L = (2.501-0.00237*tw)*1.e6_rk
+      L = (2.501_rk-0.00237_rk*tw)*1.e6_rk
 !
 !     Assume that wind is measured relative to sea surface and include
 !     gustiness.
@@ -143,14 +143,14 @@
 
 !     Initial guesses for Monin-Obukhov similarity scales.
       ZWoL=0.0_rk
-      ZoW=0.0005
-      Wstar=0.04*delw
-      Tstar=0.04*delt
-      Qstar=0.04*delq
-      TVstar=Tstar*(1.0_rk+0.61*qa)+0.61*ta_k*Qstar
+      ZoW=0.0005_rk
+      Wstar=0.04_rk*delw
+      Tstar=0.04_rk*delt
+      Qstar=0.04_rk*delq
+      TVstar=Tstar*(1.0_rk+0.61_rk*qa)+0.61_rk*ta_k*Qstar
 
 !     Compute Richardson number.
-      ri=g*zw*(delt+0.61*ta_k*delq)/(ta_k*delw*delw)
+      ri=g*zw*(delt+0.61_rk*ta_k*delq)/(ta_k*delw*delw)
 
 !     Fairall computes turbulent fluxes only if Ri< 0.25
       if ( ri .le. 0.25_rk) then
@@ -159,7 +159,7 @@
          do iter=1,itermax
             if ( ier .ge. 0 ) then
 !              Compute Monin-Obukhov stability parameter, Z/L.
-               oL=g*kappa*TVstar/(ta_k*(1.0_rk+0.61*qa)*Wstar*Wstar)
+               oL=g*kappa*TVstar/(ta_k*(1.0_rk+0.61_rk*qa)*Wstar*Wstar)
                ZWoL=zw*oL
                ZToL=zt*oL
                ZQoL=zq*oL
@@ -170,7 +170,7 @@
                qpsi=psi(2,ZQoL)
 
 !              Compute wind scaling parameters, Wstar.
-               ZoW=0.011*Wstar*Wstar/g+0.11*vis_air/Wstar
+               ZoW=0.011_rk*Wstar*Wstar/g+0.11_rk*vis_air/Wstar
                Wstar=delw*kappa/(log(zw/ZoW)-wpsi)
 
 !              Computes roughness Reynolds number for wind (Rr), heat (Rt),
@@ -195,7 +195,7 @@
                   Qstar=(delq)*cff/(log(zq/ZoQ)-qpsi)
 
 !                 Compute gustiness in wind speed.
-                  TVstar=Tstar*(1.0_rk+0.61*qa)+0.61*ta_k*Qstar
+                  TVstar=Tstar*(1.0_rk+0.61_rk*qa)+0.61_rk*ta_k*Qstar
                   bf=-g/ta_k*Wstar*TVstar
                   if (bf .gt. 0) then
                      wgus=beta*(bf*Zabl)**r3
@@ -223,8 +223,8 @@
             if (rain_impact) then
 !              units of qs and qa - should be kg/kg
                rainfall=precip * 1000._rk ! (convert from m/s to kg/m2/s)
-               x1 = 2.11e-5*(ta_k/kelvin)**1.94
-               x2 = 0.02411*(1.0_rk+ta*(3.309e-3-1.44e-6*ta))/(rhoa*cpa)
+               x1 = 2.11e-5_rk*(ta_k/kelvin)**1.94_rk
+               x2 = 0.02411_rk*(1.0_rk+ta*(3.309e-3_rk-1.44e-6_rk*ta))/(rhoa*cpa)
                x3 = qa * L /(rgas * ta_K * ta_K)
                cd_rain = 1.0_rk/(1.0_rk+const06*(x3*L*x1)/(cpa*x2))
                cd_rain = cd_rain*cpw*((tw-ta) + (qs-qa)*L/cpa)
@@ -235,7 +235,7 @@
             qe=L*rhoa*Wstar*Qstar
 
 !           Compute Webb correction (Webb effect) to latent heat flux
-            upvel=-1.61*Wstar*Qstar-(1.0_rk+1.61*qa)*Wstar*Tstar/ta_k
+            upvel=-1.61_rk*Wstar*Qstar-(1.0_rk+1.61_rk*qa)*Wstar*Tstar/ta_k
             qe=qe-rhoa*L*upvel*qa
 
 !           calculation of evaporation/condensation in m/s
@@ -297,9 +297,9 @@
 !
 !  Local variable declarations.
 !
-   real(rk), parameter :: r3 = 1.0/3.0
-   real(rk), parameter :: sqr3 = 1.7320508
-   real(rk), parameter :: pi=3.141592653589
+   real(rk), parameter :: r3 = 1.0_rk/3.0_rk
+   real(rk), parameter :: sqr3 = 1.7320508_rk
+   real(rk), parameter :: pi=3.141592653589_rk
    real(rk)            :: Fw, chic, chik, psic, psik
 
 !  Initialize for the zero "ZoL" case.
@@ -319,7 +319,7 @@
 !
 !  For very unstable conditions, use free-convection (Fairall).
 !
-      chic=(1.0_rk-12.87*ZoL)**r3
+      chic=(1.0_rk-12.87_rk*ZoL)**r3
       psic=1.5_rk*LOG(r3*(1.0_rk+chic+chic*chic))-                    &
          sqr3*ATAN((1.0_rk+2.0_rk*chic)/sqr3)+ pi/sqr3
 !
@@ -331,7 +331,7 @@
 !  Stable conditions.
 !
    else if (ZoL .gt. 0.0_rk) then
-      psi=-4.7*ZoL
+      psi=-4.7_rk*ZoL
    end if
 
    return

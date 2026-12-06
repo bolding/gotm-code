@@ -22,13 +22,13 @@
       !! Humidity calculation method selector
    real(rk), intent(in) :: hum,airp,tw,ta
       !! `hum`: Humidity (metric selected by `hum_method`); `airp`: Atmospheric pressure (Pa); `tw`: Water (sea surface) temperature (°C); `ta`: Air temperature (°C or K)
-   real(rk), parameter       :: a1=6.107799961 !! Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
-   real(rk), parameter       :: a2=4.436518521e-1
-   real(rk), parameter       :: a3=1.428945805e-2
-   real(rk), parameter       :: a4=2.650648471e-4
-   real(rk), parameter       :: a5=3.031240396e-6
-   real(rk), parameter       :: a6=2.034080948e-8
-   real(rk), parameter       :: a7=6.136820929e-11
+   real(rk), parameter       :: a1=6.107799961_rk !! Note shift of indices for coefficients compared to Lowe (1977, J. Appl. Met.)
+   real(rk), parameter       :: a2=4.436518521e-1_rk
+   real(rk), parameter       :: a3=1.428945805e-2_rk
+   real(rk), parameter       :: a4=2.650648471e-4_rk
+   real(rk), parameter       :: a5=3.031240396e-6_rk
+   real(rk), parameter       :: a6=2.034080948e-8_rk
+   real(rk), parameter       :: a7=6.136820929e-11_rk
    real(rk)        :: rh,twet,twet_k,dew,dew_k
 !  saturation vapor pressure - using SST
 
@@ -37,22 +37,22 @@
 
 !  correction for seawater, following Kraus 1972
 !  correcting for salt water assuming 98% RH
-   es=0.98 * es
+   es=0.98_rk * es
 !  saturation specific humidity
-   qs = const06*es/(airp-0.377*es)
+   qs = const06*es/(airp-0.377_rk*es)
 
 !  must be also calcuated for airtemperature, depending on humidity input
 !  see ../ncdf/ncdf_meteo.F90 for defined constants
    select case (hum_method)
       case (1)  ! relative humidity in % given
-         rh = 0.01 * hum
+         rh = 0.01_rk * hum
 !        saturation vapor pressure at that air temperature
          ea = a1 +ta*(a2+ta*(a3+ta*(a4+ta*(a5+ta*(a6+ta*a7)))))
          ea = ea * 100.0_rk ! Conversion millibar --> Pascal
 !        get actual vapor pressure
          ea = rh * ea
 !        convert to specific humidity
-         qa = const06*ea/(airp-0.377*ea)
+         qa = const06*ea/(airp-0.377_rk*ea)
       case (2)  ! Specific humidity from wet bulb temperature
 !        calculate the SVP at wet bulb temp then
 !        use the psychrometer formula to get vapour pressure
@@ -69,9 +69,9 @@
          ea = a1 +twet*(a2+twet*(a3+twet*(a4+twet*(a5+twet*(a6+twet*a7)))))
          ea = ea * 100.0_rk ! Conversion millibar --> Pascal
 !        actual vapor pressure
-         ea = ea - 6.6e-4*(1+1.15e-3*twet)*airp*(ta-twet)
+         ea = ea - 6.6e-4_rk*(1+1.15e-3_rk*twet)*airp*(ta-twet)
 !        specific humidity in kg/kg
-         qa = const06*ea/(airp-0.377*ea)
+         qa = const06*ea/(airp-0.377_rk*ea)
       case (3)  ! Specific humidity from dew point temperature
          if (hum .lt. 100._rk) then
             dew = hum
@@ -82,11 +82,11 @@
          end if
          ea = a1 +dew*(a2+dew*(a3+dew*(a4+dew*(a5+dew*(a6+dew*a7)))))
          ea = ea * 100.0_rk ! Conversion millibar --> Pascal
-         qa = const06*ea/(airp-0.377*ea)
+         qa = const06*ea/(airp-0.377_rk*ea)
       case (4)  ! specific humidity in kg/kg is given
          qa = hum
 !        actual water vapor pressure in Pascal
-         ea = qa *airp/(const06+0.378*qa)
+         ea = qa *airp/(const06+0.378_rk*qa)
       case default
          FATAL 'not a valid hum_method'
          stop 'bulk_fluxes()'

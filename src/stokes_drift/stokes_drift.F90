@@ -300,7 +300,7 @@
       !! x-component of wind speed at 10 m height (m/s)
    real(rk), intent(in) :: v10
       !! y-component of wind speed at 10 m height (m/s)
-   real(rk), parameter                 :: kappa = 0.4
+   real(rk), parameter                 :: kappa = 0.4_rk
    integer                             :: k, ksl, kbl
    real(rk)                            :: ussl, vssl, us_srf
    real(rk)                            :: hsl, dz, z0
@@ -310,7 +310,7 @@
    us_srf = sqrt(us0%value**2._rk+vs0%value**2._rk)
 
 !  surface layer
-   hsl = 0.2*hbl
+   hsl = 0.2_rk*hbl
 
 !  determine which layer contains surface layer
    ksl = 1
@@ -346,7 +346,7 @@
       vssl = vsprof%data(nlev)
    end if
 
-   if (us_srf .gt. 1e-4 .and. u_taus .gt. 1e-4) then
+   if (us_srf .gt. 1e-4_rk .and. u_taus .gt. 1e-4_rk) then
       ! turbulent Langmuir number (McWilliams et al., 1997)
       La_Turb = sqrt(u_taus/us_srf)
       ! surface layer averaged Langmuir number (Harcourt and D'Asaro, 2008)
@@ -357,7 +357,7 @@
       theta_WW = atan2(vssl,ussl)-atan2(v10,u10)
       ! angles between wind and LCs
       ! (approximate from law of the wall, Van Roekel et al., 2012)
-      z0 = max(0.02, hsw)*4._rk
+      z0 = max(0.02_rk, hsw)*4._rk
       theta_WL = atan(sin(theta_WW) &
             /(u_taus/us_srf/kappa*log(max(hbl/z0,1._rk))+cos(theta_WW)))
       ! surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
@@ -375,7 +375,7 @@
 
    ! enhancement factor for Langmuir mixing (Li et al., 2016)
    EFactor_LWF16 = min(2.0_rk, abs(cos(theta_WL)) &
-                 *sqrt(1._rk+(1.5_rk*La_SLP_VR12)**(-2)+(5.4*La_SLP_VR12)**(-4)))
+                 *sqrt(1._rk+(1.5_rk*La_SLP_VR12)**(-2)+(5.4_rk*La_SLP_VR12)**(-4)))
    ! enhancement factor for Langmuir mixing (Reichl et al., 2016)
    EFactor_RWH16 = min(2.25_rk, 1._rk + 1._rk/La_SLP_RWH16)
 

@@ -188,7 +188,7 @@
             int_q  = int_q  + sqrt(tke(i))*h(i)
          end do
 
-         gamma=0.2               ! an empirical factor
+         gamma=0.2_rk               ! an empirical factor
          La=gamma*int_qz/int_q   ! free turbulence length-scale
 
          db=0.0_rk
