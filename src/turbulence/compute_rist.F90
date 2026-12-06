@@ -31,8 +31,8 @@
      real(rk)                     :: NN(0:2),SS(0:2)
      logical                      :: converged
      real(rk),parameter           :: e=1.e-9,ee=1.e-4
-   NN=0.
-   SS=0.
+   NN=0._rk
+   SS=0._rk
    Ri=0.18  ! Initial guess for Rist
    converged = .true.
 
@@ -77,9 +77,9 @@
          end if
          fp=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          step=-fc/((fp-fc)/e)
-         ann=ann+0.5*step
+         ann=ann+0.5_rk*step
 
-         if (abs(step).gt.100.) then
+         if (abs(step).gt.100._rk) then
             STDERR '                                                 '
             STDERR 'Method for calculating the steady-state Richardson'
             STDERR 'number Rist does not converge.'
@@ -157,8 +157,8 @@
          end if
          fp=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          step=-fc/((fp-fc)/e)
-         ann=ann+0.5*step
-         if (abs(step).gt.100.) then
+         ann=ann+0.5_rk*step
+         if (abs(step).gt.100._rk) then
             STDERR 'Method for calculating the steady-state Richardson'
             STDERR 'number Rist does not converge.'
             STDERR 'Probably, the prescribed value for c3'
@@ -195,8 +195,8 @@
       ffp=cc3-c3
 
       step=-ffc/((ffp-ffc)/ee)
-      Ri=Ri+0.25*step
-      if (abs(step).gt.100.) then
+      Ri=Ri+0.25_rk*step
+      if (abs(step).gt.100._rk) then
          STDERR '                                                 '
          STDERR 'Method for calculating the steady-state Richardson'
          STDERR 'number Rist does not converge.'
@@ -216,7 +216,7 @@
 
 333   compute_rist=Ri
 
-   if (.not.converged) compute_rist=-999.
+   if (.not.converged) compute_rist=-999._rk
 
    return
    end function compute_rist

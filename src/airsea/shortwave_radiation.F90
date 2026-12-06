@@ -36,9 +36,9 @@
    real(rk), intent(in) :: cloud
       !! Cloud cover fraction (0–1)
    real(rk), parameter       :: pi=3.14159265358979323846
-   real(rk), parameter       :: deg2rad=pi/180.
-   real(rk), parameter       :: rad2deg=180./pi
-   real(rk), parameter       :: solar=1350.
+   real(rk), parameter       :: deg2rad=pi/180._rk
+   real(rk), parameter       :: rad2deg=180._rk/pi
+   real(rk), parameter       :: solar=1350._rk
    real(rk), parameter       :: eclips=23.439*deg2rad
    real(rk), parameter       :: tau=0.7
    real(rk), parameter       :: aozone=0.09
@@ -47,23 +47,23 @@
    real(rk)                  :: rlon,rlat,eqnx
    real(rk)                  :: yrdays
    coszen = cos(deg2rad*zenith_angle)
-   if (coszen .le. 0.0) then
-      coszen = 0.0
-      qatten = 0.0
+   if (coszen .le. 0.0_rk) then
+      coszen = 0.0_rk
+      qatten = 0.0_rk
    else
       qatten = tau**(1._rk/coszen)
    end if
 
    qzer  = coszen * solar
    qdir  = qzer * qatten
-   qdiff = ((1._rk-aozone)*qzer - qdir) * 0.5
+   qdiff = ((1._rk-aozone)*qzer - qdir) * 0.5_rk
    qtot  =  qdir + qdiff
 
 !  from now on everything in radians
    rlon = deg2rad*dlon
    rlat = deg2rad*dlat
 
-   yrdays=365.
+   yrdays=365._rk
    eqnx = (yday-81.)/yrdays*2.*pi
 !  sin of the solar noon altitude in radians :
    sunbet=sin(rlat)*sin(eclips*sin(eqnx))+cos(rlat)*cos(eclips*sin(eqnx))

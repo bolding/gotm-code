@@ -102,7 +102,7 @@
             stop 'updategrid'
          end if
          close (grid_unit)
-         if (abs(depth-1.).gt.1.e-8) then
+         if (abs(depth-1._rk).gt.1.e-8) then
             FATAL "sum of all layers in grid_file should be 1."
             stop 'updategrid'
          end if
@@ -137,7 +137,7 @@
             stop 'updategrid'
          end if
      case(3) ! Adaptive grid
-          ga(0)=-1.
+          ga(0)=-1._rk
           if (ddu.le.0.and.ddl.le.0) then
              do i=1,nlev
                 ga(i)=ga(i-1)+1/float(nlev)
@@ -145,7 +145,7 @@
           else
              do i=1,nlev ! This zooming is from Antoine Garapon, ICCH, DK
                 ga(i)=tanh((ddl+ddu)*i/nlev-ddl)+tanh(ddl)
-                ga(i)=ga(i)/(tanh(ddl)+tanh(ddu))-1.
+                ga(i)=ga(i)/(tanh(ddl)+tanh(ddu))-1._rk
              end do
           end if
           depth = depth0 + Zeta
@@ -179,7 +179,7 @@
    zi(0) = -depth0
    do i=1,nlev
       zi(i) = zi(i-1) +     h(i)
-      z (i) = zi(i-1) + 0.5*h(i)
+      z (i) = zi(i-1) + 0.5_rk*h(i)
    end do
 
    return

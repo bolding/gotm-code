@@ -33,15 +33,15 @@
 
    real(rk)                  :: Ri(0:nlev), Pr(0:nlev)
    real(rk),parameter        :: RiFac =  6.6
-   real(rk),parameter        :: PrMin =  1.0, PrMax = 10.0
+   real(rk),parameter        :: PrMin =  1.0_rk, PrMax = 10.0_rk
    real(rk),parameter        :: Small =  1.e-8
 
    Ri = an / (as + Small)
    Pr = min(PrMax,RiFac*Ri)
    Pr = max(PrMin,Pr)
 
-   Pr(0)    = 1.
-   Pr(nlev) = 1.
+   Pr(0)    = 1._rk
+   Pr(nlev) = 1._rk
 
    cmue1 = cm0_fix
    cmue2 = cm0_fix/Pr

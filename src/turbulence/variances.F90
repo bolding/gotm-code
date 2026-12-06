@@ -57,15 +57,15 @@
    real(rk)                            :: N,Nt
    real(rk)                            :: fac1,fac2,fac3,fac4,fac5
 
-   N    =   0.5*cc1
+   N    =   0.5_rk*cc1
    Nt   =   ct1
 
    do i=0,nlev
 
       fac1 = 2./3.
-      fac2 = 1.0/( N*eps(i) )
-      fac3 = a2/3.0 + a3
-      fac4 = a2/3.0 - a3
+      fac2 = 1.0_rk/( N*eps(i) )
+      fac3 = a2/3.0_rk + a3
+      fac4 = a2/3.0_rk - a3
       fac5 = 2./3.*a2
 
       uu(i) = tke(i)*( fac1 + fac2*( fac3*num(i)*SSU(i)                &

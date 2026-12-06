@@ -104,29 +104,29 @@
 
    do i=1,nlev-1
 
-      SSU(i)= 0.5*(                                                     &
+      SSU(i)= 0.5_rk*(                                                     &
                   (cnpar*(u(i+1)-u(i))*(u(i+1)-uo(i))+                  &
-                  (1.-cnpar)*(uo(i+1)-uo(i))*(uo(i+1)-u(i)))            &
-                  /(0.5*(h(i+1)+h(i)))/h(i)                             &
+                  (1._rk-cnpar)*(uo(i+1)-uo(i))*(uo(i+1)-u(i)))            &
+                  /(0.5_rk*(h(i+1)+h(i)))/h(i)                             &
                  +(cnpar*(u(i+1)-u(i))*(uo(i+1)-u(i))+                  &
-                  (1.-cnpar)*(uo(i+1)-uo(i))*(u(i+1)-uo(i)))            &
-                  /(0.5*(h(i+1)+h(i)))/h(i+1)                           &
+                  (1._rk-cnpar)*(uo(i+1)-uo(i))*(u(i+1)-uo(i)))            &
+                  /(0.5_rk*(h(i+1)+h(i)))/h(i+1)                           &
                   )
 
-      SSV(i)= 0.5*( &
+      SSV(i)= 0.5_rk*( &
                   (cnpar*(v(i+1)-v(i))*(v(i+1)-vo(i))+                  &
-                  (1.-cnpar)*(vo(i+1)-vo(i))*(vo(i+1)-v(i)))            &
-                  /(0.5*(h(i+1)+h(i)))/h(i)                             &
+                  (1._rk-cnpar)*(vo(i+1)-vo(i))*(vo(i+1)-v(i)))            &
+                  /(0.5_rk*(h(i+1)+h(i)))/h(i)                             &
                  +(cnpar*(v(i+1)-v(i))*(vo(i+1)-v(i))+                  &
-                  (1.-cnpar)*(vo(i+1)-vo(i))*(v(i+1)-vo(i)))            &
-                  /(0.5*(h(i+1)+h(i)))/h(i+1)                           &
+                  (1._rk-cnpar)*(vo(i+1)-vo(i))*(v(i+1)-vo(i)))            &
+                  /(0.5_rk*(h(i+1)+h(i)))/h(i+1)                           &
                   )
 
       SS(i) = SSU(i) + SSV(i)
 
       ! Stokes-Eulerian cross-shear
-      SSCSTK(i) =   dusdz%data(i) * (u(i+1)-u(i)) / (0.5*(h(i+1)+h(i))) &
-                  + dvsdz%data(i) * (v(i+1)-v(i)) / (0.5*(h(i+1)+h(i)))
+      SSCSTK(i) =   dusdz%data(i) * (u(i+1)-u(i)) / (0.5_rk*(h(i+1)+h(i))) &
+                  + dvsdz%data(i) * (v(i+1)-v(i)) / (0.5_rk*(h(i+1)+h(i)))
 
       ! Stokes shear squared
       SSSTK(i) = dusdz%data(i)**2 + dvsdz%data(i)**2

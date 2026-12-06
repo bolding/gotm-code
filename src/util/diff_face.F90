@@ -71,7 +71,7 @@
       bu(N-1) =  1._rk + cnpar*a - l
       du(N-1) = (1._rk - (1._rk-cnpar)*a)*Y(N-1)                  &
               + (1._rk - cnpar)*a*Y(N-2) + dt*Qsour(N-1)                &
-              + 2.0*dt*Yup/( h(N-1)+h(N) )
+              + 2.0_rk*dt*Yup/( h(N-1)+h(N) )
    case(Dirichlet)
       au(N-1) = 0._rk
       bu(N-1) = 1._rk
@@ -91,7 +91,7 @@
       bu(1) =  1._rk + cnpar*c - l
       du(1) = (1._rk - (1._rk-cnpar)*c)*Y(1)                      &
             + (1._rk - cnpar)*c*Y(2)  + dt*Qsour(1)                     &
-            + 2.0*dt*Ydw/( h(1)+h(2) )
+            + 2.0_rk*dt*Ydw/( h(1)+h(2) )
    case(Dirichlet)
       bu(1) = 1._rk
       cu(1) = 0._rk

@@ -111,7 +111,7 @@
      do i=1,nlev-1
 ! convert nondimensional forcing functions to q2-q2l formulation,
 ! at least until this is rederived in k-epsilon formulation
-        tmp0 = 4.D0/my_B1**2.
+        tmp0 = 4.D0/my_B1**2._rk
         Gh = -tmp0*an(i)
         Gm =  tmp0*as(i)
         Gv =  tmp0*av(i)
@@ -185,7 +185,7 @@
 ! terms effected by SPF. Apply SPF *before* the limitation on monotonicity of
 ! Sh/Gh because that might actually be affected by pressure-strain terms.
         Gv =  Gv*SPF(i)
-        Gs =  Gs*SPF(i)**2.
+        Gs =  Gs*SPF(i)**2._rk
 
 ! Second limitation after Umlauf & Burchard (2005), Eq 47, approximating -d( Sh/Gh )/d(Gh) > 0
          if(Gh.gt.0._rk) then

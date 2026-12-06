@@ -232,7 +232,7 @@
    za=0._rk      ! roughness caused by suspended sediment
 
 !  Calculate Coriolis parameter
-   cori=2*2*pi/rotation_period * sin(2*pi*latitude/360.)
+   cori=2*2*pi/rotation_period * sin(2*pi*latitude/360._rk)
 
 !  Specify that the buoyance profile and grid still need to be calculated.
 !  Note that the former is used only if a prognostic equation for buoyancy is used.

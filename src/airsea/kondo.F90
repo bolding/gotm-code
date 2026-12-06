@@ -72,7 +72,7 @@
 
    w = sqrt(u10*u10+v10*v10)
 
-   if (sst .lt. 100.) then
+   if (sst .lt. 100._rk) then
       tw  = sst
       tw_k= sst+kelvin
    else
@@ -80,7 +80,7 @@
       tw_k= sst
    end if
 
-   if (airt .lt. 100.) then
+   if (airt .lt. 100._rk) then
       ta_k  = airt + kelvin
       ta = airt
    else
@@ -89,7 +89,7 @@
    end if
 
 !  latent heat of vaporization, from the water temperature in degrees Celsius
-   L = (2.5-0.00234*tw)*1.e6
+   L = (2.5_rk-0.00234*tw)*1.e6_rk
 
 !  Transfer coefficients (Formulae A1-A3, A11, A12), as the airsea package computes them
 !  (the same routine in MBW): Kelvin temperatures, so that the stability parameter does
@@ -102,11 +102,11 @@
 !  compute sensible heatflux correction due to rain fall
    if (rain_impact) then
 !     units of qs and qa - should be kg/kg
-      rainfall=precip * 1000. ! (convert from m/s to kg/m2/s)
+      rainfall=precip * 1000._rk ! (convert from m/s to kg/m2/s)
       x1 = 2.11e-5*(ta_k/kelvin)**1.94
-      x2 = 0.02411*(1.0+ta*(3.309e-3-1.44e-6*ta))/(rhoa*cpa)
+      x2 = 0.02411*(1.0_rk+ta*(3.309e-3-1.44e-6*ta))/(rhoa*cpa)
       x3 = qa * L /(rgas * ta_K * ta_K)
-      cd_rain = 1.0/(1.0+const06*(x3*L*x1)/(cpa*x2))
+      cd_rain = 1.0_rk/(1.0_rk+const06*(x3*L*x1)/(cpa*x2))
       cd_rain = cd_rain*cpw*((tw-ta) + (qs-qa)*L/cpa)
       qh = qh - rainfall * cd_rain
    end if

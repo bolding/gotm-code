@@ -49,16 +49,16 @@
       !! Vertical positions of the particles (m)
    integer            :: i,n
    real(rk)           :: rnd(npar),rnd_var_inv
-   real(rk),parameter :: visc_back=0.e-6,rnd_var=0.333333333
+   real(rk),parameter :: visc_back=0.e-6_rk,rnd_var=0.333333333
    real(rk)           :: depth,dz(nlev),dzn(nlev),step,zp_old
    real(rk)           :: visc,rat,dt_inv,zloc
    logical,parameter  :: visc_corr=.false.
 
-   dt_inv=1./dt
-   rnd_var_inv=1./rnd_var
+   dt_inv=1._rk/dt
+   rnd_var_inv=1._rk/rnd_var
 
    call random_number(rnd)
-   rnd=(2.*rnd-1.)
+   rnd=(2._rk*rnd-1._rk)
 
    do i=1,nlev
       dz(i)=zlev(i)-zlev(i-1)
@@ -69,7 +69,7 @@
    do n=1,npar
 !     local viscosity calculation
       if (visc_corr) then ! correction suggested by Visser [1997]
-         zloc=zp(n)+0.5*(dzn(zi(n))+w)*dt
+         zloc=zp(n)+0.5_rk*(dzn(zi(n))+w)*dt
          do while (zloc .lt. -depth .or. zloc .gt. 0._rk)
             if (zloc .lt. -depth) then
                zloc=-depth+(-depth-zloc)
@@ -92,10 +92,10 @@
          zloc=zp(n)
       end if
       rat=(zloc-zlev(i-1))/dz(i)
-      visc=rat*nuh(i)+(1.-rat)*nuh(i-1)
+      visc=rat*nuh(i)+(1._rk-rat)*nuh(i-1)
       if (visc.lt.visc_back) visc=visc_back
       zp_old=zp(n)
-      step=dt*(sqrt(2.*rnd_var_inv*dt_inv*visc)*rnd(n)+w+dzn(i))
+      step=dt*(sqrt(2._rk*rnd_var_inv*dt_inv*visc)*rnd(n)+w+dzn(i))
       zp(n)=zp(n)+step
       do while (zp(n) .lt. -depth .or. zp(n) .gt. 0._rk)
          if (zp(n) .lt. -depth) then

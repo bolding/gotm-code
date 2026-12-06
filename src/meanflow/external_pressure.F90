@@ -47,10 +47,10 @@
    select case (method)
       case (1)
 !        current measurement at h_press above bed
-         z(1)=0.5*h(1)
+         z(1)=0.5_rk*h(1)
          i   =0
 222      i=i+1
-         z(i+1)=z(i)+0.5*(h(i)+h(i+1))
+         z(i+1)=z(i)+0.5_rk*(h(i)+h(i+1))
          if ((z(i+1).lt.h_press_input%value).and.(i.lt.nlev)) goto 222
          rat=(h_press_input%value-z(i))/(z(i+1)-z(i))
          uint=rat*u(i+1)+(1-rat)*u(i)

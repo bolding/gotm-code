@@ -26,7 +26,7 @@
      integer,parameter             :: imax=100
      real(rk)                      :: fc,fp,step,ann
      real(rk),parameter            :: e=1.e-8
-   ann=5.
+   ann=5._rk
    do i=0,imax
       an(1)=ann
       as(1)=an(1)/Ri
@@ -65,8 +65,8 @@
       end if
       fp=cmue1(1)*an(1)/Ri-cmue2(1)*an(1)-cm0**(-3)
       step=-fc/((fp-fc)/e)
-      ann=ann+0.5*step
-      if (abs(step).gt.100.) then
+      ann=ann+0.5_rk*step
+      if (abs(step).gt.100._rk) then
          STDERR 'Method for calculating c3 does not converge.'
          STDERR 'Probably, the prescribed steady-state Richardson number'
          STDERR 'is outside the range of the chosen stability function.'

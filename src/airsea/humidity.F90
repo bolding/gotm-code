@@ -33,7 +33,7 @@
 !  saturation vapor pressure - using SST
 
    es = a1 +tw*(a2+tw*(a3+tw*(a4+tw*(a5+tw*(a6+tw*a7)))))
-   es = es * 100.0 ! Conversion millibar --> Pascal
+   es = es * 100.0_rk ! Conversion millibar --> Pascal
 
 !  correction for seawater, following Kraus 1972
 !  correcting for salt water assuming 98% RH
@@ -48,7 +48,7 @@
          rh = 0.01 * hum
 !        saturation vapor pressure at that air temperature
          ea = a1 +ta*(a2+ta*(a3+ta*(a4+ta*(a5+ta*(a6+ta*a7)))))
-         ea = ea * 100.0 ! Conversion millibar --> Pascal
+         ea = ea * 100.0_rk ! Conversion millibar --> Pascal
 !        get actual vapor pressure
          ea = rh * ea
 !        convert to specific humidity
@@ -67,13 +67,13 @@
          end if
 !        saturation vapor pressure at wet bulb temperature
          ea = a1 +twet*(a2+twet*(a3+twet*(a4+twet*(a5+twet*(a6+twet*a7)))))
-         ea = ea * 100.0 ! Conversion millibar --> Pascal
+         ea = ea * 100.0_rk ! Conversion millibar --> Pascal
 !        actual vapor pressure
          ea = ea - 6.6e-4*(1+1.15e-3*twet)*airp*(ta-twet)
 !        specific humidity in kg/kg
          qa = const06*ea/(airp-0.377*ea)
       case (3)  ! Specific humidity from dew point temperature
-         if (hum .lt. 100.) then
+         if (hum .lt. 100._rk) then
             dew = hum
             dew_k = hum + kelvin
          else
@@ -81,7 +81,7 @@
             dew_k = hum
          end if
          ea = a1 +dew*(a2+dew*(a3+dew*(a4+dew*(a5+dew*(a6+dew*a7)))))
-         ea = ea * 100.0 ! Conversion millibar --> Pascal
+         ea = ea * 100.0_rk ! Conversion millibar --> Pascal
          qa = const06*ea/(airp-0.377*ea)
       case (4)  ! specific humidity in kg/kg is given
          qa = hum
@@ -92,7 +92,7 @@
          stop 'bulk_fluxes()'
    end select
 
-   rhoa = airp/(rgas*(ta+kelvin)*(1.0+const06*qa))
+   rhoa = airp/(rgas*(ta+kelvin)*(1.0_rk+const06*qa))
 
    return
    end subroutine humidity

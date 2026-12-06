@@ -31,8 +31,8 @@
 
    do k=1,nlev
       dz = zi(k)-zi(k-1)
-      kdz = 0.5*dz/ds%value
-      if (kdz .lt. 100.) then
+      kdz = 0.5_rk*dz/ds%value
+      if (kdz .lt. 100._rk) then
           tmp = sinh(kdz)/kdz*exp((z(k)-zi(nlev))/ds%value)
       else
           tmp = exp((z(k)-zi(nlev))/ds%value)

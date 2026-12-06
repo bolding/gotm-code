@@ -62,8 +62,8 @@
    real(rk)                  :: Lcrit,buoydiff,integral,ceps
    real(rk), parameter       :: NNmin=1.e-8
 
-   db(0)=0.
-   ds(nlev)=0.
+   db(0)=0._rk
+   ds(nlev)=0._rk
 
    do i=1,nlev-1
       db(i)=db(i-1)+h(i)      ! distance of intercace i from bottom
@@ -74,11 +74,11 @@
 !  are possible.
 ! Computation of lupward
    do i=1,nlev-1
-      lu(i)=0.
-      integral=0.
-      buoydiff=0.
+      lu(i)=0._rk
+      integral=0._rk
+      buoydiff=0._rk
       do j=i+1,nlev
-         buoydiff=buoydiff+NN(j-1)*0.5*(h(j)+h(j-1))
+         buoydiff=buoydiff+NN(j-1)*0.5_rk*(h(j)+h(j-1))
          integral=integral+buoydiff*h(j)
          if (integral.ge.tke(i)) then
             if(j.ne.nlev) then
@@ -104,11 +104,11 @@
 
 !  Computation of ldownward
    do i=nlev-1,1,-1
-      ld(i)=0.
-      integral=0.
-      buoydiff=0.
+      ld(i)=0._rk
+      integral=0._rk
+      buoydiff=0._rk
       do j=i-1,1,-1
-         buoydiff=buoydiff+NN(j)*0.5*(h(j+1)+h(j))
+         buoydiff=buoydiff+NN(j)*0.5_rk*(h(j+1)+h(j))
          integral=integral-buoydiff*h(j)
          if (integral.ge.tke(i)) then
             if(j.ne.0) then

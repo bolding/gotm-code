@@ -390,7 +390,7 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   real(rk), parameter :: miss_val = -999.0 
+   real(rk), parameter :: miss_val = -999.0_rk 
 
    if (seagrass_calc) then
       LEVEL2 'register_seagrass_variables()'

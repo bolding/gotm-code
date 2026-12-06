@@ -79,11 +79,11 @@
    logical         :: sedi_calc=.false.
    logical         :: sedi_eulerian=.true.
    logical         :: sedi_dens=.false.
-   real(rk)        :: rho_sed=2650.
+   real(rk)        :: rho_sed=2650._rk
    real(rk)        :: size=62.5e-6
    real(rk)        :: init_conc=0.0001
    integer         :: adv_method=1
-   real(rk)        :: cnpar=0.5
+   real(rk)        :: cnpar=0.5_rk
    integer         :: sedi_method
    integer         :: z0bMethod
    integer         :: sedi_npar=10000
@@ -188,7 +188,7 @@
       gs=g*(rho_sed-rho_0)/rho_0
 
       ! Zanke formula for fall velocity of sediment
-      x = -10.0*avmolu/size*(sqrt(1+(0.01*gs*size**3)/avmolu/avmolu)-1.0)
+      x = -10.0_rk*avmolu/size*(sqrt(1+(0.01*gs*size**3)/avmolu/avmolu)-1.0_rk)
       wc= x
 
       if (sedi_eulerian) then
@@ -200,10 +200,10 @@
                LEVEL2 'Computing sediment concentration in lowest box'
                LEVEL2 'according to Smith and McLean (1977)'
                Dsize=size*(gs/avmolu/avmolu)**0.3333333
-               if (Dsize.gt.10.0) then
+               if (Dsize.gt.10.0_rk) then
                   ustarc=-0.4*wc(1)
                else
-                  ustarc=-4.0/Dsize*wc(1)
+                  ustarc=-4.0_rk/Dsize*wc(1)
                endif
             case default
                FATAL "unkown method to compute sediment flux"
@@ -271,13 +271,13 @@
 
       if (sedi_dens) then   ! Update buoyancy and NN.
          do n=1,nlev
-            rho(n)  = rho_0*(1.0-buoy(n)/gravity)
-            buoy(n) = -gravity*((1.0-C(n))*rho(n) &
+            rho(n)  = rho_0*(1.0_rk-buoy(n)/gravity)
+            buoy(n) = -gravity*((1.0_rk-C(n))*rho(n) &
                       +C(n)*rho_sed - rho_0)/rho_0
          end do
          do n=1,nlev-1
-            rho_mean = 0.5*(rho(n+1)+rho(n))
-            dcdz     = (C(n+1)-C(n))/(0.5*(h(n+1)+h(n)))
+            rho_mean = 0.5_rk*(rho(n+1)+rho(n))
+            dcdz     = (C(n+1)-C(n))/(0.5_rk*(h(n+1)+h(n)))
             NN(n)=(1-C(n))*NN(n) &
                  -gravity/rho_0*(rho_sed-rho_mean)*dcdz
          end do
@@ -384,7 +384,7 @@
          DiffBcup = Neumann
          DiffBcdw = Dirichlet
          DiffCup  = 0._rk
-         DiffCdw  = Cbott*((0.5*h(1)+z0b)/z0b)**rouse
+         DiffCdw  = Cbott*((0.5_rk*h(1)+z0b)/z0b)**rouse
 
          AdvBcup  = flux
          AdvBcdw  = oneSided     ! allow for sinking sediment to leave domain
@@ -530,9 +530,9 @@
          write(out_unit,*) trim(ts)
          z = 0._rk
          do i=n,1,-1
-            z=z-0.5*h(i)
+            z=z-0.5_rk*h(i)
             write(out_unit,*) z,C(i)
-            z=z-0.5*h(i)
+            z=z-0.5_rk*h(i)
          end do
       case (NETCDF)
 #ifdef NETCDF_FMT

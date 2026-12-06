@@ -151,7 +151,7 @@
 ! modified Xing and Davies (1995)
 ! modification of parabolic mixing length
       case(Xing_Davies)
-         beta = 2. ! a tuning parameter
+         beta = 2._rk ! a tuning parameter
          do i=1,nlev-1
            db=db+h(i)
            ds=depth-db
@@ -177,8 +177,8 @@
 ! Blackadar (1962).
 ! In the form suggested by Luyten et al. (1996) for two boundary layers.
       case(Blackadar)
-         int_qz   = 0.
-         int_q    = 0.
+         int_qz   = 0._rk
+         int_q    = 0._rk
 
          do i=1,nlev-1
             db=db+h(i)
@@ -191,7 +191,7 @@
          gamma=0.2               ! an empirical factor
          La=gamma*int_qz/int_q   ! free turbulence length-scale
 
-         db=0.0
+         db=0.0_rk
          do i=1,nlev-1
             db=db+h(i)
             ds=depth-db

@@ -177,12 +177,12 @@
          db = 0._rk
          ds = depth
          do k=1,nlev
-            db = db+0.5*h(k)
-            ds = ds-0.5*h(k)
+            db = db+0.5_rk*h(k)
+            ds = ds-0.5_rk*h(k)
             if (db<=curvariable%h_bot) curvariable%relax_tau_1d(k) = curvariable%relax_tau_bot
             if (ds<=curvariable%h_surf) curvariable%relax_tau_1d(k) = curvariable%relax_tau_surf
-            db = db+0.5*h(k)
-            ds = ds-0.5*h(k)
+            db = db+0.5_rk*h(k)
+            ds = ds-0.5_rk*h(k)
          end do
 
 !        Register observed variable with the GOTM-FABM driver.

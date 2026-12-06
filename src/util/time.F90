@@ -333,10 +333,10 @@
       !! Time of sunrise (`sunrise`) and sunset (`sunset`) (hours)
    real(rk)                  :: omega,hour
 
-   omega = acos(-tan(latitude*3.141516/180.)*tan(declination*3.141516/180.))
-   hour  = omega*180/3.141516/15.
-   sunrise = 12. - hour
-   sunset  = 12. + hour
+   omega = acos(-tan(latitude*3.141516/180._rk)*tan(declination*3.141516/180._rk))
+   hour  = omega*180/3.141516/15._rk
+   sunrise = 12._rk - hour
+   sunset  = 12._rk + hour
    return
    end subroutine  sunrise_sunset
 

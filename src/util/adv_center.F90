@@ -198,7 +198,7 @@
 
 !  compute maximum Courant number
    do k=1,N-1
-      c=abs(ww(k))*dt/(0.5*(h(k)+h(k+1)))
+      c=abs(ww(k))*dt/(0.5_rk*(h(k)+h(k+1)))
       if (c.gt.cmax) cmax=c
    enddo
 
@@ -226,7 +226,7 @@
          if (ww(k) .gt. 0._rk) then
 
 !           compute Courant number
-            c=ww(k)/float(it)*dt/(0.5*(h(k)+h(k+1)))
+            c=ww(k)/float(it)*dt/(0.5_rk*(h(k)+h(k+1)))
 
             if (k .gt. 1) then
                Yu=Y(k-1)                              ! upstream value
@@ -240,7 +240,7 @@
          else
 
 !           compute Courant number
-            c=-ww(k)/float(it)*dt/(0.5*(h(k)+h(k+1)))
+            c=-ww(k)/float(it)*dt/(0.5_rk*(h(k)+h(k+1)))
 
             if (k .lt. N-1) then
                Yu=Y(k+2)                              ! upstream value

@@ -77,7 +77,7 @@
       diss     = epsb(i)
 
 !     compute positive and negative parts of RHS
-      prod_pos    =  0.5*( prod   + abs(prod  ) )
+      prod_pos    =  0.5_rk*( prod   + abs(prod  ) )
       prod_neg    = prod    - prod_pos
 
 !     compose source terms
@@ -91,7 +91,7 @@
 !  position for upper BC
    if (k_ubc.eq.Neumann) then
 !     flux at center "nlev"
-      pos_bc = 0.5*h(nlev)
+      pos_bc = 0.5_rk*h(nlev)
    else
 !     value at face "nlev-1"
       pos_bc = h(nlev)
@@ -104,7 +104,7 @@
 !  position for lower BC
    if (k_lbc.eq.Neumann) then
 !     flux at center "1"
-      pos_bc = 0.5*h(1)
+      pos_bc = 0.5_rk*h(1)
    else
 !     value at face "1"
       pos_bc = h(1)

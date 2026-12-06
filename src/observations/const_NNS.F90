@@ -40,7 +40,7 @@
       S(i)  = S(i+1) + 1._rk/(gravity*lbeta)*NN*(z(i+1)-z(i))
 
       ! compute improved interface beta
-      lbeta  = get_beta(0.5*(S(i+1)+S(i)),T_const,-zi(i))
+      lbeta  = get_beta(0.5_rk*(S(i+1)+S(i)),T_const,-zi(i))
 
       ! compute final salinity profile
       S(i)   = S(i+1) + 1._rk/(gravity*lbeta)*NN*(z(i+1)-z(i))

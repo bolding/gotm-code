@@ -60,18 +60,18 @@
                  (/.719,.656,.603,.480,.385,.300,.250,.193,.164,.131, &
                    .103,.084,.071,.061,.054,.043,.039,.036,.034,.034 /)
    real(rk), parameter       :: za(20) = &
-                 (/90.,88.,86.,84.,82.,80.,78.,76.,74.,70.,  &
-                   66.,62.,58.,54.,50.,40.,30.,20.,10.,0.0 /)
+                 (/90._rk,88._rk,86._rk,84._rk,82._rk,80._rk,78._rk,76._rk,74._rk,70._rk,  &
+                   66._rk,62._rk,58._rk,54._rk,50._rk,40._rk,30._rk,20._rk,10._rk,0.0_rk /)
    real(rk)                  :: dza(19)
-   data           dza/8*2.0, 6*4.0, 5*10.0/
+   data           dza/8*2.0_rk, 6*4.0_rk, 5*10.0_rk/
    integer                   :: jab
    real(rk)                  :: dzen
-   if(zen .ge. 74.)then
-      jab=.5*(90.-zen)+1.
-   else if (zen .ge. 50.) then
-      jab=.23*(74.-zen)+9.
+   if(zen .ge. 74._rk)then
+      jab=.5_rk*(90._rk-zen)+1._rk
+   else if (zen .ge. 50._rk) then
+      jab=.23*(74._rk-zen)+9._rk
    else
-      jab=.10*(50.-zen)+15.
+      jab=.10*(50._rk-zen)+15._rk
    endif
    if (jab .eq. 20) then
       dzen = 0._rk
@@ -111,8 +111,8 @@
         0.072,0.067,0.064,0.063,0.064,0.064,0.064,0.063,0.063,0.066,0.071,0.074,  &
         0.066,0.064,0.063,0.064,0.066,0.068,0.067,0.064,0.063,0.064,0.066,0.068/) &
        , shape(a1))
-   real(rk), parameter       :: za(10) = (/90.,80.,70.,60.,50.,40.,30.,20.,10.,0.0/)
-   real(rk), parameter       :: dz =  10.0
+   real(rk), parameter       :: za(10) = (/90._rk,80._rk,70._rk,60._rk,50._rk,40._rk,30._rk,20._rk,10._rk,0.0_rk/)
+   real(rk), parameter       :: dz =  10.0_rk
 #if 0
    real(rk), parameter       :: tim(12)= (/ & !! This is the original provided by AS - as Fortran code
                                            15.21,45.62,76.03,106.44,136.85,167.26, &
@@ -123,10 +123,10 @@
                                  1,32,60,91,121,152,182,213,244,274,305,335 &
                                          /)
 #endif
-   real(rk), parameter       :: dt= 365.25/12.
+   real(rk), parameter       :: dt= 365.25_rk/12._rk
    integer                   :: jab,tab,jab1,tab1
    real(rk)                  :: dzen,dti,r1,r2,x
-   jab=min(max(((90.-zen)/dz+1d0),1d0),10d0)
+   jab=min(max(((90._rk-zen)/dz+1d0),1d0),10d0)
    tab=min(max(floor(yd/dt)+1d0,1d0),12d0)
 
    dzen=(za(jab)-zen)/dz

@@ -432,14 +432,14 @@
    do i=1,nlev
       TRelaxTau(i)=TRelaxTauM
       SRelaxTau(i)=SRelaxTauM
-      db=db+0.5*h(i)
-      ds=ds-0.5*h(i)
+      db=db+0.5_rk*h(i)
+      ds=ds-0.5_rk*h(i)
       if (db.le.SRelaxBott) SRelaxTau(i)=SRelaxTauB
       if (ds.le.SRelaxSurf) SRelaxTau(i)=SRelaxTauS
       if (db.le.TRelaxBott) TRelaxTau(i)=TRelaxTauB
       if (ds.le.TRelaxSurf) TRelaxTau(i)=TRelaxTauS
-      db=db+0.5*h(i)
-      ds=ds-0.5*h(i)
+      db=db+0.5_rk*h(i)
+      ds=ds-0.5_rk*h(i)
       if ((sprof_input%method.ne.0).and.(SRelaxTau(i).le.0._rk)) then
          LEVEL2 ''
          LEVEL2 '***************************************************'
@@ -525,15 +525,15 @@
 !  The light extinction profiles
    select case (extinct_method)
       case (1)
-         A_input%value=0.58;g1_input%value=0.35;g2_input%value=23.0
+         A_input%value=0.58;g1_input%value=0.35;g2_input%value=23.0_rk
       case (2)
-         A_input%value=0.68;g1_input%value=1.20;g2_input%value=28.0
+         A_input%value=0.68;g1_input%value=1.20;g2_input%value=28.0_rk
       case (3)
-         A_input%value=0.62;g1_input%value=0.60;g2_input%value=20.0
+         A_input%value=0.62;g1_input%value=0.60;g2_input%value=20.0_rk
       case (4)
-         A_input%value=0.67;g1_input%value=1.00;g2_input%value=17.0
+         A_input%value=0.67;g1_input%value=1.00_rk;g2_input%value=17.0_rk
       case (5)
-         A_input%value=0.77;g1_input%value=1.50;g2_input%value=14.0
+         A_input%value=0.77;g1_input%value=1.50_rk;g2_input%value=14.0_rk
       case (6)
          A_input%value=0.78;g1_input%value=1.40;g2_input%value=7.9
       case default

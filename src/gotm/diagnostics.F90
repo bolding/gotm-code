@@ -47,7 +47,7 @@
    real(rk), public, pointer :: mld_surf => default_diagnostics_state%mld_surf
    real(rk), public, pointer :: mld_bott => default_diagnostics_state%mld_bott
    real(rk)                            :: diff_k = 1e-05
-   real(rk)                            :: Ri_crit = 0.5
+   real(rk)                            :: Ri_crit = 0.5_rk
 
    contains
    subroutine init_diagnostics(nlev)
@@ -148,9 +148,9 @@
    taux(nlev) = -tx
    tauy(nlev) = -ty
    do i=nlev-1,1,-1
-      taux(i)=-num(i)*(u(i+1)-u(i))/(0.5*(h(i+1)+h(i)))                &
+      taux(i)=-num(i)*(u(i+1)-u(i))/(0.5_rk*(h(i+1)+h(i)))                &
               -nucl(i)*dusdz%data(i)
-      tauy(i)=-num(i)*(v(i+1)-v(i))/(0.5*(h(i+1)+h(i)))                &
+      tauy(i)=-num(i)*(v(i+1)-v(i))/(0.5_rk*(h(i+1)+h(i)))                &
               -nucl(i)*dvsdz%data(i)
    end do
    taux(0)=-drag(1)*u(1)*sqrt(u(1)**2+v(1)**2)

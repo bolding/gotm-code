@@ -751,7 +751,7 @@
 
       ! Correct for the state variables that will be included in 'p'.
       do i=1,numc
-         if (rhs _INCC_(i,ci) .lt. 0.) rhs _INCC_(:,ci) = rhs _INCC_(:,ci) * cc _INCC_(i,ci)/cc_med _INCC_(i,ci)
+         if (rhs _INCC_(i,ci) .lt. 0._rk) rhs _INCC_(:,ci) = rhs _INCC_(:,ci) * cc _INCC_(i,ci)/cc_med _INCC_(i,ci)
       end do
 
       call findp_bisection(numc, cc _INCC_(:,ci), rhs _INCC_(:,ci), dt, 1.d-9, pi)
@@ -821,10 +821,10 @@
    piright = 1._rk
    do i=1,numc
 
-      if (derivative(i).lt.0.) then
+      if (derivative(i).lt.0._rk) then
 !        State variable could become zero or less; include it in the
 !        J set of the EMP scheme.
-         if (cc(i).eq.0.) write (*,*) "Error: state variable ",i," is zero and has negative derivative!"
+         if (cc(i).eq.0._rk) write (*,*) "Error: state variable ",i," is zero and has negative derivative!"
          potnegcount = potnegcount+1
          relderivative(potnegcount) = dt*derivative(i)/cc(i)
 
@@ -840,7 +840,7 @@
       return
    end if
 
-   pileft = 0.      ! polynomial(0) = 1
+   pileft = 0._rk      ! polynomial(0) = 1
 
 !  Determine maximum number of bisection iterations from
 !  requested accuracy.

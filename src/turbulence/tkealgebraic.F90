@@ -44,7 +44,7 @@
       !! surface and bottom friction velocity (m/s)
    real(rk), intent(in) :: NN(0:nlev),SS(0:nlev)
       !! square of shear and buoyancy frequency (1/s^2)
-   real(rk) , parameter                :: c_filt=1.0
+   real(rk) , parameter                :: c_filt=1.0_rk
 !
    integer                   :: i
 !  save value at old time step

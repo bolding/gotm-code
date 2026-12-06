@@ -730,7 +730,7 @@
 !  Note that h is the distance between faces (between w-points)
 
    do k=1,nlev-1
-      h_r(k) = 0.5*(h(k)+ h(k+1))
+      h_r(k) = 0.5_rk*(h(k)+ h(k+1))
    enddo
 
 !  Compute position of interfaces (w-points)
@@ -740,7 +740,7 @@
    enddo
 
 !  Compute position of centers (rho-points)
-   z_r(1) = - h0 + 0.5*h(1)
+   z_r(1) = - h0 + 0.5_rk*h(1)
    do k=2,nlev
       z_r(k) = z_r(k-1) + h_r(k-1)
    enddo
@@ -853,7 +853,7 @@
 !  Smooth gradient Richardson number
    do i=1,shear_num_smooth_Ri
       do k=1,nlev-1
-         cvmix_Rig(k) = 0.25*work(k-1) + 0.50*work(k) + 0.25*work(k+1)
+         cvmix_Rig(k) = 0.25_rk*work(k-1) + 0.50_rk*work(k) + 0.25_rk*work(k+1)
       enddo
       work(1:nlev-1) = cvmix_Rig(1:nlev-1)
    enddo
@@ -1026,7 +1026,7 @@
 !  Bflux(k) is the total buoyancy flux above the level z_r(k)
 
    do k = 1,nlev
-      bRad_cntr = 0.5*(bRad(k)+bRad(k-1))
+      bRad_cntr = 0.5_rk*(bRad(k)+bRad(k-1))
       Bflux(k)  = Bo  + ( bRadSrf - bRad_cntr )
    enddo
 
@@ -1235,7 +1235,7 @@
 !  Bflux(k) is the total buoyancy flux below the level z_r(k)
 
    do k = 1,nlev
-      bRad_cntr = 0.5*(bRad(k)+bRad(k-1))
+      bRad_cntr = 0.5_rk*(bRad(k)+bRad(k-1))
       Bflux(k)  =  bRad_cntr - bRadBot
    enddo
 

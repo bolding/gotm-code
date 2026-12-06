@@ -1042,7 +1042,7 @@
    virtual_dilution = 0._rk
    if (salinity_relaxation_to_freshwater_flux) then
       ! NB unit of virtual_dilution is relative dilution across column, i.e., fraction/s
-      if (any(SRelaxTau(1:nlev)<1.e10) .and. any(salt>0.)) &
+      if (any(SRelaxTau(1:nlev)<1.e10_rk) .and. any(salt>0._rk)) &
          virtual_dilution = sum((salt(1:nlev)-sProf(1:nlev))/SRelaxTau(1:nlev)*curh(1:nlev))/sum(salt(1:nlev)*curh(1:nlev))
    end if
 

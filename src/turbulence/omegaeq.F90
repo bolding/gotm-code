@@ -92,7 +92,7 @@
 !  re-construct omega at "old" timestep
 
    do i=0,nlev
-      omega(i) = 1./cm0 * tkeo(i)**0.5 / L(i)
+      omega(i) = 1._rk/cm0 * tkeo(i)**0.5_rk / L(i)
    end do
    
 !  compute RHS
@@ -130,7 +130,7 @@
       ki = tke(nlev-1)
 
 !     flux at center "nlev"
-      pos_bc = 0.5*h(nlev)
+      pos_bc = 0.5_rk*h(nlev)
    else
 !     tke at face "nlev-1"
       ki = tke(nlev-1)
@@ -149,7 +149,7 @@
       ki = tke(1)
 
 !     flux at center "1"
-      pos_bc = 0.5*h(1)
+      pos_bc = 0.5_rk*h(1)
    else
 !     tke at face "1"
       ki = tke(1)
@@ -174,7 +174,7 @@
 
    do i=0,nlev
 !     recover dissipation rate from k and omega
-      eps(i)=cm0**4. * tke(i) * omega(i)
+      eps(i)=cm0**4._rk * tke(i) * omega(i)
 
 !     clip at eps_min
       eps(i) = max(eps(i),eps_min)
@@ -186,7 +186,7 @@
       do i=0,nlev
 
  !       look for N^2 > 0
-         NN_pos = 0.5*( NN(i) + abs( NN(i) ) )
+         NN_pos = 0.5_rk*( NN(i) + abs( NN(i) ) )
 
 !        compute limit
          epslim = cde/sqrt(2.)/galp*tke(i)*sqrt(NN_pos)

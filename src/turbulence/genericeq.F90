@@ -145,9 +145,9 @@
 
 !  compute some parameters
 
-   exp1 = 3.0 + gen_p/gen_n
-   exp2 = 1.5 + gen_m/gen_n
-   exp3 =       - 1.0/gen_n
+   exp1 = 3.0_rk + gen_p/gen_n
+   exp2 = 1.5_rk + gen_m/gen_n
+   exp3 =       - 1.0_rk/gen_n
 
 !  re-construct psi at "old" timestep
    do i=0,nlev
@@ -189,7 +189,7 @@
       ki = tke(nlev-1)
 
 !     flux at center "nlev"
-      pos_bc = 0.5*h(nlev)
+      pos_bc = 0.5_rk*h(nlev)
    else
 !     tke at face "nlev-1"
       ki = tke(nlev-1)
@@ -208,7 +208,7 @@
       ki = tke(1)
 
 !     flux at center "1"
-      pos_bc = 0.5*h(1)
+      pos_bc = 0.5_rk*h(1)
    else
 !     tke at face "1"
       ki = tke(1)
@@ -245,7 +245,7 @@
       do i=0,nlev
 
  !       look for N^2 > 0
-         NN_pos = 0.5*( NN(i) + abs( NN(i) ) )
+         NN_pos = 0.5_rk*( NN(i) + abs( NN(i) ) )
 
 !        compute limit
          epslim = cde/sqrt(2.)/galp*tke(i)*sqrt(NN_pos)

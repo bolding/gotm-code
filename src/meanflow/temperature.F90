@@ -139,7 +139,7 @@
       z=z+h(i+1)
 
 !     compute short wave radiation
-      rad(i)=I_0*(A_input%value*exp(-z/g1_input%value)+(1.-A_input%value)*exp(-z/g2_input%value)*bioshade(i+1))
+      rad(i)=I_0*(A_input%value*exp(-z/g1_input%value)+(1._rk-A_input%value)*exp(-z/g2_input%value)*bioshade(i+1))
 
 !     compute total diffusivity
       avh(i)=nuh(i)+avmolT

@@ -108,64 +108,64 @@
      real(rk)                ::   nGam,dCm,nCm,nCmp
      real(rk)                ::   cm3_inv,r_i
 
-     cm3_inv = 1./cm0**3.
+     cm3_inv = 1._rk/cm0**3._rk
 
-     xd0   =   36.
-     xd1   =   84.*a5*at3
-     xd2   =   9.*(at2**2.-at1**2.)
-     xd3   = - 12.*(a2**2.-3.*a3**2.)
-     xd4   =   12.*a5*at3*(a2*at1-3.*a3*at2)
-     xd5   =   12.*a5*at3*(a3**2.-a2**2.)
-     xd6   =   48.*a5**2.*at3**2.
-     xd7  =    3.*(a2**2.-3.*a3**2.)*(at1**2.-at2**2.)
+     xd0   =   36._rk
+     xd1   =   84._rk*a5*at3
+     xd2   =   9._rk*(at2**2._rk-at1**2._rk)
+     xd3   = - 12._rk*(a2**2._rk-3._rk*a3**2._rk)
+     xd4   =   12._rk*a5*at3*(a2*at1-3._rk*a3*at2)
+     xd5   =   12._rk*a5*at3*(a3**2._rk-a2**2._rk)
+     xd6   =   48._rk*a5**2._rk*at3**2._rk
+     xd7  =    3._rk*(a2**2._rk-3._rk*a3**2._rk)*(at1**2._rk-at2**2._rk)
 
 
-     xn0   =   36.*a1
-     xn1   = - 12.*a5*at3*(at1+at2)
-     xn2   =   8.*a5*at3*(6.*a1-a2-3.*a3)
-     xn3   =   9.*a1*(at2**2.-at1**2.)
-     xn4   =   36.*a5*at4*(at1+at2)
-     xn5   =   24.*a5*at4*(a2+3.*a3)
+     xn0   =   36._rk*a1
+     xn1   = - 12._rk*a5*at3*(at1+at2)
+     xn2   =   8._rk*a5*at3*(6._rk*a1-a2-3._rk*a3)
+     xn3   =   9._rk*a1*(at2**2._rk-at1**2._rk)
+     xn4   =   36._rk*a5*at4*(at1+at2)
+     xn5   =   24._rk*a5*at4*(a2+3._rk*a3)
 
-     xt0   =   12.*at3
-     xt1   =   12*a5*at3**2.
-     xt2   =   9.*a1*at3*(at1-at2)
-     xt3   =   (  6.*a1*(a2-3.*a3) - 4.*(a2**2.-3.*a3**2.) )*at3
+     xt0   =   12._rk*at3
+     xt1   =   12*a5*at3**2._rk
+     xt2   =   9._rk*a1*at3*(at1-at2)
+     xt3   =   (  6._rk*a1*(a2-3._rk*a3) - 4._rk*(a2**2._rk-3._rk*a3**2._rk) )*at3
 
-     xg0   =   36.*at4
-     xg1   =   36.*a5*at3*at4
-     xg2   =  -12.*at4*(a2**2.-3.*a3**2.)
+     xg0   =   36._rk*at4
+     xg1   =   36._rk*a5*at3*at4
+     xg2   =  -12._rk*at4*(a2**2._rk-3._rk*a3**2._rk)
 
 
      do i=1,nlev-1
 
         Pe   =   ( P(i) + Px(i) + B(i) )/eps(i)
         Pbeb =   Pb(i)/epsb(i)
-        r_i  =   1./r(i)
+        r_i  =   1._rk/r(i)
 
-        N    =   Pe + 0.5*cc1 - 1.
-        Nt   =   0.5*(Pe-1.) + ct1 + 0.5*r_i*(Pbeb - 1.) ! general
-        Nt   =   (Pe-1.) + ct1                           ! weak equilibrium
+        N    =   Pe + 0.5_rk*cc1 - 1._rk
+        Nt   =   0.5_rk*(Pe-1._rk) + ct1 + 0.5_rk*r_i*(Pbeb - 1._rk) ! general
+        Nt   =   (Pe-1._rk) + ct1                           ! weak equilibrium
 
 
-        d0   =   xd0  * N**3. * Nt**2.
-        d1   =   xd1  * N**2. * Nt
-        d2   =   xd2  * N**3.          + xd3 * N     * Nt**2.
+        d0   =   xd0  * N**3._rk * Nt**2._rk
+        d1   =   xd1  * N**2._rk * Nt
+        d2   =   xd2  * N**3._rk          + xd3 * N     * Nt**2._rk
         d3   =   xd4  * N              + xd5         * Nt
         d4   =   xd6  * N
         d5   =   xd7  * N
 
-        n0   =   xn0  * N**2. * Nt**2.
-        n1   =   xn1  * N**2.          + xn2 * N     * Nt
-        n2   =   xn3  * N**2.
-        n3   =   xn4  * N**2.          + xn5 * N     * Nt
+        n0   =   xn0  * N**2._rk * Nt**2._rk
+        n1   =   xn1  * N**2._rk          + xn2 * N     * Nt
+        n2   =   xn3  * N**2._rk
+        n3   =   xn4  * N**2._rk          + xn5 * N     * Nt
 
-        nt0  =   xt0  * N**3. * Nt
-        nt1  =   xt1  * N**2.
-        nt2  =   xt2  * N**2.          + xt3 * N     * Nt
+        nt0  =   xt0  * N**3._rk * Nt
+        nt1  =   xt1  * N**2._rk
+        nt2  =   xt2  * N**2._rk          + xt3 * N     * Nt
 
-        gam0 =   xg0  * N**3. * Nt
-        gam1 =   xg1  * N**2.
+        gam0 =   xg0  * N**3._rk * Nt
+        gam1 =   xg1  * N**2._rk
         gam2 =   xg2  * N     * Nt
 
 

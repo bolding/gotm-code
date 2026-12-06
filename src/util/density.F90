@@ -50,7 +50,7 @@
    public init_density, do_density, get_rho, get_alpha, get_beta, clean_density
    public set_density_state, clone_density_state, free_density_state
    integer, public :: density_method
-   real(rk), public :: T0,S0,p0,rho0=1027.,alpha0,beta0,cp
+   real(rk), public :: T0,S0,p0,rho0=1027._rk,alpha0,beta0,cp
    type, public :: type_density_state
       !! The state of the equation of state (density, expansion coefficients) in one water column: the variables that change during a
       !! simulation. Configuration (the other variables of this module) is shared.
@@ -171,8 +171,8 @@
    
 
    ! compute interface salinity and temperature
-   Si(1:nlev-1)         = 0.5*(S(1:nlev-1) + S(2:nlev))
-   Ti(1:nlev-1)         = 0.5*(T(1:nlev-1) + T(2:nlev))
+   Si(1:nlev-1)         = 0.5_rk*(S(1:nlev-1) + S(2:nlev))
+   Ti(1:nlev-1)         = 0.5_rk*(T(1:nlev-1) + T(2:nlev))
    Si(0)                = S(0)
    Si(nlev)             = S(nlev)  
    Ti(0)                = T(0)
@@ -227,7 +227,7 @@
          if (present(p)) then
             get_rho = gsw_rho(S,T,p)
          else
-            get_rho = gsw_sigma0(S,T) + 1000.
+            get_rho = gsw_sigma0(S,T) + 1000._rk
          end if
       case (2,3)
          get_rho = rhob*( 1._rk - alpha0*(T-T0) + beta0*(S-S0) )

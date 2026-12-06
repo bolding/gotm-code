@@ -99,7 +99,7 @@
       sig_eff(nlev)=sig_e0
       do i=1,nlev-1
          peps=(P(i)+Px(i)+B(i))/eps(i)
-         if (peps .gt. 1.) peps=1._rk
+         if (peps .gt. 1._rk) peps=1._rk
          sig_eff(i)=peps*sig_e+(1._rk-peps)*sig_e0
       end do
       sig_eff(0)=sig_e
@@ -144,7 +144,7 @@
       ki = tke(nlev-1)
 
 !     flux at center "nlev"
-      pos_bc = 0.5*h(nlev)
+      pos_bc = 0.5_rk*h(nlev)
    else
 !     tke at face "nlev-1"
       ki = tke(nlev-1)
@@ -163,7 +163,7 @@
       ki = tke(1)
 
 !     flux at center "1"
-      pos_bc = 0.5*h(1)
+      pos_bc = 0.5_rk*h(1)
    else
 !     tke at face "1"
       ki = tke(1)
@@ -197,7 +197,7 @@
       do i=0,nlev
 
  !       look for N^2 > 0
-         NN_pos = 0.5*( NN(i) + abs( NN(i) ) )
+         NN_pos = 0.5_rk*( NN(i) + abs( NN(i) ) )
 
 !        compute limit
          epslim = cde/sqrt(2.)/galp*tke(i)*sqrt(NN_pos)

@@ -130,7 +130,7 @@
    if (plume_type == 1) then
       u_taus=rr_s*sqrt( u(nlev)*u(nlev) + v(nlev)*v(nlev) )     
    else
-      u_taus=(tx**2+ty**2)**(1./4.)
+      u_taus=(tx**2+ty**2)**(1._rk/4._rk)
    endif
 
    return

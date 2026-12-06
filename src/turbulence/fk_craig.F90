@@ -22,7 +22,7 @@
       !! friction velocity (m/s)
    real(rk), intent(in) :: eta
       !! empirical wave-breaking parameter \(\eta\) (-)
-   fk_craig = eta*u_tau**3.
+   fk_craig = eta*u_tau**3._rk
 
    end function fk_craig
 

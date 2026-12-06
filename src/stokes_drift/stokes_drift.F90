@@ -71,7 +71,7 @@
    integer, parameter        :: EXPONENTIAL=3
    integer, parameter        :: THEORYWAVE=4
    integer, parameter        :: FROMUS=3
-   real(rk), parameter, public    :: pi = 4.*atan(1._rk)
+   real(rk), parameter, public    :: pi = 4._rk*atan(1._rk)
 !
 
    contains
@@ -249,7 +249,7 @@
          do k=1,nlev
             ustran = ustran + sqrt(usprof%data(k)**2+vsprof%data(k)**2)*(zi(k)-zi(k-1))
          end do
-         ds%value = ustran/max(SMALL, sqrt(us0%value**2.+vs0%value**2.))
+         ds%value = ustran/max(SMALL, sqrt(us0%value**2._rk+vs0%value**2._rk))
    end select
 
    ! Stokes shear
@@ -307,7 +307,7 @@
 
 !  magnitude of surface Stokes drift
 
-   us_srf = sqrt(us0%value**2.+vs0%value**2.)
+   us_srf = sqrt(us0%value**2._rk+vs0%value**2._rk)
 
 !  surface layer
    hsl = 0.2*hbl
@@ -357,7 +357,7 @@
       theta_WW = atan2(vssl,ussl)-atan2(v10,u10)
       ! angles between wind and LCs
       ! (approximate from law of the wall, Van Roekel et al., 2012)
-      z0 = max(0.02, hsw)*4.
+      z0 = max(0.02, hsw)*4._rk
       theta_WL = atan(sin(theta_WW) &
             /(u_taus/us_srf/kappa*log(max(hbl/z0,1._rk))+cos(theta_WW)))
       ! surface layer averaged and projected Langmuir number (Van Roekel et al., 2012)
@@ -374,10 +374,10 @@
    end if
 
    ! enhancement factor for Langmuir mixing (Li et al., 2016)
-   EFactor_LWF16 = min(2.0, abs(cos(theta_WL)) &
-                 *sqrt(1._rk+(1.5*La_SLP_VR12)**(-2)+(5.4*La_SLP_VR12)**(-4)))
+   EFactor_LWF16 = min(2.0_rk, abs(cos(theta_WL)) &
+                 *sqrt(1._rk+(1.5_rk*La_SLP_VR12)**(-2)+(5.4*La_SLP_VR12)**(-4)))
    ! enhancement factor for Langmuir mixing (Reichl et al., 2016)
-   EFactor_RWH16 = min(2.25, 1._rk + 1._rk/La_SLP_RWH16)
+   EFactor_RWH16 = min(2.25_rk, 1._rk + 1._rk/La_SLP_RWH16)
 
    end subroutine langmuir_number
 

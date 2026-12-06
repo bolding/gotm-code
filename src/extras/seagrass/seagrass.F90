@@ -76,7 +76,7 @@
    integer                   :: i,rc
    integer                   :: iu
    real(rk)                  :: z
-   real(rk), parameter       :: miss_val = -999.0  
+   real(rk), parameter       :: miss_val = -999.0_rk  
 
    if (seagrass_calc) then
       LEVEL2 'post seagrass initialise ...'
@@ -112,9 +112,9 @@
          read(iu,*) grassz(i),exc(i),vfric(i)
       end do
 
-      z=0.5*h(1)
+      z=0.5_rk*h(1)
       do i=2,nlev
-         z=z+0.5*(h(i-1)+h(i))
+         z=z+0.5_rk*(h(i-1)+h(i))
          if (grassz(grassn).gt.z) grassind=i
       end do
 
@@ -195,9 +195,9 @@
    real(rk)                  :: z(0:nlev)
    if (seagrass_calc) then
 
-      z(1)=0.5*h(1)
+      z(1)=0.5_rk*h(1)
       do i=2,nlev
-         z(i)=z(i-1)+0.5*(h(i-1)+h(i))
+         z(i)=z(i-1)+0.5_rk*(h(i-1)+h(i))
       end do
 
 !     Interpolate excursion limits and friction to actual grid.
@@ -225,7 +225,7 @@
 
 !     Interpolate onto turbulence grid points
       do i=1,nlev-1
-         xP(i)=0.5*(xxP(i)+xxP(i+1))
+         xP(i)=0.5_rk*(xxP(i)+xxP(i+1))
       end do
 
    end if

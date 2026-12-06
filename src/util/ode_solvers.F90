@@ -274,7 +274,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         cc(i,ci)=cc(i,ci)+dt*0.5*(rhs(i,ci)+rhs1(i,ci))
+         cc(i,ci)=cc(i,ci)+dt*0.5_rk*(rhs(i,ci)+rhs1(i,ci))
       end do
    end do
 
@@ -383,7 +383,7 @@
 
    do ci=1,nlev
       do i=1,numc
-         cc(i,ci)=cc(i,ci)+dt*1./3.*(0.5*rhs(i,ci)+rhs1(i,ci)+rhs2(i,ci)+0.5*rhs3(i,ci))
+         cc(i,ci)=cc(i,ci)+dt*1._rk/3._rk*(0.5_rk*rhs(i,ci)+rhs1(i,ci)+rhs2(i,ci)+0.5_rk*rhs3(i,ci))
       end do
    end do
 
@@ -460,7 +460,7 @@
             ppsum=ppsum+pp(i,j,ci)
             ddsum=ddsum+dd(i,j,ci)
          end do
-         cc(i,ci)=(cc(i,ci)+dt*ppsum)/(1.+dt*ddsum/cc(i,ci))
+         cc(i,ci)=(cc(i,ci)+dt*ppsum)/(1._rk+dt*ddsum/cc(i,ci))
       end do
    end do
 
@@ -552,7 +552,7 @@
             ppsum(i,ci)=ppsum(i,ci)+pp(i,j,ci)
             ddsum(i,ci)=ddsum(i,ci)+dd(i,j,ci)
          end do
-         cc1(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1.+dt*ddsum(i,ci)/cc(i,ci))
+         cc1(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1._rk+dt*ddsum(i,ci)/cc(i,ci))
       end do
    end do
 
@@ -564,7 +564,7 @@
             ppsum(i,ci)=ppsum(i,ci)+pp(i,j,ci)
             ddsum(i,ci)=ddsum(i,ci)+dd(i,j,ci)
          end do
-         cc(i,ci)=(cc(i,ci)+0.5*dt*ppsum(i,ci))/(1.+0.5*dt*ddsum(i,ci)/cc1(i,ci))
+         cc(i,ci)=(cc(i,ci)+0.5_rk*dt*ppsum(i,ci))/(1._rk+0.5_rk*dt*ddsum(i,ci)/cc1(i,ci))
       end do
    end do
 
@@ -636,7 +636,7 @@
             ppsum(i,ci)=ppsum(i,ci)+pp(i,j,ci)
             ddsum(i,ci)=ddsum(i,ci)+dd(i,j,ci)
          end do
-         cc1(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1.+dt*ddsum(i,ci)/cc(i,ci))
+         cc1(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1._rk+dt*ddsum(i,ci)/cc(i,ci))
       end do
    end do
 
@@ -650,7 +650,7 @@
             ppsum1(i,ci)=ppsum1(i,ci)+pp(i,j,ci)
             ddsum1(i,ci)=ddsum1(i,ci)+dd(i,j,ci)
          end do
-         cc1(i,ci)=(cc(i,ci)+dt*ppsum1(i,ci))/(1.+dt*ddsum1(i,ci)/cc1(i,ci))
+         cc1(i,ci)=(cc(i,ci)+dt*ppsum1(i,ci))/(1._rk+dt*ddsum1(i,ci)/cc1(i,ci))
       end do
    end do
 
@@ -664,7 +664,7 @@
             ppsum2(i,ci)=ppsum2(i,ci)+pp(i,j,ci)
             ddsum2(i,ci)=ddsum2(i,ci)+dd(i,j,ci)
          end do
-         cc1(i,ci)=(cc(i,ci)+dt*ppsum2(i,ci))/(1.+dt*ddsum2(i,ci)/cc1(i,ci))
+         cc1(i,ci)=(cc(i,ci)+dt*ppsum2(i,ci))/(1._rk+dt*ddsum2(i,ci)/cc1(i,ci))
       end do
    end do
 
@@ -680,7 +680,7 @@
          end do
          ppsum(i,ci)=1./3.*(0.5*ppsum(i,ci)+ppsum1(i,ci)+ppsum2(i,ci)+0.5*ppsum3(i,ci))
          ddsum(i,ci)=1./3.*(0.5*ddsum(i,ci)+ddsum1(i,ci)+ddsum2(i,ci)+0.5*ddsum3(i,ci))
-         cc(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1.+dt*ddsum(i,ci)/cc1(i,ci))
+         cc(i,ci)=(cc(i,ci)+dt*ppsum(i,ci))/(1._rk+dt*ddsum(i,ci)/cc1(i,ci))
       end do
    end do
 
@@ -760,7 +760,7 @@
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp(i,i,ci)
       end do
       call matrix(numc,a,r,cc(:,ci))
@@ -868,7 +868,7 @@
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp(i,i,ci)
       end do
       call matrix(numc,a,r,cc1(:,ci))
@@ -876,8 +876,8 @@
 
    call right_hand_side(first,numc,nlev,cc1,pp1,dd1)
 
-   pp=0.5*(pp+pp1)
-   dd=0.5*(dd+dd1)
+   pp=0.5_rk*(pp+pp1)
+   dd=0.5_rk*(dd+dd1)
 
    do ci=1,nlev
       do i=1,numc
@@ -887,7 +887,7 @@
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc1(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp(i,i,ci)
       end do
       call matrix(numc,a,r,cc(:,ci))
@@ -961,7 +961,7 @@
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp(i,i,ci)
       end do
       call matrix(numc,a,r,cc1(:,ci))
@@ -977,7 +977,7 @@
             if (i.ne.j) a(i,j)=-dt*pp1(i,j,ci)/cc1(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp1(i,i,ci)
       end do
       call matrix(numc,a,r,cc1(:,ci))
@@ -993,7 +993,7 @@
             if (i.ne.j) a(i,j)=-dt*pp2(i,j,ci)/cc1(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp2(i,i,ci)
       end do
       call matrix(numc,a,r,cc1(:,ci))
@@ -1012,7 +1012,7 @@
             if (i.ne.j) a(i,j)=-dt*pp(i,j,ci)/cc1(j,ci)
          end do
          a(i,i)=dt*a(i,i)/cc1(i,ci)
-         a(i,i)=1.+a(i,i)
+         a(i,i)=1._rk+a(i,i)
          r(i)=cc(i,ci)+dt*pp(i,i,ci)
       end do
       call matrix(numc,a,r,cc(:,ci))
@@ -1169,11 +1169,11 @@
    call right_hand_side(first,numc,nlev,cc_med,rhs_med)
 
    do ci=1,nlev
-      rhs(:,ci) = 0.5 * (rhs(:,ci) + rhs_med(:,ci))
+      rhs(:,ci) = 0.5_rk * (rhs(:,ci) + rhs_med(:,ci))
 
       ! Correct for the state variables that will be included in 'p'.
       do i=1,numc
-         if (rhs(i,ci) .lt. 0.) rhs(:,ci) = rhs(:,ci) * cc(i,ci)/cc_med(i,ci)
+         if (rhs(i,ci) .lt. 0._rk) rhs(:,ci) = rhs(:,ci) * cc(i,ci)/cc_med(i,ci)
       end do
 
       call findp_bisection(numc, cc(:,ci), rhs(:,ci), dt, 1.d-9, pi)
@@ -1245,29 +1245,29 @@
 ! Sort the supplied derivatives (find out which are negative).
 
    potnegcount = 0
-   piright = 1.
+   piright = 1._rk
    do i=1,numc
 
-      if (derivative(i).lt.0.) then
+      if (derivative(i).lt.0._rk) then
 !        State variable could become zero or less; include it in the
 !        J set of the EMP scheme.
-         if (cc(i).eq.0.) write (*,*) "Error: state variable ",i," is zero and has negative derivative!"
+         if (cc(i).eq.0._rk) write (*,*) "Error: state variable ",i," is zero and has negative derivative!"
          potnegcount = potnegcount+1
          relderivative(potnegcount) = dt*derivative(i)/cc(i)
 
 !        Derivative is negative, and therefore places an upper bound on pi.
-         if (-1./relderivative(potnegcount).lt.piright) piright = -1./relderivative(potnegcount)
+         if (-1._rk/relderivative(potnegcount).lt.piright) piright = -1._rk/relderivative(potnegcount)
      end if
 
    end do
 
    if (potnegcount.eq.0) then
 !     All derivatives are positive, just do Euler.
-      pi = 1.0
+      pi = 1.0_rk
       return
    end if
 
-   pileft = 0.      ! polynomial(0) = 1
+   pileft = 0._rk      ! polynomial(0) = 1
 
 !  Determine maximum number of bisection iterations from
 !  requested accuracy.
@@ -1275,12 +1275,12 @@
 
    do iter=1,20
 !     New pi to test is middle of current pi-domain.
-      pi = 0.5*(piright+pileft)
+      pi = 0.5_rk*(piright+pileft)
 
 !     Calculate polynomial value.
-      fnow = 1.
+      fnow = 1._rk
       do i=1,potnegcount
-         fnow = fnow*(1.+relderivative(i)*pi)
+         fnow = fnow*(1._rk+relderivative(i)*pi)
       end do
 
       if (fnow>pi) then

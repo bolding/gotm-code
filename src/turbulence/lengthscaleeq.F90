@@ -107,12 +107,12 @@
 
 ! compute lower bound for length scale
 
-  l_min = cde*k_min**1.5/eps_min
+  l_min = cde*k_min**1.5_rk/eps_min
 
 !  some quantities in Mellor-Yamada notation
    do i=1,nlev-1
-      q2l(i)=2.*tkeo(i)*L(i)
-      q3 (i)=sqrt(8.*tkeo(i)*tkeo(i)*tkeo(i))
+      q2l(i)=2._rk*tkeo(i)*L(i)
+      q3 (i)=sqrt(8._rk*tkeo(i)*tkeo(i)*tkeo(i))
    end do
 
 !  diagnostic length scale for wall function
@@ -133,12 +133,12 @@
    do i=1,nlev-1
 
 !     compute diffusivity
-      avh(i)      =  sl_var(i) * sqrt(2.*tkeo(i))*L(i)
+      avh(i)      =  sl_var(i) * sqrt(2._rk*tkeo(i))*L(i)
 
 !     compute production terms in q^2 l - equation
       prod        =  L(i) * ( e1*P(i) + ex*Px(i) + e6*PSTK(i) )
       buoyan      =  e3*L(i)*B(i)
-      diss        =  q3(i)/b1*(1.+e2*(L(i)/Lz(i))*(L(i)/Lz(i)))
+      diss        =  q3(i)/b1*(1._rk+e2*(L(i)/Lz(i))*(L(i)/Lz(i)))
 
 !     compute positive and negative parts of RHS
       if (prod+buoyan .gt. 0) then
@@ -157,7 +157,7 @@
       ki = tke(nlev-1)
 
 !     flux at center "nlev"
-      pos_bc = 0.5*h(nlev)
+      pos_bc = 0.5_rk*h(nlev)
    else
 !     tke at face "nlev-1"
       ki = tke(nlev-1)
@@ -176,7 +176,7 @@
       ki = tke(1)
 
 !     flux at center "1"
-      pos_bc = 0.5*h(1)
+      pos_bc = 0.5_rk*h(1)
    else
 !     tke at face "1"
       ki = tke(1)
@@ -203,7 +203,7 @@
 
 ! compute L and epsilon
   do i=0,nlev
-     L(i)=q2l(i)/(2.*tke(i))
+     L(i)=q2l(i)/(2._rk*tke(i))
 
 !    apply the length-scale clipping of Galperin et al. (1988)
      if ((NN(i).gt.0).and.(length_lim)) then

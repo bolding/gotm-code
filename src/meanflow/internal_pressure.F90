@@ -176,11 +176,11 @@
       idpdy = 0._rk
 
 !     the spacing for the finite differences
-      dx    =  10.
-      dy    =  10.
+      dx    =  10._rk
+      dy    =  10._rk
 
       do i=nlev,1,-1
-         z=z+0.5*h(i)
+         z=z+0.5_rk*h(i)
 
 !        buoyancy gradient in x direction
          dSS    = dx*dsdx_input%data(i)
@@ -196,22 +196,22 @@
          Br     = -gravity*(get_rho(S(i)+dSS,T(i)+dTT,p=z) - rho0)/rho0
          dyB(i) = (Br-Bl)/dy
 
-         z=z+0.5*h(i)
+         z=z+0.5_rk*h(i)
       end do
 
 !     internal pressure gradient in x direction
-      int=0.5*h(nlev)*dxB(nlev)
+      int=0.5_rk*h(nlev)*dxB(nlev)
       idpdx(nlev)=int
       do i=nlev-1,1,-1
-         int=int+0.5*h(i+1)*dxB(i+1)+0.5*h(i)*dxB(i)
+         int=int+0.5_rk*h(i+1)*dxB(i+1)+0.5_rk*h(i)*dxB(i)
          idpdx(i)=int
       end do
 
 !     internal pressure gradient in y direction
-      int=0.5*h(nlev)*dyB(nlev)
+      int=0.5_rk*h(nlev)*dyB(nlev)
       idpdy(nlev)=int
       do i=nlev-1,1,-1
-         int=int+0.5*h(i+1)*dyB(i+1)+0.5*h(i)*dyB(i)
+         int=int+0.5_rk*h(i+1)*dyB(i+1)+0.5_rk*h(i)*dyB(i)
          idpdy(i)=int
       end do
 

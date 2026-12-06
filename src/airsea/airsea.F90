@@ -792,12 +792,12 @@
       end do
       u10_input%value   = obs(1)*u10_input%scale_factor
       v10_input%value   = obs(2)*v10_input%scale_factor
-      airp_input%value  = obs(3)*100. !kbk mbar/hPa --> Pa
+      airp_input%value  = obs(3)*100._rk !kbk mbar/hPa --> Pa
       airt_input%value  = obs(4)
       hum_input%value   = obs(5)
       cloud%value = obs(6)
 
-      if (sst .lt. 100.) then
+      if (sst .lt. 100._rk) then
          tw  = sst
          tw_k= sst+KELVIN
       else
@@ -805,7 +805,7 @@
          tw_k= sst
       end if
 
-      if (airt_input%value .lt. 100.) then
+      if (airt_input%value .lt. 100._rk) then
          ta_k  = airt_input%value + KELVIN
          ta = airt_input%value
       else
@@ -863,7 +863,7 @@
    ty_input%value    = ty1 + t*alpha(4)
    cloud%value = cloud1 + t*alpha(5)
 #else
-   if (sst .lt. 100.) then
+   if (sst .lt. 100._rk) then
       tw  = sst
       tw_k= sst+KELVIN
    else
@@ -871,7 +871,7 @@
       tw_k= sst
    end if
 
-   if (airt_input%value .lt. 100.) then
+   if (airt_input%value .lt. 100._rk) then
       ta_k  = airt_input%value + KELVIN
       ta = airt_input%value
    else

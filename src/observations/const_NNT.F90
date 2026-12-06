@@ -40,7 +40,7 @@
       T(i)   = T(i+1) - 1._rk/(gravity*lalpha)*NN*(z(i+1)-z(i))
 
       ! compute improved interface alpha
-      lalpha = get_alpha(S_const,0.5*(T(i+1)+T(i)),-zi(i))
+      lalpha = get_alpha(S_const,0.5_rk*(T(i+1)+T(i)),-zi(i))
 
       ! compute final temperature profile
       T(i)   = T(i+1) - 1._rk/(gravity*lalpha)*NN*(z(i+1)-z(i))

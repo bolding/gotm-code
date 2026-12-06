@@ -40,32 +40,32 @@
      real(rk)                ::   gam0,gam1,gam2
      real(rk)                ::   dCm,nCm,nCmp,nGam,cm3_inv
 
-     N     =   0.5*cc1
+     N     =   0.5_rk*cc1
      Nt    =   ct1
 
-     d0    =   36.* N**3. * Nt**2.
-     d1    =   84.*a5*at3 * N**2. * Nt
-     d2    =   9.*(at2**2.-at1**2.) * N**3. - 12.*(a2**2.-3.*a3**2.) * N * Nt**2.
-     d3    =   12.*a5*at3*(a2*at1-3.*a3*at2) * N + 12.*a5*at3*(a3**2.-a2**2.) * Nt
-     d4    =   48.*a5**2.*at3**2. * N
-     d5    =   3.*(a2**2.-3.*a3**2.)*(at1**2.-at2**2.) * N
+     d0    =   36._rk* N**3._rk * Nt**2._rk
+     d1    =   84._rk*a5*at3 * N**2._rk * Nt
+     d2    =   9._rk*(at2**2._rk-at1**2._rk) * N**3._rk - 12._rk*(a2**2._rk-3._rk*a3**2._rk) * N * Nt**2._rk
+     d3    =   12._rk*a5*at3*(a2*at1-3._rk*a3*at2) * N + 12._rk*a5*at3*(a3**2._rk-a2**2._rk) * Nt
+     d4    =   48._rk*a5**2._rk*at3**2._rk * N
+     d5    =   3._rk*(a2**2._rk-3._rk*a3**2._rk)*(at1**2._rk-at2**2._rk) * N
 
 
-     n0    =   36.*a1 * N**2. * Nt**2.
-     n1    = - 12.*a5*at3*(at1+at2) * N**2. + 8.*a5*at3*(6.*a1-a2-3.*a3) * N * Nt
-     n2    =   9.*a1*(at2**2.-at1**2.) * N**2.
-     n3    =   12.*a5*at4*(3.*(at1+at2) * N**2. + 2.*(a2+3.*a3) * N * Nt)
+     n0    =   36._rk*a1 * N**2._rk * Nt**2._rk
+     n1    = - 12._rk*a5*at3*(at1+at2) * N**2._rk + 8._rk*a5*at3*(6._rk*a1-a2-3._rk*a3) * N * Nt
+     n2    =   9._rk*a1*(at2**2._rk-at1**2._rk) * N**2._rk
+     n3    =   12._rk*a5*at4*(3._rk*(at1+at2) * N**2._rk + 2._rk*(a2+3._rk*a3) * N * Nt)
 
-     nt0   =   12.*at3 * N**3. * Nt
-     nt1   =   12.*a5*at3**2.  * N**2.
-     nt2   =   9.*a1*at3*(at1-at2) * N**2. + (  6.*a1*(a2-3.*a3)                         &
-             - 4.*(a2**2.-3.*a3**2.) )*at3 * N * Nt
+     nt0   =   12._rk*at3 * N**3._rk * Nt
+     nt1   =   12._rk*a5*at3**2._rk  * N**2._rk
+     nt2   =   9._rk*a1*at3*(at1-at2) * N**2._rk + (  6._rk*a1*(a2-3._rk*a3)                         &
+             - 4._rk*(a2**2._rk-3._rk*a3**2._rk) )*at3 * N * Nt
 
-     gam0  =   36.*at4 * N**3. * Nt
-     gam1  =   36.*a5*at3*at4 * N**2.
-     gam2  =  -12.*at4*(a2**2.-3.*a3**2.) * N * Nt
+     gam0  =   36._rk*at4 * N**3._rk * Nt
+     gam1  =   36._rk*a5*at3*at4 * N**2._rk
+     gam2  =  -12._rk*at4*(a2**2._rk-3._rk*a3**2._rk) * N * Nt
 
-     cm3_inv = 1./cm0**3.
+     cm3_inv = 1._rk/cm0**3._rk
 
      do i=1,nlev-1
 

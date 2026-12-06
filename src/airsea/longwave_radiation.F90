@@ -61,30 +61,30 @@
 !        Clark et al. (1974) formula.
 !        unit of ea is Pascal, must hPa
 !        Black body defect term, clouds, water vapor correction
-         x1=(1.0-ccf*cloud*cloud)*(tw**4)
+         x1=(1.0_rk-ccf*cloud*cloud)*(tw**4)
          x2=(0.39-0.05*sqrt(ea*0.01))
 !        temperature jump term
-         x3=4.0*(tw**3)*(tw-ta)
+         x3=4.0_rk*(tw**3)*(tw-ta)
          ql=-emiss*bolz*(x1*x2+x3)
       case(HASTENRATH_LAMB) ! qa in g(water)/kg(wet air)
 !        Hastenrath and Lamb (1978) formula.
-         x1=(1.0-ccf*cloud*cloud)*(tw**4)
-         x2=(0.39-0.056*sqrt(1000.0*qa))
-         x3=4.0*(tw**3)*(tw-ta)
+         x1=(1.0_rk-ccf*cloud*cloud)*(tw**4)
+         x2=(0.39-0.056*sqrt(1000.0_rk*qa))
+         x3=4.0_rk*(tw**3)*(tw-ta)
          ql=-emiss*bolz*(x1*x2+x3)
       case(BIGNAMI)
 !        Bignami et al. (1995) formula (Med Sea).
 !        unit of ea is Pascal, must hPa
          ccf=0.1762
-         x1=(1.0+ccf*cloud*cloud)*ta**4
+         x1=(1.0_rk+ccf*cloud*cloud)*ta**4
          x2=(0.653+0.00535*(ea*0.01))
          x3= emiss*(tw**4)
          ql=-bolz*(-x1*x2+x3)
       case(BERLIAND_BERLIAND)
 !        Berliand & Berliand (1952) formula (ROMS).
-         x1=(1.0-0.6823*cloud*cloud)*ta**4
+         x1=(1.0_rk-0.6823*cloud*cloud)*ta**4
          x2=(0.39-0.05*sqrt(0.01*ea))
-         x3=4.0*ta**3*(tw-ta)
+         x3=4.0_rk*ta**3*(tw-ta)
          ql=-emiss*bolz*(x1*x2+x3)
       case(JOSEY1)
 !        Use Josey et.al. 2003 - (J1,9)
@@ -96,8 +96,8 @@
 !        Use Josey et.al. 2003 - (J2,14)
          x1=emiss*tw**4
          ! AS avoid zero trap, limit to about 1% rel. humidity ~ 10Pa
-         if ( ea .lt. 10.0 ) ea = 10.0
-         x2=34.07+4157.0/(log(2.1718e10/ea))
+         if ( ea .lt. 10.0_rk ) ea = 10.0_rk
+         x2=34.07+4157.0_rk/(log(2.1718e10/ea))
          x2=(10.77*cloud+2.34)*cloud-18.44+0.84*(x2-ta+4.01)
          x3=0.955*(ta+x2)**4
          ql=-bolz*(x1-x3)

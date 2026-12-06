@@ -51,34 +51,34 @@
      real(rk)                ::   asMax,asMaxNum,asMaxDen
      real(rk)                ::   anMin,anMinNum,anMinDen
 
-     N    =   0.5*cc1
+     N    =   0.5_rk*cc1
      Nt   =   ct1
 
-     d0   =   36.* N**3. * Nt**2.
-     d1   =   84.*a5*at3 * N**2. * Nt  + 36.*at5 * N**3. * Nt
-     d2   =   9.*(at2**2.-at1**2.) * N**3. - 12.*(a2**2.-3.*a3**2.) * N * Nt**2.
-     d3   =   12.*a5*at3*(a2*at1-3.*a3*at2) * N + 12.*a5*at3*(a3**2.-a2**2.) * Nt       &
-            + 12.*at5*(3.*a3**2.-a2**2.) * N * Nt
-     d4   =   48.*a5**2.*at3**2. * N + 36.*a5*at3*at5 * N**2.
-     d5   =   3.*(a2**2.-3.*a3**2.)*(at1**2.-at2**2.) * N
+     d0   =   36._rk* N**3._rk * Nt**2._rk
+     d1   =   84._rk*a5*at3 * N**2._rk * Nt  + 36._rk*at5 * N**3._rk * Nt
+     d2   =   9._rk*(at2**2._rk-at1**2._rk) * N**3._rk - 12._rk*(a2**2._rk-3._rk*a3**2._rk) * N * Nt**2._rk
+     d3   =   12._rk*a5*at3*(a2*at1-3._rk*a3*at2) * N + 12._rk*a5*at3*(a3**2._rk-a2**2._rk) * Nt       &
+            + 12._rk*at5*(3._rk*a3**2._rk-a2**2._rk) * N * Nt
+     d4   =   48._rk*a5**2._rk*at3**2._rk * N + 36._rk*a5*at3*at5 * N**2._rk
+     d5   =   3._rk*(a2**2._rk-3._rk*a3**2._rk)*(at1**2._rk-at2**2._rk) * N
 
 
-     n0   =   36.*a1 * N**2. * Nt**2.
-     n1   = - 12.*a5*at3*(at1+at2) * N**2. + 8.*a5*at3*(6.*a1-a2-3.*a3) * N * Nt        &
-            + 36.*a1*at5 * N**2. * Nt
-     n2   =   9.*a1*(at2**2.-at1**2.) * N**2.
+     n0   =   36._rk*a1 * N**2._rk * Nt**2._rk
+     n1   = - 12._rk*a5*at3*(at1+at2) * N**2._rk + 8._rk*a5*at3*(6._rk*a1-a2-3._rk*a3) * N * Nt        &
+            + 36._rk*a1*at5 * N**2._rk * Nt
+     n2   =   9._rk*a1*(at2**2._rk-at1**2._rk) * N**2._rk
 
-     nt0  =   12.*at3 * N**3. * Nt
-     nt1  =   12.*a5*at3**2.  * N**2.
-     nt2  =   9.*a1*at3*(at1-at2) * N**2. + (  6.*a1*(a2-3.*a3)                         &
-            - 4.*(a2**2.-3.*a3**2.) )*at3 * N * Nt
+     nt0  =   12._rk*at3 * N**3._rk * Nt
+     nt1  =   12._rk*a5*at3**2._rk  * N**2._rk
+     nt2  =   9._rk*a1*at3*(at1-at2) * N**2._rk + (  6._rk*a1*(a2-3._rk*a3)                         &
+            - 4._rk*(a2**2._rk-3._rk*a3**2._rk) )*at3 * N * Nt
 
-     cm3_inv = 1./cm0**3
+     cm3_inv = 1._rk/cm0**3
 
 
  !   mininum value of "an" to insure that "as" > 0 in equilibrium
-     anMinNum  = -(d1 + nt0) + sqrt((d1+nt0)**2. - 4.*d0*(d4+nt1))
-     anMinDen  = 2.*(d4+nt1)
+     anMinNum  = -(d1 + nt0) + sqrt((d1+nt0)**2._rk - 4._rk*d0*(d4+nt1))
+     anMinDen  = 2._rk*(d4+nt1)
      anMin     = anMinNum / anMinDen
 
      if (abs(n2-d5).lt.small) then
@@ -116,7 +116,7 @@
            tmp1  = -d2 + n0 + (n1-d3-nt2)*an(i)
            tmp2  =  n2-d5
 
-           as(i) =  (-tmp1 + sqrt(tmp1*tmp1-4.*tmp0*tmp2) ) / (2.*tmp2)
+           as(i) =  (-tmp1 + sqrt(tmp1*tmp1-4._rk*tmp0*tmp2) ) / (2._rk*tmp2)
 
 !          compute stability function
            dCm  = d0  +  d1*an(i) +  d2*as(i) + d3*an(i)*as(i) + d4*an(i)*an(i) + d5*as(i)*as(i)

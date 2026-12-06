@@ -34,12 +34,12 @@
 !
    integer                   :: i
    real(rk)                  :: Ri,Prandtl
-   real(rk),parameter        :: limit=3.
+   real(rk),parameter        :: limit=3._rk
 
    do i=1,nlev-1
       Ri=an(i)/(as(i)+1.e-8)   ! Gradient Richardson number
       if (Ri.ge.1e-10) then
-         Prandtl=Prandtl0_fix*exp(-Ri/(Prandtl0_fix*0.25))+Ri/0.25
+         Prandtl=Prandtl0_fix*exp(-Ri/(Prandtl0_fix*0.25_rk))+Ri/0.25_rk
       else
          Prandtl=Prandtl0_fix
       end if
