@@ -117,7 +117,8 @@ A pull request that is not finished yet can be opened as a *draft* to get early 
 
 CI builds GOTM on Linux and macOS with several compilers, runs the Python tests,
 builds the documentation, and runs all test cases with your branch and with ``main``,
-requiring bit-identical results. A developer reviews the change. Answer the comments
+requiring bit-identical results. A developer reviews the change. In addition, ``main`` is
+built and tested every night with all options; the results are on the page :doc:`tests`. Answer the comments
 by pushing new commits to the same branch; the pull request is updated by itself.
 
 If ``main`` has moved on in the meantime, bring your branch up to date::
