@@ -39,6 +39,7 @@
 #   NO_PUSH=1             write results.json, but do not push it or start the documentation build
 #   FORCE=1               run the tests even if nothing has changed
 set -u
+{  # the whole script is read before it runs: the update of the clones may change this file
 export LC_ALL=C   # e.g. "." as decimal separator in the timings
 
 [ -f "$HOME/.config/gotm-nightly.env" ] && source "$HOME/.config/gotm-nightly.env"
@@ -145,7 +146,8 @@ previous() { python tools/regression.py compare "$WORK/out-last" "$RUN/out-fortr
 pytests() {
   cmake -S . -B build-default -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran &&
   cmake --build build-default --parallel || return 1
-  pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran || return 1
+  pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran \
+      -Ccmake.define.GOTM_USE_STIM=OFF -Ccmake.define.GOTM_USE_CVMIX=OFF || return 1   # explicit: the build cache is kept
   GOTM_CASES="$CASES" GOTM_EXE="$CODE/build-default/gotm" timeout 3600 python -m pytest -v python/tests
 }
 pyfortran() {  # resolute needs STIM, which the default build does not include
@@ -195,3 +197,5 @@ if [ -z "${NO_PUSH:-}" ]; then
     echo "documentation build not started (gh missing or not logged in); the daily scheduled build picks the results up"
   fi
 fi
+exit 0
+}
