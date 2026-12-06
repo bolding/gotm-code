@@ -12,6 +12,8 @@
 #   Same results as last run    bit for bit against the output of the previous run
 #   Python tests                pip install of the package and pytest
 #   Python and Fortran          every case bit-identical with the gotm executable
+# The Python package is built with the default options (as pip install gives it, and as CI
+# tests it); for its tests and the comparison a default gotm executable is built as well.
 # tools/test_report.py turns the logs into results.json (local paths and the host name are
 # removed: the page is public). The results are pushed to the branch "nightly" of the results
 # repository (only results.json and history.json, no code), and the documentation workflow is
@@ -37,6 +39,7 @@
 #   NO_PUSH=1             write results.json, but do not push it or start the documentation build
 #   FORCE=1               run the tests even if nothing has changed
 set -u
+export LC_ALL=C   # e.g. "." as decimal separator in the timings
 
 [ -f "$HOME/.config/gotm-nightly.env" ] && source "$HOME/.config/gotm-nightly.env"
 NIGHTLY_HOST="${GOTM_NIGHTLY_HOST:-orca}"
@@ -65,7 +68,7 @@ sync() {  # sync <url> <branch> <dir>
   else
     git -C "$3" remote set-url origin "$1"
     git -C "$3" fetch -q origin "$2" || return 1
-    git -C "$3" checkout -q -B "$2" FETCH_HEAD && git -C "$3" reset -q --hard FETCH_HEAD && git -C "$3" clean -qfdx -e build/
+    git -C "$3" checkout -q -B "$2" FETCH_HEAD && git -C "$3" reset -q --hard FETCH_HEAD && git -C "$3" clean -qfdx -e build/ -e build-default/ -e build-py/
   fi
   git -C "$3" submodule -q sync --recursive && git -C "$3" submodule -q update --init --recursive
 }
@@ -139,13 +142,15 @@ unit() {
 cases() { python tools/regression.py run --cases "$CASES" --exe build/gotm --report "$RUN/cases.json" "$RUN/out-fortran"; }
 previous() { python tools/regression.py compare "$WORK/out-last" "$RUN/out-fortran" --report "$RUN/previous.json"; }
 pytests() {
-  pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran \
-      -Ccmake.define.GOTM_USE_STIM=ON -Ccmake.define.GOTM_USE_CVMIX=ON || return 1
-  GOTM_CASES="$CASES" GOTM_EXE="$CODE/build/gotm" python -m pytest -v python/tests
+  cmake -S . -B build-default -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran &&
+  cmake --build build-default --parallel || return 1
+  pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran || return 1
+  GOTM_CASES="$CASES" GOTM_EXE="$CODE/build-default/gotm" timeout 3600 python -m pytest -v python/tests
 }
-pyfortran() {
-  python tools/regression.py run --cases "$CASES" --python --report "$RUN/python.json" "$RUN/out-python" &&
-  python tools/regression.py compare "$RUN/out-fortran" "$RUN/out-python" --report "$RUN/pyfortran.json"
+pyfortran() {  # resolute needs STIM, which the default build does not include
+  python tools/regression.py run --cases "$CASES" --exe build-default/gotm --skip resolute "$RUN/out-default" &&
+  python tools/regression.py run --cases "$CASES" --python --skip resolute --report "$RUN/python.json" "$RUN/out-python" &&
+  python tools/regression.py compare "$RUN/out-default" "$RUN/out-python" --report "$RUN/pyfortran.json"
 }
 
 if step "Build" build.log build; then

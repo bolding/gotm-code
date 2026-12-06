@@ -1,8 +1,9 @@
 """Run several GOTM simulations side by side, in worker processes.
 
 GOTM keeps its state in Fortran module variables, so one process runs one
-simulation at a time. Simulations can follow each other in the same process,
-so each worker runs a share of the members, one after another::
+simulation at a time. Each member runs in a fresh worker process (Python 3.11 and
+later), so no Fortran state is left over from an earlier member; ``processes``
+members run at the same time::
 
     import gotm
     from gotm.ensemble import Member, run_ensemble
@@ -20,8 +21,10 @@ workers) can return results directly: it is called with the simulation after its
 last time step, before it is finished.
 """
 
+import concurrent.futures
 import multiprocessing
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, List, Optional, Sequence, Union
@@ -84,7 +87,11 @@ def run_ensemble(
         if m.workdir is not None:
             m.workdir = str(Path(m.workdir).resolve())
     processes = min(processes or os.cpu_count() or 1, len(members)) or 1
-    # "spawn": every worker starts with fresh Fortran state, independent of the parent
+    # "spawn": every worker starts with fresh Fortran state, independent of the parent;
+    # one member per worker process, so nothing is left over from an earlier member
+    # (Python >= 3.11). A worker that dies (e.g. a Fortran runtime error) raises
+    # BrokenProcessPool instead of leaving the call waiting.
     ctx = multiprocessing.get_context("spawn")
-    with ctx.Pool(processes) as pool:
-        return pool.map(_run_member, [(m, collect) for m in members], chunksize=1)
+    fresh = {"max_tasks_per_child": 1} if sys.version_info >= (3, 11) else {}
+    with concurrent.futures.ProcessPoolExecutor(processes, mp_context=ctx, **fresh) as pool:
+        return list(pool.map(_run_member, [(m, collect) for m in members]))
