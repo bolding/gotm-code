@@ -75,7 +75,7 @@ def tail(text: str, n=MAX_LINES):
     return "\n".join(lines)
 
 
-PYTEST = re.compile(r"^([\w/.-]+\.py)::([\w\[\]./:,=-]+) (PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)", re.M)
+PYTEST = re.compile(r"^([\w/.-]+\.py)::(\S+) (PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)", re.M)
 PYSTATE = {"PASSED": "passed", "XFAIL": "passed", "FAILED": "failed", "ERROR": "failed", "XPASS": "failed",
            "SKIPPED": "skipped"}
 
