@@ -10,7 +10,7 @@ state-of-the-art turbulence model for natural waters. Since its inception more
 than 25 years ago, GOTM has grown into a full-fledged 1D water column model with
 very extensive configuration possibilities, including coupling to a collection of
 biogeochemical models. It has been developed by a group of volunteers over 25+
-years; see https://gotm.net for its history, publications and test cases.
+years; see its :doc:`history`, the :doc:`publications` and the :doc:`test cases <cases>`.
 
 GOTM is written in Fortran. It can be run with the ``gotm`` executable, or from
 Python with the :mod:`gotm` package, which runs the same Fortran code stage by
@@ -40,3 +40,4 @@ All contributors, and the users who helped improve GOTM: :doc:`authors`.
    developers
    tests
    authors
+   history
