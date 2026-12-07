@@ -661,6 +661,10 @@
    if (fabm_calc) call start_gotm_fabm(nlev, fm)
 #endif
 
+!  Diagnostics of the initial state, for the first output record (both roads save it
+!  after initialisation)
+   call do_diagnostics(nlev)
+
    if (list_fields) then
       call fm%list()
       stop 0
