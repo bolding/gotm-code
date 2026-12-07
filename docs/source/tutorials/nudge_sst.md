@@ -1,17 +1,17 @@
-# Tutorial: a Python simulation with a component
+# A Python simulation with a component
 
 This tutorial runs a GOTM test case from Python, adds a component that nudges the
 surface temperature towards an external sea surface temperature (SST), and
 compares the two runs. It takes about ten minutes; each run takes a few seconds.
 
 The whole tutorial is also available as a script,
-{download}`nudge_sst.py <../../python/examples/nudge_sst.py>`, and as a Jupyter
-notebook, {download}`nudge_sst.ipynb <../_notebooks/nudge_sst.ipynb>` (both in
-`python/examples`; the notebook is made from the script by `tools/py2ipynb.py`).
+{download}`nudge_sst.py <../../../python/examples/nudge_sst.py>`, and as a Jupyter
+notebook, {download}`nudge_sst.ipynb <../../_notebooks/nudge_sst.ipynb>` (the script is
+in `python/examples`; the notebook is made from it by `tools/py2ipynb.py`).
 
 ## 1. Set up
 
-Install the Python package as described in {doc}`building` (section "The Python
+Install the Python package as described in {doc}`/building` (section "The Python
 package"), then get the test cases and go to the case used here:
 
 ```sh
@@ -21,7 +21,7 @@ cd gotm-cases/nns_annual
 
 `nns_annual` is a year (1998) at a station in the northern North Sea, 110 m deep,
 with 110 layers and a time step of one hour, forced by observed meteorology (see
-{doc}`cases`). The directory holds the configuration `gotm.yaml` and the input
+{doc}`/cases`). The directory holds the configuration `gotm.yaml` and the input
 files. One of them, `sst.dat`, is the observed SST every three hours; here it plays
 the part of an external SST product, such as satellite data.
 
@@ -72,7 +72,7 @@ end it, after which the next one can start.
 ## 4. Write a component
 
 A component is Python code that GOTM calls at fixed points of each time step
-(the hooks, see {doc}`components`). This one relaxes the temperature of the top
+(the hooks, see {doc}`/components`). This one relaxes the temperature of the top
 layer towards the external SST with a time scale `tau`, after the temperature
 equation has been solved (the hook `after_meanflow`):
 
@@ -173,7 +173,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-```{image} img/tutorial_sst.png
+```{image} ../img/tutorial_sst.png
 :alt: Surface temperature in 1998 of the free and the nudged run and the observed SST
 ```
 
@@ -192,7 +192,7 @@ fig.tight_layout()
 plt.show()
 ```
 
-```{image} img/tutorial_hovmoller.png
+```{image} ../img/tutorial_hovmoller.png
 :alt: Hovmoeller diagram of the temperature difference between the nudged and the free run
 ```
 
@@ -211,6 +211,6 @@ the column is mixed to the bottom in December.
   then `gotm.Simulation(cfg, ...)`.
 - Keep variables in memory instead of writing files: {class}`gotm.output.Recorder`.
 - Run many columns in one process ({class}`gotm.Columns`) or independent runs side
-  by side ({mod}`gotm.ensemble`): {doc}`python`.
-- All hooks and the order of the stages of a time step: {doc}`components`; the full
-  API: {doc}`python_reference`.
+  by side ({mod}`gotm.ensemble`): {doc}`/python`.
+- All hooks and the order of the stages of a time step: {doc}`/components`; the full
+  API: {doc}`/python_reference`.

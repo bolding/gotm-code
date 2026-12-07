@@ -1,10 +1,10 @@
 # %% [markdown]
 # # GOTM from Python: nudging towards an external SST
 #
-# The tutorial of the GOTM documentation (https://gotm.net/source/tutorial.html) as a
-# script and a notebook: run the test case `nns_annual`, add a component that nudges
-# the temperature of the top layer towards an external sea surface temperature (SST),
-# and compare the runs.
+# The tutorial of the GOTM documentation
+# (https://gotm.net/source/tutorials/nudge_sst.html) as a script and a notebook: run
+# the test case `nns_annual`, add a component that nudges the temperature of the top
+# layer towards an external sea surface temperature (SST), and compare the runs.
 #
 # Run it in the directory of the case (`git clone https://github.com/gotm-model/cases.git
 # gotm-cases; cd gotm-cases/nns_annual`). Needs the `gotm` package, `xarray`, `netCDF4`

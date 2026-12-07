@@ -30,7 +30,7 @@ releases
 building
 running_fortran
 python
-tutorial
+tutorials
 components
 cases
 science

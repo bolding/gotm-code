@@ -1,7 +1,7 @@
 # Running GOTM from Python
 
-New to the Python package? The {doc}`tutorial` takes you step by step through a
-simulation with a component of your own.
+New to the Python package? The tutorial {doc}`tutorials/nudge_sst` takes you step
+by step through a simulation with a component of your own; more in {doc}`tutorials`.
 
 ```python
 import gotm
