@@ -42,15 +42,18 @@ autodoc_member_order = "bysource"
 autodoc_typehints = "description"
 
 
-# The classes the package exports (gotm.__all__) are documented once, as gotm.<name>, on the
-# package's page, not again on the page of the module that defines them
+# The classes the package exports (gotm.__all__) are documented as gotm.<name> on the page of
+# the module that defines them, and listed in a table on the package's page
 # (_templates/autosummary/module.rst).
 from sphinx.ext.autodoc.mock import mock  # noqa: E402
 
 with mock(autodoc_mock_imports):
     import gotm
+_exported = [n for n in gotm.__all__ if isinstance(getattr(gotm, n), type)]
 autosummary_context = {
-    "reexported": [n for n in gotm.__all__ if isinstance(getattr(gotm, n), type)],
+    "exported": _exported,
+    "exported_in": {m: [n for n in _exported if getattr(gotm, n).__module__ == m]
+                    for m in {getattr(gotm, n).__module__ for n in _exported}},
 }
 
 intersphinx_mapping = {

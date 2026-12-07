@@ -26,7 +26,7 @@ _SEP = re.compile(r"[\s,]+")
 
 
 class InputError(RuntimeError):
-    pass
+    """An input file or source that cannot be read, or a value outside its limits."""
 
 
 def julian_day(yyyy: int, mm: int, dd: int) -> int:
@@ -135,6 +135,8 @@ class TimeSeriesFile(_File):
     """A GOTM time series file (``timeseries_file_update`` in input.F90)."""
 
     def update(self, jul: int, secs: int):
+        """Read ahead as far as needed and set the variables' targets to the values
+        interpolated linearly in time to (``jul``, ``secs``), kept within the values of the two records around it."""
         if not hasattr(self, "obs2"):
             self.obs1 = np.zeros(self.ncols)
             self.obs2 = np.zeros(self.ncols)
@@ -229,6 +231,9 @@ class ProfileFile(_File):
         return (yy, mm, dd, hh, mi, ss), out
 
     def update(self, jul: int, secs: int, z: np.ndarray):
+        """Read ahead as far as needed and set the variables' targets to the profiles,
+        interpolated to the model grid ``z`` and linearly in time to (``jul``, ``secs``).
+        A file with a single profile gives that profile at all times."""
         if not hasattr(self, "prof2"):
             shape = (z.size, self.ncols)
             self.prof1 = np.zeros(shape)
@@ -285,6 +290,7 @@ class InputSource:
         self.variables: List[InputVariable] = []
 
     def add(self, var: InputVariable):
+        """Provide the input ``var`` from this source."""
         self.variables.append(var)
 
     def values(self, jul: int, secs: int, names: Sequence[str], z: Optional[np.ndarray]) -> Mapping[str, object]:
@@ -293,6 +299,8 @@ class InputSource:
         raise NotImplementedError
 
     def update(self, jul: int, secs: int, z: Optional[np.ndarray] = None):
+        """Set the variables' targets from :meth:`values`, with scale factor, offset and limits
+        applied."""
         values = self.values(jul, secs, [v.name for v in self.variables], z)
         for v in self.variables:
             x = v.scale_factor * np.asarray(values[v.name], dtype=float) + v.add_offset
@@ -336,18 +344,23 @@ class InputManager:
         files.append(f)
 
     def add_scalar(self, var: InputVariable):
+        """Register a scalar input: read from its time series file, or from a source."""
         if not self._add_to_source(var):
             self._add(self.timeseries, TimeSeriesFile, var)
 
     def add_profile(self, var: InputVariable):
+        """Register a profile input: read from its profile file, or from a source."""
         if not self._add_to_source(var):
             self._add(self.profiles, ProfileFile, var)
 
     @property
     def variables(self) -> List[InputVariable]:
+        """All registered inputs, files and sources."""
         return [v for f in (*self.timeseries, *self.profiles, *self._used_sources) for v in f.variables]
 
     def update(self, jul: int, secs: int, z: Optional[np.ndarray] = None):
+        """Update all inputs to the time (``jul``, ``secs``), in the order of ``do_input``:
+        profile files (interpolated to the grid ``z``), time series files, then sources."""
         # Same order as do_input: profile files first, then time series files
         if self.profiles and z is None:
             raise InputError("profile inputs need the model grid (z)")

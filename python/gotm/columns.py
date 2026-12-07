@@ -135,30 +135,38 @@ class Column:
 
     @property
     def n(self) -> int:
+        """The time step in progress during the hooks, the last completed step otherwise
+        (shared by all columns)."""
         return self._parent.n
 
     @property
     def first_step(self) -> int:
+        """Number of the first time step of the simulation."""
         return self._parent.first_step
 
     @property
     def last_step(self) -> int:
+        """Number of the last time step of the simulation."""
         return self._parent.last_step
 
     @property
     def nsteps(self) -> int:
+        """Total number of time steps of the simulation."""
         return self._parent.nsteps
 
     @property
     def dt(self) -> float:
+        """Model time step (s)."""
         return self._parent.dt
 
     @property
     def time(self):
+        """Current model time (shared by all columns)."""
         return self._parent.time
 
     @property
     def julian_time(self):
+        """Current model time as GOTM holds it: (julianday, secondsofday, fsecondsofday)."""
         return self._parent.julian_time
 
     def __repr__(self):
@@ -291,15 +299,18 @@ class Columns:
 
     @property
     def nsteps(self) -> int:
+        """Total number of time steps of the simulation."""
         return self.last_step - self.first_step + 1
 
     @property
     def time(self):
+        """Current model time."""
         jul, _, fsecs = _gotm.get_time()
         return _julian_to_datetime(jul, fsecs)
 
     @property
     def julian_time(self):
+        """Current model time as GOTM holds it: (julianday, secondsofday, fsecondsofday)."""
         return _gotm.get_time()
 
     def _field_shape(self, name: str):

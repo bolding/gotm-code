@@ -152,6 +152,8 @@ class NetCDFOutput(Component):
 
     # -- hooks ---------------------------------------------------------
     def start(self, sim):
+        """Create the file and its variables, and save the initial state if it falls in the
+        output window."""
         import netCDF4
 
         self.sim = sim
@@ -215,6 +217,7 @@ class NetCDFOutput(Component):
     buffer_size = 256
 
     def after_output(self, sim):
+        """Accumulate (for mean or integrated output) and save a record when one is due."""
         self._save(sim)
 
     def _flush(self):
@@ -232,6 +235,7 @@ class NetCDFOutput(Component):
         self.nbuffered = 0
 
     def finish(self, sim):
+        """Write the buffered records and close the file."""
         if self.nc is not None:
             self._flush()
             self.nc.close()
@@ -278,6 +282,8 @@ class OutputManager:
 
     @staticmethod
     def from_config(output: Mapping, output_id: str = "", title: str = "GOTM") -> List[NetCDFOutput]:
+        """One :class:`NetCDFOutput` per file in the ``output`` section; ``output_id`` is
+        appended to each file name."""
         files = []
         for path, s in (output or {}).items():
             s = s or {}
@@ -315,9 +321,11 @@ class Recorder(Component):
         self.data: Dict[str, list] = {v: [] for v in self.names}
 
     def start(self, sim):
+        """Keep the initial state."""
         self._store(sim)
 
     def after_output(self, sim):
+        """Keep the state at every ``interval``-th time step."""
         if (sim.n - sim.first_step + 1) % self.interval == 0:
             self._store(sim)
 
@@ -328,6 +336,8 @@ class Recorder(Component):
         self.sim_fields = {v: sim.fields[v] for v in self.names}
 
     def to_xarray(self):
+        """The recorded variables as an :class:`xarray.Dataset` with a time coordinate; profiles
+        have the dimension ``<name>_level``."""
         import xarray as xr
 
         ds = xr.Dataset(coords={"time": np.array(self.times, dtype="datetime64[ns]")})

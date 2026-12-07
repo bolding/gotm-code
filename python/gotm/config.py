@@ -60,11 +60,14 @@ class Config:
 
     @classmethod
     def load(cls, path: Union[str, os.PathLike] = "gotm.yaml") -> "Config":
+        """Read a configuration from a YAML file. Dates stay strings and only true/false are
+        booleans, as GOTM reads them."""
         with open(path) as f:
             data = yaml.load(f, Loader=_Loader) or {}
         return cls(data, path)
 
     def copy(self) -> "Config":
+        """An independent copy (the settings are copied deeply)."""
         return Config(self.data, self.path)
 
     # ------------------------------------------------------------------
@@ -84,6 +87,7 @@ class Config:
         return node
 
     def get(self, key: str, default: Any = None) -> Any:
+        """The setting at the path ``key`` (e.g. ``"time/dt"``), or ``default`` if it is not set."""
         try:
             return self[key]
         except KeyError:
@@ -133,9 +137,11 @@ class Config:
 
     # ------------------------------------------------------------------
     def dump(self) -> str:
+        """The configuration as YAML text, in GOTM's form (empty settings stay empty)."""
         return yaml.dump(self.data, Dumper=_Dumper, sort_keys=False, default_flow_style=False)
 
     def write(self, path: Union[str, os.PathLike]) -> Path:
+        """Write the configuration as YAML to ``path``; returns the path."""
         path = Path(path)
         path.write_text(self.dump())
         return path

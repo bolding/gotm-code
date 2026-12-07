@@ -50,16 +50,35 @@ class Component:
     #: Names of components whose hooks must run before this one's.
     after: Tuple[str, ...] = ()
 
-    def start(self, sim: "Simulation") -> None: ...
-    def before_step(self, sim: "Simulation") -> None: ...
-    def after_prepare(self, sim: "Simulation") -> None: ...
-    def after_surface(self, sim: "Simulation") -> None: ...
-    def after_meanflow(self, sim: "Simulation") -> None: ...
-    def after_biogeochemistry(self, sim: "Simulation") -> None: ...
-    def after_turbulence(self, sim: "Simulation") -> None: ...
-    def after_diagnostics(self, sim: "Simulation") -> None: ...
-    def after_output(self, sim: "Simulation") -> None: ...
-    def finish(self, sim: "Simulation") -> None: ...
+    def start(self, sim: "Simulation") -> None:
+        """Called once after initialisation, before the initial state is saved."""
+
+    def before_step(self, sim: "Simulation") -> None:
+        """Called at the start of each time step, before the ``prepare`` stage."""
+
+    def after_prepare(self, sim: "Simulation") -> None:
+        """Called after the ``prepare`` stage: time, forcing, observations, Stokes drift."""
+
+    def after_surface(self, sim: "Simulation") -> None:
+        """Called after the ``surface`` stage: air-sea (or ice) fluxes."""
+
+    def after_meanflow(self, sim: "Simulation") -> None:
+        """Called after the ``meanflow`` stage: velocities, temperature, salinity, density."""
+
+    def after_biogeochemistry(self, sim: "Simulation") -> None:
+        """Called after the ``biogeochemistry`` stage (FABM, SPM)."""
+
+    def after_turbulence(self, sim: "Simulation") -> None:
+        """Called after the ``turbulence`` stage: diffusivities and viscosities."""
+
+    def after_diagnostics(self, sim: "Simulation") -> None:
+        """Called after the ``diagnostics`` stage."""
+
+    def after_output(self, sim: "Simulation") -> None:
+        """Called after the ``output`` stage, at the end of the time step."""
+
+    def finish(self, sim: "Simulation") -> None:
+        """Called once at the end of the simulation."""
 
     def __repr__(self):
         return f"<{type(self).__name__} {self.name!r}>"
@@ -123,6 +142,7 @@ class HookTable:
         raise KeyError(name)
 
     def summary(self) -> str:
+        """One line per hook in use: the hook and the names of its components, in calling order."""
         lines = []
         for hook in HOOKS:
             subscribers = getattr(self, hook)
