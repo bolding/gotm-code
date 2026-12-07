@@ -49,7 +49,8 @@ run_ensemble(members, processes=5)
 
 The five members run at the same time; with five processor cores the whole ensemble
 takes about as long as one run (8 s on a laptop). They write `nns_annual_kmin0.nc` to
-`nns_annual_kmin4.nc`. Compare them, with the error of the surface temperature (the
+`nns_annual_kmin4.nc`, and GOTM's messages of each member go to a log file of its own,
+`gotm_kmin0.log` to `gotm_kmin4.log`, instead of the screen. Compare them, with the error of the surface temperature (the
 top layer of `temp`) against the observed SST:
 
 ```python

@@ -114,3 +114,7 @@ def test_ensemble(tmp_path):
     assert len(temps) == 3 and all(t.size == 100 for t in temps)
     assert np.array_equal(temps[0], temps[2])  # same configuration, same result
     assert all((work / f"couette_{i}.nc").exists() for i in range(3))
+    # each member's messages in its own log file, complete (GOTM's closing message)
+    for i in range(3):
+        log = (work / f"gotm_{i}.log").read_text()
+        assert "initialize_gotm" in log and "clean_tridiagonal" in log  # first and last message
