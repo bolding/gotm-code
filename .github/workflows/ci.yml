@@ -149,6 +149,28 @@ jobs:
           python tools/regression.py run --cases ../gotm-cases --python-io --skip resolute out-road
           python tools/regression.py compare out-fortran out-road
 
+  tutorials:
+    name: Tutorials (python/examples)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: gotm
+          conda-remove-defaults: "true"
+      - name: Clone gotm-cases
+        run: git clone --depth 1 https://github.com/gotm-model/cases.git ../gotm-cases
+      - name: Install Python package
+        run: pip install --no-build-isolation . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran
+      - name: Run the tutorial scripts and make their notebooks
+        run: python tools/run_examples.py --cases ../gotm-cases
+
   docs:
     name: Documentation (Sphinx + FORD)
     runs-on: ubuntu-latest

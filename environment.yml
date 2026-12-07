@@ -17,6 +17,8 @@ dependencies:
   - netcdf4
   - pyyaml
   - pytest
+  # the tutorials (python/examples)
+  - matplotlib-base
   - pip
 variables:
   # Make CMake use the environment's gfortran: without FC it finds a system

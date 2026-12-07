@@ -3,7 +3,8 @@
 
 The "percent" format, as used by VS Code, Spyder, PyCharm and jupytext: a line
 ``# %%`` starts a code cell, ``# %% [markdown]`` a Markdown cell whose lines are
-comments (``# text``). Text before the first marker is a code cell. No dependencies.
+comments (``# text``). Text before the first marker is a code cell, unless it is only
+comments (such as the ``# gotm-case:`` line of the examples). No dependencies.
 
     python tools/py2ipynb.py python/examples/nudge_sst.py [notebook.ipynb]
 """
@@ -33,7 +34,9 @@ def cells(text):
 
 def notebook(text):
     nb_cells = []
-    for kind, lines in cells(text):
+    for i, (kind, lines) in enumerate(cells(text)):
+        if i == 0 and all(not line.strip() or line.lstrip().startswith("#") for line in lines):
+            continue
         while lines and not lines[0].strip():
             lines.pop(0)
         while lines and not lines[-1].strip():

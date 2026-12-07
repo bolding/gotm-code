@@ -1,3 +1,5 @@
+# gotm-case: nns_annual
+
 # %% [markdown]
 # # GOTM from Python: nudging towards an external SST
 #
