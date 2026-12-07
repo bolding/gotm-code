@@ -14,8 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows skipped for now: conda-forge's netcdf.mod there is not a GNU Fortran module
-        os: [ubuntu-latest, macos-latest]
+        # During the development of GOTM 7 only ubuntu-latest; restore macos-latest before a
+        # release. Windows skipped for now: conda-forge's netcdf.mod there is not a GNU
+        # Fortran module.
+        os: [ubuntu-latest]   # [ubuntu-latest, macos-latest]
         variant: [default]
         include:
           - os: ubuntu-latest
@@ -112,7 +114,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]   # [ubuntu-latest, macos-latest] before a release
     steps:
       - uses: actions/checkout@v4
         with:

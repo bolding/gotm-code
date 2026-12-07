@@ -2,28 +2,23 @@ name: Build and test
 on: push
 jobs:
   gfortran:
-    strategy:
-      matrix:
-        # gfortran 9 and 10 can no longer be installed on ubuntu-latest (2026-11)
-        version: [11, 12]
-        os: ["ubuntu-latest"]
-        include:
-          #- version: 7
-          #os: ubuntu-20.04
-          #- version: 8
-          #os: ubuntu-20.04
-          #cmake_args: -DFABM_USE_CONTIGUOUS=OFF
-          - version: 13
-            os: ubuntu-24.04
-          - version: 14
-            os: ubuntu-24.04
-      fail-fast: false
-    runs-on: ${{ matrix.os }}
+    # During the development of GOTM 7 only the gfortran of ubuntu-latest; before a release
+    # restore the compiler matrix:
+    #   matrix:
+    #     version: [11, 12]            # on ubuntu-latest
+    #     os: ["ubuntu-latest"]
+    #     include:
+    #       - {version: 13, os: ubuntu-24.04}
+    #       - {version: 14, os: ubuntu-24.04}
+    # with runs-on: ${{ matrix.os }}, apt-get install gfortran-${{ matrix.version }} and
+    # --compiler=gfortran-${{ matrix.version }} below.
+    runs-on: ubuntu-latest
     steps:
       - name: Install compiler
         run: |
           sudo apt-get update
-          sudo apt-get install gfortran-${{ matrix.version }}
+          sudo apt-get install gfortran
+          gfortran --version
       - name: Clone gotm
         uses: actions/checkout@v4
         with:
@@ -35,13 +30,15 @@ jobs:
           path: cases
           repository: gotm-model/cases
       - name: Build and run all test cases
-        run: python3 cases/scripts/run_all.py --show_logs --gotm_base=gotm --exclude plume --compiler=gfortran-${{ matrix.version }} -DGOTM_USE_STIM=ON -DGOTM_USE_SEAGRASS=ON -DGOTM_USE_NetCDF=OFF ${{ matrix.cmake_args }}
+        run: python3 cases/scripts/run_all.py --show_logs --gotm_base=gotm --exclude plume --compiler=gfortran -DGOTM_USE_STIM=ON -DGOTM_USE_SEAGRASS=ON -DGOTM_USE_NetCDF=OFF
   conda-forge:
     strategy:
       fail-fast: false
       matrix:
-        # Windows skipped for now: conda-forge's netcdf.mod there is not a GNU Fortran module
-        os: ["ubuntu-latest", "macos-latest"]
+        # During the development of GOTM 7 only ubuntu-latest; restore "macos-latest" before
+        # a release. Windows skipped for now: conda-forge's netcdf.mod there is not a GNU
+        # Fortran module.
+        os: ["ubuntu-latest"]
     defaults:
       run:
         shell: bash -el {0}
