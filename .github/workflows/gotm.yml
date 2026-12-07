@@ -1,7 +1,29 @@
 name: Build and test
-on: push
+on:
+  push:
+  workflow_dispatch:
 jobs:
+  changes:
+    # Only for changes outside the documentation and the Python package
+    # (tools/ci_changes.py; see ci.yml)
+    name: Changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      fortran: ${{ steps.areas.outputs.fortran }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: areas
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 tools/ci_changes.py --all
+          else
+            python3 tools/ci_changes.py ${{ github.event.before }} ${{ github.sha }}
+          fi
   gfortran:
+    needs: changes
+    if: needs.changes.outputs.fortran == 'true'
     # During the development of GOTM 7 only the gfortran of ubuntu-latest; before a release
     # restore the compiler matrix:
     #   matrix:
@@ -32,6 +54,8 @@ jobs:
       - name: Build and run all test cases
         run: python3 cases/scripts/run_all.py --show_logs --gotm_base=gotm --exclude plume --compiler=gfortran -DGOTM_USE_STIM=ON -DGOTM_USE_SEAGRASS=ON -DGOTM_USE_NetCDF=OFF
   conda-forge:
+    needs: changes
+    if: needs.changes.outputs.fortran == 'true'
     strategy:
       fail-fast: false
       matrix:
