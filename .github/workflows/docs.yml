@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      pdf:
+        description: "Also build the PDF (needs TeX Live: several minutes more)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,6 +28,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      BUILD_PDF: ${{ github.event_name != 'workflow_dispatch' || inputs.pdf }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,14 +37,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Installing TeX Live with apt-get took from 2 to 9 minutes, depending on the
-      # mirror; the packages are cached (restored in well under a minute). Change
-      # "version" to refresh the cache.
-      - name: Install TeX Live and graphviz (cached)
-        uses: awalsh128/cache-apt-pkgs-action@v1
-        with:
-          packages: graphviz texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-freefont-otf latexmk
-          version: 1
+      # TeX Live is only needed for the PDF; installing it takes 2 to 9 minutes (apt
+      # mirrors). Manual runs (previews) skip it unless asked and keep the published PDF.
+      - name: Install graphviz
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
+      - name: Install TeX Live
+        if: env.BUILD_PDF == 'true'
+        run: |
+          sudo apt-get install -y texlive-xetex texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended fonts-freefont-otf latexmk
       - name: Install documentation tools
         run: pip install sphinx furo myst-parser sphinxcontrib-bibtex ford numpy pyyaml
       - name: Nightly test results
@@ -54,7 +62,11 @@ jobs:
         env:
           GOTM_REPO: ${{ github.repository }}
       - name: Scientific documentation as PDF (gotm.pdf)
+        if: env.BUILD_PDF == 'true'
         run: make -C docs pdf
+      - name: Keep the published PDF
+        if: env.BUILD_PDF != 'true'
+        run: curl -fsSL -o docs/_build/html/gotm.pdf https://gotm.net/source/gotm.pdf || echo "no published PDF"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html
