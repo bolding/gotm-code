@@ -29,7 +29,7 @@ python:
 	python ../tools/science_doc.py _science
 	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
 	python ../tools/release_notes.py > source/releases.md
-	mkdir -p _notebooks && python ../tools/py2ipynb.py ../python/examples/nudge_sst.py _notebooks/nudge_sst.ipynb
+	mkdir -p _notebooks && for f in ../python/examples/*.py; do python ../tools/py2ipynb.py $$f _notebooks/`basename $$f .py`.ipynb; done
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 	$(SPHINXBUILD) -b html -c science _science $(BUILDDIR)/html/science
 

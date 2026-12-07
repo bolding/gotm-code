@@ -8,4 +8,5 @@ notebook, from the scripts in `python/examples`.
 :maxdepth: 1
 
 tutorials/nudge_sst
+tutorials/several_runs
 ```
