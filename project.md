@@ -64,6 +64,11 @@ or, for the Python front end, `pip install --no-build-isolation -e .`
 
 Full build instructions are in the [README](https://github.com/gotm-model/code/blob/main/README.md).
 
+## References and documentation status
+
+- [Bibliography](page/bibliography.html): the references cited in the doc comments.
+- [Documentation to do](page/doc_status.html): what is not fully documented yet.
+
 ## Repository Layout
 
 | Directory | Contents |
