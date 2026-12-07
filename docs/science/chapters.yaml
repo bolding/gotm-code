@@ -82,8 +82,8 @@
   sources:
     - src/observations/observations.F90
     - src/observations/analytical_profile.F90
-    - src/observations/const_nnt.F90
-    - src/observations/const_nns.F90
+    - src/observations/const_NNT.F90
+    - src/observations/const_NNS.F90
 - name: output
 - name: util
   sources:

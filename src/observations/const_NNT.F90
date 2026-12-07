@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   subroutine const_nnt(nlev,z,zi,T_top,S_const,NN,gravity,T)
+   subroutine const_NNT(nlev,z,zi,T_top,S_const,NN,gravity,T)
    !! Create a temperature profile with constant buoyancy frequency
    !!
    !! This routine creates a vertical temperature profile `T` with the
@@ -46,6 +46,6 @@
       T(i)   = T(i+1) - 1._rk/(gravity*lalpha)*NN*(z(i+1)-z(i))
    end do
 
-   end subroutine const_nnt
+   end subroutine const_NNT
 
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org

@@ -77,10 +77,12 @@ name in each.
   ...) are defined in `docs/science/macros.tex`. A new source file goes into
   `chapters.yaml` as well.
 - File names and the names of modules and procedures are lower case, with underscores
-  between words (`const_nns.F90`, `subroutine const_nns`, `uv_ts_equation`), not mixed
-  case: Fortran ignores case in names, file systems do not, and macOS and Windows file
-  systems ignore it in a way that makes renames awkward. Bundled third-party code
-  (`src/util/jmfwg06`) keeps the names of its authors.
+  between words (`gotm_kinds.F90`, `subroutine do_turbulence`), not mixed case such as
+  `uvTSequation`: Fortran ignores case in names, file systems do not, and macOS and
+  Windows file systems ignore it in a way that makes renames awkward. Established
+  symbols keep their case, e.g. `NN` (the buoyancy frequency squared) in
+  `const_NNS.F90`. Bundled third-party code (`src/util/jmfwg06`) keeps the names of its
+  authors.
 - Reals are `real(rk)` and real constants carry the kind, `1._rk`, `0.5_rk`;
   `rk` comes from the module `gotm_kinds` (`use gotm_kinds, only: rk`,
   `src/util/gotm_kinds.F90`). There are no precision macros in `cppdefs.h`.
