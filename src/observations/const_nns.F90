@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   subroutine const_NNS(nlev,z,zi,S_top,T_const,NN,gravity,S)
+   subroutine const_nns(nlev,z,zi,S_top,T_const,NN,gravity,S)
    !! Create a salinity profile with constant buoyancy frequency
    !!
    !! This routine creates a vertical salinity profile `S` with the
@@ -46,6 +46,6 @@
       S(i)   = S(i+1) + 1._rk/(gravity*lbeta)*NN*(z(i+1)-z(i))
    end do
    
-   end subroutine const_NNS   
+   end subroutine const_nns   
 
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org

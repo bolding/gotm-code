@@ -507,7 +507,7 @@
 ! Copyright by the GOTM-team under the GNU Public License - www.gnu.org
 
 #if 0
-   subroutine register_AAA_variables(nlev)
+   subroutine register_aaa_variables(nlev)
    !! AAA variable registration
 
    IMPLICIT NONE
@@ -515,8 +515,8 @@
    ! Arguments
    integer, intent(in) :: nlev
       !! Number of vertical layers
-   LEVEL2 'register_AAA_variables()'
+   LEVEL2 'register_aaa_variables()'
 
    return
-   end subroutine register_AAA_variables
+   end subroutine register_aaa_variables
 #endif
