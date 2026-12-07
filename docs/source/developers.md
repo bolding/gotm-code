@@ -83,6 +83,9 @@ name in each.
   symbols keep their case, e.g. `NN` (the buoyancy frequency squared) in
   `const_NNS.F90`. Bundled third-party code (`src/util/jmfwg06`) keeps the names of its
   authors.
+- Procedures are separated by a comment line of 72 columns,
+  `!-----------------------------------------------------------------------`, between
+  the end of one and the start of the next.
 - Reals are `real(rk)` and real constants carry the kind, `1._rk`, `0.5_rk`;
   `rk` comes from the module `gotm_kinds` (`use gotm_kinds, only: rk`,
   `src/util/gotm_kinds.F90`). There are no precision macros in `cppdefs.h`.
