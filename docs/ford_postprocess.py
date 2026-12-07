@@ -4,6 +4,8 @@ r"""Post-process FORD's output (docs/Makefile, target fortran).
 2. No "Namelists" tab: GOTM is configured with gotm.yaml. The turbulence namelist reader
    stays in the code for GETM; its namelists are documented on its own page
    (init_turbulence_nml) only, not in the menu of every page.
+   No "Pages" tab either (FORD's tab for page_dir, ford/pages): its pages, the
+   bibliography and "Documentation to do", are reached through links.
 3. Equation references to another page: a reference \eqref{X} to an equation that is not on
    the same page (MathJax would show "(???)") becomes a link to the equation in the
    scientific documentation (science/<chapter>.html, written by Sphinx from the same doc
@@ -53,9 +55,9 @@ if ">Original Authors</h2>" not in html:
                       for tag, (name, body) in zip((opening.group(0), second), CONTENT))
     index.write_text(html[:opening.start()] + boxes + html[end + len("</div>"):])
 
-# 2. the "Namelists" tab on every page
-NAV = re.compile(r'\s*<li class="nav-item">\s*<a class="nav-link" href="[^"]*/lists/namelists\.html">'
-                 r'Namelists</a>\s*</li>')
+# 2. the "Namelists" and "Pages" tabs on every page
+NAV = re.compile(r'\s*<li class="nav-item">\s*<a class="nav-link" href="(?:[^"]*/lists/namelists\.html">Namelists'
+                 r'|(?:(?:\.\./)*page/)?index\.html">Pages)</a>\s*</li>')
 for page in root.rglob("*.html"):
     html = page.read_text()
     new = NAV.sub("", html)
