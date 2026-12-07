@@ -31,6 +31,7 @@ building
 running_fortran
 python
 components
+python_reference
 cases
 science
 publications

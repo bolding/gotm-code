@@ -97,37 +97,10 @@ columns in `Turbulence`; GOTM itself needs about 1 MB.
 
 ## API
 
-```{eval-rst}
-.. autoclass:: gotm.Simulation
-   :members:
-   :special-members: __getitem__
-```
-
-```{eval-rst}
-.. autoclass:: gotm.Field
-   :members:
-```
-
-```{eval-rst}
-.. autoclass:: gotm.Columns
-   :members:
-```
-
-```{eval-rst}
-.. autoclass:: gotm.Column
-   :members:
-```
-
-```{eval-rst}
-.. automodule:: gotm.turbulence
-```
-
-```{eval-rst}
-.. autoclass:: gotm.turbulence.Turbulence
-   :members: step, finish
-```
-
-```{eval-rst}
-.. autoclass:: gotm.turbulence.Turbulence3D
-   :members: step, initial_profile, fill_initial, finish
-```
+The classes and functions of the package are described in the {doc}`python_reference`:
+{class}`gotm.Simulation`, {class}`gotm.Field`, {class}`gotm.Columns`,
+{class}`gotm.Column`, {class}`gotm.Config`, the turbulence library
+({class}`gotm.turbulence.Turbulence`, {class}`gotm.turbulence.Turbulence3D`),
+ensembles ({mod}`gotm.ensemble`), output ({mod}`gotm.output`), forcing and
+observations ({mod}`gotm.input`) and the conversion of namelists
+({mod}`gotm.nml2yaml`).

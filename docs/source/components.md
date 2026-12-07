@@ -2,6 +2,7 @@
 
 ```{eval-rst}
 .. automodule:: gotm.component
+   :no-index:
 ```
 
 ## Writing a component
@@ -25,20 +26,6 @@ sim.run()
 
 ## API
 
-```{eval-rst}
-.. autoclass:: gotm.Component
-   :members:
-```
-
-```{eval-rst}
-.. autoclass:: gotm.HookTable
-   :members:
-```
-
-```{eval-rst}
-.. autodata:: gotm.component.STAGES
-```
-
-```{eval-rst}
-.. autodata:: gotm.component.HOOKS
-```
+{class}`gotm.Component`, {class}`gotm.HookTable` and the lists of stages and hooks
+({data}`gotm.component.STAGES`, {data}`gotm.component.HOOKS`) are described in the
+{doc}`python_reference` ({mod}`gotm.component`).

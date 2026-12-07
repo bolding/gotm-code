@@ -49,3 +49,4 @@ doc/protex.pl
 *.swp
 *~
 .vscode/
+docs/source/api/

@@ -43,14 +43,11 @@ HOOKS = (
 
 
 class Component:
-    """Base class for components. Override any of the hook methods.
+    """Base class for components. Override any of the hook methods."""
 
-    Attributes:
-        name: unique name of the component within a simulation
-        after: names of components whose hooks must run before this one's
-    """
-
+    #: Unique name of the component within a simulation.
     name: str = ""
+    #: Names of components whose hooks must run before this one's.
     after: Tuple[str, ...] = ()
 
     def start(self, sim: "Simulation") -> None: ...

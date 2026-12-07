@@ -114,11 +114,14 @@ def to_yaml(turbulence: dict, dropped=(), source: str = "") -> str:
 
 
 def add_arguments(p: argparse.ArgumentParser):
+    """Add the arguments of the conversion to the argument parser *p*."""
     p.add_argument("namelist", help="gotmturb.nml")
     p.add_argument("-o", "--output", help="YAML file to write (default: standard output)")
 
 
 def run(args) -> int:
+    """Convert the namelist ``args.namelist`` and write the YAML to ``args.output`` (default:
+    standard output)."""
     turbulence, dropped = convert_file(args.namelist)
     text = to_yaml(turbulence, dropped, os.path.basename(args.namelist))
     if args.output:
@@ -130,6 +133,7 @@ def run(args) -> int:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """``python -m gotm.nml2yaml``: convert a namelist given on the command line."""
     p = argparse.ArgumentParser(prog="python -m gotm.nml2yaml", description=__doc__.split("\n\n")[0])
     add_arguments(p)
     return run(p.parse_args(argv))

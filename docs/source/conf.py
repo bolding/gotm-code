@@ -9,6 +9,9 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "python"))
+# Document this tree's package, also where an editable install of another checkout would
+# redirect "import gotm" (scikit-build-core installs an import hook that precedes sys.path).
+sys.meta_path = [f for f in sys.meta_path if type(f).__name__ != "ScikitBuildRedirectingFinder"]
 
 with open(os.path.join(ROOT, "CMakeLists.txt")) as f:
     release = re.search(r"project\s*\(\s*gotm\b[^)]*?VERSION\s+([0-9.]+)", f.read()).group(1)
@@ -20,18 +23,35 @@ copyright = "the GOTM team, GNU General Public License"
 
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
     "sphinx.ext.intersphinx",
     "myst_parser",
     "sphinxcontrib.bibtex",
 ]
-source_suffix = {".md": "markdown"}
+# The pages are Markdown; .rst only for the module pages that autosummary writes into api/
+# (the Python reference, python_reference.md; template in _templates/autosummary).
+source_suffix = {".md": "markdown", ".rst": "restructuredtext"}
+templates_path = ["_templates"]
+autosummary_generate = True
 
 # The documentation builds without the compiled extension.
 autodoc_mock_imports = ["gotm._gotm", "gotm._version"]
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
+
+
+# The classes the package exports (gotm.__all__) are documented once, as gotm.<name>, on the
+# package's page, not again on the page of the module that defines them
+# (_templates/autosummary/module.rst).
+from sphinx.ext.autodoc.mock import mock  # noqa: E402
+
+with mock(autodoc_mock_imports):
+    import gotm
+autosummary_context = {
+    "reexported": [n for n in gotm.__all__ if isinstance(getattr(gotm, n), type)],
+}
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
