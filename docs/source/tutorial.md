@@ -4,6 +4,11 @@ This tutorial runs a GOTM test case from Python, adds a component that nudges th
 surface temperature towards an external sea surface temperature (SST), and
 compares the two runs. It takes about ten minutes; each run takes a few seconds.
 
+The whole tutorial is also available as a script,
+{download}`nudge_sst.py <../../python/examples/nudge_sst.py>`, and as a Jupyter
+notebook, {download}`nudge_sst.ipynb <../_notebooks/nudge_sst.ipynb>` (both in
+`python/examples`; the notebook is made from the script by `tools/py2ipynb.py`).
+
 ## 1. Set up
 
 Install the Python package as described in {doc}`building` (section "The Python
@@ -104,6 +109,12 @@ class NudgeSST(gotm.Component):
         T = sim["temp"]  # a view of GOTM's temperature, bottom to surface
         T[-1] += sim.dt / self.tau * (target - T[-1])
 ```
+
+The hooks of a component are called with the simulation as their only argument;
+anything else a component needs, such as the SST and `tau` here, is passed to its
+constructor and kept as attributes. As they are ordinary attributes, they can also be
+changed while the model runs, e.g. `nudge.tau = 6 * 3600.0` between two calls of
+`sim.advance()`.
 
 The component only reads the model time (`sim.time`), the time step (`sim.dt`)
 and the temperature; the change it makes to the temperature is seen by the rest
