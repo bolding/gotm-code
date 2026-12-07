@@ -60,6 +60,8 @@
    return
    end subroutine do_register_all_variables
 
+!-----------------------------------------------------------------------
+
    subroutine register_coordinate_variables(lat,lon)
    !! Coordinate variable registration
 
@@ -79,6 +81,8 @@
    call field%attributes%set('axis', 'Y')
 
    end subroutine register_coordinate_variables
+
+!-----------------------------------------------------------------------
 
    subroutine register_airsea_variables(nlev)
    !! airsea variable registration
@@ -137,6 +141,8 @@
 
    end subroutine register_airsea_variables
 
+!-----------------------------------------------------------------------
+
 #ifdef _ICE_
    subroutine register_stim_variables(nlev)
    !! ice variable registration
@@ -185,6 +191,8 @@
    end subroutine register_stim_variables
 #endif
 
+!-----------------------------------------------------------------------
+
    subroutine register_observation_variables(nlev)
    !! observation variable registration
 
@@ -208,6 +216,8 @@
 
    return
    end subroutine register_observation_variables
+
+!-----------------------------------------------------------------------
 
    subroutine register_stokes_drift_variables(nlev)
    !! Stokes drift variable registration
@@ -245,6 +255,8 @@
 
    return
    end subroutine register_stokes_drift_variables
+
+!-----------------------------------------------------------------------
 
 #if 0
    subroutine register_stream_variables(nlev)
@@ -287,6 +299,8 @@
    end subroutine register_stream_variables
 #endif
 
+!-----------------------------------------------------------------------
+
    subroutine register_density_variables(nlev)
    !! density variable registration
 
@@ -307,6 +321,8 @@
    end if
 
    end subroutine register_density_variables
+
+!-----------------------------------------------------------------------
 
    subroutine register_meanflow_variables(nlev)
    !! meanflow variable registration
@@ -379,6 +395,8 @@
    return
    end subroutine register_meanflow_variables
 
+!-----------------------------------------------------------------------
+
 #ifdef _SEAGRASS_
    subroutine register_seagrass_variables(nlev)
    !! seagrass variable registration
@@ -399,6 +417,8 @@
    end if
    end subroutine register_seagrass_variables
 #endif
+
+!-----------------------------------------------------------------------
 
    subroutine register_turbulence_variables(nlev)
    !! turbulence variable registration
@@ -452,6 +472,8 @@
    return
    end subroutine register_turbulence_variables
 
+!-----------------------------------------------------------------------
+
 #ifdef _CVMIX_
    subroutine register_cvmix_variables(nlev)
    !! CVMix variable registration (boundary layer depths)
@@ -468,6 +490,8 @@
 
    end subroutine register_cvmix_variables
 #endif
+
+!-----------------------------------------------------------------------
 
    subroutine register_diagnostic_variables(nlev)
    !! diagnostic variable registration

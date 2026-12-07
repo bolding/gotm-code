@@ -376,6 +376,8 @@
 
    end subroutine init_observations_yaml
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_observations(depth,nlev,z,zi,h,gravity)
    !! Allocate the observation arrays and set up the relaxation time profiles
    !!
@@ -568,6 +570,8 @@
 
    end subroutine post_init_observations
 
+!-----------------------------------------------------------------------
+
    subroutine get_all_obs(julday,secs,nlev,z)
    !! Update all observations
    !!
@@ -618,6 +622,8 @@
 
    end subroutine get_all_obs
 
+!-----------------------------------------------------------------------
+
    subroutine clean_observations()
    !! Clean up the observation module
    !!
@@ -641,6 +647,7 @@
 
    end subroutine clean_observations
 
+!-----------------------------------------------------------------------
 
    subroutine set_observations_state(state)
    !! Make `state` the current state: the module-level names point to its variables.
@@ -678,6 +685,8 @@
    TRelaxTau => state%TRelaxTau
    end subroutine set_observations_state
 
+!-----------------------------------------------------------------------
+
    subroutine free_observations_state(state)
    !! Release the input objects and arrays of `state` (the module-level names are
    !! not changed: make another state current first if `state` is the current one)
@@ -713,6 +722,8 @@
    if (associated(state%SRelaxTau)) deallocate(state%SRelaxTau)
    if (associated(state%TRelaxTau)) deallocate(state%TRelaxTau)
    end subroutine free_observations_state
+
+!-----------------------------------------------------------------------
 
 #ifdef _PRINTSTATE_
    subroutine print_state_observations()

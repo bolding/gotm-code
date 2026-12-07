@@ -313,6 +313,8 @@
    return
    end subroutine init_airsea_yaml
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_airsea(lat,lon)
    !! Complete the initialisation of the air--sea interaction module
    !!
@@ -477,6 +479,8 @@
 
    end subroutine post_init_airsea
 
+!-----------------------------------------------------------------------
+
    subroutine surface_fluxes(surface_temp,sensible,latent,longwave_radiation)
    !! Compute surface heat fluxes for a given surface temperature
 
@@ -500,6 +504,8 @@
    longwave_radiation = ql_input%value
    return
    end subroutine surface_fluxes
+
+!-----------------------------------------------------------------------
 
    subroutine do_airsea(jul,secs)
    !! Obtain the air--sea fluxes
@@ -569,6 +575,8 @@
 
    end subroutine do_airsea
 
+!-----------------------------------------------------------------------
+
    subroutine clean_airsea
    !! Finish the air--sea interactions
    !!
@@ -591,6 +599,8 @@
    call set_airsea_state(default_airsea_state)
 
    end subroutine clean_airsea
+
+!-----------------------------------------------------------------------
 
    subroutine fluxes_for_sst(sst_in, ssu_in, ssv_in, jul, secs, sensible, latent, longwave, taux, tauy, evaporation)
    !! The fluxes that the bulk formulae give for the sea surface temperature `sst_in`
@@ -649,6 +659,8 @@
    L = L_saved; rhoa = rhoa_saved; ta = ta_saved
    end subroutine fluxes_for_sst
 
+!-----------------------------------------------------------------------
+
    subroutine set_airsea_state(state)
    !! Make `state` the current state: the module-level names point to its variables.
    !! `state` must be a target that outlives its use.
@@ -696,6 +708,8 @@
    msecs => state%msecs
    end subroutine set_airsea_state
 
+!-----------------------------------------------------------------------
+
    subroutine free_airsea_state(state)
    !! Release the input objects of `state` (make another state current first if
    !! `state` is the current one)
@@ -719,6 +733,8 @@
    if (associated(state%sst_obs_input)) deallocate(state%sst_obs_input)
    if (associated(state%sss_input)) deallocate(state%sss_input)
    end subroutine free_airsea_state
+
+!-----------------------------------------------------------------------
 
    subroutine flux_from_meteo(jul,secs)
    !! Read meteo data, interpolate in time
@@ -903,6 +919,8 @@
 
    end subroutine flux_from_meteo
 
+!-----------------------------------------------------------------------
+
    subroutine integrated_fluxes(dt)
    !! Integrate short--wave and sea surface fluxes
    !!
@@ -927,6 +945,8 @@
    return
    end subroutine integrated_fluxes
 
+!-----------------------------------------------------------------------
+
    subroutine set_sst(temp)
    !! Set the SST to be used from model.
    !!
@@ -946,6 +966,8 @@
    sst = temp
    return
    end subroutine set_sst
+
+!-----------------------------------------------------------------------
 
    subroutine set_ssuv(uvel,vvel)
    !! Set the surface velocities to be used from model.
@@ -969,6 +991,8 @@
    end if
 
    end subroutine set_ssuv
+
+!-----------------------------------------------------------------------
 
 #ifdef _PRINTSTATE_
    subroutine print_state_airsea()

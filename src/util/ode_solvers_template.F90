@@ -187,6 +187,8 @@
 
    end subroutine euler_forward
 
+!-----------------------------------------------------------------------
+
    subroutine runge_kutta_2()
    !! Second-order Runge-Kutta scheme
    !!
@@ -220,6 +222,8 @@
    cc = cc + dt*rhs
 
    end subroutine runge_kutta_2
+
+!-----------------------------------------------------------------------
 
    subroutine runge_kutta_4()
    !! Fourth-order Runge-Kutta scheme
@@ -274,6 +278,8 @@
 
    end subroutine runge_kutta_4
 
+!-----------------------------------------------------------------------
+
    subroutine patankar()
    !! First-order Patankar scheme
    !!
@@ -311,6 +317,8 @@
    _ODE_LOOP_END_
 
    end subroutine patankar
+
+!-----------------------------------------------------------------------
 
    subroutine patankar_runge_kutta_2()
    !! Second-order Patankar-Runge-Kutta scheme
@@ -375,6 +383,8 @@
    _ODE_LOOP_END_
 
    end subroutine patankar_runge_kutta_2
+
+!-----------------------------------------------------------------------
 
    subroutine patankar_runge_kutta_4()
    !! Fourth-order Patankar-Runge-Kutta scheme
@@ -449,6 +459,8 @@
 
    end subroutine patankar_runge_kutta_4
 
+!-----------------------------------------------------------------------
+
    subroutine modified_patankar()
    !! First-order Modified Patankar scheme
    !!
@@ -491,6 +503,8 @@
    _ODE_LOOP_END_
 
    end subroutine modified_patankar
+
+!-----------------------------------------------------------------------
 
    subroutine modified_patankar_2()
    !! Second-order Modified Patankar-Runge-Kutta scheme
@@ -579,6 +593,8 @@
 
    end subroutine modified_patankar_2
 
+!-----------------------------------------------------------------------
+
    subroutine modified_patankar_4()
    !! Fourth-order Modified Patankar-Runge-Kutta scheme
    !!
@@ -665,6 +681,8 @@
 
    end subroutine modified_patankar_4
 
+!-----------------------------------------------------------------------
+
    subroutine emp_1()
    !! First-order Extended Modified Patankar scheme
    !!
@@ -696,6 +714,8 @@
    _ODE_LOOP_END_
 
    end subroutine emp_1
+
+!-----------------------------------------------------------------------
 
    subroutine emp_2()
    !! Second-order Extended Modified Patankar scheme
@@ -760,6 +780,8 @@
    _ODE_LOOP_END_ ! ci (z-levels)
 
    end subroutine emp_2
+
+!-----------------------------------------------------------------------
 
    subroutine findp_bisection(numc, cc, derivative, dt, accuracy, pi)
    !! Calculation of the EMP product term 'p'
@@ -883,6 +905,8 @@
    end if
 
    end subroutine findp_bisection
+
+!-----------------------------------------------------------------------
 
    subroutine matrix(n,a,r,c)
    !! Matrix solver

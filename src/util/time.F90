@@ -116,6 +116,8 @@
    return
    end subroutine init_time
 
+!-----------------------------------------------------------------------
+
    subroutine calendar_date(julian,yyyy,mm,dd)
    !! Convert true Julian day to calendar date
    !!
@@ -158,6 +160,8 @@
    return
    end subroutine calendar_date
 
+!-----------------------------------------------------------------------
+
    subroutine julian_day(yyyy,mm,dd,julian)
    !! Convert a calendar date to true Julian day
    !!
@@ -194,6 +198,8 @@
    return
    end subroutine julian_day
 
+!-----------------------------------------------------------------------
+
    subroutine update_time(n)
    !! Keep track of time (Julian days and seconds)
    !!
@@ -227,6 +233,8 @@
    return
    end subroutine update_time
 
+!-----------------------------------------------------------------------
+
    subroutine read_time_string(timestr,jul,secs)
    !! Convert a time string to Julian day and seconds
    !!
@@ -256,6 +264,8 @@
 
    return
    end subroutine read_time_string
+
+!-----------------------------------------------------------------------
 
    subroutine write_time_string(jul,secs,timestr)
    !! Convert Julian day and seconds into a time string
@@ -290,6 +300,8 @@
    return
    end subroutine write_time_string
 
+!-----------------------------------------------------------------------
+
    real(rk) FUNCTION time_diff(jul1,secs1,jul2,secs2)
    !! Return the time difference in seconds
    !!
@@ -315,6 +327,8 @@
    return
    end function  time_diff
 
+!-----------------------------------------------------------------------
+
    subroutine sunrise_sunset(latitude,declination,sunrise,sunset)
    !! Return the times of sunrise and sunset
    !!
@@ -339,6 +353,8 @@
    sunset  = 12._rk + hour
    return
    end subroutine  sunrise_sunset
+
+!-----------------------------------------------------------------------
 
    logical function in_time_interval(j1,s1,j,s,j2,s2)
    !! Check if a time is within a given time interval
@@ -366,6 +382,7 @@
    return
    end function in_time_interval
 
+!-----------------------------------------------------------------------
 
 #ifdef _PRINTSTATE_
    subroutine print_state_time()

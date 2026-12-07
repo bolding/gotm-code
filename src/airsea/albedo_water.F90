@@ -41,6 +41,8 @@
    return
    end function albedo_water
 
+!-----------------------------------------------------------------------
+
    real(rk) function albedo_payne(zen)
    !! Albedo over water asccording to Payne(1972)
    !!
@@ -82,6 +84,8 @@
    end if
 
    end function albedo_payne
+
+!-----------------------------------------------------------------------
 
    real(rk) function albedo_cogley(zen,yd)
    !! Albedo over water asccording to Cogley()

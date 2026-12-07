@@ -138,6 +138,7 @@
    LEVEL2 'done.'
    end subroutine init_density
 
+!-----------------------------------------------------------------------
 
    subroutine do_density(nlev,S,T,p,pi)
    !! Density and related quantities of the water column
@@ -192,6 +193,8 @@
 
    end subroutine do_density
 
+!-----------------------------------------------------------------------
+
    elemental real(rk) function get_rho(S,T,p)
    !! Compute in-situ or potential density
    !!
@@ -237,7 +240,8 @@
 
    end function get_rho
 
-   
+!-----------------------------------------------------------------------
+
    elemental real(rk) function get_alpha(S,T,p)
    !! Compute thermal expansion coefficient
    !!
@@ -262,6 +266,7 @@
 
    end function get_alpha
 
+!-----------------------------------------------------------------------
 
    elemental real(rk) function get_beta(S,T,p)
    !! Compute haline contraction coefficient
@@ -287,6 +292,8 @@
 
    end function get_beta
 
+!-----------------------------------------------------------------------
+
    subroutine clean_density()
    !! Free the density arrays and return to the initial state
    !!
@@ -304,7 +311,7 @@
 
    end subroutine clean_density
 
-
+!-----------------------------------------------------------------------
 
    subroutine set_density_state(state)
    !! Make `state` the current state: the module-level names point to its variables.
@@ -320,6 +327,8 @@
    rho => state%rho
    rho_p => state%rho_p
    end subroutine set_density_state
+
+!-----------------------------------------------------------------------
 
    subroutine clone_density_state(src, dst)
    !! Create the state of a new column as a copy of `src`; `dst` gets its own arrays
@@ -348,6 +357,8 @@
    end if
 
    end subroutine clone_density_state
+
+!-----------------------------------------------------------------------
 
    subroutine free_density_state(state)
    !! Release the arrays of a state created by [[clone_density_state]] (not the

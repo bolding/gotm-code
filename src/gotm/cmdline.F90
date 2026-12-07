@@ -98,6 +98,8 @@ contains
 
    end subroutine parse_cmdline
 
+!-----------------------------------------------------------------------
+
    subroutine print_help(exe)
    !! Print the command-line options (`gotm --help`)
       ! Arguments

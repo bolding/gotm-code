@@ -45,6 +45,8 @@
 
    end subroutine init_input_netcdf
 
+!-----------------------------------------------------------------------
+
    subroutine open_restart(fn)
    !! Open the NetCDF restart file
    !! ### Authors
@@ -59,6 +61,8 @@
 
    end subroutine open_restart
 
+!-----------------------------------------------------------------------
+
    subroutine close_restart()
    !! Close the NetCDF restart file
    !! ### Authors
@@ -69,6 +73,8 @@
    if (ierr /= NF90_NOERR) call handle_err(ierr)
 
    end subroutine close_restart
+
+!-----------------------------------------------------------------------
 
    subroutine check_restart_time(var_name)
    !! Check that the time in the restart file matches the start time
@@ -107,6 +113,8 @@
    return
 
    end subroutine check_restart_time
+
+!-----------------------------------------------------------------------
 
    subroutine read_restart_data(var_name,allow_missing_variable,data_0d,data_1d)
    !! Read a scalar or profile variable from the restart file
@@ -151,6 +159,8 @@
    end if
 
    end subroutine read_restart_data
+
+!-----------------------------------------------------------------------
 
    subroutine handle_err(ierr,msg)
    !! Report a NetCDF error while reading the restart file and stop

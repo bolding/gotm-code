@@ -192,6 +192,8 @@
 
    end subroutine init_meanflow_yaml
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_meanflow(nlev,latitude)
    !! Initialisation of the mean flow variables
    !!
@@ -410,6 +412,8 @@
    return
    end subroutine post_init_meanflow
 
+!-----------------------------------------------------------------------
+
    subroutine clean_meanflow()
    !! Cleaning up the mean flow variables
    !!
@@ -471,6 +475,8 @@
    return
    end subroutine clean_meanflow
 
+!-----------------------------------------------------------------------
+
 #ifdef _PRINTSTATE_
    subroutine print_state_meanflow()
    !! Print the current state of the meanflow module.
@@ -528,7 +534,7 @@
    end subroutine print_state_meanflow
 #endif
 
-
+!-----------------------------------------------------------------------
 
    subroutine set_meanflow_state(state)
    !! Make `state` the current mean flow state: the module-level names point to its
@@ -588,6 +594,8 @@
    cori => state%cori
    depth0 => state%depth0
    end subroutine set_meanflow_state
+
+!-----------------------------------------------------------------------
 
    subroutine clone_meanflow_state(src, dst)
    !! Create the state of a new column as a copy of `src` (e.g. the state right
@@ -743,6 +751,8 @@
    dst%cori = src%cori
    dst%depth0 = src%depth0
    end subroutine clone_meanflow_state
+
+!-----------------------------------------------------------------------
 
    subroutine free_meanflow_state(state)
    !! Release the arrays of a state created by [[clone_meanflow_state]]. Do not free

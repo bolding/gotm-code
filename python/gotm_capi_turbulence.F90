@@ -94,6 +94,8 @@
       end do
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine column_array(all, initial)
       !! Allocate the (0:nlev, ncols) array of a persistent variable, every column
       !! set to the profile after initialisation
@@ -107,6 +109,8 @@
          all(:, i) = initial
       end do
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_initialize_3d(nlev, nx, ny, mask, kb, yaml, nyaml) bind(c)
       !! Configure the turbulence closure for a 3D host: a column of `nlev - kb` layers
@@ -127,6 +131,8 @@
       wet = mask /= 0 .and. nlev - kbot >= 2
       ncols_ = count(wet)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine configure(nlev, yaml, nyaml)
       !! Configure the turbulence closure; the module's arrays become the work set
@@ -160,11 +166,15 @@
       if (turb_method == second_order) flags = ior(flags, ior(has_kb, has_epsb))
    end subroutine
 
+!-----------------------------------------------------------------------
+
    integer(c_int) function gotm_c_turbulence_state_flags() bind(c)
       !! Which arrays besides `tke`, `eps`, `L`, `num` and `nuh` carry information from
       !! one step to the next with this configuration: 1 `kb`, 2 `epsb`
       gotm_c_turbulence_state_flags = flags
    end function
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_poison(on) bind(c)
       !! For testing: overwrite the shared (not persistent) arrays with NaN before every
@@ -174,6 +184,8 @@
          !! Non-zero: poison before every column's step
       poison = on /= 0
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine poison_work()
    !! For testing: fill the shared work arrays with NaN (see [[gotm_c_turbulence_poison]])
@@ -203,6 +215,9 @@
             !! Array to fill (if associated)
          if (associated(a)) a = nan
       end subroutine
+
+!-----------------------------------------------------------------------
+
       subroutine fill_interior(a)
       !! Fill an array with NaN except its first and last element
          real(rk), pointer, contiguous :: a(:)
@@ -210,6 +225,8 @@
          if (associated(a)) a(lbound(a, 1)+1:ubound(a, 1)-1) = nan
       end subroutine
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_array(name, ptr) bind(c)
       !! Pointer to the (0:nlev, ncols) array of `name`: 't' (tke), 'e' (eps), 'l' (L),
@@ -231,6 +248,8 @@
       end select
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_turbulence_initial_profile(name, profile) bind(c)
       !! Profile (0:nlev) of `name` (codes as in [[gotm_c_turbulence_array]]) after
       !! initialisation, for a host's initial state
@@ -249,6 +268,8 @@
       case ('b'); profile = work%epsb
       end select
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_step(ncols, nlev, dt, mask, h, D, u_taus, u_taub, z0s, z0b, NN, SS, xP, has_xp) bind(c)
       !! One time step of the turbulence closure in every column with `mask` /= 0
@@ -282,6 +303,8 @@
       end do
       call set_turbulence_state(work)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_step_3d(nx, ny, nlev, dt, h, D, u_taus, u_taub, z0s, z0b, NN, SS, xP, has_xp, &
                                         tke3d, eps3d, L3d, num3d, nuh3d, kb3d, epsb3d) bind(c)
@@ -386,11 +409,15 @@
       call set_turbulence_state(work)
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_flush_output() bind(c)
       !! Flush Fortran's standard output and error (before the host redirects them)
       flush(6)
       flush(0)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_turbulence_finalize() bind(c)
       !! Release all columns and the turbulence closure

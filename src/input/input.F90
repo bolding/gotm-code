@@ -181,6 +181,8 @@
       if (present(name)) self%name = name
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine init_input(n)
    !! Initialize input
    !!
@@ -202,6 +204,8 @@
    LEVEL2 'done'
 
    end subroutine init_input
+
+!-----------------------------------------------------------------------
 
    subroutine register_profile_input(input)
    !! Register a 1d input variable.
@@ -266,6 +270,8 @@
 
    end subroutine register_profile_input
 
+!-----------------------------------------------------------------------
+
    subroutine register_scalar_input(input)
    !! Register a 0d input variable.
    !!
@@ -324,6 +330,8 @@
 
    end subroutine register_scalar_input
 
+!-----------------------------------------------------------------------
+
    subroutine scalar_input_list_add(self, input)
    !! Append a scalar input to the list
       ! Arguments
@@ -348,7 +356,9 @@
       end if
       node%p => input
    end subroutine
-   
+
+!-----------------------------------------------------------------------
+
    subroutine profile_input_list_add(self, input)
    !! Append a profile input to the list
       ! Arguments
@@ -374,6 +384,8 @@
       node%p => input
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine scalar_input_list_finalize(self)
    !! Empty the list of scalar inputs (the inputs themselves stay)
       ! Arguments
@@ -390,6 +402,8 @@
       end do
       self%first => null()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine profile_input_list_finalize(self)
    !! Empty the list of profile inputs (the inputs and their data stay)
@@ -409,6 +423,8 @@
       end do
       self%first => null()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine do_input(jul,secs,nlev,z)
    !! Read input observations
@@ -459,6 +475,8 @@
 
    end subroutine do_input
 
+!-----------------------------------------------------------------------
+
    subroutine profile_file_initialize(self, nlev)
    !! Initialize a single input file with depth-explicit (1D) variables
    !!
@@ -506,6 +524,8 @@
    self%alpha = 0
 
    end subroutine profile_file_initialize
+
+!-----------------------------------------------------------------------
 
    subroutine profile_file_update(self,jul,secs,nlev,z)
    !! Read 1D data from a single input file
@@ -607,6 +627,8 @@
 
    end subroutine profile_file_update
 
+!-----------------------------------------------------------------------
+
    subroutine timeseries_file_initialize(self)
    !! Initialize a single input file with horizontal (0D) variables.
    !!
@@ -652,6 +674,8 @@
    self%alpha = 0
 
    end subroutine timeseries_file_initialize
+
+!-----------------------------------------------------------------------
 
    subroutine timeseries_file_update(self,jul,secs)
    !! Read 0D data from a single input file
@@ -734,6 +758,8 @@
 
    end subroutine timeseries_file_update
 
+!-----------------------------------------------------------------------
+
    subroutine close_input()
    !! Close inputs
    !!
@@ -784,6 +810,8 @@
 
    end subroutine close_input
 
+!-----------------------------------------------------------------------
+
    subroutine read_obs(unit,yy,mm,dd,hh,min,ss,N,obs,ios,line)
    !! Read one line of scalar observations
    !!
@@ -826,6 +854,8 @@
       end if
    end do
    end subroutine read_obs
+
+!-----------------------------------------------------------------------
 
    subroutine read_profiles(unit,nlev,cols,yy,mm,dd,hh,min,ss,z, &
                             profiles,lines,ios)
@@ -913,6 +943,8 @@
    deallocate(tmp_profs)
 
    end subroutine read_profiles
+
+!-----------------------------------------------------------------------
 
    subroutine fatal_error(location,error)
    !! Report a fatal error in the input module and stop

@@ -273,6 +273,8 @@
 
  end subroutine init_cvmix_yaml
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_cvmix(nlev, h0, g, rho0)
    !! Initialisation of the CVMix variables
    !!
@@ -676,6 +678,8 @@
 
  end subroutine post_init_cvmix
 
+!-----------------------------------------------------------------------
+
    subroutine do_cvmix(nlev,h0,h,rho,u,v,NN,NNT,NNS,SS,u_taus,u_taub,  &
                        tFlux,btFlux,sFlux,bsFlux,tRad,bRad,f,          &
                        EFactor,LaSL)
@@ -792,6 +796,8 @@
 
  end subroutine do_cvmix
 
+!-----------------------------------------------------------------------
+
    subroutine interior_nonconv(nlev,NN,NNT,NNS,SS)
    !! Interior non-convective mixing
    !!
@@ -902,6 +908,8 @@
 
  end subroutine interior_nonconv
 
+!-----------------------------------------------------------------------
+
    subroutine interior_conv(nlev,NN)
    !! Interior convective mixing
    !!
@@ -951,6 +959,8 @@
    return
 
  end subroutine interior_conv
+
+!-----------------------------------------------------------------------
 
    subroutine surface_layer(nlev,h,rho,u,v,NN,u_taus,                  &
                             tFlux,btFlux,sFlux,bsFlux,tRad,bRad,f,     &
@@ -1176,6 +1186,8 @@
 
  end subroutine surface_layer
 
+!-----------------------------------------------------------------------
+
    subroutine bottom_layer(nlev,h,rho,u,v,NN,u_taub,tRad,bRad,f)
    !! Compute turbulence in the bottom layer with CVMix
    !!
@@ -1365,6 +1377,8 @@
    return
 
  end subroutine bottom_layer
+
+!-----------------------------------------------------------------------
 
    subroutine clean_cvmix()
    !! Clean up the gotm_cvmix module

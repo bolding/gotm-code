@@ -245,6 +245,8 @@
    stop 'init_sediment'
    end subroutine init_sediment
 
+!-----------------------------------------------------------------------
+
    subroutine do_sediment(nlev,dt)
    !! Do the sediment calculations for one time step
    !!
@@ -290,6 +292,8 @@
    end if
    return
    end subroutine do_sediment
+
+!-----------------------------------------------------------------------
 
    subroutine sediment_eulerian(nlev,dt)
    !! Eularian sediment transport calculation
@@ -419,6 +423,8 @@
    return
  end subroutine sediment_eulerian
 
+!-----------------------------------------------------------------------
+
    subroutine sediment_lagrangian(nlev,dt)
    !! Lagrangian sediment transport calculation
    !!
@@ -481,6 +487,8 @@
    return
    end subroutine sediment_lagrangian
 
+!-----------------------------------------------------------------------
+
    subroutine end_sediment
    !! Finish  sediment calculations
    !!
@@ -493,6 +501,8 @@
 
    return
    end subroutine end_sediment
+
+!-----------------------------------------------------------------------
 
    subroutine save_sediment
    !! Storing the results

@@ -54,6 +54,8 @@ contains
       allocate(type_gotm_settings::child)
    end function create_child
 
+!-----------------------------------------------------------------------
+
    function get_typed_child(self, name, long_name, display) result(child)
    !! Get (or create) a child section as GOTM settings
    !!
@@ -81,6 +83,8 @@ contains
          child => generic_child
       end select
    end function get_typed_child
+
+!-----------------------------------------------------------------------
 
    subroutine get_input2(self, target, name, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, treat_as_path, display, default_method, order)
    !! Configure an input (constant value or file) from the setting `name`
@@ -128,6 +132,8 @@ contains
       node => self%get_node(name, treat_as_path=treat_as_path, order=order)
       call type_input_create(node, target, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, display, default_method)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine type_input_create(node, target, long_name, units, default, minimum, maximum, description, extra_options, method_off, method_constant, method_file, pchild, display, default_method)
    !! Configure an input from a settings node

@@ -136,6 +136,8 @@
    return
    end subroutine ode_solver
 
+!-----------------------------------------------------------------------
+
    subroutine euler_forward(dt,numc,nlev,cc,right_hand_side)
    !! First-order Euler-forward scheme
    !!
@@ -200,6 +202,8 @@
 
    return
    end subroutine euler_forward
+
+!-----------------------------------------------------------------------
 
    subroutine runge_kutta_2(dt,numc,nlev,cc,right_hand_side)
    !! Second-order Runge-Kutta scheme
@@ -280,6 +284,8 @@
 
    return
    end subroutine runge_kutta_2
+
+!-----------------------------------------------------------------------
 
    subroutine runge_kutta_4(dt,numc,nlev,cc,right_hand_side)
    !! Fourth-order Runge-Kutta scheme
@@ -390,6 +396,8 @@
    return
    end subroutine runge_kutta_4
 
+!-----------------------------------------------------------------------
+
    subroutine patankar(dt,numc,nlev,cc,right_hand_side)
    !! First-order Patankar scheme
    !!
@@ -466,6 +474,8 @@
 
    return
    end subroutine patankar
+
+!-----------------------------------------------------------------------
 
    subroutine patankar_runge_kutta_2(dt,numc,nlev,cc,right_hand_side)
    !! Second-order Patankar-Runge-Kutta scheme
@@ -570,6 +580,8 @@
 
    return
    end subroutine patankar_runge_kutta_2
+
+!-----------------------------------------------------------------------
 
    subroutine patankar_runge_kutta_4(dt,numc,nlev,cc,right_hand_side)
    !! Fourth-order Patankar-Runge-Kutta scheme
@@ -687,6 +699,8 @@
    return
    end subroutine patankar_runge_kutta_4
 
+!-----------------------------------------------------------------------
+
    subroutine modified_patankar(dt,numc,nlev,cc,right_hand_side)
    !! First-order Modified Patankar scheme
    !!
@@ -768,6 +782,8 @@
 
    return
    end subroutine modified_patankar
+
+!-----------------------------------------------------------------------
 
    subroutine modified_patankar_2(dt,numc,nlev,cc,right_hand_side)
    !! Second-order Modified Patankar-Runge-Kutta scheme
@@ -896,6 +912,8 @@
    return
    end subroutine modified_patankar_2
 
+!-----------------------------------------------------------------------
+
    subroutine modified_patankar_4(dt,numc,nlev,cc,right_hand_side)
    !! Fourth-order Modified Patankar-Runge-Kutta scheme
    !!
@@ -1021,6 +1039,8 @@
    return
    end subroutine modified_patankar_4
 
+!-----------------------------------------------------------------------
+
    subroutine emp_1(dt,numc,nlev,cc,right_hand_side)
    !! First-order Extended Modified Patankar scheme
    !!
@@ -1086,6 +1106,8 @@
 
    return
    end subroutine emp_1
+
+!-----------------------------------------------------------------------
 
    subroutine emp_2(dt,numc,nlev,cc,right_hand_side)
    !! Second-order Extended Modified Patankar scheme
@@ -1183,6 +1205,8 @@
 
    return
    end subroutine emp_2
+
+!-----------------------------------------------------------------------
 
    subroutine findp_bisection(numc, cc, derivative, dt, accuracy, pi)
    !! Calculation of the EMP product term 'p'
@@ -1312,6 +1336,8 @@
    return
 
    end subroutine findp_bisection
+
+!-----------------------------------------------------------------------
 
    subroutine matrix(n,a,r,c)
    !! Matrix solver

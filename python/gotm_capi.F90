@@ -74,6 +74,8 @@
       end do
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine f2c_string(fstr, cstr, n)
       !! Copy a Fortran string to a null-terminated C character array of size `n`
       character(len=*),       intent(in)  :: fstr
@@ -89,6 +91,8 @@
       end do
       cstr(l + 1) = c_null_char
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_configure(yaml, nyaml, oid, noid, wyaml, nwyaml, detail, wschema, nwschema, &
                                list_variables, ignore_unknown, ext_input, ext_output) bind(c)
@@ -111,11 +115,15 @@
       ignore_unknown_config = ignore_unknown /= 0
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_initialize() bind(c)
       !! Initialise GOTM and collect the registered output fields
       call initialize_gotm()
       call collect_fields()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_time_range(first, last) bind(c)
       !! Return the first and last time step index of the simulation
@@ -124,6 +132,8 @@
       first = MinN
       last  = MaxN
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_get_time(jul, secs, fsecs) bind(c)
       !! Return the current model time
@@ -136,10 +146,14 @@
       fsecs = fsecondsofday
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_start() bind(c)
       !! Start the time integration (the stages of integrate_gotm follow)
       call start_integration()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_step_prepare(n) bind(c)
       !! Time step stage: update the model time and prepare step `n`
@@ -148,15 +162,21 @@
       call step_prepare(int(n, timestepkind))
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_step_surface() bind(c)
       !! Time step stage: air-sea interaction and surface forcing
       call step_surface()
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_step_meanflow() bind(c)
       !! Time step stage: mean flow equations
       call step_meanflow()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_step_biogeochemistry(n) bind(c)
       !! Time step stage: biogeochemistry (FABM)
@@ -165,15 +185,21 @@
       call step_biogeochemistry(int(n, timestepkind))
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_step_turbulence() bind(c)
       !! Time step stage: turbulence closure
       call step_turbulence()
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_step_diagnostics() bind(c)
       !! Time step stage: diagnostics
       call step_diagnostics()
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_step_output(n) bind(c)
       !! Time step stage: output for step `n`
@@ -181,6 +207,8 @@
          !! Time step index
       call step_output(int(n, timestepkind))
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_finalize() bind(c)
       !! Finalise GOTM: close files and release memory. The FABM library stays
@@ -193,6 +221,8 @@
 #endif
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_column_check(message, nstr) bind(c)
       !! After gotm_c_initialize: why the configuration cannot be one of several
       !! columns (an empty string if it can)
@@ -202,6 +232,8 @@
          !! Size of `message`
       call f2c_string(column_count_check(), message, nstr)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    function gotm_c_column_begin() result(icol) bind(c)
       !! Before gotm_c_initialize: create a new column and make it current, so that the
@@ -220,6 +252,8 @@
       icol = ncolumns
    end function
 
+!-----------------------------------------------------------------------
+
    function gotm_c_column_capture() result(icol) bind(c)
       !! After gotm_c_column_begin and gotm_c_initialize: complete the column and
       !! prepare for the initialisation of the next one. Returns the column number.
@@ -234,12 +268,16 @@
       icol = ncolumns
    end function
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_column_select(icol) bind(c)
       !! Make column `icol` (1-based) current: the stages work on it
       integer(c_int), value, intent(in) :: icol
          !! Column number (1-based)
       call column_select(columns(icol)%p)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_columns_free() bind(c)
       !! Release all columns (the end of a run with several columns)
@@ -251,6 +289,8 @@
       ncolumns = 0
       if (allocated(columns)) deallocate(columns)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_fluxes_for_sst(sst, fluxes) bind(c)
       !! The bulk fluxes for sea surface temperature `sst` (degC) and the current inputs,
@@ -265,6 +305,8 @@
                           f(1), f(2), f(3), f(4), f(5), f(6))
       fluxes = f
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine collect_fields()
       !! Collect all scalar and profile fields registered with the field manager
@@ -293,12 +335,16 @@
       end do
    end subroutine
 
+!-----------------------------------------------------------------------
+
    function gotm_c_field_count() result(n) bind(c)
       !! Return the number of collected fields
       integer(c_int) :: n
       n = 0
       if (allocated(fields)) n = size(fields)
    end function
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_field_info(i, name, units, long_name, nstr, ndim, length, ptr) bind(c)
       !! Metadata and data pointer of field `i` (1-based)
@@ -328,6 +374,8 @@
       end if
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_version(commit, branch, nstr) bind(c)
       !! Return the git commit id and branch name of the GOTM build
       integer(c_int), value,  intent(in)  :: nstr
@@ -337,6 +385,8 @@
       call f2c_string(git_commit_id, commit, nstr)
       call f2c_string(git_branch_name, branch, nstr)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    function gotm_c_features() result(flags) bind(c)
       !! Bit flags of the optional components compiled in
@@ -394,6 +444,8 @@
       output_level = field%output_level
    end subroutine
 
+!-----------------------------------------------------------------------
+
    function gotm_c_input_count() result(n) bind(c)
       !! Number of registered inputs (scalar inputs first, then profile inputs)
       integer(c_int) :: n
@@ -411,6 +463,8 @@
          pnode => pnode%next
       end do
    end function
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_input_info(i, name, path, nstr, kind, method, index, scale_factor, add_offset, &
                                 minimum, maximum, ptr, length) bind(c)
@@ -470,6 +524,8 @@
       end do
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_c_finalize_library() bind(c)
       !! Final clean-up at the end of the process (FABM library), as the executable
       !! does after its run
@@ -477,6 +533,8 @@
       call fabm_finalize_library()
 #endif
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine gotm_c_set_input_callback(f) bind(c)
       !! Register the function that provides the external inputs (`c_null_funptr` to remove)
@@ -490,6 +548,8 @@
          external_input_hook => null()
       end if
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine call_input_callback(jul, secs, nlev, z)
       !! Adapter between `external_input_hook` (called by `do_input`) and the C callback

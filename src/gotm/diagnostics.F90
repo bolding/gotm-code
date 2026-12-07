@@ -81,6 +81,8 @@
    return
    end subroutine init_diagnostics
 
+!-----------------------------------------------------------------------
+
    subroutine do_diagnostics(nlev)
    !! Compute various diagnostic/integrated variables
    !!
@@ -175,6 +177,8 @@
    return
    end subroutine do_diagnostics
 
+!-----------------------------------------------------------------------
+
    subroutine clean_diagnostics
    !! Clean various diagnostic/integrated variables
    !!
@@ -197,7 +201,7 @@
    return
    end subroutine clean_diagnostics
 
-
+!-----------------------------------------------------------------------
 
    subroutine set_diagnostics_state(state)
    !! Make `state` the current state: the module-level names point to its variables.
@@ -217,6 +221,8 @@
    mld_surf => state%mld_surf
    mld_bott => state%mld_bott
    end subroutine set_diagnostics_state
+
+!-----------------------------------------------------------------------
 
    subroutine clone_diagnostics_state(src, dst)
    !! Create the state of a new column as a copy of `src`; `dst` gets its own arrays
@@ -242,6 +248,8 @@
    dst%mld_surf = src%mld_surf
    dst%mld_bott = src%mld_bott
    end subroutine clone_diagnostics_state
+
+!-----------------------------------------------------------------------
 
    subroutine free_diagnostics_state(state)
    !! Release the arrays of a state created by [[clone_diagnostics_state]] (not the

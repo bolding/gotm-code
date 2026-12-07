@@ -196,6 +196,8 @@
 
    end subroutine configure_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_fabm_create_model(namlst)
    !! Create the FABM model tree
 
@@ -234,6 +236,8 @@
 #endif
 
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine init_gotm_fabm(nlev,dt,field_manager)
    !! Initialise the FABM model on the GOTM column and register its variables
@@ -417,6 +421,8 @@
 
    end subroutine init_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine init_var_gotm_fabm(nlev)
    !! Initialise FABM variables
    !!
@@ -594,6 +600,8 @@
 
    end subroutine init_var_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine register_field(field_manager,variable,prefix,dimensions,data0d,data1d,part_of_state,used)
    !! Register a FABM variable with the field manager
    !!
@@ -634,6 +642,8 @@
       output_level=output_level, part_of_state=part_of_state, used=used)
    end subroutine register_field
 
+!-----------------------------------------------------------------------
+
    subroutine register_scalar_observation(scalar_id,data)
    !! Link scalar observed data to a FABM variable
    !!
@@ -649,6 +659,8 @@
       !! Observed value
    call model%link_scalar(scalar_id,data)
    end subroutine register_scalar_observation
+
+!-----------------------------------------------------------------------
 
    subroutine register_bulk_observation(id,data,relax_tau)
    !! Link observed profile data to a FABM (state) variable
@@ -678,6 +690,8 @@
    call model%link_interior_data(id,data(1:))
    end subroutine register_bulk_observation
 
+!-----------------------------------------------------------------------
+
    subroutine register_horizontal_observation(horizontal_id,data,relax_tau)
    !! Link observed horizontal data to a FABM (bottom state) variable
    !!
@@ -704,6 +718,8 @@
    end do
    call model%link_horizontal_data(horizontal_id,data)
    end subroutine register_horizontal_observation
+
+!-----------------------------------------------------------------------
 
    subroutine init_gotm_fabm_state(nlev)
    !! Set the initial state of the FABM variables
@@ -743,7 +759,9 @@
    end do
 
    end subroutine init_gotm_fabm_state
-   
+
+!-----------------------------------------------------------------------
+
    subroutine start_gotm_fabm(nlev, field_manager)
    !! Accept current biogeochemical state and compute derived diagnostics
    !!
@@ -828,6 +846,8 @@
    end do
 
    end subroutine start_gotm_fabm
+
+!-----------------------------------------------------------------------
 
    subroutine set_env_gotm_fabm(latitude,longitude,dt_,w_adv_method_,w_adv_ctr_,temp,salt_,rho_,nuh_,h_,w_, &
                                 bioshade_,I_0_,cloud,taub,wnd,precip_,evap_,z_,A_,g1_,g2_, &
@@ -939,6 +959,8 @@
 
    end subroutine set_env_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine calculate_derived_input(nlev)
    !! Calculate derived inputs for FABM (layer heights, diffusivity, pressure, ...)
    !!
@@ -991,6 +1013,8 @@
    decimal_yearday = yearday - 1 + real(secondsofday, gotmrk) / 86400
 
    end subroutine calculate_derived_input
+
+!-----------------------------------------------------------------------
 
    subroutine do_gotm_fabm(nlev,itime)
    !! Update the FABM model
@@ -1157,6 +1181,8 @@
 
    end subroutine do_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine do_repair_state(nlev,location)
    !! Check the current values of all state variables
    !!
@@ -1194,6 +1220,8 @@
    end if
 
    end subroutine do_repair_state
+
+!-----------------------------------------------------------------------
 
    subroutine right_hand_side_rhs(first,numc,nlev,cc,rhs)
    !! Calculate sink/source terms as temporal derivative vector
@@ -1260,6 +1288,8 @@
 
    end subroutine right_hand_side_rhs
 
+!-----------------------------------------------------------------------
+
    subroutine right_hand_side_ppdd(first,numc,nlev,cc,pp,dd)
    !! Calculate sink/source terms as production/destruction matrices
    !!
@@ -1312,6 +1342,8 @@
 
    end subroutine right_hand_side_ppdd
 
+!-----------------------------------------------------------------------
+
    subroutine light(nlev)
    !! Calculate light over entire column
    !!
@@ -1345,6 +1377,8 @@
       bioext = bioext+localexts(i)*curh(i)/2
    end do
    end subroutine light
+
+!-----------------------------------------------------------------------
 
    subroutine save_diagnostics()
    !! Store or time-integrate the FABM diagnostic variables
@@ -1381,6 +1415,8 @@
       end if
    end do
    end subroutine save_diagnostics
+
+!-----------------------------------------------------------------------
 
    subroutine clean_gotm_fabm
    !! Finish biogeochemical model
@@ -1471,6 +1507,8 @@
 
    end subroutine clean_gotm_fabm
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_driver_fatal_error(self,location,message)
    !! Report a fatal error from FABM and stop
    !!
@@ -1490,6 +1528,8 @@
    stop 1
    end subroutine gotm_driver_fatal_error
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_driver_log_message(self,message)
    !! Write a log message from FABM
    !!
@@ -1505,6 +1545,8 @@
       !! Status or error message
    STDOUT trim(message)
    end subroutine gotm_driver_log_message
+
+!-----------------------------------------------------------------------
 
    subroutine calculate_conserved_quantities(nlev,total)
    !! Depth-integrated totals of FABM's conserved quantities

@@ -62,6 +62,8 @@
    return
    end subroutine init_tridiagonal
 
+!-----------------------------------------------------------------------
+
    subroutine tridiagonal(N,fi,lt,value)
    !! Simplified Gaussian elimination
    !!
@@ -110,6 +112,8 @@
 
    return
    end subroutine tridiagonal
+
+!-----------------------------------------------------------------------
 
    subroutine clean_tridiagonal()
    !! De-allocate memory

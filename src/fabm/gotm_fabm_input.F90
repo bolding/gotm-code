@@ -76,6 +76,8 @@
       cfg => settings_store%get_child('fabm/input', populator=fabm_input_populator)
    end subroutine configure_gotm_fabm_input
 
+!-----------------------------------------------------------------------
+
    subroutine append_input(input_variable)
    !! Append an input variable to the list of FABM inputs
       type (type_input_variable), target :: input_variable
@@ -88,6 +90,8 @@
       end if
       last_input_variable => input_variable
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine fabm_input_create(self, pair)
    !! Create the input for one entry of `fabm/input`
@@ -146,6 +150,8 @@
       end if
       call append_input(input_variable)
    end subroutine fabm_input_create
+
+!-----------------------------------------------------------------------
 
    subroutine init_gotm_fabm_input(nlev,h)
    !! Initialise the input of observed FABM variables

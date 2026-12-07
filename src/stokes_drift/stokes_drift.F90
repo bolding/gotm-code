@@ -137,6 +137,8 @@
 
    end subroutine init_stokes_drift_yaml
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_stokes_drift(nlev)
    !! Initialisation of the Stokes drift variables
    !!
@@ -201,6 +203,8 @@
    return
 
    end subroutine post_init_stokes_drift
+
+!-----------------------------------------------------------------------
 
    subroutine do_stokes_drift(nlev,z,zi,gravity,u10,v10)
    !! Calculate the Stokes drift profile
@@ -267,6 +271,8 @@
    return
 
    end subroutine do_stokes_drift
+
+!-----------------------------------------------------------------------
 
    subroutine langmuir_number(nlev,zi,hsw,u_taus,hbl,u10,v10)
    !! Compute the Langmuir number from the Stokes drift profile
@@ -381,6 +387,8 @@
 
    end subroutine langmuir_number
 
+!-----------------------------------------------------------------------
+
    subroutine clean_stokes_drift()
    !! Return the surface Stokes drift values to their initial state, so that a next
    !! simulation in the same process (Python front end) starts as the first did.
@@ -394,6 +402,8 @@
    default_stokes_drift_state = type_stokes_drift_state()
    call set_stokes_drift_state(default_stokes_drift_state)
    end subroutine clean_stokes_drift
+
+!-----------------------------------------------------------------------
 
    subroutine set_stokes_drift_state(state)
    !! Make `state` the current state: the module-level names point to its variables.
@@ -422,6 +432,8 @@
    theta_WW => state%theta_WW
    theta_WL => state%theta_WL
    end subroutine set_stokes_drift_state
+
+!-----------------------------------------------------------------------
 
    subroutine free_stokes_drift_state(state)
    !! Release the input objects of `state` (make another state current first if

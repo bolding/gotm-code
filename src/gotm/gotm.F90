@@ -681,6 +681,8 @@
 #endif
    end subroutine initialize_gotm
 
+!-----------------------------------------------------------------------
+
    subroutine integrate_gotm()
    !! Manage global time--stepping
    !!
@@ -744,6 +746,8 @@
    return
    end subroutine integrate_gotm
 
+!-----------------------------------------------------------------------
+
    subroutine start_integration()
    !! Start the integration: save the initial state
    !!
@@ -758,6 +762,8 @@
       if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,1._rk)*1000000),0)
    end if
    end subroutine start_integration
+
+!-----------------------------------------------------------------------
 
    subroutine step_prepare(n)
    !! Time step stage 1: time, output preparation and input
@@ -781,6 +787,8 @@
    if (ice_model == 0) zeta = zeta_input%value
    call do_stokes_drift(nlev,z,zi,gravity,u10_input%value,v10_input%value)
    end subroutine step_prepare
+
+!-----------------------------------------------------------------------
 
    subroutine step_surface()
    !! Time step stage 2: surface fluxes
@@ -840,6 +848,8 @@
 
    call integrated_fluxes(dt)
    end subroutine step_surface
+
+!-----------------------------------------------------------------------
 
    subroutine step_meanflow()
    !! Time step stage 3: mean flow
@@ -906,6 +916,8 @@
    call stratification(nlev)
    end subroutine step_meanflow
 
+!-----------------------------------------------------------------------
+
    subroutine step_biogeochemistry(n)
    !! Time step stage 4: biogeochemistry and suspended matter
    !!
@@ -928,6 +940,8 @@
    call do_gotm_fabm(nlev,real(n,rk))
 #endif
    end subroutine step_biogeochemistry
+
+!-----------------------------------------------------------------------
 
    subroutine step_turbulence()
    !! Time step stage 5: turbulence
@@ -986,6 +1000,8 @@
    end select
    end subroutine step_turbulence
 
+!-----------------------------------------------------------------------
+
    subroutine step_diagnostics()
    !! Time step stage 6: diagnostics
    !!
@@ -996,6 +1012,8 @@
    call variances (nlev,SSU,SSV)
    call do_diagnostics(nlev)
    end subroutine step_diagnostics
+
+!-----------------------------------------------------------------------
 
    subroutine step_output(n)
    !! Time step stage 7: output
@@ -1010,6 +1028,8 @@
 
    if (.not. external_output) call output_manager_save(julianday,int(fsecondsofday),int(mod(fsecondsofday,1._rk)*1000000),int(n))
    end subroutine step_output
+
+!-----------------------------------------------------------------------
 
    subroutine column_begin(col)
    !! Make the new, empty column `col` current, before [[initialize_gotm]] sets it up.
@@ -1028,6 +1048,8 @@
    call set_stokes_drift_state(col%stokes_drift)
    call set_airsea_state(col%airsea)
    end subroutine column_begin
+
+!-----------------------------------------------------------------------
 
    subroutine column_capture(col)
    !! After [[column_begin]] and [[initialize_gotm]]: complete column `col` and reset
@@ -1066,6 +1088,8 @@
    call settings_store%finalize()
    end subroutine column_capture
 
+!-----------------------------------------------------------------------
+
    subroutine column_select(col)
    !! Make `col` the current column: the stage routines work on its state.
 
@@ -1086,6 +1110,8 @@
    latitude = col%latitude
    longitude = col%longitude
    end subroutine column_select
+
+!-----------------------------------------------------------------------
 
    subroutine column_free(col)
    !! Release the memory of column `col`. Afterwards the modules work on their
@@ -1115,6 +1141,8 @@
    call set_airsea_state(default_airsea_state)
    end subroutine column_free
 
+!-----------------------------------------------------------------------
+
    function column_count_check() result(message)
    !! Empty if the current configuration can be one of several columns; otherwise
    !! the reason why not.
@@ -1142,6 +1170,7 @@
 #endif
    end function column_count_check
 
+!-----------------------------------------------------------------------
 
    subroutine finalize_gotm()
    !! The run is over --- now clean up.
@@ -1206,6 +1235,8 @@
    return
    end subroutine finalize_gotm
 
+!-----------------------------------------------------------------------
+
 #ifdef _PRINTSTATE_
    subroutine print_state()
    !! Print the current state of all loaded gotm modules.
@@ -1239,6 +1270,8 @@
    end subroutine print_state
 #endif
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_host_julian_day(self,yyyy,mm,dd,julian)
    !! Julian day of a calendar date, for FABM (GOTM as FABM's host)
       ! Arguments
@@ -1256,6 +1289,8 @@
       call julian_day(yyyy,mm,dd,julian)
    end subroutine
 
+!-----------------------------------------------------------------------
+
    subroutine gotm_host_calendar_date(self,julian,yyyy,mm,dd)
    !! Calendar date of a Julian day, for FABM (GOTM as FABM's host)
       ! Arguments
@@ -1272,6 +1307,8 @@
          !! Day of month (1–31)
       call calendar_date(julian,yyyy,mm,dd)
    end subroutine
+
+!-----------------------------------------------------------------------
 
    subroutine setup_restart()
    !! Add the restart file to the output
@@ -1306,6 +1343,8 @@
       call file%append_item(item)
 #endif
    end subroutine setup_restart
+
+!-----------------------------------------------------------------------
 
    subroutine read_restart(restart_allow_perpetual, restart_allow_missing_variable)
    !! Read the state from the restart file

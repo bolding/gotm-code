@@ -492,6 +492,8 @@
 
  end subroutine init_turbulence_nml
 
+!-----------------------------------------------------------------------
+
    subroutine init_turbulence_yaml(branch)
    !! Initialise the turbulence module from the YAML configuration
    !!
@@ -724,6 +726,8 @@
    return
 
  end subroutine init_turbulence_yaml
+
+!-----------------------------------------------------------------------
 
    subroutine post_init_turbulence(nlev)
    !! Allocate memory and set up the turbulence model after configuration
@@ -988,6 +992,8 @@
    return
  end subroutine post_init_turbulence
 
+!-----------------------------------------------------------------------
+
    subroutine init_scnd(scnd_coeff)
    !! Initialize the second-order model
    !!
@@ -1211,10 +1217,7 @@
    return
  end subroutine init_scnd
 
-
-
-
-
+!-----------------------------------------------------------------------
 
    subroutine generate_model
    !! Generate a two-equation model
@@ -1677,6 +1680,7 @@
    return
    end subroutine generate_model
 
+!-----------------------------------------------------------------------
 
    subroutine analyse_model
    !! Analyse the turbulence models
@@ -2025,6 +2029,8 @@
    return
    end subroutine analyse_model
 
+!-----------------------------------------------------------------------
+
    subroutine report_model
    !! Report turbulence model
    !!
@@ -2261,6 +2267,8 @@
    return
    end subroutine report_model
 
+!-----------------------------------------------------------------------
+
    subroutine do_turbulence(nlev,dt,depth,u_taus,u_taub,z0s,z0b,h,      &
                             NN,SS,xP, SSCSTK, SSSTK)
    !! Manage turbulence time-stepping
@@ -2338,6 +2346,8 @@
         real(rk), intent(in), optional :: SSSTK (0:nlev)
            !! Stokes shear squared (1/s^2)
       end subroutine production
+
+!-----------------------------------------------------------------------
 
       subroutine alpha_mnb(nlev,NN,SS, SSCSTK, SSSTK)
         ! Arguments
@@ -2480,8 +2490,7 @@
    return
  end subroutine do_turbulence
 
-
-
+!-----------------------------------------------------------------------
 
    subroutine do_tke(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
    !! Update the turbulent kinetic energy
@@ -2537,6 +2546,8 @@
    return
  end subroutine do_tke
 
+!-----------------------------------------------------------------------
+
    subroutine do_kb(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
    !! Update the buoyancy variance
    !!
@@ -2590,7 +2601,7 @@
    return
  end subroutine do_kb
 
-
+!-----------------------------------------------------------------------
 
    subroutine do_lengthscale(nlev,dt,depth,u_taus,u_taub, z0s,z0b,h,NN,SS)
  !! Update the dissipation length-scale
@@ -2655,6 +2666,7 @@
    return
    end subroutine do_lengthscale
 
+!-----------------------------------------------------------------------
 
    subroutine do_epsb(nlev,dt,u_taus,u_taub,z0s,z0b,h,NN,SS)
    !! Update the destruction rate of buoyancy variance
@@ -2714,7 +2726,7 @@
    return
  end subroutine do_epsb
 
-
+!-----------------------------------------------------------------------
 
    subroutine kolpran(nlev)
    !! Update diffusivities (Kolmogorov-Prandtl relation)
@@ -2761,6 +2773,7 @@
    return
    end subroutine kolpran
 
+!-----------------------------------------------------------------------
 
    subroutine stabilityfunctions(nlev)
    !! Update stability functions
@@ -2817,6 +2830,7 @@
    return
    end subroutine stabilityfunctions
 
+!-----------------------------------------------------------------------
 
    subroutine compute_cm0(turb_method,stab_method,scnd_method)
    !! Compute special values of stability functions
@@ -2932,6 +2946,8 @@
        return
      end subroutine compute_cm0
 
+!-----------------------------------------------------------------------
+
    subroutine surface_proximity_function(nlev,depth,h)
    !! Compute the surface proximity function
    !!
@@ -2995,6 +3011,7 @@
 
    end subroutine surface_proximity_function
 
+!-----------------------------------------------------------------------
 
    real(rk) function k_bc(bc,type,zi,z0,u_tau)
  !! Boundary conditions for the k-equation (k-epsilon style)
@@ -3129,6 +3146,8 @@
    return
    end function k_bc
 
+!-----------------------------------------------------------------------
+
    real(rk) function  q2over2_bc(bc,type,zi,z0,u_tau)
    !! Boundary conditions for the k-equation (Mellor-Yamada style)
    !!
@@ -3262,6 +3281,8 @@
    end select
    end function q2over2_bc
 
+!-----------------------------------------------------------------------
+
    real(rk) function  epsilon_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the epsilon-equation
    !!
@@ -3380,6 +3401,7 @@
    end select
     end function epsilon_bc
 
+!-----------------------------------------------------------------------
 
    real(rk) function  omega_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the omega-equation
@@ -3438,7 +3460,8 @@
       case default
    end select
     end function omega_bc
-    
+
+!-----------------------------------------------------------------------
 
    real(rk) function  psi_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the psi-equation
@@ -3559,6 +3582,8 @@
       case default
    end select
    end function psi_bc
+
+!-----------------------------------------------------------------------
 
    real(rk) function  q2l_bc(bc,type,zi,ki,z0,u_tau)
    !! Boundary conditions for the q2l-equation
@@ -3688,6 +3713,8 @@
    end select
    end function q2l_bc
 
+!-----------------------------------------------------------------------
+
    subroutine clean_turbulence()
    !! Clean up the turbulence module
    !!
@@ -3744,6 +3771,8 @@
 
    return
    end subroutine clean_turbulence
+
+!-----------------------------------------------------------------------
 
 #ifdef _PRINTSTATE_
    subroutine print_state_turbulence()
@@ -3819,7 +3848,7 @@
    end subroutine print_state_turbulence
 #endif
 
-
+!-----------------------------------------------------------------------
 
    subroutine get_turbulence_state(state)
    !! Store the current state (the arrays the module-level names point to) in `state`
@@ -3869,6 +3898,8 @@
    state%ww => ww
    end subroutine get_turbulence_state
 
+!-----------------------------------------------------------------------
+
    subroutine set_turbulence_state(state)
    !! Make `state` the current state: the module-level arrays point to its arrays
 
@@ -3916,6 +3947,8 @@
    vv => state%vv
    ww => state%ww
    end subroutine set_turbulence_state
+
+!-----------------------------------------------------------------------
 
    subroutine clone_turbulence_state(src, dst)
    !! Create the state of a new column as a copy of `src` (e.g. the state right
@@ -4084,6 +4117,8 @@
       dst%ww = src%ww
    end if
    end subroutine clone_turbulence_state
+
+!-----------------------------------------------------------------------
 
    subroutine free_turbulence_state(state)
    !! Release the arrays of a state created by [[clone_turbulence_state]]. Do not

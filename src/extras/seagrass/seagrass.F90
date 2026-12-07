@@ -58,6 +58,8 @@
    if (seagrass_calc) LEVEL2 'seagrass initialise ...'
    end subroutine init_seagrass
 
+!-----------------------------------------------------------------------
+
    subroutine post_init_seagrass(nlev)
    !! Allocate the sea grass arrays and read the sea grass data
    !!
@@ -125,6 +127,8 @@
 
    end if
    end subroutine post_init_seagrass
+
+!-----------------------------------------------------------------------
 
    subroutine do_seagrass(nlev,dt)
    !! Update the sea grass model
@@ -231,6 +235,8 @@
    end if
    return
    end subroutine do_seagrass
+
+!-----------------------------------------------------------------------
 
    subroutine end_seagrass
    !! Finish the sea grass calculations
