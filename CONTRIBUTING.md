@@ -2,7 +2,7 @@
 
 Every change comes in through a public pull request from a fork into `main` of
 gotm-model/code. The step-by-step description is in the documentation:
-[Developers](https://gotm.net/source/developers.html) (`docs/source/developers.rst`).
+[Developers](https://gotm.net/source/developers.html) (`docs/source/developers.md`).
 
 ## Branches and releases
 

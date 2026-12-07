@@ -26,7 +26,7 @@ extensions = [
     "myst_parser",
     "sphinxcontrib.bibtex",
 ]
-source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+source_suffix = {".md": "markdown"}
 
 # The documentation builds without the compiled extension.
 autodoc_mock_imports = ["gotm._gotm", "gotm._version"]
@@ -46,7 +46,8 @@ import bibstyle  # noqa: E402,F401  (citations as in the GOTM manual)
 
 # Markdown links are plain links (the case pages link to ../science/... and to GitHub)
 myst_all_links_external = True
-bibtex_bibfiles = ["publications.bib"]  # doc/gotm.bib + doc/gotm_pub.bib
+myst_enable_extensions = ["deflist", "fieldlist"]
+bibtex_bibfiles = ["publications.bib"]  # docs/gotm.bib + docs/gotm_pub.bib
 bibtex_reference_style = "author_year_round"
 bibtex_default_style = "plain"
 suppress_warnings = ["myst.header"]

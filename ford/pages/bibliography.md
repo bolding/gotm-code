@@ -3,7 +3,7 @@ title: Bibliography
 ---
 
 References cited in the GOTM source code documentation
-(generated from `doc/gotm.bib` and `doc/gotm_pub.bib` by `tools/make_bibliography.py`).
+(generated from `docs/gotm.bib` and `docs/gotm_pub.bib` by `tools/make_bibliography.py`).
 
 <a id="BaumertPeters2000"></a>
 **Baumert and Peters (2000)** H. Baumert and H. Peters. *Second-moment closures and length scales for weakly stratified turbulent shear flows*. J. Geophys. Res., vol. 105, pp. 6453–6468.
@@ -145,6 +145,9 @@ References cited in the GOTM source code documentation
 
 <a id="Payne72"></a>
 **Payne (1972)** R. E. Payne. *Albedo of the sea surface*. JAS, vol. 9, pp. 959-970.
+
+<a id="Pietrzak98"></a>
+**Pietrzak (1998)** Julie Pietrzak. *The use of TVD limiters for forward-in-time upstream-biased advection schemes in ocean modeling*. Monthly Weather Review, vol. 126, pp. 812-830.
 
 <a id="Price79"></a>
 **Price (1979)** J. F. Price. *On the scaling of stress driven entrainment experiments*. J. Fluid Mech., vol. 90, pp. 509–529.

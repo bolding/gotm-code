@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Bibliography for the FORD documentation.
 
-Reads doc/gotm.bib, doc/gotm_pub.bib and the citation keys used in the Fortran comments, then
+Reads docs/gotm.bib, docs/gotm_pub.bib and the citation keys used in the Fortran comments, then
 
 * writes ford/pages/bibliography.md (the cited references, with an anchor per key)
 * with ``--rewrite``: replaces citations ``[@Key]`` in the Fortran comments by
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BIBS = [ROOT / "doc" / "gotm.bib", ROOT / "doc" / "gotm_pub.bib"]
+BIBS = [ROOT / "docs" / "gotm.bib", ROOT / "docs" / "gotm_pub.bib"]
 PAGE = ROOT / "ford" / "pages" / "bibliography.md"
 LINK = "../page/bibliography.html"
 CITE = re.compile(r"\[@([A-Za-z0-9_:+.-]+)\]")
@@ -153,7 +153,7 @@ def main():
         "---",
         "",
         "References cited in the GOTM source code documentation",
-        "(generated from `doc/gotm.bib` and `doc/gotm_pub.bib` by `tools/make_bibliography.py`).",
+        "(generated from `docs/gotm.bib` and `docs/gotm_pub.bib` by `tools/make_bibliography.py`).",
         "",
     ]
     for k in keys:

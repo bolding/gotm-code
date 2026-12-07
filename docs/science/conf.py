@@ -34,7 +34,7 @@ math_numfig = True
 math_eqref_format = "({number})"
 numfig = True
 
-# doc/gotm.bib + doc/gotm_pub.bib, written by tools/science_doc.py next to the chapters
+# docs/gotm.bib + docs/gotm_pub.bib, written by tools/science_doc.py next to the chapters
 # (the path is relative to this directory)
 bibtex_bibfiles = ["../_science/gotm.bib"]
 bibtex_reference_style = "author_year_round"

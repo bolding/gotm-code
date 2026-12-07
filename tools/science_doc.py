@@ -29,7 +29,7 @@ The LaTeX macros of docs/science/macros.tex are defined for MathJax and LaTeX (c
 Also written: OUTDIR/index.md (the front page, with the mixer of the GOTM manual, and the
 table of contents), OUTDIR/references.md (the bibliography), OUTDIR/labels.json (equation
 label -> chapter, for the Fortran reference), and for the main documentation
-docs/source/publications.md and publications.bib (the GOTM publications, doc/gotm_pub.bib).
+docs/source/publications.md and publications.bib (the GOTM publications, docs/gotm_pub.bib).
 """
 
 import json
@@ -187,11 +187,11 @@ class Converter:
 
 # ------------------------------------------------------------------ bibliography
 def combined_bib(out):
-    """doc/gotm.bib and doc/gotm_pub.bib as one file: the @string definitions first (pybtex
+    """docs/gotm.bib and docs/gotm_pub.bib as one file: the @string definitions first (pybtex
     does not share them between files), undefined abbreviations defined as themselves. The
     entries of gotm_pub.bib (the list of GOTM publications) get the field gotmpub = {yes},
     for the Publications page. Returns the years of those entries."""
-    texts = [(ROOT / "doc" / f).read_text(encoding="utf-8", errors="replace") for f in ("gotm_pub.bib", "gotm.bib")]
+    texts = [(ROOT / "docs" / f).read_text(encoding="utf-8", errors="replace") for f in ("gotm_pub.bib", "gotm.bib")]
     strings, entries = [], []
     years = set()
     for i, t in enumerate(texts):
@@ -225,7 +225,7 @@ def combined_bib(out):
 
 
 def publications_page(years):
-    """docs/source/publications.md: the entries of doc/gotm_pub.bib by year, newest first."""
+    """docs/source/publications.md: the entries of docs/gotm_pub.bib by year, newest first."""
     head = """# Publications
 
 Publications that use GOTM, mostly as a water-column model (3D model applications that
@@ -234,7 +234,7 @@ GOTM in lake mode: the lake code is no longer maintained (since about 2018) and 
 of GOTM; an alternative for lakes is
 [Simstrat](https://www.eawag.ch/en/department/surf/projects/simstrat/).
 
-The list is kept by hand in `doc/gotm_pub.bib`. To add your publication, open a pull
+The list is kept by hand in `docs/gotm_pub.bib`. To add your publication, open a pull
 request that adds its BibTeX entry (with the DOI) to that file, or send the entry in an
 [issue](https://github.com/gotm-model/code/issues).
 
