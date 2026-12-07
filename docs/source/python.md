@@ -1,5 +1,8 @@
 # Running GOTM from Python
 
+New to the Python package? The {doc}`tutorial` takes you step by step through a
+simulation with a component of your own.
+
 ```python
 import gotm
 
