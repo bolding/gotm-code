@@ -4,14 +4,25 @@ GOTM is on GitHub, with its submodules (FABM, CVMix, STIM, flexout, ...):
 
 ```sh
 git clone --recurse-submodules https://github.com/gotm-model/code.git
-cd code
 ```
 
-The test cases, ready-made setups to run, are in a repository of their own
-(see {doc}`cases`):
+(get-cases)=
+
+## The test cases
+
+The test cases, ready-made setups to run, are in a repository of their own (see
+{doc}`cases`). Clone them next to the code, in the same directory:
 
 ```sh
 git clone https://github.com/gotm-model/cases.git gotm-cases
+cd code
+```
+
+```{note}
+The test cases are needed further on: the tutorials run in them, the Python tests
+and the regression check of the {doc}`developers` page use them, and they are
+the easiest start for a setup of your own. The pages below expect them in
+`gotm-cases` next to the code directory (`../gotm-cases` seen from `code`).
 ```
 
 ## Two ways to run GOTM

@@ -18,8 +18,8 @@ Relative file names in the configuration are relative to the current directory.
 The output files, their contents and their time steps are set in the `output`
 section of `gotm.yaml` (or in an `output.yaml` file, which takes priority).
 
-Ready-made setups are in the test cases, <https://github.com/gotm-model/cases>:
-copy a case directory and run `gotm` in it.
+Ready-made setups are in the test cases ({ref}`get-cases`): copy a case directory
+and run `gotm` in it.
 
 ## Command line options
 

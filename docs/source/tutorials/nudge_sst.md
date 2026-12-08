@@ -11,11 +11,10 @@ in `python/examples`; the notebook is made from it by `tools/py2ipynb.py`).
 
 ## 1. Set up
 
-Install the Python package as described in {doc}`/python_building`, then get the
-test cases and go to the case used here:
+Install the Python package as described in {doc}`/python_building`, get the test
+cases ({ref}`get-cases`) and go to the case used here:
 
 ```sh
-git clone https://github.com/gotm-model/cases.git gotm-cases
 cd gotm-cases/nns_annual
 ```
 

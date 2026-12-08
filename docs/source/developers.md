@@ -20,10 +20,10 @@ cd gotm
 git remote add upstream https://github.com/gotm-model/code.git
 ```
 
-Clone the test cases next to it:
+The test cases go next to it, in `../gotm-cases`, as described in {ref}`get-cases`:
 
 ```sh
-git clone https://github.com/gotm-model/cases.git gotm-cases
+git clone https://github.com/gotm-model/cases.git ../gotm-cases
 ```
 
 ## 2. Build

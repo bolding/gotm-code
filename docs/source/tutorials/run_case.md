@@ -3,7 +3,7 @@
 A first walk through the Fortran road: run the test case `nns_annual` (a year,
 1998, in the northern North Sea), look at its output, change a setting, and add an
 output file of your own. It needs the `gotm` executable ({doc}`/fortran_building`)
-and the test cases ({doc}`/getting_code`).
+and the test cases ({ref}`get-cases`).
 
 ## Run the case
 

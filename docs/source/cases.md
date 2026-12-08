@@ -3,7 +3,7 @@
 GOTM comes with a set of test cases, from idealized flows that test the
 turbulence models against theory to realistic simulations of lakes, shelf seas
 and the open ocean. They are in a separate repository,
-<https://github.com/gotm-model/cases>: each case is a directory with a
+<https://github.com/gotm-model/cases> (how to get them: {ref}`get-cases`): each case is a directory with a
 `gotm.yaml` file and its input data. Copy a case directory and run it on either
 road:
 
