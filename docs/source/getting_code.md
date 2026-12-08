@@ -1,0 +1,71 @@
+# Getting the code
+
+GOTM is on GitHub, with its submodules (FABM, CVMix, STIM, flexout, ...):
+
+```sh
+git clone --recurse-submodules https://github.com/gotm-model/code.git
+cd code
+```
+
+The test cases, ready-made setups to run, are in a repository of their own
+(see {doc}`cases`):
+
+```sh
+git clone https://github.com/gotm-model/cases.git gotm-cases
+```
+
+## Two ways to run GOTM
+
+- **{doc}`Fortran <fortran_index>`**: the `gotm` executable, configured by a
+  `gotm.yaml` file, as in earlier versions of GOTM; and GOTM's libraries
+  (turbulence, air-sea fluxes) for other models. Needs no Python.
+- **{doc}`Python <python_index>`**: the {mod}`gotm` package, which runs the same
+  Fortran code stage by stage and lets Python components act between the stages;
+  also ensembles and several columns in one process.
+
+Both read the same `gotm.yaml`, and their results are bit-identical: they run the
+same Fortran code for every time step.
+
+## Compiler and libraries
+
+All builds use CMake. You need a Fortran compiler and the NetCDF Fortran library,
+from **either** of two sources. Both give the same results.
+
+**The system's own tools** (no conda needed). This is enough for the Fortran
+executable and the libraries. On Debian or Ubuntu:
+
+```sh
+sudo apt install gfortran cmake ninja-build libnetcdff-dev
+```
+
+On other systems, install the equivalent packages (e.g. `netcdf-fortran` on Fedora
+or with Homebrew). Tested on Ubuntu 24.04 with its gfortran 13.3 and NetCDF-Fortran
+4.5.4: the results of the test cases are bit-identical with those of a conda build
+(gfortran 16).
+
+**A conda environment**, which provides compilers, NetCDF and the Python tools on
+Linux, macOS and Windows. This is the tested way for the Python package:
+
+```sh
+conda env create -f environment.yml
+conda activate gotm
+```
+
+How to build: {doc}`fortran_building` and {doc}`python_building`.
+
+(mixing)=
+
+## Do not mix the two
+
+Fortran module files (`netcdf.mod`) can only be read by the compiler version that
+wrote them. A system gfortran with conda's NetCDF (or the other way round) fails
+with:
+
+```text
+Fatal Error: Cannot read module file 'netcdf.mod' ... because it was created
+by a different version of GNU Fortran
+```
+
+So: either no conda environment and the system's compiler and NetCDF, or conda's
+compiler with conda's NetCDF. If a build directory was configured with the other
+setup, delete it (`rm -rf build`) and configure again.

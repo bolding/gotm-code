@@ -27,14 +27,11 @@ All contributors, and the users who helped improve GOTM: {doc}`authors`.
 :maxdepth: 2
 
 releases
-building
-running_fortran
-python
-components
-tutorials
+getting_code
+fortran_index
+python_index
 cases
 science
-reference
 publications
 developers
 tests
