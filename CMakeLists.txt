@@ -81,6 +81,34 @@ else()
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/extern/gsw" extern/gsw)
 endif()
 
+# fortran-yaml: one copy for GOTM, flexout and FABM, the standalone library that
+# flexout brings in as its submodule (extern/flexout/extern/fortran-yaml). It is added
+# here, before flexout and FABM, which then use it: FABM's own copy (src/yaml) is not
+# built. Its version is that pinned by flexout.
+set(GOTM_YAML_DIR "${CMAKE_CURRENT_LIST_DIR}/extern/flexout/extern/fortran-yaml")
+if(TARGET yaml)
+  message(
+    FATAL_ERROR
+      "A yaml target exists already: GOTM must use fortran-yaml from ${GOTM_YAML_DIR}."
+  )
+elseif(NOT EXISTS "${GOTM_YAML_DIR}/CMakeLists.txt")
+  message(
+    FATAL_ERROR
+      "fortran-yaml not found at extern/flexout/extern/fortran-yaml. Please retrieve it first by running \"git submodule update --init --recursive\" within your GOTM source directory."
+  )
+endif()
+add_subdirectory("${GOTM_YAML_DIR}" extern/yaml)
+set_property(TARGET yaml PROPERTY FOLDER yaml)
+find_package(Git QUIET)
+if(GIT_FOUND)
+  execute_process(
+    COMMAND ${GIT_EXECUTABLE} log -1 --format=%h
+    WORKING_DIRECTORY "${GOTM_YAML_DIR}"
+    OUTPUT_VARIABLE GOTM_YAML_COMMIT
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+message(STATUS "fortran-yaml: ${GOTM_YAML_DIR} ${GOTM_YAML_COMMIT}")
+
 if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/extern/flexout/src/CMakeLists.txt")
   message(
     FATAL_ERROR
