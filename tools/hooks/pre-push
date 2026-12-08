@@ -21,6 +21,9 @@ common=$(git rev-parse --path-format=absolute --git-common-dir)
 build=${GOTM_BUILD:-$top/build}   # without one: a build of its own in $cache (below)
 cases=${GOTM_CASES:-$(git config gotm.cases || echo "$top/../gotm-cases")}   # git config gotm.cases: for all worktrees
 cache=$common/gotm-config
+# git sets GIT_DIR (and more) for hooks: without unsetting them, git -C <base worktree>
+# below would act on this worktree instead
+unset $(git rev-parse --local-env-vars)
 py=$(command -v python3 || command -v python)
 zero=0000000000000000000000000000000000000000
 status=0
