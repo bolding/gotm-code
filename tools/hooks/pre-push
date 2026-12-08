@@ -1,0 +1,71 @@
+#!/bin/bash
+# GOTM pre-push hook: checks changes of the configuration format (gotm.yaml) before a push.
+# Installed by tools/install_hooks.sh. Skip once with `git push --no-verify`, or always with
+# GOTM_SKIP_CONFIG_CHECK=1.
+#
+# For each pushed branch whose commits change Fortran sources:
+#   1. builds this commit (the build directory $GOTM_BUILD, default build) and the commit it
+#      is compared with (the remote branch, or for a new branch the merge base with
+#      upstream/main or origin/main), the latter in a worktree of its own under .git, kept
+#      between pushes so that only what changed is rebuilt; descriptions are cached;
+#   2. tools/config_check.py compare: breaking changes need a step in python/gotm/update.py;
+#   3. tools/config_check.py cases: the test cases ($GOTM_CASES, default ../gotm-cases) are up
+#      to date and accepted.
+# The same checks run in CI (job "Regression against base", steps "Configuration format").
+set -u
+[ "${GOTM_SKIP_CONFIG_CHECK:-}" = 1 ] && exit 0
+top=$(git rev-parse --show-toplevel)
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+build=${GOTM_BUILD:-$top/build}
+cases=${GOTM_CASES:-$top/../gotm-cases}
+cache=$common/gotm-config
+py=$(command -v python3 || command -v python)
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # deleting a branch
+  if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    upstream=$(git rev-parse -q --verify upstream/main || git rev-parse -q --verify origin/main || true)
+    [ -z "$upstream" ] && { echo "pre-push: no base to compare $local_ref with (no upstream/main): check skipped"; continue; }
+    base=$(git merge-base "$local_sha" "$upstream")
+  else
+    base=$remote_sha
+  fi
+  if ! git diff --name-only "$base" "$local_sha" | grep -qE '\.(F90|f90|h)$|^extern/|^python/gotm/update\.py$'; then
+    continue   # nothing that can change the configuration format
+  fi
+  if [ "$(git rev-parse HEAD)" != "$local_sha" ]; then
+    echo "pre-push: $local_ref is not checked out here: configuration check skipped (CI checks it)"
+    continue
+  fi
+  echo "pre-push: checking the configuration format of $local_ref against ${base:0:10} ..."
+  mkdir -p "$cache"
+  if [ ! -f "$cache/$base.json" ]; then
+    src=$cache/base-src
+    [ -d "$src" ] || git worktree add -q --detach "$src" "$base" || exit 1
+    git -C "$src" checkout -q --detach "$base" || exit 1
+    # the submodules from the URLs in .gitmodules (local overrides may point elsewhere)
+    overrides=$(git -C "$src" config -f .gitmodules --get-regexp '^submodule\..*\.url$' | \
+                awk '{print "-c " $1 "=" $2}')
+    git -C "$src" $overrides submodule update --init --recursive -q || exit 1
+    if [ ! -f "$cache/base-build/build.ninja" ] && [ ! -f "$cache/base-build/Makefile" ]; then
+      cmake -S "$src" -B "$cache/base-build" -G Ninja -DCMAKE_BUILD_TYPE=Release ${FC:+-DCMAKE_Fortran_COMPILER=$FC} > "$cache/base-cmake.log" 2>&1 \
+        || { echo "pre-push: configuring the base failed, see $cache/base-cmake.log"; exit 1; }
+    fi
+    cmake --build "$cache/base-build" --target gotm_exe > "$cache/base-build.log" 2>&1 \
+      || { echo "pre-push: building the base failed, see $cache/base-build.log"; exit 1; }
+    "$py" "$top/tools/config_check.py" describe --exe "$cache/base-build/gotm" > "$cache/$base.json" || exit 1
+  fi
+  [ -d "$build" ] || { echo "pre-push: no build directory $build (set GOTM_BUILD): check skipped"; continue; }
+  cmake --build "$build" --target gotm_exe > "$cache/head-build.log" 2>&1 \
+    || { echo "pre-push: building $build failed, see $cache/head-build.log"; exit 1; }
+  "$py" "$top/tools/config_check.py" compare --base-json "$cache/$base.json" --exe "$build/gotm" --base "$base" || status=1
+  if [ -d "$cases" ]; then
+    "$py" "$top/tools/config_check.py" cases --exe "$build/gotm" --cases "$cases" || status=1
+  else
+    echo "pre-push: no test cases in $cases (set GOTM_CASES): cases not checked"
+  fi
+done
+[ $status = 0 ] || echo "pre-push: push stopped (see above). Push anyway: git push --no-verify"
+exit $status

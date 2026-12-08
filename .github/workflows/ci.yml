@@ -101,8 +101,15 @@ jobs:
           environment-file: environment.yml
           activate-environment: gotm
           conda-remove-defaults: "true"
-      - name: Clone gotm-cases
-        run: git clone --depth 1 https://github.com/gotm-model/cases.git ../gotm-cases
+      - name: Clone gotm-cases (the branch of the same name, if there is one)
+        run: |
+          branch="${{ github.head_ref || github.ref_name }}"
+          if git ls-remote --exit-code --heads https://github.com/gotm-model/cases.git "$branch" > /dev/null; then
+            echo "gotm-cases branch $branch"
+            git clone --depth 1 -b "$branch" https://github.com/gotm-model/cases.git ../gotm-cases
+          else
+            git clone --depth 1 https://github.com/gotm-model/cases.git ../gotm-cases
+          fi
       - name: Determine base commit
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -126,6 +133,11 @@ jobs:
             cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
             cmake --build build-base --parallel
           fi
+      - name: "Configuration format: breaking changes need a step in python/gotm/update.py"
+        if: env.SKIP != '1'
+        run: python tools/config_check.py compare --base-exe build-base/gotm --exe build/gotm --base "$BASE"
+      - name: "Configuration format: the test cases are up to date and accepted"
+        run: python tools/config_check.py cases --exe build/gotm --cases ../gotm-cases
       - name: Run cases (resolute needs STIM, which the default build does not include)
         if: env.SKIP != '1'
         run: |

@@ -99,11 +99,19 @@ name in each.
 - Reals are `real(rk)` and real constants carry the kind, `1._rk`, `0.5_rk`;
   `rk` comes from the module `gotm_kinds` (`use gotm_kinds, only: rk`,
   `src/util/gotm_kinds.F90`). There are no precision macros in `cppdefs.h`.
-- A change that renames, moves or removes a setting of `gotm.yaml`, or changes the
-  values of an option, needs a step in `python/gotm/update.py` (with a test in
+- A change that renames, moves or removes a setting of `gotm.yaml`, or removes or
+  renames an option, needs a step in `python/gotm/update.py` (with a test in
   `python/tests/test_update.py`), so that users can update their setups
-  ({doc}`updating`), and the same change in the test cases (gotm-cases), made with
-  that step.
+  ({doc}`updating`), and the same change in the test cases, made with that step:
+  `python tools/update_cases.py --cases ../gotm-cases --gotm build/gotm --branch <your
+  branch>` converts them and commits the result on a branch of gotm-cases with the same
+  name, for a pull request there together with the one of the code. CI checks this
+  (`tools/config_check.py`): it compares the settings and options of your build with
+  those of the base, fails on a breaking change without a change of `update.py`, and
+  requires all test cases (from the gotm-cases branch of the same name, if there is
+  one) to be up to date and accepted. To get the same check before each push, install
+  the hook once: `tools/install_hooks.sh` (it builds the base commit in `.git/gotm-config`
+  the first time, which takes a minute; skip it once with `git push --no-verify`).
 - New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 
