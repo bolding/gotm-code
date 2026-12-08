@@ -7,7 +7,8 @@ and the test cases ({ref}`get-cases`).
 
 ## Run the case
 
-Copy the case, so that the original stays as it is, and run `gotm` in it:
+In the directory that holds `code` and `gotm-cases`, copy the case, so that the
+original stays as it is, and run `gotm` in it:
 
 ```sh
 cp -r gotm-cases/nns_annual my_nns
