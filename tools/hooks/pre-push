@@ -10,7 +10,7 @@
 #      upstream/main or origin/main), the latter in a worktree of its own under .git, kept
 #      between pushes so that only what changed is rebuilt; descriptions are cached;
 #   2. tools/config_check.py compare: breaking changes need a step in python/gotm/update.py;
-#   3. tools/config_check.py cases: the test cases ($GOTM_CASES, default ../gotm-cases) are up
+#   3. tools/config_check.py cases: the test cases ($GOTM_CASES, or git config gotm.cases, default ../gotm-cases) are up
 #      to date and accepted.
 # The same checks run in CI (job "Regression against base", steps "Configuration format").
 set -u
@@ -19,7 +19,7 @@ top=$(git rev-parse --show-toplevel)
 [ -f "$top/tools/config_check.py" ] || exit 0   # a branch from before the check
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 build=${GOTM_BUILD:-$top/build}   # without one: a build of its own in $cache (below)
-cases=${GOTM_CASES:-$top/../gotm-cases}
+cases=${GOTM_CASES:-$(git config gotm.cases || echo "$top/../gotm-cases")}   # git config gotm.cases: for all worktrees
 cache=$common/gotm-config
 py=$(command -v python3 || command -v python)
 zero=0000000000000000000000000000000000000000
@@ -72,7 +72,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ -d "$cases" ]; then
     "$py" "$top/tools/config_check.py" cases --exe "$build/gotm" --cases "$cases" || status=1
   else
-    echo "pre-push: no test cases in $cases (set GOTM_CASES): cases not checked"
+    echo "pre-push: no test cases in $cases (set GOTM_CASES or git config gotm.cases): cases not checked"
   fi
 done
 [ $status = 0 ] || echo "pre-push: push stopped (see above). Push anyway: git push --no-verify"

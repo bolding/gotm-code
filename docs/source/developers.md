@@ -111,7 +111,9 @@ name in each.
   requires all test cases (from the gotm-cases branch of the same name, if there is
   one) to be up to date and accepted. To get the same check before each push, install
   the hook once: `tools/install_hooks.sh` (it builds the base commit in `.git/gotm-config`
-  the first time, which takes a minute; skip it once with `git push --no-verify`).
+  the first time, which takes a minute; skip it once with `git push --no-verify`). It
+  looks for the test cases in `../gotm-cases`; elsewhere, tell it once with
+  `git config gotm.cases /path/to/gotm-cases`.
 - New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 
