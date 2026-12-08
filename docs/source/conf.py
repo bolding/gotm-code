@@ -78,6 +78,8 @@ suppress_warnings = ["myst.header"]
 html_theme = "furo"
 html_favicon = "../images/gotm-icon.png"
 html_title = f"GOTM {release}"
+html_static_path = ["_static"]
+html_css_files = ["gotm.css"]
 html_theme_options = {
     "announcement": "Development version of GOTM 7: the code and this documentation are work in progress.",
 }

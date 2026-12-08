@@ -1,0 +1,6 @@
+/* GOTM's documentation: smaller headings than the furo theme's (2.5, 2, 1.5, 1.25em).
+   Used by the user guide and the scientific documentation (science/conf.py). */
+article h1 { font-size: 1.9em; }
+article h2 { font-size: 1.5em; }
+article h3 { font-size: 1.25em; }
+article h4 { font-size: 1.1em; }
