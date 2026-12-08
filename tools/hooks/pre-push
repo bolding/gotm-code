@@ -4,7 +4,8 @@
 # GOTM_SKIP_CONFIG_CHECK=1.
 #
 # For each pushed branch whose commits change Fortran sources:
-#   1. builds this commit (the build directory $GOTM_BUILD, default build) and the commit it
+#   1. builds this commit (the build directory $GOTM_BUILD, default build; if there is none,
+#      one of its own under .git/gotm-config, per worktree) and the commit it
 #      is compared with (the remote branch, or for a new branch the merge base with
 #      upstream/main or origin/main), the latter in a worktree of its own under .git, kept
 #      between pushes so that only what changed is rebuilt; descriptions are cached;
@@ -15,8 +16,9 @@
 set -u
 [ "${GOTM_SKIP_CONFIG_CHECK:-}" = 1 ] && exit 0
 top=$(git rev-parse --show-toplevel)
+[ -f "$top/tools/config_check.py" ] || exit 0   # a branch from before the check
 common=$(git rev-parse --path-format=absolute --git-common-dir)
-build=${GOTM_BUILD:-$top/build}
+build=${GOTM_BUILD:-$top/build}   # without one: a build of its own in $cache (below)
 cases=${GOTM_CASES:-$top/../gotm-cases}
 cache=$common/gotm-config
 py=$(command -v python3 || command -v python)
@@ -57,7 +59,13 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       || { echo "pre-push: building the base failed, see $cache/base-build.log"; exit 1; }
     "$py" "$top/tools/config_check.py" describe --exe "$cache/base-build/gotm" > "$cache/$base.json" || exit 1
   fi
-  [ -d "$build" ] || { echo "pre-push: no build directory $build (set GOTM_BUILD): check skipped"; continue; }
+  if [ ! -d "$build" ]; then   # a build for this worktree, with the options of the base's
+    build=$cache/head-build-$(basename "$top")
+    if [ ! -f "$build/build.ninja" ] && [ ! -f "$build/Makefile" ]; then
+      cmake -S "$top" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release ${FC:+-DCMAKE_Fortran_COMPILER=$FC} > "$cache/head-cmake.log" 2>&1 \
+        || { echo "pre-push: configuring $build failed, see $cache/head-cmake.log"; exit 1; }
+    fi
+  fi
   cmake --build "$build" --target gotm_exe > "$cache/head-build.log" 2>&1 \
     || { echo "pre-push: building $build failed, see $cache/head-build.log"; exit 1; }
   "$py" "$top/tools/config_check.py" compare --base-json "$cache/$base.json" --exe "$build/gotm" --base "$base" || status=1
