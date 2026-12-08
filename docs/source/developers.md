@@ -99,6 +99,11 @@ name in each.
 - Reals are `real(rk)` and real constants carry the kind, `1._rk`, `0.5_rk`;
   `rk` comes from the module `gotm_kinds` (`use gotm_kinds, only: rk`,
   `src/util/gotm_kinds.F90`). There are no precision macros in `cppdefs.h`.
+- A change that renames, moves or removes a setting of `gotm.yaml`, or changes the
+  values of an option, needs a step in `python/gotm/update.py` (with a test in
+  `python/tests/test_update.py`), so that users can update their setups
+  ({doc}`updating`), and the same change in the test cases (gotm-cases), made with
+  that step.
 - New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 

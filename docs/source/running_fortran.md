@@ -42,7 +42,8 @@ gotm --write_yaml gotm.yaml --detail default
 ```
 
 The configuration format is version 7 (the `version:` key at the top of
-`gotm.yaml`); GOTM 7 reads it unchanged.
+`gotm.yaml`). Setups of older GOTM versions are converted with the update tool:
+{doc}`updating`.
 
 ## Same results on both roads
 

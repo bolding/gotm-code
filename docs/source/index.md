@@ -29,6 +29,7 @@ All contributors, and the users who helped improve GOTM: {doc}`authors`.
 releases
 roadmap
 getting_code
+updating
 fortran_index
 python_index
 cases

@@ -26,7 +26,8 @@ and `sim[name]`. The arrays are views of GOTM's own memory: they change as
 the model runs, and writing to them changes the model state.
 
 The command line tool `gotm-py run` (or `python -m gotm run`) takes the same
-options as the `gotm` executable.
+options as the `gotm` executable. `gotm-py update` converts setups of older GOTM versions
+({doc}`updating`), and `gotm-py info` shows the version and the compiled-in components.
 
 ```{note}
 One {class}`~gotm.Simulation` can run per process at a time; simulations can
