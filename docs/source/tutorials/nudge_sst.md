@@ -210,6 +210,6 @@ the column is mixed to the bottom in December.
   then `gotm.Simulation(cfg, ...)`.
 - Keep variables in memory instead of writing files: {class}`gotm.output.Recorder`.
 - Run many columns in one process ({class}`gotm.Columns`) or independent runs side
-  by side ({mod}`gotm.ensemble`): {doc}`/python`.
+  by side ({class}`gotm.Ensemble`): {doc}`/python`.
 - All hooks and the order of the stages of a time step: {doc}`/components`; the full
   API: {doc}`/python_reference`.

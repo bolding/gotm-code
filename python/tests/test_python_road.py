@@ -12,6 +12,7 @@ import sys
 import numpy as np
 import pytest
 
+import gotm
 from gotm.config import Config
 from gotm.input import gridinterpol, julian_day, time_diff
 
@@ -101,7 +102,7 @@ def final_temperature(sim):
 
 @pytest.mark.skipif(not (CASES / "couette").is_dir(), reason="needs gotm-cases")
 def test_ensemble(tmp_path):
-    from gotm.ensemble import Member, run_ensemble
+    from gotm.ensemble import Member
 
     work = tmp_path / "couette"
     shutil.copytree(CASES / "couette", work)
@@ -110,7 +111,7 @@ def test_ensemble(tmp_path):
         cfg = Config.load(work / "gotm.yaml")
         cfg["time/stop"] = stop
         members.append(Member(cfg, workdir=work, output_id=f"_{i}"))
-    temps = run_ensemble(members, processes=2, collect=final_temperature)
+    temps = gotm.Ensemble(members).run(processes=2, collect=final_temperature)
     assert len(temps) == 3 and all(t.size == 100 for t in temps)
     assert np.array_equal(temps[0], temps[2])  # same configuration, same result
     assert all((work / f"couette_{i}.nc").exists() for i in range(3))
@@ -118,3 +119,18 @@ def test_ensemble(tmp_path):
     for i in range(3):
         log = (work / f"gotm_{i}.log").read_text()
         assert "initialize_gotm" in log and "clean_tridiagonal" in log  # first and last message
+
+
+@pytest.mark.skipif(not (CASES / "couette").is_dir(), reason="needs gotm-cases")
+def test_ensemble_from_configs(tmp_path):
+    work = tmp_path / "couette"
+    shutil.copytree(CASES / "couette", work)
+    cfg = Config.load(work / "gotm.yaml")
+    cfg["time/stop"] = "2005-01-01 02:00:00"
+    ens = gotm.Ensemble([cfg, cfg], workdir=work)
+    assert len(ens) == 2 and [m.output_id for m in ens] == ["_0000", "_0001"]
+    temps = ens.run(processes=2, collect=final_temperature)
+    assert np.array_equal(temps[0], temps[1])
+    assert all((work / f"couette{m.output_id}.nc").exists() for m in ens)
+    with pytest.raises(ValueError):
+        gotm.Ensemble([cfg, cfg], output_ids=["_a"])

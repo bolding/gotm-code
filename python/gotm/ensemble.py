@@ -6,22 +6,27 @@ later), so no Fortran state is left over from an earlier member; ``processes``
 members run at the same time::
 
     import gotm
-    from gotm.ensemble import Member, run_ensemble
 
-    members = []
-    for i, k_min in enumerate([1e-6, 1e-7, 1e-8]):
+    configs = []
+    for k_min in [1e-6, 1e-7, 1e-8]:
         cfg = gotm.Config.load("gotm.yaml")
         cfg["turbulence/turb_param/k_min"] = k_min
-        members.append(Member(cfg, output_id=f"_{i}"))
-    results = run_ensemble(members, processes=3)
+        configs.append(cfg)
+    ens = gotm.Ensemble(configs, output_ids=["_0", "_1", "_2"])
+    ens.run(processes=3)
 
-Each member writes its own output (use ``output_id`` to keep the files apart), and
-what it writes to the screen (GOTM's messages, on stdout and stderr) goes to a log file
-of its own, ``gotm<output_id>.log`` in its working directory (``log_file`` sets another
-name; ``run_ensemble(..., log_files=False)`` leaves the messages on the screen). A
-``collect`` function (a module-level function, so that it can be sent to the
-workers) can return results directly: it is called with the simulation after its
-last time step, before it is finished.
+:class:`Ensemble` is the counterpart of :class:`gotm.Columns`, which runs columns
+that step together in one process. Each member writes its own output (``output_ids``
+keep the files apart), and what it writes to the screen (GOTM's messages, on stdout
+and stderr) goes to a log file of its own, ``gotm<output_id>.log`` in its working
+directory (``log_files=False`` leaves the messages on the screen). A ``collect``
+function (a module-level function, so that it can be sent to the workers) can return
+results directly: it is called with the simulation after its last time step, before
+it is finished.
+
+For members that differ in more than their configuration (working directory,
+components, the Python road), make :class:`Member` objects and pass them instead of
+the configurations; :func:`run_ensemble` runs a list of members directly.
 """
 
 import concurrent.futures
@@ -46,8 +51,8 @@ class Member:
         python_io: run on the Python road (Python reads input and writes output)
         components: components for this member (must be picklable)
         log_file: file (relative to ``workdir``) for what the member writes to stdout
-            and stderr (default with ``run_ensemble(log_files=True)``:
-            ``gotm<output_id>.log``, or ``gotm_member<n>.log`` without ``output_id``)
+            and stderr (default with ``log_files=True``: ``gotm<output_id>.log``, or
+            ``gotm_member<n>.log`` without ``output_id``)
     """
 
     config: Union[str, os.PathLike, Config] = "gotm.yaml"
@@ -134,3 +139,61 @@ def run_ensemble(
             del os.environ["GFORTRAN_UNBUFFERED_PRECONNECTED"]
         else:
             os.environ["GFORTRAN_UNBUFFERED_PRECONNECTED"] = unbuffered
+
+
+class Ensemble:
+    """Several GOTM simulations side by side, each in a worker process of its own.
+
+    The counterpart of :class:`gotm.Columns`: the members are independent and may
+    differ in every setting, including methods and parameters.
+
+    Args:
+        configs: one configuration per member (paths of gotm.yaml files or
+            :class:`~gotm.Config` objects), or :class:`Member` objects, used as
+            they are
+        output_ids: per member, appended to the output file names (default
+            ``_0000``, ``_0001``, ...; not used for :class:`Member` objects)
+        workdir: working directory of the members (default: the current directory)
+        python_io: run on the Python road (Python reads input and writes output)
+        log_files: each member writes its messages to its log file
+            (:attr:`Member.log_file`, default ``gotm<output_id>.log``) instead of the
+            screen
+    """
+
+    def __init__(
+        self,
+        configs: Sequence[Union[str, os.PathLike, Config, Member]],
+        output_ids: Optional[Sequence[str]] = None,
+        workdir: Optional[Union[str, os.PathLike]] = None,
+        python_io: bool = False,
+        log_files: bool = True,
+    ):
+        if len(configs) == 0:
+            raise ValueError("No members")
+        if output_ids is None:
+            output_ids = [f"_{i:04d}" for i in range(len(configs))]
+        elif len(output_ids) != len(configs):
+            raise ValueError(f"{len(output_ids)} output_ids for {len(configs)} members")
+        #: the members, in order
+        self.members: List[Member] = [
+            c if isinstance(c, Member) else Member(c, workdir=workdir, output_id=oid, python_io=python_io)
+            for c, oid in zip(configs, output_ids)
+        ]
+        self.log_files = log_files
+
+    def __len__(self):
+        return len(self.members)
+
+    def __getitem__(self, i) -> Member:
+        return self.members[i]
+
+    def __iter__(self):
+        return iter(self.members)
+
+    def run(self, processes: Optional[int] = None, collect: Optional[Callable[[Any], Any]] = None) -> List[Any]:
+        """Run all members, ``processes`` at the same time (default: number of CPUs).
+
+        Returns the values of ``collect(sim)`` per member (None without ``collect``),
+        in the order of the members.
+        """
+        return run_ensemble(self.members, processes=processes, collect=collect, log_files=self.log_files)

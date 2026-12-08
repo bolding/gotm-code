@@ -31,7 +31,7 @@ options as the `gotm` executable.
 ```{note}
 One {class}`~gotm.Simulation` can run per process at a time; simulations can
 follow each other. For independent runs side by side use
-{mod}`gotm.ensemble` (worker processes); for columns that step together use
+{class}`~gotm.Ensemble` (worker processes); for columns that step together use
 {class}`~gotm.Columns`.
 ```
 
@@ -104,6 +104,6 @@ The classes and functions of the package are described in the {doc}`python_refer
 {class}`gotm.Simulation`, {class}`gotm.Field`, {class}`gotm.Columns`,
 {class}`gotm.Column`, {class}`gotm.Config`, the turbulence library
 ({class}`gotm.turbulence.Turbulence`, {class}`gotm.turbulence.Turbulence3D`),
-ensembles ({mod}`gotm.ensemble`), output ({mod}`gotm.output`), forcing and
+ensembles ({class}`gotm.Ensemble`), output ({mod}`gotm.output`), forcing and
 observations ({mod}`gotm.input`) and the conversion of namelists
 ({mod}`gotm.nml2yaml`).

@@ -49,7 +49,8 @@ Main parts of the package:
 | `gotm.Config` | `gotm.yaml` as a Python object (`cfg["time/dt"] = 600`) |
 | `gotm.Component` | Python code that runs at fixed points of the time step (after the surface fluxes, the mean flow, turbulence, ...) |
 | `gotm.input`, `gotm.output` | input files read and output written by Python (`python_io=True`); same results and NetCDF layout as the Fortran road |
-| `gotm.ensemble` | many simulations in worker processes |
+| `gotm.Ensemble` | many simulations side by side, in worker processes |
+| `gotm.Columns` | many columns stepping together in one process |
 | `gotm.turbulence.Turbulence` | GOTM's turbulence closure for many columns at once, for host models (3D models) that compute the mean flow themselves |
 
 ### What changed in the Fortran code

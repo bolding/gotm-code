@@ -3,7 +3,7 @@
 Two ways to run GOTM more than once from Python, both with the test case
 `nns_annual` (see {doc}`nudge_sst` for setting it up):
 
-- an **ensemble** ({mod}`gotm.ensemble`): independent simulations side by side, each
+- an **ensemble** ({class}`gotm.Ensemble`): independent simulations side by side, each
   in a worker process of its own. Every setting may differ between the members; here
   the turbulence parameter `k_min` takes five values.
 - **several columns** ({class}`gotm.Columns`): water columns that take each time step
@@ -35,16 +35,16 @@ import numpy as np
 import xarray as xr
 
 import gotm
-from gotm.ensemble import Member, run_ensemble
 
 k_mins = [1e-4, 1e-5, 1e-6, 1e-7, 1e-8]
-members = []
-for i, k_min in enumerate(k_mins):
+configs = []
+for k_min in k_mins:
     cfg = gotm.Config.load("gotm.yaml")
     cfg["turbulence/turb_param/k_min"] = k_min
-    members.append(Member(cfg, output_id=f"_kmin{i}"))
+    configs.append(cfg)
 
-run_ensemble(members, processes=5)
+ens = gotm.Ensemble(configs, output_ids=[f"_kmin{i}" for i in range(len(k_mins))])
+ens.run(processes=5)
 ```
 
 The five members run at the same time; with five processor cores the whole ensemble

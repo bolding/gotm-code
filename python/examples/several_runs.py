@@ -6,7 +6,7 @@
 # The tutorial of the GOTM documentation
 # (https://gotm.net/source/tutorials/several_runs.html) as a script and a notebook. Part 1
 # runs `nns_annual` with five values of the turbulence parameter `k_min`, side by side in
-# worker processes (`gotm.ensemble`). Part 2 runs five columns in one process
+# worker processes (`gotm.Ensemble`). Part 2 runs five columns in one process
 # (`gotm.Columns`), each with the wind scaled by a different factor.
 #
 # Run it in the directory of the case (`git clone https://github.com/gotm-model/cases.git
@@ -23,7 +23,6 @@ import numpy as np
 import xarray as xr
 
 import gotm
-from gotm.ensemble import Member, run_ensemble
 
 # %% [markdown]
 # ## Part 1: an ensemble with five values of k_min
@@ -33,15 +32,16 @@ from gotm.ensemble import Member, run_ensemble
 
 # %%
 k_mins = [1e-4, 1e-5, 1e-6, 1e-7, 1e-8]
-members = []
-for i, k_min in enumerate(k_mins):
+configs = []
+for k_min in k_mins:
     cfg = gotm.Config.load("gotm.yaml")
     cfg["turbulence/turb_param/k_min"] = k_min
-    members.append(Member(cfg, output_id=f"_kmin{i}"))
+    configs.append(cfg)
 
 # %%
 if __name__ == "__main__":
-    run_ensemble(members, processes=5)
+    ens = gotm.Ensemble(configs, output_ids=[f"_kmin{i}" for i in range(len(k_mins))])
+    ens.run(processes=5)
 
 # %% [markdown]
 # Compare the members: the error of the surface temperature against the observed SST,

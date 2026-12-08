@@ -16,7 +16,7 @@ from .output import OutputManager
 
 # GOTM keeps its state in Fortran module variables: one simulation at a time per
 # process. Simulations can follow each other (finish() returns GOTM to its initial
-# state); use separate processes to run several at once (see gotm.ensemble).
+# state); use separate processes to run several at once (see gotm.Ensemble).
 _active = None
 
 
@@ -109,7 +109,7 @@ class Simulation:
             raise RuntimeError(
                 "Another GOTM simulation is active in this process: GOTM keeps its state in Fortran"
                 " module variables, so only one can run at a time. Call finish() on it first, or"
-                " use separate processes (gotm.ensemble) to run simulations side by side."
+                " use separate processes (gotm.Ensemble) to run simulations side by side."
             )
         self.log = log or logging.getLogger("gotm")
         self._components = list(components)
