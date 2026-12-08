@@ -9,9 +9,18 @@ pip install --no-build-isolation -e .
 ```
 
 This runs the same CMake project as the Fortran build, with `GOTM_BUILD_PYTHON=ON`
-(through scikit-build-core), and installs the {mod}`gotm` package and the `gotm-py`
-command. With `-e` (editable), changes to Python files take effect at once; after a
+(through scikit-build-core), and installs the {mod}`gotm` package, the `gotm-py`
+command and the `gotm` executable of the Fortran road, all into the environment
+(the executable in its `bin` directory, `Scripts` on Windows). One `pip install`
+thus gives both roads; on Windows this is the easiest way to the Fortran executable
+as well. With `-e` (editable), changes to Python files take effect at once; after a
 change to the Fortran code, run the `pip install` again.
+
+To leave the executable out, add `-C cmake.define.GOTM_PYTHON_INSTALL_EXECUTABLE=OFF`.
+A `gotm` installed this way is a file in the environment's `bin`. It replaces a link
+that `cmake --install` of the Fortran build put there (the installed tree stays as it
+is); a later `cmake --install` leaves pip's file alone and says where its own
+executable is (see {doc}`fortran_building`).
 
 The build options of the Fortran code (see {doc}`fortran_building`) are passed with
 `-C cmake.define.<option>=<value>`, e.g.:

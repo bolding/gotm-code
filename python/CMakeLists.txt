@@ -42,3 +42,10 @@ configure_file(gotm/_version.py.in ${CMAKE_CURRENT_BINARY_DIR}/_version.py @ONLY
 
 install(TARGETS _gotm DESTINATION gotm COMPONENT python)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/_version.py DESTINATION gotm COMPONENT python)
+
+# pip install: the gotm executable as well, into the environment's bin directory
+# (Scripts on Windows), so that one pip install gives both roads.
+option(GOTM_PYTHON_INSTALL_EXECUTABLE "pip install: install the gotm executable too" ON)
+if(SKBUILD AND GOTM_PYTHON_INSTALL_EXECUTABLE)
+  install(TARGETS gotm_exe RUNTIME DESTINATION "${SKBUILD_SCRIPTS_DIR}" COMPONENT python)
+endif()

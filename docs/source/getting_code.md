@@ -44,7 +44,9 @@ or with Homebrew). Tested on Ubuntu 24.04 with its gfortran 13.3 and NetCDF-Fort
 (gfortran 16).
 
 **A conda environment**, which provides compilers, NetCDF and the Python tools on
-Linux, macOS and Windows. This is the tested way for the Python package:
+Linux, macOS and Windows. This is the tested way for the Python package, and the
+easiest on Windows; a `pip install` of the Python package in it also installs the
+`gotm` executable ({doc}`python_building`):
 
 ```sh
 conda env create -f environment.yml

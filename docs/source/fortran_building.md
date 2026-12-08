@@ -31,6 +31,12 @@ cannot read conda's NetCDF module (see {ref}`mixing`). On Windows, use
 
 The executable is `build/gotm`; how to run it: {doc}`running_fortran`.
 
+```{tip}
+The Python package's `pip install` builds and installs the `gotm` executable as
+well ({doc}`python_building`). With the conda environment, that is the simplest way
+to get the executable on Windows.
+```
+
 ## Installing
 
 ```sh
