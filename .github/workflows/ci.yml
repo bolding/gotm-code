@@ -117,9 +117,9 @@ jobs:
           else
             echo "BASE=${{ github.event.before }}" >> $GITHUB_ENV
           fi
-      - name: Build this commit
+      - name: Build this commit (with CVMix, so that its setups are checked as well)
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+          cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=gfortran -DGOTM_USE_CVMIX=ON
           cmake --build build --parallel
       - name: Build base commit
         run: |
@@ -130,7 +130,7 @@ jobs:
           else
             git worktree add ../base "$BASE"
             git -C ../base submodule update --init --recursive
-            cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran
+            cmake -S ../base -B build-base -G Ninja -DCMAKE_Fortran_COMPILER=gfortran -DGOTM_USE_CVMIX=ON
             cmake --build build-base --parallel
           fi
       - name: "Configuration format: breaking changes need a step in python/gotm/update.py"
