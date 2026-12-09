@@ -5,7 +5,7 @@
 #   pip install .                             (normal install)
 
 [build-system]
-requires = ["scikit-build-core >= 0.10", "numpy >= 2.0", "cython >= 3"]
+requires = ["scikit-build-core >= 0.11", "numpy >= 2.0", "cython >= 3"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -13,7 +13,7 @@ name = "gotm"
 dynamic = ["version"]
 description = "GOTM, the General Ocean Turbulence Model, with a Python front end"
 readme = "README.md"
-license = { text = "GPL-2.0-only" }
+license = "GPL-2.0-only"
 requires-python = ">=3.10"
 authors = [
   { name = "Karsten Bolding" },
@@ -26,7 +26,6 @@ dependencies = ["numpy >= 1.23", "pyyaml"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Fortran",
-  "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
   "Topic :: Scientific/Engineering :: Physics",
 ]
 
