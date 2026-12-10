@@ -5,13 +5,20 @@
     python tools/test_report.py unchanged LAST_results.json --repos CODE CASES
     python tools/test_report.py mark-unchanged LAST_results.json results.json --repos CODE CASES
     python tools/test_report.py history results.json history.json [--unchanged-run]
+    python tools/test_report.py prune ARCHIVE_DIR
+    python tools/test_report.py prune-log nightly.log
 
 collect reads RUN_DIR/steps.tsv (name, log, exit code, seconds per step), the logs and the
 JSON reports of tools/regression.py (cases.json, previous.json, pyfortran.json) and the
 pytest log, and writes results.json. unchanged exits with 0 when the code and the cases are at
 the commits of the last run (the nightly job then skips the tests), with 1 otherwise.
 mark-unchanged writes the last results again with the time of this check and the days since
-the newest commit. history adds the run to history.json (the last 60 runs).
+the newest commit. history adds the run to history.json.
+
+Retention (history.json, the archive of the runs' logs, the nightly log): every run of the
+last 31 days, and of older runs the newest of each month. prune applies it to the folders
+ARCHIVE_DIR/<YYYY-MM-DD_HHMM> (nightly.sh keeps each run's logs and results there),
+prune-log to the sections "=== YYYY-MM-DD HH:MM UTC nightly run" of the log (31 days only).
 
 The page is public, so every log is cleaned: the home directory, the clones' paths, /tmp
 paths, the host and user name and e-mail addresses are replaced, and each log is cut to its
@@ -30,7 +37,57 @@ import sys
 from pathlib import Path
 
 MAX_LINES = 200
-HISTORY = 60
+KEEP_DAYS = 31  # every run of the last KEEP_DAYS days; of older runs the newest of each month
+
+
+def retained(times, now=None, days=KEEP_DAYS):
+    """The times (datetimes) to keep: those of the last `days` days, and of older ones the
+    newest of each calendar month."""
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    keep, newest = set(), {}
+    for t in times:
+        if now - t < datetime.timedelta(days=days):
+            keep.add(t)
+        else:
+            m = (t.year, t.month)
+            newest[m] = max(newest.get(m, t), t)
+    return keep | set(newest.values())
+
+
+def _parse_time(text):
+    """A run's time: "2026-12-10 02:00 UTC" (history) or "2026-12-10_0200" (archive folder)."""
+    for fmt in ("%Y-%m-%d %H:%M UTC", "%Y-%m-%d_%H%M", "%Y-%m-%d %H:%M"):
+        try:
+            return datetime.datetime.strptime(text, fmt)
+        except ValueError:
+            pass
+    return None
+
+
+def prune_archive(archive: Path, now=None):
+    """Remove the run folders of archive that the retention does not keep."""
+    import shutil
+
+    runs = {t: p for p in archive.iterdir() if p.is_dir() and (t := _parse_time(p.name))}
+    keep = retained(runs, now)
+    for t, p in runs.items():
+        if t not in keep:
+            shutil.rmtree(p)
+    return len(runs) - len(keep)
+
+
+def prune_log(log: Path, now=None, days=KEEP_DAYS):
+    """Drop the sections of the nightly log older than `days` days."""
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    head = re.compile(r"^=== (\d{4}-\d\d-\d\d \d\d:\d\d) UTC nightly run")
+    out, keep = [], True
+    for line in log.read_text(errors="replace").splitlines(keepends=True):
+        m = head.match(line)
+        if m:
+            keep = now - _parse_time(m.group(1)) < datetime.timedelta(days=days)
+        if keep:
+            out.append(line)
+    log.write_text("".join(out))
 
 
 def repo_info(path: Path):
@@ -168,12 +225,14 @@ def history(results, hist_path: Path, unchanged_run: bool):
     hist.insert(0, {"time": results["time"], "commit": code["commit"], "sha": code["sha"], "url": code["url"],
                     "subject": code["subject"], "cases_commit": cases.get("commit", ""),
                     "steps": {s["name"]: s["state"] for s in results["steps"]}})
-    return hist[:HISTORY]
+    times = {e["time"]: _parse_time(e["time"]) for e in hist}
+    keep = retained([t for t in times.values() if t])
+    return [e for e in hist if times[e["time"]] is None or times[e["time"]] in keep]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["collect", "unchanged", "mark-unchanged", "history"])
+    ap.add_argument("command", choices=["collect", "unchanged", "mark-unchanged", "history", "prune", "prune-log"])
     ap.add_argument("files", nargs="+")
     ap.add_argument("--repos", nargs="*", default=[])
     ap.add_argument("--unchanged-run", action="store_true")
@@ -189,6 +248,11 @@ def main():
         res = mark_unchanged(json.loads(Path(a.files[0]).read_text()), paths)
         Path(a.files[1]).write_text(json.dumps(res, indent=1))
         print(f"{a.files[1]}: not updated for {res['unchanged_days']} days")
+    elif a.command == "prune":
+        print(f"{a.files[0]}: {prune_archive(Path(a.files[0]))} run(s) removed")
+    elif a.command == "prune-log":
+        if Path(a.files[0]).is_file():
+            prune_log(Path(a.files[0]))
     else:
         results = json.loads(Path(a.files[0]).read_text())
         Path(a.files[1]).write_text(json.dumps(history(results, Path(a.files[1]), a.unchanged_run), indent=1))

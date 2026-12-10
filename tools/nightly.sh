@@ -23,8 +23,12 @@
 #
 # Guards: it runs only on $GOTM_NIGHTLY_HOST, so the same cron entry can exist on other machines.
 #
-# For cron, e.g. every night at 02:00 (crontab -e):
-#   0 2 * * * /path/to/tools/nightly.sh >> $HOME/.cache/gotm-nightly.log 2>&1
+# Each tested run's logs and results are kept in $GOTM_NIGHTLY_WORK/archive/<YYYY-MM-DD_HHMM>;
+# the archive, history.json and the log nightly.log keep every run of the last 31 days and of
+# older runs the newest of each month (the log: 31 days only); tools/test_report.py prune.
+#
+# For cron, e.g. every night at 02:00 (crontab -e), with the log in the work folder:
+#   0 2 * * * /path/to/work/code/tools/nightly.sh >> /path/to/work/nightly.log 2>&1
 #
 # Settings: environment variables, or the file ~/.config/gotm-nightly.env (read first).
 #   GOTM_NIGHTLY_HOST     the machine the nightly run belongs to          (default: orca)
@@ -181,7 +185,13 @@ fi
 python --version > "$RUN/python_version" 2>&1
 conda deactivate
 $REPORT collect "$RUN" "$WORK/results.json" --repos "$CODE" "$CASES" || exit 1
+# keep this run's logs and results (not its output)
+ARCHIVE="$WORK/archive/$(date -u +%Y-%m-%d_%H%M)"
+mkdir -p "$ARCHIVE"
+cp "$RUN"/*.log "$RUN"/*.json "$RUN"/steps.tsv "$RUN"/python_version "$RUN"/previous_commit "$WORK/results.json" "$ARCHIVE"/ 2>/dev/null
 fi
+$REPORT prune "$WORK/archive" 2>/dev/null || true
+$REPORT prune-log "$WORK/nightly.log" || true
 
 cp "$WORK/results.json" "$RESULTS/results.json"
 $REPORT history "$RESULTS/results.json" "$RESULTS/history.json" ${SKIPPED:+--unchanged-run} || exit 1
