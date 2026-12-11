@@ -30,7 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "releases"
 REPO = os.environ.get("GOTM_REPO", "gotm-model/code")
-FIRST = (7, 0, 0)        # older releases: GitHub
+FIRST = (6, 0, 0)        # older releases: GitHub
+MAIN = (7, 0, 0)         # releases on main (6.0.x: on a release branch)
 MAX = 100                # characters of a subject
 
 
@@ -91,13 +92,15 @@ def main():
     out = Path(sys.argv[1])
     (out / "whatsnew").mkdir(parents=True, exist_ok=True)
 
-    tags = sorted((t for t in git("tag", "--merged", "HEAD").split() if version(t) and version(t) >= FIRST),
+    tags = sorted((t for t in git("tag").split() if version(t) and version(t) >= FIRST),
                   key=version, reverse=True)
+    alltags = [t for t in git("tag").split() if version(t)]
+    merged = [t for t in git("tag", "--merged", "HEAD").split() if t in tags and version(t) >= MAIN]
     planned = sorted((p.stem for p in NOTES.glob("v*.md") if version(p.stem) and p.stem not in tags),
                      key=version, reverse=True)
 
     releases = []      # (tag or None, title, status, items), newest first
-    unreleased = commits(f"{tags[0]}..HEAD") if tags else []
+    unreleased = commits(f"{max(merged, key=version)}..HEAD") if merged else []
     for i, tag in enumerate(planned):
         status = "planned" if i < len(planned) - 1 else "in preparation"
         releases.append((tag, f"GOTM {tag[1:]} ({status})", status, unreleased if tag == planned[-1] else []))
@@ -105,7 +108,8 @@ def main():
         releases.append((None, "Unreleased", "unreleased", unreleased))
     for i, tag in enumerate(tags):
         date = git("log", "-1", "--format=%as", tag).strip()
-        prev = tags[i + 1] if i + 1 < len(tags) else None
+        older = [o for o in alltags if version(o) < version(tag)]
+        prev = max(older, key=version) if older else None
         releases.append((tag, f"GOTM {tag[1:]} (released {date})", f"released {date}", commits(f"{prev}..{tag}") if prev else []))
 
     rows, toc = [], []
@@ -117,7 +121,7 @@ def main():
         label = tag[1:] if tag else "unreleased"
         rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{status}</td><td>{summary}</td></tr>')
         toc.append(f"whatsnew/{name}")
-    rows.append(f'<tr><td><a href="https://github.com/{REPO}/tags">6.0 and older</a></td><td>released</td>'
+    rows.append(f'<tr><td><a href="https://github.com/{REPO}/releases">5.x and older</a></td><td>released</td>'
                 f'<td>on GitHub</td></tr>')
 
     index = ["# What's done and what's planned\n",
