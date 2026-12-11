@@ -31,29 +31,29 @@ released. Status as of 2026-12-11 (<em>on branch</em>: implemented and tested on
 branch, not merged yet).
 
 <table class="gotm-status">
-<thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+<thead><tr><th class="gotm-num">#</th><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><th colspan="3">Physics and components</th></tr>
-<tr><td>Air-sea fluxes: constant transfer coefficients and the bulk algorithms COARE 3.0, COARE 3.6, ECMWF and NCAR from AeroBulk, next to Kondo and Fairall</td><td class="gotm-st"><span class="progress">in progress</span></td><td>air-sea as a component of its own</td></tr>
-<tr><td>Mass flux (EDMF) for convection, as a separate library feeding the turbulence closure</td><td class="gotm-st"><span class="progress">in progress</span></td><td>matches pull request #82 on the free convection case</td></tr>
-<tr><td>FABM 3 for the biogeochemical models</td><td class="gotm-st"><span class="progress">in progress</span></td><td>host interface unfinished</td></tr>
-<tr><td>Turbulence as a library of its own for 3D models, columns of different depths</td><td class="gotm-st"><span class="open">planned</span></td><td>the Python side exists in 7</td></tr>
-<tr><td>Mixed precision: the precision of each component chosen at build time</td><td class="gotm-st"><span class="open">planned</span></td><td>needs the kinds of 7</td></tr>
-<tr><th colspan="3">Input, configuration and build</th></tr>
-<tr><td>Forcing directly from NetCDF (cf-input), text and NetCDF mixed per input</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
-<tr><td>Data folders: <code>data:</code> section, <code>$name</code> in file names, <code>--data</code></td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
-<tr><td>ISO 8601 times (<code>2005-01-01T00:00:00</code>)</td><td class="gotm-st"><span class="done">on branch</span></td><td>both roads</td></tr>
-<tr><td>External components fetched at build time from one shared list</td><td class="gotm-st"><span class="progress">in progress</span></td><td>replaces most submodules</td></tr>
-<tr><td>Named build configurations and CMake presets</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
-<tr><td>Profiler: time of each stage of a run (<code>gotm --profile</code>)</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
-<tr><td>Remove the remaining namelist readers</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
-<tr><th colspan="3">Several columns, coupling, data assimilation</th></tr>
-<tr><td>FABM, CVMix and restart files in <code>gotm.Columns</code></td><td class="gotm-st"><span class="open">planned</span></td><td>ice works in 7</td></tr>
-<tr><td>Several columns from Fortran; GOTM as an installed library for coupled systems</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
-<tr><td>Data assimilation with ensemble filters on top of the Python package</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
-<tr><th colspan="3">Tests</th></tr>
-<tr><td>Test cases that need GOTM 8 (free convection, North Sea with ERA5 forcing)</td><td class="gotm-st"><span class="progress">in progress</span></td><td>with reference output for 8</td></tr>
-<tr><td>All topic branches together pass the tests</td><td class="gotm-st"><span class="progress">in progress</span></td><td>one columns test differs</td></tr>
+<tr><th colspan="4">Physics and components</th></tr>
+<tr><td class="gotm-num">1</td><td>Air-sea fluxes: constant transfer coefficients and the bulk algorithms COARE 3.0, COARE 3.6, ECMWF and NCAR from AeroBulk, next to Kondo and Fairall</td><td class="gotm-st"><span class="progress">in progress</span></td><td>air-sea as a component of its own</td></tr>
+<tr><td class="gotm-num">2</td><td>Mass flux (EDMF) for convection, as a separate library feeding the turbulence closure</td><td class="gotm-st"><span class="progress">in progress</span></td><td>matches pull request #82 on the free convection case</td></tr>
+<tr><td class="gotm-num">3</td><td>FABM 3 for the biogeochemical models</td><td class="gotm-st"><span class="progress">in progress</span></td><td>host interface unfinished</td></tr>
+<tr><td class="gotm-num">4</td><td>Turbulence as a library of its own for 3D models, columns of different depths</td><td class="gotm-st"><span class="open">planned</span></td><td>the Python side exists in 7</td></tr>
+<tr><td class="gotm-num">5</td><td>Mixed precision: the precision of each component chosen at build time</td><td class="gotm-st"><span class="open">planned</span></td><td>needs the kinds of 7</td></tr>
+<tr><th colspan="4">Input, configuration and build</th></tr>
+<tr><td class="gotm-num">6</td><td>Forcing directly from NetCDF (cf-input), text and NetCDF mixed per input</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
+<tr><td class="gotm-num">7</td><td>Data folders: <code>data:</code> section, <code>$name</code> in file names, <code>--data</code></td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
+<tr><td class="gotm-num">8</td><td>ISO 8601 times (<code>2005-01-01T00:00:00</code>)</td><td class="gotm-st"><span class="done">on branch</span></td><td>both roads</td></tr>
+<tr><td class="gotm-num">9</td><td>External components fetched at build time from one shared list</td><td class="gotm-st"><span class="progress">in progress</span></td><td>replaces most submodules</td></tr>
+<tr><td class="gotm-num">10</td><td>Named build configurations and CMake presets</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
+<tr><td class="gotm-num">11</td><td>Profiler: time of each stage of a run (<code>gotm --profile</code>)</td><td class="gotm-st"><span class="done">on branch</span></td><td></td></tr>
+<tr><td class="gotm-num">12</td><td>Remove the remaining namelist readers</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
+<tr><th colspan="4">Several columns, coupling, data assimilation</th></tr>
+<tr><td class="gotm-num">13</td><td>FABM, CVMix and restart files in <code>gotm.Columns</code></td><td class="gotm-st"><span class="open">planned</span></td><td>ice works in 7</td></tr>
+<tr><td class="gotm-num">14</td><td>Several columns from Fortran; GOTM as an installed library for coupled systems</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
+<tr><td class="gotm-num">15</td><td>Data assimilation with ensemble filters on top of the Python package</td><td class="gotm-st"><span class="open">planned</span></td><td></td></tr>
+<tr><th colspan="4">Tests</th></tr>
+<tr><td class="gotm-num">16</td><td>Test cases that need GOTM 8 (free convection, North Sea with ERA5 forcing)</td><td class="gotm-st"><span class="progress">in progress</span></td><td>with reference output for 8</td></tr>
+<tr><td class="gotm-num">17</td><td>All topic branches together pass the tests</td><td class="gotm-st"><span class="progress">in progress</span></td><td>one columns test differs</td></tr>
 </tbody>
 </table>
 

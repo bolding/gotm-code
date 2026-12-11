@@ -15,3 +15,4 @@ table.gotm-status td.gotm-st { white-space: nowrap; width: 1%; }
 .gotm-st .progress { background: rgba(31, 111, 235, 0.20); }
 .gotm-st .open     { background: rgba(128, 128, 128, 0.20); }
 .gotm-st .decide   { background: rgba(219, 109, 40, 0.25); }
+table.gotm-status .gotm-num { width: 1%; text-align: right; white-space: nowrap; color: var(--color-foreground-secondary); }
