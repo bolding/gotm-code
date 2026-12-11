@@ -266,7 +266,7 @@ def plain_math(text):
 
 # ------------------------------------------------------------------ chapters
 VERSION = re.search(r"project\s*\(\s*gotm\b[^)]*?VERSION\s+([0-9.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
-# The front page, as the title page of the GOTM manual (doc/a4.tex), with its mixer
+# The front page, as the title page of the GOTM manual up to GOTM 6 (a4.tex in gotm-model/manual-v6), with its mixer
 FRONT = """# GOTM: scientific documentation
 
 ```{{raw}} html
