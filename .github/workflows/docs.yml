@@ -2,17 +2,20 @@ name: Documentation
 # Builds the documentation (Sphinx for Python and the scientific documentation, FORD for
 # Fortran, the scientific documentation also as PDF) and publishes it
 # with GitHub Pages at https://gotm.net/source/
+# The PDF is built only for a release (a tag v*) or when asked (manual run, pdf: true);
+# every other build keeps the published PDF.
 # The Tests page uses the nightly results in the branch "nightly" (tools/nightly.sh starts
 # this workflow after each run; the daily schedule is a fallback).
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
     inputs:
       pdf:
-        description: "Also build the PDF (needs TeX Live: several minutes more)"
+        description: "Also build the PDF (needs TeX Live: several minutes more; otherwise built only for a release tag)"
         type: boolean
         default: false
 
@@ -29,7 +32,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      BUILD_PDF: ${{ github.event_name != 'workflow_dispatch' || inputs.pdf }}
+      BUILD_PDF: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.pdf) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       # TeX Live is only needed for the PDF; installing it takes 2 to 9 minutes (apt
-      # mirrors). Manual runs (previews) skip it unless asked and keep the published PDF.
+      # mirrors). Only release tags and manual runs with pdf: true build it.
       - name: Install graphviz
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
       - name: Install TeX Live

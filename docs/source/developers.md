@@ -153,7 +153,8 @@ Fortran reference with FORD (see `docs/Makefile`). It needs `sphinx`, `furo`,
 `myst-parser`, `sphinxcontrib-bibtex`, `ford`, `numpy` and `pyyaml`. `make -C docs pdf`
 builds the scientific documentation also as PDF (`docs/_build/html/gotm.pdf`); it needs
 XeLaTeX (TeX Live) and the FreeFont fonts. The documentation is published at
-<https://gotm.net/source/> on every push to `main`.
+<https://gotm.net/source/> on every push to `main`; the PDF is rebuilt only for a release
+(a tag `v*`), other builds keep the published one.
 
 ## 6. Commit and push to your fork
 
