@@ -47,7 +47,7 @@ def _info(args):
 
 def main(argv=None):
     """Run ``gotm-py`` with the arguments *argv* (default: the command line); return the exit
-    status. Subcommands: ``run``, ``nml2yaml``, ``update`` and ``info``."""
+    status. Subcommands: ``run``, ``update`` and ``info``."""
     parser = argparse.ArgumentParser(prog="gotm-py", description="General Ocean Turbulence Model")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -65,11 +65,6 @@ def main(argv=None):
                    help="the Python road: Python reads the input files and writes the output")
     p.add_argument("-q", "--quiet", action="store_true", help="no progress report")
     p.set_defaults(func=_run)
-
-    from . import nml2yaml
-    p = sub.add_parser("nml2yaml", help="convert a turbulence namelist (gotmturb.nml) to YAML")
-    nml2yaml.add_arguments(p)
-    p.set_defaults(func=nml2yaml.run)
 
     from . import update
     p = sub.add_parser("update", help="update configuration files from an older GOTM version")

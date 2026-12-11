@@ -71,8 +71,8 @@ def _f64(a, shape, name):
 def _yaml_path(yaml_file) -> str:
     path = "" if yaml_file is None else str(yaml_file)
     if path.lower().endswith(".nml"):
-        raise ValueError(f"{path}: GOTM reads YAML only; convert the namelist with "
-                         f"'gotm-py nml2yaml {path} -o turbulence.yaml' (or gotm.nml2yaml.convert_file)")
+        raise ValueError(f"{path}: GOTM reads YAML only; give the turbulence settings as YAML "
+                         "(the turbulence section of a gotm.yaml)")
     return path
 
 

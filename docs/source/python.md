@@ -86,10 +86,9 @@ this for 32 closure configurations: each column alone gives, bit for bit, the sa
 result as all columns together with the shared work set overwritten by NaN before
 every column's step.
 
-GOTM reads YAML only. A turbulence namelist (`gotmturb.nml`) from older setups
-is converted once with `gotm-py nml2yaml gotmturb.nml -o turbulence.yaml` (or
-{func}`gotm.nml2yaml.convert_file`); passing a `.nml` file to `Turbulence` or
-`Turbulence3D` raises an error that says so.
+The Python package reads YAML only (the turbulence section of a gotm.yaml);
+passing a namelist (`.nml`) to `Turbulence` or `Turbulence3D` raises an error that
+says so.
 
 `Turbulence3D` keeps no state of its own: the state arrays are the host's
 `(level, y, x)` arrays, read before and written after each column's step (in
@@ -106,5 +105,4 @@ The classes and functions of the package are described in the {doc}`python_refer
 {class}`gotm.Column`, {class}`gotm.Config`, the turbulence library
 ({class}`gotm.turbulence.Turbulence`, {class}`gotm.turbulence.Turbulence3D`),
 ensembles ({class}`gotm.Ensemble`), output ({mod}`gotm.output`), forcing and
-observations ({mod}`gotm.input`) and the conversion of namelists
-({mod}`gotm.nml2yaml`).
+observations ({mod}`gotm.input`).
