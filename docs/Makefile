@@ -11,7 +11,7 @@
 #
 # The Tests page (source/tests.md) is written from the nightly results in _nightly/
 # (results.json, history.json from the branch "nightly"; see tools/nightly.sh).
-# The What's new page (source/releases.md) is written from the git history and the
+# The What's new page (source/releases.md, source/whatsnew/v*.md) is written from the git history and the
 # highlights in releases/ (tools/release_notes.py).
 # The notebooks of the examples are made from the scripts in ../python/examples
 # (tools/py2ipynb.py) into _notebooks/, for the download links of the Tutorial page.
@@ -28,7 +28,7 @@ html: python fortran
 python:
 	python ../tools/science_doc.py _science
 	python ../tools/tests_page.py $(NIGHTLY)/results.json $(NIGHTLY)/history.json > source/tests.md
-	python ../tools/release_notes.py > source/releases.md
+	python ../tools/release_notes.py source
 	mkdir -p _notebooks && for f in ../python/examples/*.py; do python ../tools/py2ipynb.py $$f _notebooks/`basename $$f .py`.ipynb; done
 	$(SPHINXBUILD) -b html source $(BUILDDIR)/html
 	$(SPHINXBUILD) -b html -c science _science $(BUILDDIR)/html/science

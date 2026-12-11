@@ -14,4 +14,4 @@ the test cases were converted.
 - 2026-12-08 [b79a7796](https://github.com/gotm-model/code/commit/b79a7796) pre-push hook: the test cases from git config gotm.cases as well
 - 2026-12-08 [408e4318](https://github.com/gotm-model/code/commit/408e4318) pre-push hook: unset git's environment for hooks before using the base worktree
 
-Back to {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.

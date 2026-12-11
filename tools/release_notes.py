@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""The "What's new" page (docs/source/releases.md) from the git history.
+"""The "What's new" pages from the git history and the highlights in docs/releases/.
 
-For each release tag vMAJOR.MINOR.PATCH from v7.0.0 on, newest first: the first line of
-every commit on main since the previous release (with a link to the pull request when the
-subject ends with "(#123)", as squash merges do, and to the commit), and the commits since
-the latest release as "Unreleased". Highlights written by hand go into
-docs/releases/<tag>.md (e.g. docs/releases/v7.0.0.md) and are put before the list; a file
-for a tag that does not exist yet is shown as "in preparation".
+    python tools/release_notes.py docs/source
 
-    python tools/release_notes.py > docs/source/releases.md
+writes
+
+- docs/source/releases.md: a table of the releases, newest first (version, status or
+  date, summary), each linking to its page; older releases: GitHub;
+- docs/source/whatsnew/vMAJOR.MINOR.PATCH.md, one page per release: the highlights
+  written by hand (docs/releases/<tag>.md) and the first line of every commit on main
+  since the previous release (with a link to the pull request when the subject ends with
+  "(#123)", as squash merges do, and to the commit).
+
+A highlights file for a tag that does not exist yet is a release "in preparation"; the
+commits since the latest tag go to the newest of them (or to "Unreleased" when there is
+none). The summary in the table is the first line of the highlights file, as
+<!-- summary: ... -->. Pages a release links to (e.g. docs/source/whatsnew/v7/) are
+written by hand.
 
 The repository for the links is $GOTM_REPO (default gotm-model/code). Needs the tags and
 the history (actions/checkout with fetch-depth: 0); without them only the highlights.
@@ -16,6 +24,7 @@ the history (actions/checkout with fetch-depth: 0); without them only the highli
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,36 +62,71 @@ def commits(rev_range):
     return items
 
 
-def section(title, notes, items):
-    parts = [f"## {title}\n"]
-    if notes and notes.exists():
-        parts.append(notes.read_text().strip() + "\n")
+def highlights(tag):
+    """(summary, text) of docs/releases/<tag>.md"""
+    f = NOTES / f"{tag}.md"
+    if not f.exists():
+        return "", ""
+    text = f.read_text()
+    m = re.match(r"\s*<!--\s*summary:\s*(.*?)\s*-->\s*\n", text)
+    if m:
+        return m.group(1), text[m.end():].strip()
+    return "", text.strip()
+
+
+def page(tag, title, items):
+    _, text = highlights(tag)
+    parts = [f"# {title}\n"]
+    if text:
+        parts.append(text + "\n")
     if items:
-        parts.append(("### Changes\n\n" if notes and notes.exists() else "") + "\n".join(items) + "\n")
+        parts.append("## Changes\n\n" + "\n".join(items) + "\n")
+    parts.append("Back to {doc}`What's new </releases>`.\n")
     return "\n".join(parts)
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    out = Path(sys.argv[1])
+    (out / "whatsnew").mkdir(parents=True, exist_ok=True)
+
     tags = sorted((t for t in git("tag", "--merged", "HEAD").split() if version(t) and version(t) >= FIRST),
                   key=version, reverse=True)
-    out = ["# What's new\n",
-           "The changes in each release of GOTM, newest first: the highlights, then the first line\n"
-           "of every change (pull request) since the release before. Older releases: "
-           f"[GitHub](https://github.com/{REPO}/tags).\n"]
     planned = sorted((p.stem for p in NOTES.glob("v*.md") if version(p.stem) and p.stem not in tags),
                      key=version, reverse=True)
-    if tags:
-        out.append(section("Unreleased" if not planned else f"{planned[0][1:]} (in preparation)",
-                           NOTES / f"{planned[0]}.md" if planned else None, commits(f"{tags[0]}..HEAD")))
-    else:
-        for p in planned:
-            out.append(section(f"{p[1:]} (in preparation)", NOTES / f"{p}.md", []))
+
+    releases = []      # (tag or None, title, status, items), newest first
+    unreleased = commits(f"{tags[0]}..HEAD") if tags else []
+    for i, tag in enumerate(planned):
+        status = "in development" if i == 0 and len(planned) > 1 else "in preparation"
+        releases.append((tag, f"GOTM {tag[1:]} ({status})", status, unreleased if tag == planned[-1] else []))
+    if unreleased and not planned:
+        releases.append((None, "Unreleased", "unreleased", unreleased))
     for i, tag in enumerate(tags):
         date = git("log", "-1", "--format=%as", tag).strip()
         prev = tags[i + 1] if i + 1 < len(tags) else None
-        items = commits(f"{prev}..{tag}") if prev else []
-        out.append(section(f"{tag[1:]} ({date})", NOTES / f"{tag}.md", items))
-    print("\n".join(out).rstrip())
+        releases.append((tag, f"GOTM {tag[1:]} ({date})", date, commits(f"{prev}..{tag}") if prev else []))
+
+    rows, toc = [], []
+    for tag, title, status, items in releases:
+        name = tag or "unreleased"
+        (out / "whatsnew" / f"{name}.md").write_text(page(tag, title, items) if tag else
+                                                     page("none", title, items))
+        summary, _ = highlights(tag) if tag else ("", "")
+        label = tag[1:] if tag else "unreleased"
+        rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{status}</td><td>{summary}</td></tr>')
+        toc.append(f"whatsnew/{name}")
+    rows.append(f'<tr><td><a href="https://github.com/{REPO}/tags">6.0 and older</a></td><td></td>'
+                f'<td>on GitHub</td></tr>')
+
+    index = ["# What's new\n",
+             "The releases of GOTM, newest first. Each page has the highlights and the first line "
+             "of every change (pull request) since the release before.\n",
+             '<table class="gotm-releases">\n<thead><tr><th>Version</th><th>Status</th><th>Summary</th></tr></thead>\n'
+             "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>\n",
+             "```{toctree}\n:hidden:\n\n" + "\n".join(toc) + "\n```"]
+    (out / "releases.md").write_text("\n".join(index) + "\n")
 
 
 if __name__ == "__main__":

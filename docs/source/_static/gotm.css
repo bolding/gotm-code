@@ -6,10 +6,11 @@ article h3 { font-size: 1.25em; }
 article h4 { font-size: 1.1em; }
 
 /* Status tables (What's new, Roadmap) */
-table.gotm-status { border-collapse: collapse; width: 100%; margin: 0.5em 0 1.5em; font-size: 0.92em; }
-table.gotm-status th, table.gotm-status td { border: 1px solid var(--color-background-border); padding: 0.35em 0.6em; vertical-align: top; text-align: left; }
-table.gotm-status th { background: var(--color-background-secondary); }
+table.gotm-status, table.gotm-releases { border-collapse: collapse; width: 100%; margin: 0.5em 0 1.5em; font-size: 0.92em; }
+table.gotm-status th, table.gotm-status td, table.gotm-releases th, table.gotm-releases td { border: 1px solid var(--color-background-border); padding: 0.35em 0.6em; vertical-align: top; text-align: left; }
+table.gotm-status th, table.gotm-releases th { background: var(--color-background-secondary); }
 table.gotm-status td.gotm-st { white-space: nowrap; width: 1%; }
+table.gotm-releases td:first-child, table.gotm-releases td:nth-child(2) { white-space: nowrap; width: 1%; }
 .gotm-st span { display: inline-block; padding: 0 0.5em; border-radius: 0.6em; font-size: 0.9em; }
 .gotm-st .done     { background: rgba(46, 160, 67, 0.20); }
 .gotm-st .progress { background: rgba(31, 111, 235, 0.20); }

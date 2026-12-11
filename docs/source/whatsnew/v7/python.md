@@ -39,4 +39,4 @@ See {doc}`/python` and the {doc}`tutorials </python_tutorials>`.
 - 2026-12-07 [f517ed6e](https://github.com/gotm-model/code/commit/f517ed6e) Ensemble: each member's messages in a log file of its own
 - 2026-12-08 [934946c3](https://github.com/gotm-model/code/commit/934946c3) gotm.Ensemble: a class for ensembles, the counterpart of gotm.Columns
 
-Back to {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.

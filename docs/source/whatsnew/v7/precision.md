@@ -25,4 +25,4 @@ also when they are given in Kelvin. Results of cases with Kondo fluxes change sl
 - 2026-12-04 [395ee5c6](https://github.com/gotm-model/code/commit/395ee5c6) tridiagonal: one unknown (fi = lt) or none no longer use values of an earlier call
 - 2026-12-04 [08d80f2d](https://github.com/gotm-model/code/commit/08d80f2d) kondo: transfer coefficients as airsea's kondo\_ (bit-identical with MBW); units
 
-Back to {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.

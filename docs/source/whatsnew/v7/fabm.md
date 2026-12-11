@@ -22,4 +22,4 @@
 - 2025-05-26 [fa1c029c](https://github.com/gotm-model/code/commit/fa1c029c) update extern/fabm (#61)
 - 2025-06-03 [da8b5f35](https://github.com/gotm-model/code/commit/da8b5f35) fabm\_calendar\_year: provide calendar\_year and maximum\_time\_step to FABM (#64)
 
-Back to {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.

@@ -23,4 +23,4 @@ turbulence:
 - 2022-06-19 [70521669](https://github.com/gotm-model/code/commit/70521669) adding Kantha and Clayson (2004) Langmuir parameterization to all two-equation models - Klingbeil and Umlauf
 - 2024-06-23 [3a0db810](https://github.com/gotm-model/code/commit/3a0db810) Langmuir, Kantha and Clayson (2004) , Harcourt (2015)
 
-Back to {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.
