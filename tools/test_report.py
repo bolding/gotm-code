@@ -173,10 +173,11 @@ def collect(run: Path, out: Path, paths):
                 c.setdefault("details", []).extend(f"{f['file']}: {d}" for d in f.get("details", []))
     if "Test cases" in by:
         by["Test cases"]["items"] = [{"name": c["name"], "state": c["state"]} for c in cases.values() if c["state"]]
-    if "Python tests" in by:
-        log = (run / "python.log").read_text(errors="replace") if (run / "python.log").is_file() else ""
-        by["Python tests"]["items"] = [{"name": f"{Path(m.group(1)).name}::{m.group(2)}", "state": PYSTATE[m.group(3)]}
-                                       for m in PYTEST.finditer(log)]
+    for name, logname in (("Python tests", "python.log"), ("Python tests with STIM", "python-stim.log")):
+        if name in by:
+            log = (run / logname).read_text(errors="replace") if (run / logname).is_file() else ""
+            by[name]["items"] = [{"name": f"{Path(m.group(1)).name}::{m.group(2)}", "state": PYSTATE[m.group(3)]}
+                                 for m in PYTEST.finditer(log)]
     if "Unit tests" in by:
         log = (run / "unit.log").read_text(errors="replace") if (run / "unit.log").is_file() else ""
         names = re.findall(r"^=== (test_\w+)$", log, re.M)

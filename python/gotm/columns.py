@@ -38,7 +38,7 @@ Requirements and limitations:
   settings, the number of layers, the methods and parameters of the model must
   be the same in all columns (checked); a column may differ in its location,
   its input settings (files, constants) and its initial profiles;
-- not supported yet: FABM, CVMix, STIM, seagrass, SPM, restart files.
+- not supported yet: FABM, CVMix, seagrass, SPM, restart files.
 """
 
 import logging
@@ -58,7 +58,7 @@ from .simulation import Field, _julian_to_datetime
 
 #: Settings that may differ between columns (prefixes of setting paths). Input
 #: settings (sections with ``method``/``file``/``constant_value``) may differ too.
-PER_COLUMN_SETTINGS = ("location/", "title")
+PER_COLUMN_SETTINGS = ("location/", "title", "surface/ice/H", "surface/ice/ocean_ice_flux")
 
 _INPUT_KEYS = {"method", "file", "column", "constant_value", "scale_factor", "offset", "type"}
 

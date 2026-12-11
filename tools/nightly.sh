@@ -12,8 +12,11 @@
 #   Same results as last run    bit for bit against the output of the previous run
 #   Python tests                pip install of the package and pytest
 #   Python and Fortran          every case bit-identical with the gotm executable
+#   Python tests with STIM      the package with the ice models: several columns with ice,
+#                               and the Python road bit-identical with its gotm executable
 # The Python package is built with the default options (as pip install gives it, and as CI
 # tests it); for its tests and the comparison a default gotm executable is built as well.
+# The last step installs it once more with STIM (its own gotm executable is the reference).
 # tools/test_report.py turns the logs into results.json (local paths and the host name are
 # removed: the page is public). The results are pushed to the branch "nightly" of the results
 # repository (only results.json and history.json, no code), and the documentation workflow is
@@ -154,6 +157,12 @@ pytests() {
       -Ccmake.define.GOTM_USE_STIM=OFF -Ccmake.define.GOTM_USE_CVMIX=OFF || return 1   # explicit: the build cache is kept
   GOTM_CASES="$CASES" GOTM_EXE="$CODE/build-default/gotm" timeout 3600 python -m pytest -v python/tests
 }
+pystim() {
+  pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran \
+      -Ccmake.define.GOTM_USE_STIM=ON -Ccmake.define.GOTM_USE_CVMIX=OFF || return 1
+  GOTM_CASES="$CASES" GOTM_EXE="$(command -v gotm)" timeout 3600 \
+      python -m pytest -v python/tests/test_columns.py python/tests/test_python_road.py
+}
 pyfortran() {  # resolute needs STIM, which the default build does not include
   python tools/regression.py run --cases "$CASES" --exe build-default/gotm --skip resolute "$RUN/out-default" &&
   python tools/regression.py run --cases "$CASES" --python --skip resolute --report "$RUN/python.json" "$RUN/out-python" &&
@@ -174,11 +183,12 @@ if step "Build" build.log build; then
   else
     skip "Python and Fortran bit-identical" "the Python package did not install or its tests failed"
   fi
+  step "Python tests with STIM" python-stim.log pystim
   # this run's output becomes the reference of the next run
   rm -rf "$WORK/out-last"; mv "$RUN/out-fortran" "$WORK/out-last"
   git -C "$CODE" rev-parse --short HEAD > "$WORK/out-last/commit"
 else
-  for s in "Unit tests" "Test cases" "Same results as the previous run" "Python tests" "Python and Fortran bit-identical"; do
+  for s in "Unit tests" "Test cases" "Same results as the previous run" "Python tests" "Python and Fortran bit-identical" "Python tests with STIM"; do
     skip "$s" "the build failed"
   done
 fi

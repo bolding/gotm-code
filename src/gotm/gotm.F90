@@ -45,6 +45,7 @@
 #ifdef _ICE_
    use gotm_stim_driver, only: ice_model
    use gotm_stim_driver, only: init_ice, post_init_ice, do_ice, clean_ice, ice_cover
+   use gotm_stim_driver, only: set_ice_state, type_stim_state, default_stim_state
    use stim_variables, only: Hice, rho_ice
    use stim_variables, only: Tice_surface,albedo_ice,transmissivity
    use stim_variables, only: melt_rate,T_melt,S_melt
@@ -152,7 +153,7 @@
       !! state, and the stage routines (`step_prepare`, ...) work on it.
       !! The configuration that is not in a module state (methods, parameters, the
       !! time) is shared: it must be the same for all columns.
-      !! Not supported in a run with several columns (yet): FABM, CVMix, STIM, seagrass,
+      !! Not supported in a run with several columns (yet): FABM, CVMix, seagrass,
       !! SPM, restart files and Fortran output (the Python road writes the output).
       type (type_meanflow_state)     :: meanflow
       type (type_turbulence_state)   :: turbulence
@@ -161,6 +162,9 @@
       type (type_observations_state) :: observations
       type (type_stokes_drift_state) :: stokes_drift
       type (type_airsea_state)       :: airsea
+#ifdef _ICE_
+      type (type_stim_state)         :: ice
+#endif
       real(rk) :: latitude = 0._rk, longitude = 0._rk
    end type type_column
 
@@ -1047,6 +1051,9 @@
    call set_observations_state(col%observations)
    call set_stokes_drift_state(col%stokes_drift)
    call set_airsea_state(col%airsea)
+#ifdef _ICE_
+   call set_ice_state(col%ice)
+#endif
    end subroutine column_begin
 
 !-----------------------------------------------------------------------
@@ -1078,6 +1085,9 @@
    call set_observations_state(default_observations_state)
    call set_stokes_drift_state(default_stokes_drift_state)
    call set_airsea_state(default_airsea_state)
+#ifdef _ICE_
+   call set_ice_state(default_stim_state)
+#endif
 
    ! The shared parts, as in finalize_gotm
    call clean_tridiagonal()
@@ -1107,6 +1117,9 @@
    call set_observations_state(col%observations)
    call set_stokes_drift_state(col%stokes_drift)
    call set_airsea_state(col%airsea)
+#ifdef _ICE_
+   call set_ice_state(col%ice)
+#endif
    latitude = col%latitude
    longitude = col%longitude
    end subroutine column_select
@@ -1139,6 +1152,9 @@
    call set_observations_state(default_observations_state)
    call set_stokes_drift_state(default_stokes_drift_state)
    call set_airsea_state(default_airsea_state)
+#ifdef _ICE_
+   call set_ice_state(default_stim_state)
+#endif
    end subroutine column_free
 
 !-----------------------------------------------------------------------
@@ -1158,9 +1174,6 @@
 #endif
 #ifdef _CVMIX_
    if (turb_method == 100) message = 'CVMix is not supported with several columns (yet)'
-#endif
-#ifdef _ICE_
-   if (ice_model /= 0) message = 'STIM (ice) is not supported with several columns (yet)'
 #endif
 #ifdef _SEAGRASS_
    if (seagrass_calc) message = 'seagrass is not supported with several columns (yet)'

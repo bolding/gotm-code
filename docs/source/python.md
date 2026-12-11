@@ -60,7 +60,7 @@ its configuration. Components get the column as `sim`
 not part of a column's state (time, number of layers, methods and parameters)
 must be the same in all columns; this is checked. Columns use the Python road
 (Python reads the inputs and writes the output). Not supported with several
-columns yet: FABM, CVMix, STIM, seagrass, SPM and restart files.
+columns yet: FABM, CVMix, seagrass, SPM and restart files.
 
 `cols.gather("temp")` returns a field of all columns as one array of shape
 `(nlev+1, 1, ncols)` (`(1, ncols)` for a scalar such as `zeta`), the layout of

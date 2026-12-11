@@ -146,3 +146,64 @@ else:
 cols.advance()
 cols.finish()
 """, work)
+
+
+def _has_stim():
+    from gotm import _gotm
+
+    return _gotm.features()["stim"]
+
+
+# resolute (Winton ice model): location, depth and initial ice thickness per column
+ICE_VARIANTS = [(75.0, -95.0, 100.0, 1.0), (74.0, -94.0, 80.0, 0.5), (76.0, -96.0, 120.0, 1.5)]
+
+ICE_CONFIGS = """
+import gotm
+def configs():
+    out = []
+    for lat, lon, depth, hice in %r:
+        c = gotm.Config.load("gotm.yaml")
+        c["time/stop"] = "1990-04-01 00:00:00"
+        c["location/latitude"] = lat
+        c["location/longitude"] = lon
+        c["location/depth"] = depth
+        c["surface/ice/H"] = hice
+        out.append(c)
+    return out
+""" % (ICE_VARIANTS,)
+
+
+@pytest.mark.skipif(not (CASES / "resolute").is_dir(), reason="needs gotm-cases")
+def test_columns_with_ice_bit_identical(tmp_path):
+    """Several columns with STIM (each column its own ice state) give the results of
+    single simulations."""
+    if not _has_stim():
+        pytest.skip("GOTM built without STIM")
+    netCDF4 = pytest.importorskip("netCDF4")
+    work = tmp_path / "resolute"
+    shutil.copytree(CASES / "resolute", work)
+    for i in range(len(ICE_VARIANTS)):
+        run_python(ICE_CONFIGS + f"""
+gotm.Simulation(configs()[{i}], python_io=True, output_id="_single{i}",
+                config_file_name="single{i}.yaml").run(progress=False)
+""", work)
+    run_python(ICE_CONFIGS + """
+cols = gotm.Columns(configs(), output_ids=["_col%d" % i for i in range(len(configs()))])
+cols.run(progress=False)
+""", work)
+    stems = [p.name[: -len("_single0.nc")] for p in work.glob("*_single0.nc")]
+    assert stems
+    hice = []
+    for stem in stems:
+        for i in range(len(ICE_VARIANTS)):
+            with netCDF4.Dataset(work / f"{stem}_single{i}.nc") as a, netCDF4.Dataset(work / f"{stem}_col{i}.nc") as b:
+                for v in a.variables:
+                    x = np.ma.filled(a[v][:], np.nan)
+                    y = np.ma.filled(b[v][:], np.nan)
+                    assert np.array_equal(x, y, equal_nan=True), f"{stem}, column {i}: {v} differs"
+                if "Hice" in b.variables:
+                    hice.append(np.array(b["Hice"][:]))
+    # the columns' ice really differs
+    assert len(hice) >= 3
+    assert not np.array_equal(hice[0], hice[1])
+    assert not np.array_equal(hice[0], hice[2])
