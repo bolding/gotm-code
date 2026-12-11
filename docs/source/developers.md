@@ -15,6 +15,10 @@ or in an editor with Git support.
 
 ## 1. Fork and clone
 
+A personal GitHub repository, a fork of GOTM, is **required**: all work is pushed there,
+and every pull request comes from it. Nobody, the GOTM developers included, pushes
+branches to gotm-model/code.
+
 Make a fork of [gotm-model/code](https://github.com/gotm-model/code) on GitHub
 (the *Fork* button), then clone your fork with its submodules and add the GOTM
 repository as `upstream`:
