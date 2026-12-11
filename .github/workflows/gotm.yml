@@ -1,6 +1,7 @@
 name: Build and test
 on:
   push:
+    branches-ignore: ["test/**"]   # Windows/macOS test branches: see ci.yml
   workflow_dispatch:
 jobs:
   changes:

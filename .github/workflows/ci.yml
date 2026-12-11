@@ -1,7 +1,9 @@
 name: CI
 on:
   push:
-    branches: ["**"]
+    # All branches except test/*: those (Windows, macOS) are pre-v7 plus their own
+    # workflow, rebased and force-pushed; pre-v7 runs this workflow on the same code.
+    branches-ignore: ["test/**"]
   pull_request:
   workflow_dispatch:
 
