@@ -11,6 +11,6 @@ bibliography.
 <p>Also as <a href="gotm.pdf" target="_blank" rel="noopener">PDF</a>.</p>
 ```
 
-How the doc comments and chapters are written is described on the {doc}`developers`
+How the doc comments and chapters are written is described on the {doc}`developers_contributing`
 page. The manual as it was up to GOTM 6 (LaTeX and protex, formerly the `doc/` folder)
 is kept, with its history, in [gotm-model/manual-v6](https://github.com/gotm-model/manual-v6).

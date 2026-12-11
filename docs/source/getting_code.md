@@ -20,7 +20,7 @@ cd code
 
 ```{note}
 The test cases are needed further on: the tutorials run in them, the Python tests
-and the regression check of the {doc}`developers` page use them, and they are
+and the regression check of the {doc}`developers_contributing` page use them, and they are
 the easiest start for a setup of your own. The pages below expect them in
 `gotm-cases` next to the code directory (`../gotm-cases` seen from `code`).
 ```
