@@ -8,6 +8,11 @@ directly. Every pull request is checked by CI and reviewed before it is merged.
 The steps below use the command line; the same can be done in GitHub's web interface
 or in an editor with Git support.
 
+```{contents} On this page
+:local:
+:depth: 1
+```
+
 ## 1. Fork and clone
 
 Make a fork of [gotm-model/code](https://github.com/gotm-model/code) on GitHub
@@ -210,6 +215,21 @@ git pull upstream main
 git push origin main
 git branch -d fix/my-change
 ```
+
+## Writing a component
+
+A process of its own (a closure, a parameterisation, an ice or biogeochemical model) can
+be written as a *component*: a library in its own repository, with its own maintainers,
+tests and example, which GOTM (from GOTM 8) and other models such as MBW build with
+themselves.
+
+- [Writing a component](https://github.com/gotm-model/externals/blob/main/docs/writing_a_component.md):
+  the guide, from the first decision to the pull request into GOTM.
+- [Components](https://github.com/gotm-model/externals/blob/main/docs/component.md):
+  the reference: what a component must provide (`component.yaml`, tests, a real example).
+- The template to start from: `template/` in
+  [gotm-model/externals](https://github.com/gotm-model/externals), or as a zip file with
+  the guide: `tools/new_component.py --zip component-template.zip`.
 
 ## Documentation to do
 
