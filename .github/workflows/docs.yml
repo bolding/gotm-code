@@ -37,6 +37,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0      # tags and history for the What's new page
+      - name: Release tags of gotm-model/code (6.0.x are on a release branch)
+        run: git fetch --no-recurse-submodules https://github.com/gotm-model/code.git 'refs/tags/v*:refs/tags/v*' || true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
