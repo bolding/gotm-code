@@ -36,4 +36,4 @@ turbulence:
 - 2024-04-02 [77259520](https://github.com/gotm-model/code/commit/77259520) added sig\_kw to kw namelists
 - 2024-05-28 [b73b4a48](https://github.com/gotm-model/code/commit/b73b4a48) bug fix in k-omega model
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.

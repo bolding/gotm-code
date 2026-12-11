@@ -28,4 +28,4 @@ the history of GOTM. The PDF is built for a release tag or on request.
 - 2026-12-07 [e0e12ae0](https://github.com/gotm-model/code/commit/e0e12ae0) Tutorial: a Python simulation with a component
 - 2026-12-11 [dda2a08b](https://github.com/gotm-model/code/commit/dda2a08b) Documentation: the PDF only for a release tag (v\*) or on request
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.

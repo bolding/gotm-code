@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The "What's new" pages from the git history and the highlights in docs/releases/.
+"""The "What's done and what's planned" pages from the git history and the highlights in docs/releases/.
 
     python tools/release_notes.py docs/source
 
@@ -81,7 +81,7 @@ def page(tag, title, items):
         parts.append(text + "\n")
     if items:
         parts.append("## Changes\n\n" + "\n".join(items) + "\n")
-    parts.append("Back to {doc}`What's new </releases>`.\n")
+    parts.append("Back to {doc}`What's done and what's planned </releases>`.\n")
     return "\n".join(parts)
 
 
@@ -99,14 +99,14 @@ def main():
     releases = []      # (tag or None, title, status, items), newest first
     unreleased = commits(f"{tags[0]}..HEAD") if tags else []
     for i, tag in enumerate(planned):
-        status = "in development" if i == 0 and len(planned) > 1 else "in preparation"
+        status = "planned" if i < len(planned) - 1 else "in preparation"
         releases.append((tag, f"GOTM {tag[1:]} ({status})", status, unreleased if tag == planned[-1] else []))
     if unreleased and not planned:
         releases.append((None, "Unreleased", "unreleased", unreleased))
     for i, tag in enumerate(tags):
         date = git("log", "-1", "--format=%as", tag).strip()
         prev = tags[i + 1] if i + 1 < len(tags) else None
-        releases.append((tag, f"GOTM {tag[1:]} ({date})", date, commits(f"{prev}..{tag}") if prev else []))
+        releases.append((tag, f"GOTM {tag[1:]} (released {date})", f"released {date}", commits(f"{prev}..{tag}") if prev else []))
 
     rows, toc = [], []
     for tag, title, status, items in releases:
@@ -117,11 +117,12 @@ def main():
         label = tag[1:] if tag else "unreleased"
         rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{status}</td><td>{summary}</td></tr>')
         toc.append(f"whatsnew/{name}")
-    rows.append(f'<tr><td><a href="https://github.com/{REPO}/tags">6.0 and older</a></td><td></td>'
+    rows.append(f'<tr><td><a href="https://github.com/{REPO}/tags">6.0 and older</a></td><td>released</td>'
                 f'<td>on GitHub</td></tr>')
 
-    index = ["# What's new\n",
-             "The releases of GOTM, newest first. Each page has the highlights and the first line "
+    index = ["# What's done and what's planned\n",
+             "The releases of GOTM, newest first: planned, in preparation, released. Those not yet "
+             "released have the status of each part; the released ones with their highlights and the first line "
              "of every change (pull request) since the release before.\n",
              '<table class="gotm-releases">\n<thead><tr><th>Version</th><th>Status</th><th>Summary</th></tr></thead>\n'
              "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>\n",

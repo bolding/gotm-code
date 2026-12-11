@@ -17,4 +17,4 @@ Nightly tests, also with STIM, with a {doc}`Tests page </tests>` and the logs of
 - 2026-12-10 [08455a74](https://github.com/gotm-model/code/commit/08455a74) Nightly: keep each run's logs; retention 31 days, then the newest run of each month
 - 2026-12-08 [a05c031f](https://github.com/gotm-model/code/commit/a05c031f) CI regression: build with CVMix, so that the CVMix setups of gotm-cases are checked as well
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's new </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.

@@ -27,7 +27,6 @@ All contributors, and the users who helped improve GOTM: {doc}`authors`.
 :maxdepth: 2
 
 releases
-roadmap
 getting_code
 updating
 fortran_index
