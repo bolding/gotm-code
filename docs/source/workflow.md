@@ -52,13 +52,37 @@ cmake -S . -B build -DGOTM_USE_CVMIX=ON
 cmake --build build
 ```
 
-Different configurations can live side by side in their own build directories, e.g. one
-with all components:
+### Several configurations: presets
+
+For more than one configuration, e.g. a debug build next to the normal one, or one with
+all components, use the presets ({ref}`presets`). Make them once (and again after a change
+of `build_config.yaml`):
 
 ```sh
-cmake -S . -B build-all -G Ninja -DGOTM_USE_CVMIX=ON -DGOTM_USE_STIM=ON
-cmake --build build-all
+python tools/configure.py --presets
+cmake --list-presets
 ```
+
+Then each configuration is one name, with its own build directory (`build-<name>`):
+
+```sh
+cmake --preset all-components-debug                # configure (once)
+cmake --build --preset all-components-debug        # rebuild (every time)
+./build-all-components-debug/gotm
+```
+
+| Preset | What |
+|---|---|
+| `standard` | the recommended build, in `build` (the same as `cmake -S . -B build`) |
+| `standard-debug` | the same with debug checks, no optimisation: for finding errors |
+| `all-components`, `all-components-debug` | with FABM, CVMix and STIM, e.g. for all test cases |
+| `minimal`, `minimal-debug` | no FABM, no seagrass, no NetCDF |
+| `libraries` | only the libraries, for other models |
+| `standard-profiling` | optimised with `-g -pg`, for profilers |
+| `python`, `python-all-components` | with the Python front end (for the package itself use `pip install`) |
+
+`python tools/configure.py minimal debug` prints the cmake command of a combination
+without a preset of its own.
 
 ### Python
 
@@ -182,6 +206,8 @@ then build and test as above. Branches, forks and pull requests:
 | get the newest test cases | `git -C ../gotm-cases pull` |
 | rebuild the executable | `cmake --build build` |
 | change a build option | `cmake -S . -B build -D<option>=ON && cmake --build build` |
+| make the presets | `python tools/configure.py --presets` |
+| build a preset | `cmake --preset <name>` (once), then `cmake --build --preset <name>` |
 | rebuild the Python package | `pip install --no-build-isolation -e .` |
 | see what the package was built from | `gotm-py info` |
 | run a setup | `gotm` or `gotm-py run` in its directory |
@@ -189,4 +215,4 @@ then build and test as above. Branches, forks and pull requests:
 | Python tests | `pytest` |
 | compare all cases with an earlier build | `python tools/regression.py run ...` twice, then `compare` |
 | documentation | `make -C docs html` |
-| start over | `rm -rf build build-py` and build again |
+| start over | `rm -rf build build-py` (and `build-<preset>`) and build again |

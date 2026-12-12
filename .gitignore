@@ -56,3 +56,4 @@ docs/source/api/
 # notebooks made from the examples (gotm-py notebook)
 python/examples/*.ipynb
 .ipynb_checkpoints/
+CMakeUserPresets.json

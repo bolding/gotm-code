@@ -73,3 +73,50 @@ cmake --build build
 This builds the libraries `turbulence`, `util`, `airsea` (and `gotm_fabm`,
 `gotm_cvmix` when enabled). Works with either setup. How to use them:
 {doc}`fortran_libraries`.
+
+(presets)=
+
+## Named configurations and presets
+
+`build_config.yaml` names combinations of the build options: `standard` (the recommended
+build: CMake's defaults, used when no configuration is named), `minimal` (no FABM, no
+seagrass, no NetCDF), `all-components` (FABM, CVMix and STIM), `libraries` (libraries
+only), `python`, and the modifiers `debug`, `release` and `profiling` (optimised, with
+`-g -pg` for gprof, perf and callgrind; gfortran flags), which are added to another
+configuration (`minimal debug`). `tools/configure.py` (Python 3 with PyYAML) turns them into the cmake command;
+it reads the options themselves from the `CMakeLists.txt` files, so its list is always
+that of your source tree:
+
+```sh
+python tools/configure.py --list                  # options, components, configurations
+python tools/configure.py minimal debug           # prints the cmake command
+python tools/configure.py all-components -B build-all --run
+python tools/configure.py standard -D GOTM_USE_CVMIX=ON
+```
+
+Configurations given later, and `-D`, override earlier ones. Add your own to
+`build_config.yaml` (or a copy, with `--config`).
+
+### CMake presets
+
+```sh
+python tools/configure.py --presets
+```
+
+writes every configuration, and the combinations under `presets` in `build_config.yaml`
+(`standard-debug`, `all-components-debug`, `minimal-debug`, `standard-profiling`,
+`python-all-components`; the modifiers alone are not presets), as CMake presets into
+`CMakeUserPresets.json` (your own file, not in git; CMake 3.21 or newer). Then CMake, and
+IDEs such as VS Code, CLion and Visual Studio, offer them by name:
+
+```sh
+cmake --list-presets
+cmake --preset all-components-debug
+cmake --build --preset all-components-debug
+```
+
+Each preset has its own build directory, `build-<name>` (`standard` uses `build`), so
+the configurations live side by side. The presets do not choose a compiler: with conda,
+activate the environment first (it sets `FC=gfortran`, see {ref}`mixing`). The file is
+generated: after a change of `build_config.yaml`, run `--presets` again (a presets file
+you wrote yourself is not overwritten without `--force`).

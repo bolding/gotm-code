@@ -1,0 +1,82 @@
+# Build configurations: named sets of CMake switches, for tools/configure.py.
+#
+#   python tools/configure.py --list                       switches, components, configurations
+#   python tools/configure.py minimal debug                the cmake command for both
+#   python tools/configure.py all-components -B build-all --run
+#
+# The switches themselves (the option()s of the CMakeLists.txt files, and the switch of each
+# external component, externals_add(... OPTION ...)) are read from CMake, so they cannot get
+# out of step with it; this file only names combinations. Configurations given later, and
+# -D on the command line, override earlier ones.
+#
+# A configuration may have:
+#   description:  one line
+#   options:      GOTM switches (checked: an unknown name is an error)
+#   components:   all (every optional component on) or a list of component names
+#   cmake:        any other CMake cache variable, not checked (CMAKE_BUILD_TYPE, ...)
+#   modifier:     true: only added to other configurations (debug, release, profiling), not a preset
+#                 of its own
+#
+# "standard" is the build GOTM recommends: CMake's defaults (no switches). It is also what
+# tools/configure.py uses when no configuration is named.
+#
+# tools/configure.py --presets writes CMakeUserPresets.json (not in git): a CMake preset for
+# every configuration and for every combination under 'presets', so that
+# "cmake --preset NAME" and IDEs (VS Code, CLion, Visual Studio) offer them.
+
+defaults:
+  build_dir: build
+  generator: Ninja          # empty: CMake's default generator
+
+# Switches that turn on an optional component (in GOTM 7 all are plain option()s). Absent
+# switches (e.g. on a branch without that component) are skipped by "components: all".
+components:
+  fabm: GOTM_USE_FABM
+  cvmix: GOTM_USE_CVMIX
+  stim: GOTM_USE_STIM
+
+configurations:
+  standard:
+    description: the standard build (CMake's defaults, no switches)
+  minimal:
+    description: no FABM, no seagrass, no NetCDF (text input and output only)
+    options:
+      GOTM_USE_FABM: OFF
+      GOTM_USE_SEAGRASS: OFF
+      GOTM_USE_NetCDF: OFF
+  all-components:
+    description: every optional component (FABM, CVMix, STIM)
+    components: all
+  libraries:
+    description: only the libraries (turbulence, airsea, util) for other models, no gotm executable
+    cmake:
+      GOTM_BUILD_LIBRARIES_ONLY: ON
+  python:
+    description: also the Python front end (pip install . does this itself)
+    options:
+      GOTM_BUILD_PYTHON: ON
+  debug:
+    description: debug build (checks, no optimisation)
+    modifier: true
+    cmake:
+      CMAKE_BUILD_TYPE: Debug
+  release:
+    description: optimised build (the default)
+    modifier: true
+    cmake:
+      CMAKE_BUILD_TYPE: Release
+  profiling:
+    description: optimised build for profilers (gprof, perf, callgrind; gfortran flags)
+    modifier: true
+    cmake:
+      CMAKE_BUILD_TYPE: Release
+      CMAKE_Fortran_FLAGS: -g -pg -fno-omit-frame-pointer
+      CMAKE_EXE_LINKER_FLAGS: -pg
+
+# Combinations offered as CMake presets as well (--presets): name: [configurations, in order]
+presets:
+  standard-debug: [standard, debug]
+  all-components-debug: [all-components, debug]
+  minimal-debug: [minimal, debug]
+  standard-profiling: [standard, profiling]
+  python-all-components: [python, all-components]
