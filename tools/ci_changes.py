@@ -25,7 +25,7 @@ import subprocess
 import sys
 from fnmatch import fnmatch
 
-EXAMPLES = ["python/examples/*", "tools/py2ipynb.py", "tools/run_examples.py"]
+EXAMPLES = ["python/examples/*", "python/gotm/notebook.py", "tools/py2ipynb.py", "tools/run_examples.py"]
 PYTHON = ["python/*", "pyproject.toml"]  # after EXAMPLES
 DOCS = [
     "docs/*", "ford/*", "project.md", "*.md", "doc/*",

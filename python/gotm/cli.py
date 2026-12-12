@@ -47,7 +47,7 @@ def _info(args):
 
 def main(argv=None):
     """Run ``gotm-py`` with the arguments *argv* (default: the command line); return the exit
-    status. Subcommands: ``run``, ``update`` and ``info``."""
+    status. Subcommands: ``run``, ``update``, ``notebook`` and ``info``."""
     parser = argparse.ArgumentParser(prog="gotm-py", description="General Ocean Turbulence Model")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -70,6 +70,11 @@ def main(argv=None):
     p = sub.add_parser("update", help="update configuration files from an older GOTM version")
     update.add_arguments(p)
     p.set_defaults(func=update.run)
+
+    from . import notebook
+    p = sub.add_parser("notebook", help="make Jupyter notebooks from scripts with # %%%% cells (the examples)")
+    notebook.add_arguments(p)
+    p.set_defaults(func=notebook.run)
 
     p = sub.add_parser("info", help="version and compiled-in components")
     p.set_defaults(func=_info)

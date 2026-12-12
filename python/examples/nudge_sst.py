@@ -11,8 +11,8 @@
 # Run it in the directory of the case (`git clone https://github.com/gotm-model/cases.git
 # gotm-cases; cd gotm-cases/nns_annual`). Needs the `gotm` package, `xarray`, `netCDF4`
 # and `matplotlib`. The cells are marked with `# %%`: run them one by one in an editor
-# that knows them (VS Code, Spyder, PyCharm), as a notebook (`nudge_sst.ipynb`, made from
-# this file by `tools/py2ipynb.py`), or all at once with `python nudge_sst.py`.
+# that knows them (VS Code, Spyder, PyCharm), as a notebook (`gotm-py notebook nudge_sst.py`
+# makes `nudge_sst.ipynb`), or all at once with `python nudge_sst.py`.
 
 # %%
 import datetime
