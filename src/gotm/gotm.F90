@@ -608,9 +608,8 @@
          call model_fabm%link_horizontal_data(standard_variables_fabm%surface_temperature,ta)
       end if
       call set_env_gotm_fabm(latitude,longitude,dt,w_adv_input%method,w_adv_discr,t(1:nlev),s(1:nlev),rho(1:nlev), &
-                             nuh,h,w,bioshade(1:nlev),I_0%value,cloud_input%value,taub,wind,precip_input%value,evap,z(1:nlev), &
-                             A_input%value,g1_input%value,g2_input%value,yearday,secondsofday,SRelaxTau(1:nlev),sprof_input%data(1:nlev), &
-                             bio_albedo,bio_drag_scale)
+                             nuh,h,w,bioshade(1:nlev),I_0%value,cloud_input%value,taub,wind,precip_input%value,evap, &
+                             A_input%value,g1_input%value,g2_input%value,yearday,secondsofday,bio_albedo,bio_drag_scale)
 
       ! Initialize FABM input (data files with observations)
       call init_gotm_fabm_input(nlev,h(1:nlev))
