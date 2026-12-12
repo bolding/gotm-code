@@ -6,6 +6,11 @@
 - FABM gets the calendar year and the maximum time step (#64), and optionally the
   diffusivity in the cell centres.
 - GOTM stops with a non-zero exit code when FABM's state becomes invalid.
+- **FABM 3** (v3.0.0+13, as in GOTM 6.0.8), through FABM's compatibility layer; GOTM's
+  FABM code is unchanged. Results are bit-identical; three aggregate diagnostics that no
+  biogeochemical model contributes to (all zero in the test cases) are no longer written:
+  `surface_albedo`, `surface_drag_coefficient_in_air` and, without contributions, the PAR
+  attenuation coefficient.
 - FABM updated to 2.1.3 and later; FABM's messages through an explicit unit; a clean
   clean-up, so that simulations can follow each other.
 
