@@ -63,9 +63,7 @@ jobs:
             echo "no branch nightly yet"
           fi
       - name: Build
-        run: make -C docs html
-        env:
-          GOTM_REPO: ${{ github.repository }}
+        run: make -C docs html      # links to commits: gotm-model/code (the 6.0.x commits are only there)
       - name: Scientific documentation as PDF (gotm.pdf)
         if: env.BUILD_PDF == 'true'
         run: make -C docs pdf
