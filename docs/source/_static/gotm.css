@@ -15,3 +15,8 @@ table.gotm-releases details > summary { cursor: pointer; }
 table.gotm-releases details > table { margin: 0.5em 0 0.2em; }
 table.gotm-status .gotm-num { width: 1%; text-align: right; white-space: nowrap; color: var(--color-foreground-secondary); }
 table.gotm-status td.gotm-done { font-size: 0.85em; }
+
+/* Day-to-day work: the boxes for developers */
+.admonition.gotm-dev { background: rgba(255, 179, 0, 0.10); border-left: 0.25rem solid #f0a000; }
+.admonition.gotm-dev > .admonition-title { background: rgba(255, 179, 0, 0.22); }
+.admonition.gotm-dev > .admonition-title::before { background-color: #f0a000; }

@@ -6,6 +6,8 @@ the {doc}`Python <python_building>` road. The commands are run in the code direc
 (`code`, with the test cases next to it in `../gotm-cases`). A summary is at the
 {ref}`end of the page <cheat-sheet>`.
 
+Boxes like the one below are for developers, who change GOTM itself; users can skip them.
+
 ## Start a session
 
 ```sh
@@ -15,6 +17,18 @@ conda activate gotm          # only if you built with conda
 
 Use the same setup as when the build directory was made: conda's compiler, or the
 system's without conda ({ref}`mixing`).
+
+````{admonition} For developers
+:class: gotm-dev
+
+Your clone is of your own fork (`origin`), with GOTM as `upstream`
+({doc}`developers_contributing`, step 1). Once per clone:
+
+```sh
+tools/install_hooks.sh                  # checks the configuration format before each push
+git config submodule.recurse true       # git pull/switch also move the submodules
+```
+````
 
 ## Get the newest code
 
@@ -31,6 +45,30 @@ fail or give wrong results. To let `git pull` do it, set once
 
 `git status` shows a submodule as `modified` (`new commits`) when it is not at the
 commit the code expects; the `submodule update` above fixes that.
+
+````{admonition} For developers
+:class: gotm-dev
+
+Never work on `main`. Your fork's `main` follows GOTM's:
+
+```sh
+git switch main
+git pull upstream main
+git push origin main
+```
+
+Bring your branch up to date with GOTM's `main` (rebase, not merge):
+
+```sh
+git switch fix/my-change
+git fetch upstream
+git rebase upstream/main
+git push --force-with-lease
+```
+
+A changed submodule pin is a change of its own: its own commit, and its own pull request
+(CI runs the regression for it).
+````
 
 ## Rebuild
 
@@ -74,7 +112,7 @@ cmake --build --preset all-components-debug        # rebuild (every time)
 | Preset | What |
 |---|---|
 | `standard` | the recommended build, in `build` (the same as `cmake -S . -B build`) |
-| `standard-debug` | the same with debug checks, no optimisation: for finding errors |
+| `standard-debug` | the same with `-g` and no optimisation: for a debugger |
 | `all-components`, `all-components-debug` | with FABM, CVMix and STIM, e.g. for all test cases |
 | `minimal`, `minimal-debug` | no FABM, no seagrass, no NetCDF |
 | `libraries` | only the libraries, for other models |
@@ -83,6 +121,26 @@ cmake --build --preset all-components-debug        # rebuild (every time)
 
 `python tools/configure.py minimal debug` prints the cmake command of a combination
 without a preset of its own.
+
+````{admonition} For developers
+:class: gotm-dev
+
+Keep the builds that CI checks working, not only `build`:
+
+```sh
+cmake --preset libraries && cmake --build --preset libraries    # GOTM_BUILD_LIBRARIES_ONLY
+cmake --preset all-components && cmake --build --preset all-components
+```
+
+A Debug build adds no run-time checks of its own. For gfortran's checks (array bounds,
+floating-point exceptions), use a build directory of its own:
+
+```sh
+python tools/configure.py standard debug -B build-check --run \
+    -D "CMAKE_Fortran_FLAGS=-fcheck=all -ffpe-trap=invalid,zero,overflow -fbacktrace"
+cmake --build build-check
+```
+````
 
 ### Python
 
@@ -105,6 +163,14 @@ gotm-py info
 shows the version of the Fortran code it was built from (as `git describe`, e.g.
 `v6.0.0-386-g5136fe01`) and the components compiled in. If that is not the commit of
 `git log -1`, run the `pip install` again.
+
+````{admonition} For developers
+:class: gotm-dev
+
+After a change to the Fortran code, rebuild both roads, `cmake --build build` and the
+`pip install`: the tests compare them. A change to the C interface (`python/*.F90`) or to
+`_gotm.pyx` also needs the `pip install`.
+````
 
 ## Run
 
@@ -163,6 +229,41 @@ the Python package instead (`python -m gotm run`), and `compare` then shows that
 roads give the same results. Cases that need a component your build lacks (e.g. STIM)
 fail; leave them out with `--skip <case>`.
 
+````{admonition} For developers
+:class: gotm-dev
+
+Before every push of a change to the code:
+
+```sh
+# once: a build of the commit you compare with, next to your work
+git worktree add ../gotm-base upstream/main
+git -C ../gotm-base submodule update --init --recursive
+cmake -S ../gotm-base -B build-base -G Ninja
+
+# each time: update the base, rebuild both, compare all cases bit for bit
+git -C ../gotm-base checkout --detach upstream/main
+cmake --build build-base && cmake --build build
+python tools/regression.py run --cases ../gotm-cases --exe build-base/gotm out-base
+python tools/regression.py run --cases ../gotm-cases --exe build/gotm out-new
+python tools/regression.py compare out-base out-new
+python tools/regression.py run --cases ../gotm-cases --python out-py
+python tools/regression.py compare out-new out-py          # both roads the same
+```
+
+Results must stay bit-identical unless the change is meant to alter them; then say which
+cases change, how much and why in the pull request. Also run what CI runs:
+
+```sh
+pytest                                                  # the Python tests
+python tools/run_examples.py --cases ../gotm-cases      # the tutorials
+python tools/doc_status.py --check                      # every doc comment present
+```
+
+A change that renames, moves or removes a setting of `gotm.yaml` needs a step in
+`python/gotm/update.py` and converted test cases (`tools/update_cases.py`); the pre-push
+hook checks this ({doc}`developers_contributing`, step 4).
+````
+
 ## Build the documentation
 
 ```sh
@@ -173,6 +274,16 @@ and open `docs/_build/html/index.html` in a browser. This builds everything, inc
 the Fortran code reference (FORD), which takes a while; `make -C docs python` builds the
 user guide and the scientific documentation only. The packages needed are listed in
 {doc}`developers_contributing`, step 5.
+
+````{admonition} For developers
+:class: gotm-dev
+
+Every Fortran module, procedure and argument needs a FORD doc comment (`!!`), every public
+Python function a docstring; `python tools/doc_status.py --check` lists what is missing,
+and CI fails on it. A new Fortran file that belongs to a chapter of the scientific
+documentation goes into `docs/science/chapters.yaml`. A new tutorial is a script in
+`python/examples` with a page in `docs/source/tutorials`.
+````
 
 ## Your own changes
 
@@ -185,6 +296,23 @@ git switch -c fix/my-change
 then build and test as above. Branches, forks and pull requests:
 {doc}`developers_contributing`.
 
+````{admonition} For developers
+:class: gotm-dev
+
+```sh
+git switch -c fix/my-change upstream/main    # feature/<name> or fix/<name>
+# ... edit, build, test ...
+git add -A && git commit
+git push -u origin fix/my-change             # to your fork
+```
+
+Then open a pull request into `gotm-model/code:main` on GitHub. One feature or fix per
+pull request, small and self-contained; a change that needs new test cases uses a branch
+of the same name in gotm-cases. CI runs the jobs the change needs; after review, the pull
+request is merged as one commit. Afterwards: update your `main` (above) and
+`git branch -d fix/my-change`.
+````
+
 ## When the build breaks
 
 | You see | Do |
@@ -195,6 +323,16 @@ then build and test as above. Branches, forks and pull requests:
 | `gotm` runs, but not your change | an installed or older `gotm` comes first on the `PATH`: `which gotm`, or run `build/gotm` |
 | the Python package does not see a Fortran change | `pip install --no-build-isolation -e .` again; `gotm-py info` shows what it was built from |
 | GOTM stops at a setting of an older setup | update it: `gotm-py update gotm.yaml` ({doc}`updating`) |
+
+````{admonition} For developers
+:class: gotm-dev
+
+| You see | Do |
+|---|---|
+| the pre-push hook refuses the push | a setting changed without a step in `update.py`, or a test case is not up to date: see its message; skip once with `git push --no-verify` |
+| `regression.py compare` reports differences you did not intend | `compare` lists the variables that differ per file (`--max-report N` for more than 10); `--case <name>` compares one case only |
+| CI fails on `doc_status` | `python tools/doc_status.py --check` locally, add the missing doc comments |
+````
 
 (cheat-sheet)=
 
