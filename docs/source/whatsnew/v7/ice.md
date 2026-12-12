@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Ice (STIM)
 
 *GOTM 7.0 · 2022-02 to 2026-01*
@@ -29,4 +33,4 @@ In several columns: see {doc}`ice_columns`.
 - 2025-06-04 [f421b41a](https://github.com/gotm-model/code/commit/f421b41a) updated stim
 - 2026-01-13 [91a63348](https://github.com/gotm-model/code/commit/91a63348) avdvective temperature flux only for ice cover (#79)
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

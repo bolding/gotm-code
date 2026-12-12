@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""The "What's done and what's planned" pages from the git history and the highlights in docs/releases/.
+"""The "What's done, planned and wanted" pages from the git history and the highlights in docs/releases/.
 
     python tools/release_notes.py docs/source
 
 writes
 
 - docs/source/releases.md: a table of the releases, newest first (version, date and commit
-  of the tag for released ones, summary), each linking to its page; older releases: GitHub;
+  of the tag for released ones, summary), each linking to its page; at the top the wanted
+  items (docs/releases/wanted.md, "- text" lines, no version yet); the 6.0.x releases
+  folded into one row that opens their own table; older releases: GitHub;
 - docs/source/whatsnew/vMAJOR.MINOR.PATCH.md, one page per release: the highlights
   written by hand (docs/releases/<tag>.md) and the first line of every commit on main
   since the previous release (with a link to the pull request when the subject ends with
@@ -17,6 +19,8 @@ commits since the latest tag go to the newest of them (or to "Unreleased" when t
 none). The summary in the table is the first line of the highlights file, as
 <!-- summary: ... -->. Pages a release links to (e.g. docs/source/whatsnew/v7/) are
 written by hand.
+
+The pages are orphans (no toctree), so the left navigation has no drop-down of releases.
 
 A release still to come has a status table: docs/releases/<tag>.yaml, rendered where the
 highlights file has <!-- status table: <tag>.yaml -->. Each item keeps its number (n); an open
@@ -41,6 +45,7 @@ REPO = os.environ.get("GOTM_REPO", "gotm-model/code")
 FIRST = (6, 0, 0)        # older releases: GitHub
 MAIN = (7, 0, 0)         # releases on main (6.0.x: on a release branch)
 MAX = 100                # characters of a subject
+TITLE = "What's done, planned and wanted"
 
 
 def git(*args):
@@ -112,15 +117,27 @@ def status_table(tag):
             "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>")
 
 
+def wanted():
+    """The items of docs/releases/wanted.md as HTML (Markdown links and code converted)"""
+    f = NOTES / "wanted.md"
+    text = re.sub(r"<!--.*?-->", "", f.read_text(), flags=re.S) if f.exists() else ""
+    items = []
+    for line in text.splitlines():
+        if line.startswith("- "):
+            item = re.sub(r"\[([^]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', line[2:].strip())
+            items.append(re.sub(r"`([^`]+)`", r"<code>\1</code>", item))
+    return items
+
+
 def page(tag, title, items):
     _, text = highlights(tag)
     text = re.sub(r"<!--\s*status table:\s*(\S+)\.yaml\s*-->", lambda m: status_table(m.group(1)), text)
-    parts = [f"# {title}\n"]
+    parts = ["---\norphan: true\n---\n", f"# {title}\n"]
     if text:
         parts.append(text + "\n")
     if items:
         parts.append("## Changes\n\n" + "\n".join(items) + "\n")
-    parts.append("Back to {doc}`What's done and what's planned </releases>`.\n")
+    parts.append(f"Back to {{doc}}`{TITLE} </releases>`.\n")
     return "\n".join(parts)
 
 
@@ -152,26 +169,34 @@ def main():
         released = f'{date} <a href="https://github.com/{REPO}/commit/{sha}"><code>{sha}</code></a>'
         releases.append((tag, f"GOTM {tag[1:]} (released {date})", released, commits(f"{prev}..{tag}") if prev else []))
 
-    rows, toc = [], []
+    rows = [f'<tr><td>wanted</td><td></td><td>{item}</td></tr>' for item in wanted()]
+    folded = []        # rows of the 6.0.x releases
     for tag, title, released, items in releases:
         name = tag or "unreleased"
         (out / "whatsnew" / f"{name}.md").write_text(page(tag, title, items) if tag else
                                                      page("none", title, items))
         summary, _ = highlights(tag) if tag else ("", "")
         label = tag[1:] if tag else "unreleased"
-        rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{released}</td><td>{summary}</td></tr>')
-        toc.append(f"whatsnew/{name}")
+        row = f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{released}</td><td>{summary}</td></tr>'
+        (folded if tag and version(tag)[:2] == (6, 0) else rows).append(row)
+    if folded:
+        first = folded[-1].split("<td>")[2].split(" ")[0][:4]
+        last = folded[0].split("<td>")[2].split(" ")[0][:4]
+        rows.append(f'<tr><td colspan="3"><details><summary>6.0.x: {len(folded)} releases, {first} to {last} '
+                    f'(click to open)</summary>\n<table class="gotm-releases">\n<thead><tr><th>Version</th>'
+                    f'<th>Released</th><th>Summary</th></tr></thead>\n<tbody>\n' + "\n".join(folded) +
+                    '\n</tbody>\n</table>\n</details></td></tr>')
     rows.append(f'<tr><td><a href="https://github.com/{REPO}/releases">5.x and older</a></td><td></td>'
                 f'<td>on GitHub</td></tr>')
 
-    index = ["# What's done and what's planned\n",
-             "The releases of GOTM, newest first: first those still to come (planned, then the one in "
+    index = [f"# {TITLE}\n",
+             "The releases of GOTM, newest first: first what is wanted (things someone would like, not yet "
+             "planned for a version), then the releases still to come (planned, then the one in "
              "preparation), then the released ones with the date and commit of their release. A release still "
              "to come lists its parts, numbered while open and with date and commit when done; a released one "
              "its highlights and the first line of every change (pull request) since the release before.\n",
              '<table class="gotm-releases">\n<thead><tr><th>Version</th><th>Released</th><th>Summary</th></tr></thead>\n'
-             "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>\n",
-             "```{toctree}\n:hidden:\n\n" + "\n".join(toc) + "\n```"]
+             "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>\n"]
     (out / "releases.md").write_text("\n".join(index) + "\n")
 
 

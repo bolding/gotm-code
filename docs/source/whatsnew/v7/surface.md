@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Surface and bottom
 
 *GOTM 7.0 · 2024-04 to 2025-09*
@@ -24,4 +28,4 @@
 - 2025-08-12 [269a7e24](https://github.com/gotm-model/code/commit/269a7e24) suport for reading longwave radiation - net and downward
 - 2025-09-18 [2cd402d6](https://github.com/gotm-model/code/commit/2cd402d6) proper handling of swr from file - Nicolas
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

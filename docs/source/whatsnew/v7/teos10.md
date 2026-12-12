@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Equation of state: TEOS-10
 
 *GOTM 7.0 · 2022-08 to 2024-03*
@@ -55,4 +59,4 @@ the temperature, salinity and density that belong to the chosen method.
 - 2024-03-17 [b7faef44](https://github.com/gotm-model/code/commit/b7faef44) extended to include surface and bottom values of alpha and beta
 - 2024-03-17 [2fd3eec7](https://github.com/gotm-model/code/commit/2fd3eec7) adjusted CVMIX interface to account for new TEOS-10 implementation
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

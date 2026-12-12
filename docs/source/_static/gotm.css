@@ -10,5 +10,8 @@ table.gotm-status, table.gotm-releases { border-collapse: collapse; width: 100%;
 table.gotm-status th, table.gotm-status td, table.gotm-releases th, table.gotm-releases td { border: 1px solid var(--color-background-border); padding: 0.35em 0.6em; vertical-align: top; text-align: left; }
 table.gotm-status th, table.gotm-releases th { background: var(--color-background-secondary); }
 table.gotm-releases td:first-child, table.gotm-releases td:nth-child(2) { white-space: nowrap; width: 1%; }
+table.gotm-releases td[colspan] { white-space: normal; width: auto; }
+table.gotm-releases details > summary { cursor: pointer; }
+table.gotm-releases details > table { margin: 0.5em 0 0.2em; }
 table.gotm-status .gotm-num { width: 1%; text-align: right; white-space: nowrap; color: var(--color-foreground-secondary); }
 table.gotm-status td.gotm-done { font-size: 0.85em; }

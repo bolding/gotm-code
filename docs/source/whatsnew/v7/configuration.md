@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Configuration and output
 
 *GOTM 7.0 · 2021-02 to 2026-04*
@@ -30,4 +34,4 @@
 - 2026-03-25 [24510e95](https://github.com/gotm-model/code/commit/24510e95) removed rarely used EXTRA\_OUTPUT
 - 2026-04-09 [a668a5b9](https://github.com/gotm-model/code/commit/a668a5b9) using a gotm.yaml provided variable - fixed\_grid - to allow for non-time varying z, zi
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

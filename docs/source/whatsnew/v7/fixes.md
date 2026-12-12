@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Fixes
 
 *GOTM 7.0 · 2023-12 to 2026-08*
@@ -23,4 +27,4 @@
 - 2024-03-20 [fd1a167f](https://github.com/gotm-model/code/commit/fd1a167f) fixed no\_model options
 - 2026-08-27 [771b3b5a](https://github.com/gotm-model/code/commit/771b3b5a) fixed bug in vertical advection (read-in parameters were accidentally overwritten in gotm.F90
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

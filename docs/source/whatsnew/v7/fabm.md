@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # FABM
 
 *GOTM 7.0 · 2021-03 to 2025-06*
@@ -31,4 +35,4 @@
 - 2026-12-12 [546418c4](https://github.com/gotm-model/code/commit/546418c4) FABM 3 API: GOTM's FABM coupling without fabm\_v0\_compatibility
 - 2026-12-12 [de77be3a](https://github.com/gotm-model/code/commit/de77be3a) FABM: new jobs for each simulation (a second FABM run in one process failed)
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

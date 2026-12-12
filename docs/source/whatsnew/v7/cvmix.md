@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # KPP through CVMix
 
 *GOTM 7.0 · 2024-01 to 2026-03*
@@ -29,4 +33,4 @@ A bug in the indices of the interior layer was fixed (#49).
 - 2024-06-17 [be04492e](https://github.com/gotm-model/code/commit/be04492e) fatal error on turb\_method=100 without cvmix compilation
 - 2026-03-25 [67e2d57a](https://github.com/gotm-model/code/commit/67e2d57a) added CVMix surface and bottom boundary layer depth
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Python package
 
 *GOTM 7.0 · 2026-11 to 2026-12*
@@ -40,4 +44,4 @@ See {doc}`/python` and the {doc}`tutorials </python_tutorials>`.
 - 2026-12-08 [934946c3](https://github.com/gotm-model/code/commit/934946c3) gotm.Ensemble: a class for ensembles, the counterpart of gotm.Columns
 - 2026-12-12 [5728f5d1](https://github.com/gotm-model/code/commit/5728f5d1) gotm-py notebook: Jupyter notebooks from the example scripts
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

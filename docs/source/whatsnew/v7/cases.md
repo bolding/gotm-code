@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Test cases for GOTM 7
 
 *GOTM 7.0 · 2026-12*
@@ -10,4 +14,4 @@ is still to open.
 
 - 2026-12-08 [dce47e0b](https://github.com/gotm-model/code/commit/dce47e0b) Configuration format checks: CI, a pre-push hook, and converting the cases
 
-Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
+Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.
