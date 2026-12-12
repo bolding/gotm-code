@@ -64,6 +64,14 @@ jobs:
           fi
       - name: Build
         run: make -C docs html      # links to commits: gotm-model/code (the 6.0.x commits are only there)
+      # The GOTM 8 preview (pre-v8 of the private gotm-model/gotm-v8) at v8/, linked only
+      # from the banner; a failure here must not stop the GOTM 7 documentation.
+      - name: GOTM 8 preview
+        continue-on-error: true
+        env:
+          GOTM_V8_KEY: ${{ secrets.GOTM_V8_KEY }}
+          GOTM_EXTERNALS_KEY: ${{ secrets.GOTM_EXTERNALS_KEY }}
+        run: tools/v8_preview.sh docs/_build/html/v8
       - name: Scientific documentation as PDF (gotm.pdf)
         if: env.BUILD_PDF == 'true'
         run: make -C docs pdf

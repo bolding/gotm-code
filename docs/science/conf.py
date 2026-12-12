@@ -47,7 +47,8 @@ html_title = f"GOTM {release}: scientific documentation"
 html_static_path = ["_static", "../source/_static"]
 html_css_files = ["gotm.css", "gotm-front.css"]
 html_theme_options = {
-    "announcement": "Development version of GOTM 7: the code and this documentation are work in progress.",
+    "announcement": "Development version of GOTM 7: the code and this documentation are work in progress. "
+                    "<a href=\"/source/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
 }
 
 # PDF (make -C docs pdf), with the title page of the GOTM manual
