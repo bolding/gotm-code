@@ -120,6 +120,30 @@ def test_simulations_in_sequence(couette):
     assert regression.compare_files(couette / "couette_0.nc", couette / "couette_1.nc", 0.0, 0.0) == []
 
 
+def test_fabm_simulations_in_sequence(tmp_path):
+    # The same with FABM (case rouse): GOTM's FABM coupling must start anew, too.
+    if not (CASES / "rouse").is_dir():
+        pytest.skip("case rouse not found")
+    work = tmp_path / "rouse"
+    shutil.copytree(CASES / "rouse", work)
+    run_python(
+        """
+        import gotm
+        cfg = gotm.Config.load("gotm.yaml")
+        assert cfg["fabm/use"]
+        cfg["time/stop"] = "1998-01-01 12:00:00"
+        for i in range(2):
+            sim = gotm.Simulation(cfg, output_id=f"_{i}")
+            sim.run(progress=False)
+        """,
+        work,
+    )
+    sys.path.insert(0, str(ROOT / "tools"))
+    import regression
+
+    assert regression.compare_files(work / "rouse_0.nc", work / "rouse_1.nc", 0.0, 0.0) == []
+
+
 @pytest.mark.skipif(not EXE.exists(), reason=f"Fortran executable not found at {EXE}")
 def test_bit_identical_with_executable(couette, tmp_path):
     fortran = tmp_path / "fortran"

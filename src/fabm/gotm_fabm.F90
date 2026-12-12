@@ -82,7 +82,9 @@
 
    ! Jobs that compute the attenuation of PAR (for GOTM's light field, from the current state), the surface
    ! albedo and the surface drag (feedbacks to the physics)
-   type (type_job), save :: light_extinction_job, albedo_job, drag_job
+   ! GOTM's own FABM jobs; allocated with each model (FABM's finalize does not reset a job, so
+   ! a second simulation in the same process needs new ones)
+   type (type_job), pointer :: light_extinction_job => null(), albedo_job => null(), drag_job => null()
 
    ! Configuration
    real(gotmrk) :: cnpar
@@ -225,6 +227,7 @@
    extinction_id = model%get_interior_variable_id(standard_variables%attenuation_coefficient_of_photosynthetic_radiative_flux)
    albedo_id = model%get_horizontal_variable_id(standard_variables%surface_albedo)
    drag_id = model%get_horizontal_variable_id(standard_variables%surface_drag_coefficient_in_air)
+   allocate(light_extinction_job, albedo_job, drag_job)
    call model%job_manager%create(light_extinction_job, 'gotm_light_extinction', source=source_get_light_extinction, &
                                  previous=model%prepare_inputs_job)
    call model%job_manager%create(albedo_job, 'gotm_albedo', source=source_get_albedo, previous=model%finalize_outputs_job)
@@ -1214,6 +1217,9 @@
    if (associated(model)) then
       call model%finalize()
       deallocate(model)
+      if (associated(light_extinction_job)) deallocate(light_extinction_job)
+      if (associated(albedo_job))           deallocate(albedo_job)
+      if (associated(drag_job))             deallocate(drag_job)
    end if
 
    if (allocated(cc))          deallocate(cc)
