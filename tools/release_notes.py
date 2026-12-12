@@ -193,7 +193,8 @@ def main():
         releases.append((tag, f"GOTM {tag[1:]} (released {date})", released, commits(f"{prev}..{tag}") if prev else []))
 
     items = wanted()
-    (out / "whatsnew" / "wanted.md").write_text(wanted_page(items))
+    if items:
+        (out / "whatsnew" / "wanted.md").write_text(wanted_page(items))
     rows = [f'<tr><td><a href="whatsnew/wanted.html">wanted</a></td><td></td><td>'
             f'<a href="whatsnew/wanted.html#{anchor}">{html}</a></td></tr>' if desc else
             f'<tr><td><a href="whatsnew/wanted.html">wanted</a></td><td></td><td>{html}</td></tr>'
