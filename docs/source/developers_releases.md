@@ -14,6 +14,8 @@ The page is a table of the releases, newest first, each with a page of its own
 `<!-- summary: ... -->` for the table; until then the release shows as "in preparation"
 (newer ones as "planned"; tagged releases as "released" with the date). Pages a release links to, such as one per
 row of its status table, are written by hand (`docs/source/whatsnew/v7/`). Things someone
-would like but that have no version yet go into `docs/releases/wanted.md`, one per line;
-they are the first rows of the table. The 6.0.x releases share one row, which opens a
+would like but that have no version yet go into `docs/releases/wanted.md`: a line
+`- title` per item, followed by its description indented by two spaces (what it is, why it
+is wanted, what it would take). The titles are the first rows of the table; the
+descriptions make the page Wanted (`whatsnew/wanted.md`), which the rows link to. The 6.0.x releases share one row, which opens a
 table of its own.

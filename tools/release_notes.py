@@ -7,8 +7,10 @@ writes
 
 - docs/source/releases.md: a table of the releases, newest first (version, date and commit
   of the tag for released ones, summary), each linking to its page; at the top the wanted
-  items (docs/releases/wanted.md, "- text" lines, no version yet); the 6.0.x releases
+  items (docs/releases/wanted.md, "- title" lines, no version yet); the 6.0.x releases
   folded into one row that opens their own table; older releases: GitHub;
+- docs/source/whatsnew/wanted.md: the wanted items with their descriptions (the lines
+  indented by two spaces after an item in docs/releases/wanted.md);
 - docs/source/whatsnew/vMAJOR.MINOR.PATCH.md, one page per release: the highlights
   written by hand (docs/releases/<tag>.md) and the first line of every commit on main
   since the previous release (with a link to the pull request when the subject ends with
@@ -118,15 +120,36 @@ def status_table(tag):
 
 
 def wanted():
-    """The items of docs/releases/wanted.md as HTML (Markdown links and code converted)"""
+    """The items of docs/releases/wanted.md: (anchor, title as HTML, description as Markdown).
+
+    An item is a "- title" line; the lines after it indented by two spaces are its
+    description (Markdown), which goes to the page whatsnew/wanted.md."""
     f = NOTES / "wanted.md"
     text = re.sub(r"<!--.*?-->", "", f.read_text(), flags=re.S) if f.exists() else ""
     items = []
     for line in text.splitlines():
         if line.startswith("- "):
-            item = re.sub(r"\[([^]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', line[2:].strip())
-            items.append(re.sub(r"`([^`]+)`", r"<code>\1</code>", item))
-    return items
+            title = line[2:].strip()
+            anchor = "wanted-" + re.sub(r"[^a-z0-9]+", "-", re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", title).lower()).strip("-")
+            html = re.sub(r"\[([^]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', title)
+            items.append([anchor, title, re.sub(r"`([^`]+)`", r"<code>\1</code>", html), []])
+        elif items and (line.startswith("  ") or not line.strip()):
+            items[-1][3].append(line[2:])
+    return [(anchor, title, html, "\n".join(desc).strip()) for anchor, title, html, desc in items]
+
+
+def wanted_page(items):
+    """The page whatsnew/wanted.md: every wanted item with its description"""
+    parts = ["---\norphan: true\n---\n", "# Wanted\n",
+             "Things someone would like to have in GOTM: not promises, and not yet planned for a "
+             "version. Each says what it is, why it is wanted and what it would take; anyone may take "
+             "one up (see {doc}`/developers`). An item that gets a version moves into that version's "
+             "status table.\n"]
+    for anchor, title, _, desc in items:
+        parts.append(f"({anchor})=\n## {title}\n")
+        parts.append((desc or "No description yet.") + "\n")
+    parts.append(f"Back to {{doc}}`{TITLE} </releases>`.\n")
+    return "\n".join(parts)
 
 
 def page(tag, title, items):
@@ -169,7 +192,12 @@ def main():
         released = f'{date} <a href="https://github.com/{REPO}/commit/{sha}"><code>{sha}</code></a>'
         releases.append((tag, f"GOTM {tag[1:]} (released {date})", released, commits(f"{prev}..{tag}") if prev else []))
 
-    rows = [f'<tr><td>wanted</td><td></td><td>{item}</td></tr>' for item in wanted()]
+    items = wanted()
+    (out / "whatsnew" / "wanted.md").write_text(wanted_page(items))
+    rows = [f'<tr><td><a href="whatsnew/wanted.html">wanted</a></td><td></td><td>'
+            f'<a href="whatsnew/wanted.html#{anchor}">{html}</a></td></tr>' if desc else
+            f'<tr><td><a href="whatsnew/wanted.html">wanted</a></td><td></td><td>{html}</td></tr>'
+            for anchor, _, html, desc in items]
     folded = []        # rows of the 6.0.x releases
     for tag, title, released, items in releases:
         name = tag or "unreleased"
