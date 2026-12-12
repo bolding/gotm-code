@@ -43,6 +43,7 @@ suppress_warnings = ["myst.header"]
 
 html_theme = "furo"
 html_favicon = os.path.join(HERE, "..", "images", "gotm-icon.png")
+html_logo = os.path.join(HERE, "..", "images", "gotm-icon-512.png")
 html_title = f"GOTM {release}: scientific documentation"
 html_static_path = ["_static", "../source/_static"]
 html_css_files = ["gotm.css", "gotm-front.css"]

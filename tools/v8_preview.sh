@@ -43,6 +43,9 @@ banner = ('<div style="background:#f0a000;color:#000;text-align:center;padding:0
 for f in dest.rglob("*.html"):
     s = f.read_text(errors="replace")
     s = s.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+    # the title (html_title, "GOTM <version of CMakeLists.txt>") in the tab and the left column
+    s = re.sub(r'(<title>[^<]*?|<div class="brand">|<span class="sidebar-brand-text">)GOTM [0-9.]+',
+               r'\g<1>GOTM 8 (preview)', s)
     s, n = re.subn(r'(<aside class="announcement-content">).*?(</aside>)', rf'\g<1>{text}\g<2>', s, count=1, flags=re.S)
     if not n:
         s = re.sub(r"(<body[^>]*>)", rf"\g<1>{banner}", s, count=1)
