@@ -1,0 +1,67 @@
+# The status table of v8.0.0 (tools/release_notes.py renders it into the v8.0.0 page).
+# n: the item's number, never changed. done: true takes the date and commit of the last
+# commit listed on the item's page; done: {date: YYYY-MM-DD, commit: HASH} gives them.
+# Open items show their number; work in progress goes in notes.
+groups:
+- title: Components
+  items:
+  - n: 1
+    title: 'Components: physics and other parts as libraries of their own (own repository, maintainers, tests and a real example, described by a <code>component.yaml</code>), shared with MBW; a manual and
+      a template for writing one'
+    notes: in progress; air-sea, mass flux and FABM coupling are the first
+  - n: 2
+    title: External components fetched at build time from one shared list
+    notes: in progress; replaces most submodules
+- title: Physics
+  items:
+  - n: 3
+    title: 'Air-sea fluxes: constant transfer coefficients and the bulk algorithms COARE 3.0, COARE 3.6, ECMWF and NCAR from AeroBulk, next to Kondo and Fairall'
+    notes: in progress; air-sea as a component of its own
+  - n: 4
+    title: Mass flux (EDMF) for convection, as a separate library feeding the turbulence closure
+    notes: 'in progress; matches pull request #82 on the free convection case'
+  - n: 5
+    title: FABM 3 for the biogeochemical models
+    notes: 'FABM 3 with its own interface is in GOTM 7 (546418c4); left for GOTM 8: FABM as an external plug-in'
+  - n: 6
+    title: Turbulence as a library of its own for 3D models, columns of different depths
+    notes: the Python side exists in 7
+  - n: 7
+    title: 'Mixed precision: the precision of each component chosen at build time'
+    notes: needs the kinds of 7
+- title: Input, configuration and build
+  items:
+  - n: 8
+    title: Forcing directly from NetCDF (cf-input), text and NetCDF mixed per input
+    notes: on branch v8/netcdf-input
+  - n: 9
+    title: 'Data folders: <code>data:</code> section, <code>$name</code> in file names, <code>--data</code>'
+    notes: on branch v8/data-folders
+  - n: 10
+    title: ISO 8601 times (<code>2005-01-01T00:00:00</code>)
+    notes: on branch v8/iso-times; both roads
+  - n: 11
+    title: Named build configurations and CMake presets
+    notes: on branch v8/build-config
+  - n: 12
+    title: 'Profiler: time of each stage of a run (<code>gotm --profile</code>)'
+    notes: on branch v8/profiler
+  - n: 13
+    title: Remove the remaining namelist readers
+- title: Several columns, coupling, data assimilation
+  items:
+  - n: 14
+    title: FABM, CVMix and restart files in <code>gotm.Columns</code>
+    notes: ice works in 7
+  - n: 15
+    title: Several columns from Fortran; GOTM as an installed library for coupled systems
+  - n: 16
+    title: Data assimilation with ensemble filters on top of the Python package
+- title: Tests
+  items:
+  - n: 17
+    title: Test cases that need GOTM 8 (free convection, North Sea with ERA5 forcing)
+    notes: in progress; with reference output for 8
+  - n: 18
+    title: All topic branches together pass the tests
+    notes: in progress; one columns test differs

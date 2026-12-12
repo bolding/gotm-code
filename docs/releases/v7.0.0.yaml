@@ -1,0 +1,130 @@
+# The status table of v7.0.0 (tools/release_notes.py renders it into the v7.0.0 page).
+# n: the item's number, never changed. done: true takes the date and commit of the last
+# commit listed on the item's page; done: {date: YYYY-MM-DD, commit: HASH} gives them.
+# Open items show their number; work in progress goes in notes.
+groups:
+- title: Model changes since GOTM 6.0, on the main line (2021–2026; not in the 6.0.x releases)
+  items:
+  - n: 1
+    page: v7/teos10
+    title: 'Equation of state: TEOS-10 throughout, with linearised forms; the prognostic buoyancy equation and convective adjustment removed'
+    done: true
+    notes: 2022-08 to 2024-03; results change
+  - n: 2
+    page: v7/turbulence
+    title: 'Turbulence: the k-ω model, <code>no_model</code> (constant mixing), revised defaults; ISPRAMIX removed'
+    done: true
+    notes: 2022-06 to 2024-05
+  - n: 3
+    page: v7/langmuir
+    title: 'Langmuir turbulence: Kantha and Clayson (2004), Harcourt (2015)'
+    done: true
+    notes: 2022-06, 2024-06
+  - n: 4
+    page: v7/icon
+    title: Stability functions of ICON (Brüggemann et al., 2024)
+    done: true
+    notes: 2026-07
+  - n: 5
+    page: v7/cvmix
+    title: 'KPP only through CVMix: non-local transport by default, bottom boundary layer, layer depths in the output'
+    done: true
+    notes: '2024-01 to 2026-03; #47, #48, #49'
+  - n: 6
+    page: v7/plume
+    title: 'Plume dynamics: a surface or bottom plume as an internal pressure gradient'
+    done: true
+    notes: '2021-02 to 2022-02; #11'
+  - n: 7
+    page: v7/surface
+    title: 'Surface and bottom: longwave radiation from file, Stefan-Boltzmann constant, rain correction, <code>rotation_period</code>, a bottom without stress'
+    done: true
+    notes: '2024-04 to 2025-09; #54, #60, #67, #69'
+  - n: 8
+    page: v7/ice
+    title: 'Ice (STIM): fluxes of heat, water and salt, Winton, advective heat flux under ice only'
+    done: true
+    notes: '2022-02 to 2026-01; #79'
+  - n: 9
+    page: v7/fabm
+    title: FABM 3 with its own interface; named configuration file, calendar year and maximum time step, invalid state stops GOTM
+    done: true
+    notes: '2021-03 to 2025-06; #64'
+  - n: 10
+    page: v7/configuration
+    title: 'Configuration and output: YAML only, restart file names, <code>fixed_grid</code>, seagrass, Stokes shear output'
+    done: true
+    notes: '2021-02 to 2026-04; #39'
+  - n: 11
+    page: v7/fixes
+    title: 'Fixes: vertical advection, N² of the linear equation of state, k-ω, two-layer profiles, and more'
+    done: true
+    notes: 2023-12 to 2026-08
+- title: GOTM 7 (2026)
+  items:
+  - n: 12
+    page: v7/python
+    title: 'Python package: run GOTM stage by stage, several columns, ensembles, turbulence library'
+    done: true
+    notes: bit-identical with the <code>gotm</code> executable
+  - n: 13
+    page: v7/build
+    title: 'Build: CMake, scikit-build-core, <code>pip install</code> includes the executable'
+    done: true
+  - n: 14
+    page: v7/precision
+    title: 'Precision: kind <code>rk</code>, every real literal with its kind; Kondo fix'
+    done: true
+    notes: intended, small changes of results
+  - n: 15
+    page: v7/ice_columns
+    title: Ice (STIM) in several columns; a second simulation in one process
+    done: true
+    notes: results unchanged
+  - n: 16
+    page: v7/diagnostics
+    title: Diagnostics of the initial state before the first output
+    done: true
+    notes: '#88'
+  - n: 17
+    page: v7/update
+    title: <code>gotm-py update</code> for GOTM 5 and 6 setups; configuration checks
+    done: true
+  - n: 18
+    page: v7/documentation
+    title: 'Documentation: this site, the scientific manual (HTML and PDF), Fortran reference, tutorials'
+    done: true
+    notes: tutorials run in CI
+  - n: 19
+    page: v7/tests
+    title: 'Tests: pull-request checks against the test cases, nightly tests'
+    done: true
+    notes: nightly also with STIM
+  - n: 20
+    page: v7/cases
+    title: Test cases for GOTM 7 (gotm-cases)
+    done: true
+    notes: pull request still to open
+  - n: 21
+    page: v7/platforms
+    title: 'Windows and macOS with gfortran: build, unit test, all test cases'
+    done: true
+    notes: tested on the side
+  - n: 22
+    title: 'CI for every pull request: older gfortran (11–14); Windows with flang'
+    notes: 'flang: results from test machines'
+  - n: 23
+    title: Version shown by a build without git (zip, tarball)
+    notes: empty now
+  - n: 24
+    page: v7/retired
+    title: Old <code>doc/</code> folder retired; <code>nml2yaml</code> removed
+    done: true
+    notes: 'the old manual: gotm-model/manual-v6'
+  - n: 25
+    title: Review by the other GOTM developers (code, manual, these notes)
+  - n: 26
+    title: Final comparison with GOTM 6 on all test cases
+    notes: at the end
+  - n: 27
+    title: Merge, tag <code>v7.0.0</code>

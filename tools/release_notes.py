@@ -5,8 +5,8 @@
 
 writes
 
-- docs/source/releases.md: a table of the releases, newest first (version, status or
-  date, summary), each linking to its page; older releases: GitHub;
+- docs/source/releases.md: a table of the releases, newest first (version, date and commit
+  of the tag for released ones, summary), each linking to its page; older releases: GitHub;
 - docs/source/whatsnew/vMAJOR.MINOR.PATCH.md, one page per release: the highlights
   written by hand (docs/releases/<tag>.md) and the first line of every commit on main
   since the previous release (with a link to the pull request when the subject ends with
@@ -18,6 +18,12 @@ none). The summary in the table is the first line of the highlights file, as
 <!-- summary: ... -->. Pages a release links to (e.g. docs/source/whatsnew/v7/) are
 written by hand.
 
+A release still to come has a status table: docs/releases/<tag>.yaml, rendered where the
+highlights file has <!-- status table: <tag>.yaml -->. Each item keeps its number (n); an open
+item shows it, a done one its date and commit instead: given in the YAML
+(done: {date: ..., commit: ...}), or with done: true those of the last commit listed on
+the item's page ("- YYYY-MM-DD [hash](...)" lines).
+
 The repository for the links is $GOTM_REPO (default gotm-model/code). Needs the tags and
 the history (actions/checkout with fetch-depth: 0); without them only the highlights.
 """
@@ -26,6 +32,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "releases"
@@ -75,8 +83,38 @@ def highlights(tag):
     return "", text.strip()
 
 
+def last_commit(page):
+    """(date, hash) of the last commit listed on docs/source/whatsnew/<page>.md"""
+    f = ROOT / "docs" / "source" / "whatsnew" / f"{page}.md"
+    found = re.findall(r"^- (\d{4}-\d{2}-\d{2}) \[([0-9a-f]{7,40})\]", f.read_text(), re.M) if f.exists() else []
+    if not found:
+        sys.exit(f"release_notes.py: {f} lists no commits, so the item needs done: {{date: ..., commit: ...}}")
+    return found[-1]
+
+
+def status_table(tag):
+    """The status table of docs/releases/<tag>.yaml as HTML"""
+    data = yaml.safe_load((NOTES / f"{tag}.yaml").read_text())
+    rows = []
+    for group in data["groups"]:
+        rows.append(f'<tr><th colspan="3">{group["title"]}</th></tr>')
+        for it in group["items"]:
+            title = f'<a href="{it["page"]}.html">{it["title"]}</a>' if it.get("page") else it["title"]
+            done = it.get("done")
+            if done:
+                date, sha = (done["date"], done["commit"]) if isinstance(done, dict) else last_commit(it["page"])
+                first = (f'<td class="gotm-num gotm-done" title="item {it["n"]}">{date}<br>'
+                         f'<a href="https://github.com/{REPO}/commit/{sha}"><code>{str(sha)[:8]}</code></a></td>')
+            else:
+                first = f'<td class="gotm-num">{it["n"]}</td>'
+            rows.append(f'<tr>{first}<td>{title}</td><td>{it.get("notes", "")}</td></tr>')
+    return ('<table class="gotm-status">\n<thead><tr><th class="gotm-num">#</th><th>Part</th><th>Notes</th></tr></thead>\n'
+            "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>")
+
+
 def page(tag, title, items):
     _, text = highlights(tag)
+    text = re.sub(r"<!--\s*status table:\s*(\S+)\.yaml\s*-->", lambda m: status_table(m.group(1)), text)
     parts = [f"# {title}\n"]
     if text:
         parts.append(text + "\n")
@@ -99,36 +137,39 @@ def main():
     planned = sorted((p.stem for p in NOTES.glob("v*.md") if version(p.stem) and p.stem not in tags),
                      key=version, reverse=True)
 
-    releases = []      # (tag or None, title, status, items), newest first
+    releases = []      # (tag or None, title, released, items), newest first
     unreleased = commits(f"{max(merged, key=version)}..HEAD") if merged else []
     for i, tag in enumerate(planned):
         status = "planned" if i < len(planned) - 1 else "in preparation"
-        releases.append((tag, f"GOTM {tag[1:]} ({status})", status, unreleased if tag == planned[-1] else []))
+        releases.append((tag, f"GOTM {tag[1:]} ({status})", "", unreleased if tag == planned[-1] else []))
     if unreleased and not planned:
-        releases.append((None, "Unreleased", "unreleased", unreleased))
+        releases.append((None, "Unreleased", "", unreleased))
     for i, tag in enumerate(tags):
         date = git("log", "-1", "--format=%as", tag).strip()
         older = [o for o in alltags if version(o) < version(tag)]
         prev = max(older, key=version) if older else None
-        releases.append((tag, f"GOTM {tag[1:]} (released {date})", f"released {date}", commits(f"{prev}..{tag}") if prev else []))
+        sha = git("rev-list", "-1", tag).strip()[:8]
+        released = f'{date} <a href="https://github.com/{REPO}/commit/{sha}"><code>{sha}</code></a>'
+        releases.append((tag, f"GOTM {tag[1:]} (released {date})", released, commits(f"{prev}..{tag}") if prev else []))
 
     rows, toc = [], []
-    for tag, title, status, items in releases:
+    for tag, title, released, items in releases:
         name = tag or "unreleased"
         (out / "whatsnew" / f"{name}.md").write_text(page(tag, title, items) if tag else
                                                      page("none", title, items))
         summary, _ = highlights(tag) if tag else ("", "")
         label = tag[1:] if tag else "unreleased"
-        rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{status}</td><td>{summary}</td></tr>')
+        rows.append(f'<tr><td><a href="whatsnew/{name}.html">{label}</a></td><td>{released}</td><td>{summary}</td></tr>')
         toc.append(f"whatsnew/{name}")
-    rows.append(f'<tr><td><a href="https://github.com/{REPO}/releases">5.x and older</a></td><td>released</td>'
+    rows.append(f'<tr><td><a href="https://github.com/{REPO}/releases">5.x and older</a></td><td></td>'
                 f'<td>on GitHub</td></tr>')
 
     index = ["# What's done and what's planned\n",
-             "The releases of GOTM, newest first: planned, in preparation, released. Those not yet "
-             "released have the status of each part; the released ones with their highlights and the first line "
-             "of every change (pull request) since the release before.\n",
-             '<table class="gotm-releases">\n<thead><tr><th>Version</th><th>Status</th><th>Summary</th></tr></thead>\n'
+             "The releases of GOTM, newest first: first those still to come (planned, then the one in "
+             "preparation), then the released ones with the date and commit of their release. A release still "
+             "to come lists its parts, numbered while open and with date and commit when done; a released one "
+             "its highlights and the first line of every change (pull request) since the release before.\n",
+             '<table class="gotm-releases">\n<thead><tr><th>Version</th><th>Released</th><th>Summary</th></tr></thead>\n'
              "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>\n",
              "```{toctree}\n:hidden:\n\n" + "\n".join(toc) + "\n```"]
     (out / "releases.md").write_text("\n".join(index) + "\n")

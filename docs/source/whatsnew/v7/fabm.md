@@ -29,5 +29,6 @@
 - 2025-06-03 [da8b5f35](https://github.com/gotm-model/code/commit/da8b5f35) fabm\_calendar\_year: provide calendar\_year and maximum\_time\_step to FABM (#64)
 - 2026-12-12 [f38f0d07](https://github.com/gotm-model/code/commit/f38f0d07) FABM 3: extern/fabm at f85de87 (v3.0.0+13), as in GOTM 6.0.8
 - 2026-12-12 [546418c4](https://github.com/gotm-model/code/commit/546418c4) FABM 3 API: GOTM's FABM coupling without fabm\_v0\_compatibility
+- 2026-12-12 [de77be3a](https://github.com/gotm-model/code/commit/de77be3a) FABM: new jobs for each simulation (a second FABM run in one process failed)
 
 Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done and what's planned </releases>`.
