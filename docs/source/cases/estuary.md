@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Estuary flow
 
 *Case [`estuary`](https://github.com/gotm-model/cases/tree/master/estuary), described by Hans Burchard.*

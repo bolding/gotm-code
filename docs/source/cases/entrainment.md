@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Entrainment
 
 *Case [`entrainment`](https://github.com/gotm-model/cases/tree/master/entrainment), described by Lars Umlauf.*

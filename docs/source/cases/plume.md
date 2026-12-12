@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Surface- or bottom-attached plume
 
 *Case [`plume`](https://github.com/gotm-model/cases/tree/master/plume), described by Hans Burchard.*

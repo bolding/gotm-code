@@ -111,7 +111,7 @@ heat stored deeper comes back up when the column is mixed.
 
 ## Next
 
-- The command line options: {doc}`/running_fortran`; the test cases: {doc}`/cases`.
+- The command line options: {doc}`/running_fortran`; the cases: {doc}`/cases`.
 - The same comparison with five values of `k_min` at once, run from Python:
   {doc}`several_runs`.
 - What the settings mean: the {doc}`scientific documentation </science>`.

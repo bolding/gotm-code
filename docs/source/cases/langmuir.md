@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # OWS Papa with Langmuir turbulence
 
 *Case [`langmuir`](https://github.com/gotm-model/cases/tree/master/langmuir).*

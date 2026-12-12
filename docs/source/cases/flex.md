@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # FLEX
 
 *Case [`flex`](https://github.com/gotm-model/cases/tree/master/flex), described by Lars Umlauf.*

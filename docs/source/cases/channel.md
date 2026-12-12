@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Channel flow
 
 *Case [`channel`](https://github.com/gotm-model/cases/tree/master/channel), described by Lars Umlauf.*

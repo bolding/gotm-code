@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Northern North Sea (seasonal)
 
 *Case [`nns_seasonal`](https://github.com/gotm-model/cases/tree/master/nns_seasonal), described by Lars Umlauf.*

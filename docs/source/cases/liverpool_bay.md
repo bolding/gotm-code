@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Liverpool Bay
 
 *Case [`liverpool_bay`](https://github.com/gotm-model/cases/tree/master/liverpool_bay), described by Lars Umlauf.*

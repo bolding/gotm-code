@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # OWS Papa
 
 *Case [`ows_papa`](https://github.com/gotm-model/cases/tree/master/ows_papa), described by Lars Umlauf.*

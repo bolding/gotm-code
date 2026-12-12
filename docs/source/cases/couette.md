@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Couette flow
 
 *Case [`couette`](https://github.com/gotm-model/cases/tree/master/couette), described by Lars Umlauf.*

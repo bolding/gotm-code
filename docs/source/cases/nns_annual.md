@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Northern North Sea (annual)
 
 *Case [`nns_annual`](https://github.com/gotm-model/cases/tree/master/nns_annual), described by Lars Umlauf.*

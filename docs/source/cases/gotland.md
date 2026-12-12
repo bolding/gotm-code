@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Gotland Deep
 
 *Case [`gotland`](https://github.com/gotm-model/cases/tree/master/gotland), described by Lars Umlauf.*

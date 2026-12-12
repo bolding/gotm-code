@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Ravn
 
 *Case [`ravn`](https://github.com/gotm-model/cases/tree/master/ravn), described by Dennis Trolle.*

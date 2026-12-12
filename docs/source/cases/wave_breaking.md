@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Surface-wave breaking
 
 *Case [`wave_breaking`](https://github.com/gotm-model/cases/tree/master/wave_breaking), described by Lars Umlauf.*
