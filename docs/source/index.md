@@ -31,6 +31,7 @@ getting_code
 updating
 fortran_index
 python_index
+workflow
 cases
 science
 publications

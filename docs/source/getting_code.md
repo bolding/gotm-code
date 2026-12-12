@@ -64,7 +64,7 @@ conda env create -f environment.yml
 conda activate gotm
 ```
 
-How to build: {doc}`fortran_building` and {doc}`python_building`.
+How to build: {doc}`fortran_building` and {doc}`python_building`; what to do from then on (update, rebuild, run, test): {doc}`workflow`.
 
 (mixing)=
 
