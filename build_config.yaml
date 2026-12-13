@@ -2,7 +2,7 @@
 #
 #   python tools/configure.py --list                       switches, components, configurations
 #   python tools/configure.py minimal debug                the cmake command for both
-#   python tools/configure.py all-components -B build-all --run
+#   python tools/configure.py all-components --run         configure it, in build/all-components
 #
 # The switches themselves (the option()s of the CMakeLists.txt files, and the switch of each
 # external component, externals_add(... OPTION ...)) are read from CMake, so they cannot get
@@ -23,6 +23,10 @@
 # tools/configure.py --presets writes CMakeUserPresets.json (not in git): a CMake preset for
 # every configuration and for every combination under 'presets', so that
 # "cmake --preset NAME" and IDEs (VS Code, CLion, Visual Studio) offer them.
+#
+# Every build lives under build_dir: build/<preset> (also standard: build/standard),
+# build/py/ for pip, build/fetched/ for fetched sources shared by all of them. A plain
+# "cmake -S . -B build" still builds in build itself.
 
 defaults:
   build_dir: build

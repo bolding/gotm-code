@@ -90,7 +90,7 @@ that of your source tree:
 ```sh
 python tools/configure.py --list                  # options, components, configurations
 python tools/configure.py minimal debug           # prints the cmake command
-python tools/configure.py all-components -B build-all --run
+python tools/configure.py all-components --run   # in build/all-components (-B elsewhere)
 python tools/configure.py standard -D GOTM_USE_CVMIX=ON
 ```
 
@@ -115,8 +115,10 @@ cmake --preset all-components-debug
 cmake --build --preset all-components-debug
 ```
 
-Each preset has its own build directory, `build-<name>` (`standard` uses `build`), so
-the configurations live side by side. The presets do not choose a compiler: with conda,
+Each preset has its own build directory under `build`: `build/<name>` (also
+`build/standard`), so the configurations live side by side. `build` holds every build:
+`build/<preset>`, `build/py/` for `pip install`, and a plain `cmake -S . -B build` in `build`
+itself. The presets do not choose a compiler: with conda,
 activate the environment first (it sets `FC=gfortran`, see {ref}`mixing`). The file is
 generated: after a change of `build_config.yaml`, run `--presets` again (a presets file
 you wrote yourself is not overwritten without `--force`).

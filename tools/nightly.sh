@@ -77,7 +77,7 @@ sync() {  # sync <url> <branch> <dir>
     git -C "$3" remote set-url origin "$1"
     git -C "$3" fetch -q origin "$2" || return 1
     git -C "$3" checkout -q -f -B "$2" FETCH_HEAD || return 1
-    git -C "$3" clean -qfdx -e build/ -e build-default/ -e build-py/ || return 1
+    git -C "$3" clean -qfdx -e build/ || return 1
   fi
   git -C "$3" submodule -q sync --recursive && git -C "$3" submodule -q update --init --recursive --force
 }
@@ -151,11 +151,11 @@ unit() {
 cases() { python tools/regression.py run --cases "$CASES" --exe build/gotm --report "$RUN/cases.json" "$RUN/out-fortran"; }
 previous() { python tools/regression.py compare "$WORK/out-last" "$RUN/out-fortran" --report "$RUN/previous.json"; }
 pytests() {
-  cmake -S . -B build-default -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran &&
-  cmake --build build-default --parallel || return 1
+  cmake -S . -B build/default -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran &&
+  cmake --build build/default --parallel || return 1
   pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran \
       -Ccmake.define.GOTM_USE_STIM=OFF -Ccmake.define.GOTM_USE_CVMIX=OFF || return 1   # explicit: the build cache is kept
-  GOTM_CASES="$CASES" GOTM_EXE="$CODE/build-default/gotm" timeout 3600 python -m pytest -v python/tests
+  GOTM_CASES="$CASES" GOTM_EXE="$CODE/build/default/gotm" timeout 3600 python -m pytest -v python/tests
 }
 pystim() {
   pip install --no-build-isolation -q . -Ccmake.define.CMAKE_Fortran_COMPILER=gfortran \
@@ -164,7 +164,7 @@ pystim() {
       python -m pytest -v python/tests/test_columns.py python/tests/test_python_road.py
 }
 pyfortran() {  # resolute needs STIM, which the default build does not include
-  python tools/regression.py run --cases "$CASES" --exe build-default/gotm --skip resolute "$RUN/out-default" &&
+  python tools/regression.py run --cases "$CASES" --exe build/default/gotm --skip resolute "$RUN/out-default" &&
   python tools/regression.py run --cases "$CASES" --python --skip resolute --report "$RUN/python.json" "$RUN/out-python" &&
   python tools/regression.py compare "$RUN/out-default" "$RUN/out-python" --report "$RUN/pyfortran.json"
 }

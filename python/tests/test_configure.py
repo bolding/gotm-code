@@ -76,7 +76,7 @@ def test_presets(setup, tmp_path):
     standalone = {n for n, c in config["configurations"].items() if not (c or {}).get("modifier")}
     assert standalone <= set(names) and set(config.get("presets") or {}) <= set(names)
     by_name = {p["name"]: p for p in data["configurePresets"]}
-    assert by_name["standard"]["binaryDir"] == "${sourceDir}/build"
+    assert by_name["standard"]["binaryDir"] == "${sourceDir}/build/standard"
     assert by_name["standard-debug"]["cacheVariables"] == {"CMAKE_BUILD_TYPE": "Debug"}
     assert "debug" not in by_name and "release" not in by_name      # modifiers only
     combo = by_name["minimal-debug"]["cacheVariables"]
@@ -89,3 +89,9 @@ def test_presets(setup, tmp_path):
     with pytest.raises(configure.ConfigError, match="not overwritten"):
         configure.write_presets(data, path)        # written by hand: kept
     configure.write_presets(data, path, force=True)
+
+
+def test_default_build_dir():
+    assert configure.default_build_dir([]) == "build"
+    assert configure.default_build_dir(["standard"]) == "build"
+    assert configure.default_build_dir(["minimal", "debug"]) == "build/minimal-debug"

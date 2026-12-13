@@ -101,17 +101,17 @@ python tools/configure.py --presets
 cmake --list-presets
 ```
 
-Then each configuration is one name, with its own build directory (`build-<name>`):
+Then each configuration is one name, with its own build directory (`build/<name>`):
 
 ```sh
 cmake --preset all-components-debug                # configure (once)
 cmake --build --preset all-components-debug        # rebuild (every time)
-./build-all-components-debug/gotm
+./build/all-components-debug/gotm
 ```
 
 | Preset | What |
 |---|---|
-| `standard` | the recommended build, in `build` (the same as `cmake -S . -B build`) |
+| `standard` | the recommended build, in `build/standard` (the same as `cmake -S . -B build`, which builds in `build`) |
 | `standard-debug` | the same with `-g` and no optimisation: for a debugger |
 | `all-components`, `all-components-debug` | with FABM, CVMix and STIM, e.g. for all test cases |
 | `minimal`, `minimal-debug` | no FABM, no seagrass, no NetCDF |
@@ -136,9 +136,9 @@ A Debug build adds no run-time checks of its own. For gfortran's checks (array b
 floating-point exceptions), use a build directory of its own:
 
 ```sh
-python tools/configure.py standard debug -B build-check --run \
+python tools/configure.py standard debug -B build/check --run \
     -D "CMAKE_Fortran_FLAGS=-fcheck=all -ffpe-trap=invalid,zero,overflow -fbacktrace"
-cmake --build build-check
+cmake --build build/check
 ```
 ````
 
@@ -151,7 +151,7 @@ pip install --no-build-isolation -e .
 With the editable install (`-e`), a change to a Python file of the package takes effect at
 once. After a change to the Fortran code (yours, or from a `git pull`), run the
 `pip install` again: it rebuilds the Fortran part, in its own build directory
-(`build-py/`), separate from `build`. Add the same `-C cmake.define....` options as the
+(`build/py/`), separate from the others. Add the same `-C cmake.define....` options as the
 first time, or the defaults are used.
 
 Which code the package runs:
@@ -209,7 +209,11 @@ pytest
 ```
 
 They find the test cases in `../gotm-cases` and the executable in `build/gotm`; elsewhere,
-set `GOTM_CASES` and `GOTM_EXE`. Tests whose case or executable is missing are skipped
+say where: `pytest --cases /path/to/gotm-cases --exe build/standard/gotm`, or set
+`GOTM_CASES` and `GOTM_EXE`, or, for the cases, once per clone
+`git config gotm.cases /path/to/gotm-cases`. The tools (`tools/regression.py`,
+`tools/run_examples.py`, `tools/config_check.py`, `tools/update_cases.py`) look for the
+cases in the same places, and all take `--cases`. Tests whose case or executable is missing are skipped
 (listed with `pytest -rs`). One file or one test only: `pytest python/tests/test_columns.py`,
 `pytest -k columns`.
 
@@ -319,7 +323,7 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 |---|---|
 | `Cannot read module file 'netcdf.mod' ... created by a different version of GNU Fortran` | a build directory made with the other setup (conda or not): `rm -rf build`, configure again ({ref}`mixing`) |
 | errors in FABM, CVMix, STIM or flexout files after a `git pull` | the submodules are old: `git submodule update --init --recursive` |
-| a strange error that a clean build might fix | `rm -rf build` (or `build-py` for the Python package) and build again; it costs a few minutes |
+| a strange error that a clean build might fix | remove that build (`build/<preset>`, `build/py` for the Python package, or all of `build`) and build again; it costs a few minutes |
 | `gotm` runs, but not your change | an installed or older `gotm` comes first on the `PATH`: `which gotm`, or run `build/gotm` |
 | the Python package does not see a Fortran change | `pip install --no-build-isolation -e .` again; `gotm-py info` shows what it was built from |
 | GOTM stops at a setting of an older setup | update it: `gotm-py update gotm.yaml` ({doc}`updating`) |
@@ -353,4 +357,4 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 | Python tests | `pytest` |
 | compare all cases with an earlier build | `python tools/regression.py run ...` twice, then `compare` |
 | documentation | `make -C docs html` |
-| start over | `rm -rf build build-py` (and `build-<preset>`) and build again |
+| start over | `rm -rf build` (every build, the Python one and the fetched sources) and build again |

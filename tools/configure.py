@@ -3,7 +3,7 @@
 
     python tools/configure.py --list                     switches, components, configurations
     python tools/configure.py minimal debug              print the cmake command
-    python tools/configure.py all-components -B build-all --run
+    python tools/configure.py all-components --run       (in build/all-components)
     python tools/configure.py python -D GOTM_USE_CVMIX=ON
     python tools/configure.py --presets                  write CMakeUserPresets.json
 
@@ -183,10 +183,18 @@ STANDARD = "standard"          # the configuration used when none is named
 VENDOR = "gotm/configure.py"   # marks a presets file written by this tool
 
 
+def default_build_dir(configurations, build_dir: str = "build") -> str:
+    """build for the standard build (as cmake -B build), build/<a>-<b> for named
+    configurations: the folder the preset of that name uses."""
+    if not configurations or list(configurations) == [STANDARD]:
+        return build_dir
+    return f"{build_dir}/{'-'.join(configurations)}"
+
+
 def presets(config: dict, options: dict, components: dict) -> dict:
     """CMake presets (version 3, CMake >= 3.21) for every configuration of build_config.yaml
     and every combination of its 'presets' section: configure, build and test presets of the
-    same name, each with its own build directory (build-<name>; 'standard': build_dir).
+    same name, each with its own build directory under build_dir: build/<name>.
     Modifiers (debug, release: 'modifier: true') are only part of combinations."""
     defaults = config.get("defaults") or {}
     build_dir = defaults.get("build_dir") or "build"
@@ -203,7 +211,7 @@ def presets(config: dict, options: dict, components: dict) -> dict:
         descr = " + ".join(parts) if len(parts) > 1 else \
             ((config["configurations"][name] or {}).get("description") or name)
         p = {"name": name, "displayName": descr, "description": descr,
-             "binaryDir": "${sourceDir}/" + (build_dir if name == STANDARD else f"{build_dir}-{name}"),
+             "binaryDir": f"${{sourceDir}}/{build_dir}/{name}",
              "cacheVariables": variables}
         if generator:
             p["generator"] = generator
@@ -293,7 +301,7 @@ def main(argv=None):
     except ConfigError as e:
         print(f"configure.py: {e}", file=sys.stderr)
         return 2
-    build_dir = a.build_dir or defaults.get("build_dir") or "build"
+    build_dir = a.build_dir or default_build_dir(a.configurations, defaults.get("build_dir") or "build")
     generator = a.generator if a.generator is not None else (defaults.get("generator") or "")
     cmd = cmake_command(variables, build_dir, generator, str(ROOT) if a.run else ".")
     if not a.run:
