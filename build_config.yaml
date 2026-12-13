@@ -20,9 +20,11 @@
 # "standard" is the build GOTM recommends: CMake's defaults (no switches). It is also what
 # tools/configure.py uses when no configuration is named.
 #
-# tools/configure.py --presets writes CMakeUserPresets.json (not in git): a CMake preset for
-# every configuration and for every combination under 'presets', so that
-# "cmake --preset NAME" and IDEs (VS Code, CLion, Visual Studio) offer them.
+# tools/configure.py --presets writes CMakePresets.json (in git; run it after a change here,
+# a test checks that the two agree): a CMake preset for every configuration and for every
+# combination under 'presets', so that "cmake --preset NAME" and IDEs (VS Code, CLion,
+# Visual Studio) offer them. Your own settings (build root, compiler) go into
+# CMakeUserPresets.json (not in git): tools/configure.py --user-presets.
 #
 # Every build lives under build_dir: build/<preset> (also standard: build/standard),
 # build/py/ for pip, build/fetched/ for fetched sources shared by all of them. A plain

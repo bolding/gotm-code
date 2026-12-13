@@ -5,10 +5,18 @@
     python tools/configure.py minimal debug              print the cmake command
     python tools/configure.py all-components --run       (in build/all-components)
     python tools/configure.py python -D GOTM_USE_CVMIX=ON
-    python tools/configure.py --presets                  write CMakeUserPresets.json
-    python tools/configure.py --presets --build-root /tmp/gotm-model/build
-                                                         (or GOTM_BUILD_ROOT=..., or once per clone
-                                                         git config gotm.buildroot ...) builds elsewhere
+    python tools/configure.py --presets                  write CMakePresets.json (in git)
+    python tools/configure.py --user-presets --build-root /tmp/gotm-model/build
+                                                         CMakeUserPresets.json (yours): <preset>-local,
+                                                         building in /tmp/gotm-model/build/<preset>
+                                                         (or GOTM_BUILD_ROOT=..., git config gotm.buildroot)
+    python tools/configure.py --user-presets --name gcc14 -D CMAKE_Fortran_COMPILER=gfortran-14
+                                                         add a set for another compiler
+
+CMakePresets.json is the project's (in git; a test checks that it is in step with
+build_config.yaml): every preset builds in build/<name>. Your own settings (another
+build root, compiler, your checkout of an external) go into CMakeUserPresets.json (not in
+git): presets <preset>-<name> that inherit the project's. The same scheme as MBW's.
 
 The switches are read from CMake itself: the option()s of the CMakeLists.txt files and,
 for the external components, the OPTION of externals_add(...) in CMakeLists.txt. So the
@@ -182,7 +190,8 @@ def cmake_command(variables: dict, build_dir: str, generator: str = "", source: 
     return cmd
 
 
-PRESETS = ROOT / "CMakeUserPresets.json"
+PRESETS = ROOT / "CMakePresets.json"            # the project's, in git
+USER_PRESETS = ROOT / "CMakeUserPresets.json"   # your own, not in git
 STANDARD = "standard"          # the configuration used when none is named
 VENDOR = "gotm/configure.py"   # marks a presets file written by this tool
 
@@ -216,13 +225,14 @@ def default_build_dir(configurations, build_dir: str = "build") -> str:
     return f"{build_dir}/{'-'.join(configurations)}"
 
 
-def presets(config: dict, options: dict, components: dict, root: str = None) -> dict:
+def presets(config: dict, options: dict, components: dict) -> dict:
     """CMake presets (version 3, CMake >= 3.21) for every configuration of build_config.yaml
     and every combination of its 'presets' section: configure, build and test presets of the
-    same name, each with its own build directory in the build root (build_root): <root>/<name>.
+    same name, each with its own build directory build/<name> (the project's file: a
+    build root of your own goes into user_presets).
     Modifiers (debug, release: 'modifier: true') are only part of combinations."""
     defaults = config.get("defaults") or {}
-    build_dir = root or build_root(config)
+    build_dir = (config.get("defaults") or {}).get("build_dir") or "build"
     generator = defaults.get("generator") or ""
     named = {name: [name] for name, c in (config.get("configurations") or {}).items()
              if not (c or {}).get("modifier")}
@@ -250,7 +260,48 @@ def presets(config: dict, options: dict, components: dict, root: str = None) -> 
             "testPresets": test_presets}
 
 
-def write_presets(data: dict, path: Path = PRESETS, force: bool = False) -> Path:
+def user_presets(project: dict, defines=(), name: str = "local", existing: dict = None,
+                 root: str = None) -> dict:
+    """Your own presets: <preset>-<name> for every preset of the project's file, inheriting it,
+    adding ``defines`` (NAME=VALUE: a compiler such as CMAKE_Fortran_COMPILER=gfortran-14,
+    your checkout of an external, ...) and building in <root>/<preset>, or
+    <root>/<preset>-<name> with defines (CMake cannot change the compiler of a build
+    directory). ``root``: the build root (default build/ in the source tree). CMake reads
+    CMakePresets.json with them, so the names must differ. The presets of ``existing`` (the
+    file as it is) with other names are kept: one set per compiler or build root."""
+    if not re.fullmatch(r"[A-Za-z0-9_.]+", name or ""):
+        raise ConfigError(f"--name {name!r}: letters, digits, _ and . only")
+    variables = {}
+    for d in defines or ():
+        if "=" not in d:
+            raise ConfigError(f"-D {d}: expected NAME=VALUE")
+        k, v = d.split("=", 1)
+        variables[k.split(":", 1)[0]] = v
+    root = root or "build"
+    if not variables and root == "build":
+        raise ConfigError("--user-presets: give a build root (--build-root, GOTM_BUILD_ROOT, "
+                          "git config gotm.buildroot) or settings (-D NAME=VALUE)")
+    suffix = "-" + name
+    kept = {kind: [p for p in (existing or {}).get(kind, []) if not p["name"].endswith(suffix)]
+            for kind in ("configurePresets", "buildPresets", "testPresets")}
+    configure_presets, build_presets, test_presets = [], [], []
+    for p in project["configurePresets"]:
+        pname = p["name"] + suffix
+        folder = f"{root}/{p['name']}" + (suffix if variables else "")
+        configure_presets.append({"name": pname, "inherits": p["name"],
+                                  "displayName": f"{p['displayName']} ({name})",
+                                  "binaryDir": _in_source(folder),
+                                  "cacheVariables": {**variables, "GOTM_BUILD_ROOT": _in_source(root)}})
+        build_presets.append({"name": pname, "configurePreset": pname})
+        test_presets.append({"name": pname, "configurePreset": pname, "output": {"outputOnFailure": True}})
+    return {"version": 3,
+            "vendor": {VENDOR: {"note": "generated by tools/configure.py --user-presets"}},
+            "configurePresets": kept["configurePresets"] + configure_presets,
+            "buildPresets": kept["buildPresets"] + build_presets,
+            "testPresets": kept["testPresets"] + test_presets}
+
+
+def write_presets(data: dict, path: Path = USER_PRESETS, force: bool = False) -> Path:
     """Write the presets; a presets file not written by this tool is kept unless ``force``."""
     if path.exists() and not force:
         try:
@@ -304,9 +355,15 @@ def main(argv=None):
     p.add_argument("--list", action="store_true", help="list switches, components and configurations")
     p.add_argument("--run", action="store_true", help="run cmake instead of printing the command")
     p.add_argument("--presets", action="store_true",
-                   help="write CMakeUserPresets.json: a CMake preset per configuration and combination "
-                        "(cmake --preset NAME; IDEs list them)")
-    p.add_argument("--force", action="store_true", help="--presets: overwrite a presets file written by hand")
+                   help="write CMakePresets.json (in git): a CMake preset per configuration and "
+                        "combination, in build/<name> (cmake --preset NAME; IDEs list them)")
+    p.add_argument("--user-presets", action="store_true",
+                   help="write CMakeUserPresets.json (not in git): <preset>-<name>, the project's presets "
+                        "in your build root (--build-root) and/or with the -D settings added "
+                        "(e.g. CMAKE_Fortran_COMPILER=gfortran-14); other sets in the file are kept")
+    p.add_argument("--name", default="local",
+                   help="--user-presets: the name of the set, <preset>-<name> (default local; e.g. gcc14)")
+    p.add_argument("--force", action="store_true", help="overwrite a presets file written by hand")
     a = p.parse_args(argv)
 
     config = load_config(a.config)
@@ -315,15 +372,33 @@ def main(argv=None):
     if a.list:
         _list(config, options, components)
         return 0
-    if a.presets:
+    if a.presets or a.user_presets:
         try:
-            path = write_presets(presets(config, options, components, build_root(config, a.build_root)),
-                                 PRESETS, a.force)
+            if a.presets and (a.defines or a.build_root):
+                raise ConfigError("CMakePresets.json is shared: put local settings (-D, --build-root) "
+                                  "in CMakeUserPresets.json with --user-presets")
+            project = presets(config, options, components)
+            written = []
+            if a.presets:
+                written.append(write_presets(project, PRESETS, a.force))
+            if a.user_presets:
+                existing = None
+                if USER_PRESETS.exists():
+                    try:
+                        existing = json.loads(USER_PRESETS.read_text())
+                    except ValueError:
+                        existing = None
+                    if VENDOR not in ((existing or {}).get("vendor") or {}):
+                        existing = None          # written by hand: write_presets refuses (--force)
+                written.append(write_presets(
+                    user_presets(project, a.defines, a.name, existing, build_root(config, a.build_root)),
+                    USER_PRESETS, a.force))
         except ConfigError as e:
             print(f"configure.py: {e}", file=sys.stderr)
             return 2
-        n = len(json.loads(path.read_text())["configurePresets"])
-        print(f"{path.name}: {n} presets (cmake --list-presets; cmake --preset NAME)")
+        for path in written:
+            n = len(json.loads(path.read_text())["configurePresets"])
+            print(f"{path.name}: {n} presets (cmake --list-presets; cmake --preset NAME)")
         return 0
     defaults = config.get("defaults") or {}
     try:

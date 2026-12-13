@@ -93,11 +93,9 @@ cmake --build build
 ### Several configurations: presets
 
 For more than one configuration, e.g. a debug build next to the normal one, or one with
-all components, use the presets ({ref}`presets`). Make them once (and again after a change
-of `build_config.yaml`):
+all components, use the presets ({ref}`presets`, in `CMakePresets.json`):
 
 ```sh
-python tools/configure.py --presets
 cmake --list-presets
 ```
 
@@ -348,7 +346,8 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 | get the newest test cases | `git -C ../gotm-cases pull` |
 | rebuild the executable | `cmake --build build` |
 | change a build option | `cmake -S . -B build -D<option>=ON && cmake --build build` |
-| make the presets | `python tools/configure.py --presets` (`--build-root DIR` to build elsewhere) |
+| presets in another build folder | `python tools/configure.py --user-presets --build-root DIR`, then `cmake --preset <name>-local` |
+| after a change of `build_config.yaml` | `python tools/configure.py --presets`, commit `CMakePresets.json` too |
 | the Python package from a build | `cmake --build --preset <name> --target pip_install` |
 | build a preset | `cmake --preset <name>` (once), then `cmake --build --preset <name>` |
 | rebuild the Python package | `pip install --no-build-isolation -e .` |

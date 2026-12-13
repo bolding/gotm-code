@@ -99,15 +99,11 @@ Configurations given later, and `-D`, override earlier ones. Add your own to
 
 ### CMake presets
 
-```sh
-python tools/configure.py --presets
-```
-
-writes every configuration, and the combinations under `presets` in `build_config.yaml`
-(`standard-debug`, `all-components-debug`, `minimal-debug`, `standard-profiling`,
-`python-all-components`; the modifiers alone are not presets), as CMake presets into
-`CMakeUserPresets.json` (your own file, not in git; CMake 3.21 or newer). Then CMake, and
-IDEs such as VS Code, CLion and Visual Studio, offer them by name:
+GOTM has a CMake preset for every configuration, and for the combinations under `presets`
+in `build_config.yaml` (`standard-debug`, `all-components-debug`, `minimal-debug`,
+`standard-profiling`, `python-all-components`; the modifiers alone are not presets), in
+`CMakePresets.json` (CMake 3.21 or newer). CMake, and IDEs such as VS Code, CLion and Visual
+Studio, offer them by name:
 
 ```sh
 cmake --list-presets
@@ -118,27 +114,38 @@ cmake --build --preset all-components-debug
 Each preset has its own build directory under `build`: `build/<name>` (also
 `build/standard`), so the configurations live side by side. `build` holds every build:
 `build/<preset>`, `build/py/` for `pip install`, and a plain `cmake -S . -B build` in `build`
-itself. To build elsewhere, e.g. outside a synchronised folder or on a faster disk, give
-the folder once:
+itself. The presets do not choose a compiler: with conda, activate the environment first
+(it sets `FC=gfortran`, see {ref}`mixing`).
+
+`CMakePresets.json` is in git and made from `build_config.yaml`: after a change there, run
+`python tools/configure.py --presets` and commit both (a test checks that they agree).
+
+#### Your own presets
+
+Settings of your own (another build folder, another compiler) go into
+`CMakeUserPresets.json`, which is not in git: presets `<preset>-<name>` that inherit the
+project's. To build everything elsewhere, e.g. outside a synchronised folder or on a
+faster disk:
 
 ```sh
-git config gotm.buildroot /tmp/gotm-model/build     # once per clone (all its worktrees)
-python tools/configure.py --presets
+python tools/configure.py --user-presets --build-root /tmp/gotm-model/build
+cmake --preset all-components-local          # builds in /tmp/gotm-model/build/all-components
 ```
 
-or for one shell `export GOTM_BUILD_ROOT=/tmp/gotm-model/build`, or for one call
-`python tools/configure.py --presets --build-root /tmp/gotm-model/build` (in that order:
-the option, the environment variable, git config, then `build`). The test cases are found
-the same way: `git config gotm.cases /path/to/gotm-cases`.
-
-Then the presets build in `/tmp/gotm-model/build/<name>`. Every build also gets two
-targets for the Python package, with the compilers and the `GOTM_USE_*` switches of that
-build:
+The build folder can also come from `GOTM_BUILD_ROOT` or from `git config gotm.buildroot`
+(in that order after `--build-root`). For another compiler, a set of its own next to it:
 
 ```sh
-cmake --build --preset all-components --target pip_install   # pip install -e . (build in <root>/py)
+python tools/configure.py --user-presets --name gcc14 -D CMAKE_Fortran_COMPILER=gfortran-14
+cmake --preset standard-gcc14                # builds in build/standard-gcc14
+```
+
+#### The Python package from a build
+
+Every build has two targets for the Python package, with the compilers and the
+`GOTM_USE_*` switches of that build:
+
+```sh
+cmake --build --preset all-components --target pip_install   # pip install -e . (built in <root>/py)
 cmake --build --preset all-components --target pip_wheel     # a wheel in build/all-components/dist
-``` The presets do not choose a compiler: with conda,
-activate the environment first (it sets `FC=gfortran`, see {ref}`mixing`). The file is
-generated: after a change of `build_config.yaml`, run `--presets` again (a presets file
-you wrote yourself is not overwritten without `--force`).
+```

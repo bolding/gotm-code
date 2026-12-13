@@ -2,6 +2,8 @@
 
 import importlib.util
 
+import json
+
 import pytest
 
 from test_simulation import ROOT
@@ -111,7 +113,38 @@ def test_build_root(setup, monkeypatch):
     monkeypatch.setenv("GOTM_BUILD_ROOT", "/tmp/gotm-model/build")
     assert configure.build_root(config) == "/tmp/gotm-model/build"
     assert configure.build_root(config, "/x") == "/x"
-    data = configure.presets(config, options, components, "/tmp/gotm-model/build")
-    std = {p["name"]: p for p in data["configurePresets"]}["standard"]
+
+
+def test_project_presets_in_step(setup):
+    """CMakePresets.json (in git) is what --presets writes from build_config.yaml."""
+    config, options, components = setup
+    assert json.loads(configure.PRESETS.read_text()) == configure.presets(config, options, components), \
+        "CMakePresets.json is out of step: python tools/configure.py --presets"
+
+
+def test_user_presets(setup):
+    config, options, components = setup
+    project = configure.presets(config, options, components)
+    with pytest.raises(configure.ConfigError, match="build root"):
+        configure.user_presets(project)                       # nothing of your own
+    data = configure.user_presets(project, root="/tmp/gotm-model/build")
+    std = {p["name"]: p for p in data["configurePresets"]}["standard-local"]
+    assert std["inherits"] == "standard"
     assert std["binaryDir"] == "/tmp/gotm-model/build/standard"
-    assert std["cacheVariables"]["GOTM_BUILD_ROOT"] == "/tmp/gotm-model/build"
+    assert std["cacheVariables"] == {"GOTM_BUILD_ROOT": "/tmp/gotm-model/build"}
+    # a second set (another compiler) next to the first; the first is kept
+    data = configure.user_presets(project, ["CMAKE_Fortran_COMPILER=gfortran-14"], "gcc14", data)
+    by_name = {p["name"]: p for p in data["configurePresets"]}
+    assert "standard-local" in by_name
+    assert by_name["standard-gcc14"]["binaryDir"] == "${sourceDir}/build/standard-gcc14"
+    assert by_name["standard-gcc14"]["cacheVariables"] == {"CMAKE_Fortran_COMPILER": "gfortran-14",
+                                                            "GOTM_BUILD_ROOT": "${sourceDir}/build"}
+    names = {p["name"] for p in project["configurePresets"]}
+    assert not names & set(by_name)                          # CMake reads both files: names differ
+    with pytest.raises(configure.ConfigError, match="--name"):
+        configure.user_presets(project, root="/x", name="a b")
+
+
+def test_presets_refuses_local_settings(capsys):
+    assert configure.main(["--presets", "--build-root", "/x"]) == 2
+    assert "CMakeUserPresets.json" in capsys.readouterr().err
