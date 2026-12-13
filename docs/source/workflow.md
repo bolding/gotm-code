@@ -93,7 +93,7 @@ cmake --build build
 ### Several configurations: presets
 
 For more than one configuration, e.g. a debug build next to the normal one, or one with
-all components, use the presets ({ref}`presets`, in `CMakePresets.json`):
+all add-ons, use the presets ({ref}`presets`, in `CMakePresets.json`):
 
 ```sh
 cmake --list-presets
@@ -102,20 +102,20 @@ cmake --list-presets
 Then each configuration is one name, with its own build directory (`build/<name>`):
 
 ```sh
-cmake --preset all-components-debug                # configure (once)
-cmake --build --preset all-components-debug        # rebuild (every time)
-./build/all-components-debug/gotm
+cmake --preset all-addons-debug                # configure (once)
+cmake --build --preset all-addons-debug        # rebuild (every time)
+./build/all-addons-debug/gotm
 ```
 
 | Preset | What |
 |---|---|
 | `standard` | the recommended build, in `build/standard` (the same as `cmake -S . -B build`, which builds in `build`) |
 | `standard-debug` | the same with `-g` and no optimisation: for a debugger |
-| `all-components`, `all-components-debug` | with FABM, CVMix and STIM, e.g. for all test cases |
+| `all-addons`, `all-addons-debug` | with FABM, CVMix and STIM, e.g. for all test cases |
 | `minimal`, `minimal-debug` | no FABM, no seagrass, no NetCDF |
 | `libraries` | only the libraries, for other models |
 | `standard-profiling` | optimised with `-g -pg`, for profilers |
-| `python`, `python-all-components` | with the Python front end (for the package itself use `pip install`) |
+| `python`, `python-all-addons` | with the Python front end (for the package itself use `pip install`) |
 
 `python tools/configure.py minimal debug` prints the cmake command of a combination
 without a preset of its own.
@@ -127,7 +127,7 @@ Keep the builds that CI checks working, not only `build`:
 
 ```sh
 cmake --preset libraries && cmake --build --preset libraries    # GOTM_BUILD_LIBRARIES_ONLY
-cmake --preset all-components && cmake --build --preset all-components
+cmake --preset all-addons && cmake --build --preset all-addons
 ```
 
 A Debug build adds no run-time checks of its own. For gfortran's checks (array bounds,
@@ -159,7 +159,7 @@ gotm-py info
 ```
 
 shows the version of the Fortran code it was built from (as `git describe`, e.g.
-`v6.0.0-386-g5136fe01`) and the components compiled in. If that is not the commit of
+`v6.0.0-386-g5136fe01`) and the add-ons compiled in. If that is not the commit of
 `git log -1`, run the `pip install` again.
 
 ````{admonition} For developers
@@ -228,7 +228,7 @@ python tools/regression.py compare out-old out-new
 `build-old` is a build of the commit you compare with; how to make one next to your work
 with `git worktree`: {doc}`developers_contributing`, step 5. `--python` runs the cases with
 the Python package instead (`python -m gotm run`), and `compare` then shows that both
-roads give the same results. Cases that need a component your build lacks (e.g. STIM)
+roads give the same results. Cases that need an add-on your build lacks (e.g. STIM)
 fail; leave them out with `--skip <case>`.
 
 ````{admonition} For developers

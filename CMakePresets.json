@@ -36,10 +36,10 @@
       "generator": "Ninja"
     },
     {
-      "name": "all-components",
-      "displayName": "every optional component (FABM, CVMix, STIM)",
-      "description": "every optional component (FABM, CVMix, STIM)",
-      "binaryDir": "${sourceDir}/build/all-components",
+      "name": "all-addons",
+      "displayName": "every optional add-on (FABM, CVMix, STIM)",
+      "description": "every optional add-on (FABM, CVMix, STIM)",
+      "binaryDir": "${sourceDir}/build/all-addons",
       "cacheVariables": {
         "GOTM_USE_FABM": "ON",
         "GOTM_USE_CVMIX": "ON",
@@ -82,10 +82,10 @@
       "generator": "Ninja"
     },
     {
-      "name": "all-components-debug",
-      "displayName": "all-components + debug",
-      "description": "all-components + debug",
-      "binaryDir": "${sourceDir}/build/all-components-debug",
+      "name": "all-addons-debug",
+      "displayName": "all-addons + debug",
+      "description": "all-addons + debug",
+      "binaryDir": "${sourceDir}/build/all-addons-debug",
       "cacheVariables": {
         "GOTM_USE_FABM": "ON",
         "GOTM_USE_CVMIX": "ON",
@@ -123,10 +123,10 @@
       "generator": "Ninja"
     },
     {
-      "name": "python-all-components",
-      "displayName": "python + all-components",
-      "description": "python + all-components",
-      "binaryDir": "${sourceDir}/build/python-all-components",
+      "name": "python-all-addons",
+      "displayName": "python + all-addons",
+      "description": "python + all-addons",
+      "binaryDir": "${sourceDir}/build/python-all-addons",
       "cacheVariables": {
         "GOTM_BUILD_PYTHON": "ON",
         "GOTM_USE_FABM": "ON",
@@ -147,8 +147,8 @@
       "configurePreset": "minimal"
     },
     {
-      "name": "all-components",
-      "configurePreset": "all-components"
+      "name": "all-addons",
+      "configurePreset": "all-addons"
     },
     {
       "name": "libraries",
@@ -163,8 +163,8 @@
       "configurePreset": "standard-debug"
     },
     {
-      "name": "all-components-debug",
-      "configurePreset": "all-components-debug"
+      "name": "all-addons-debug",
+      "configurePreset": "all-addons-debug"
     },
     {
       "name": "minimal-debug",
@@ -175,8 +175,8 @@
       "configurePreset": "standard-profiling"
     },
     {
-      "name": "python-all-components",
-      "configurePreset": "python-all-components"
+      "name": "python-all-addons",
+      "configurePreset": "python-all-addons"
     }
   ],
   "testPresets": [
@@ -195,8 +195,8 @@
       }
     },
     {
-      "name": "all-components",
-      "configurePreset": "all-components",
+      "name": "all-addons",
+      "configurePreset": "all-addons",
       "output": {
         "outputOnFailure": true
       }
@@ -223,8 +223,8 @@
       }
     },
     {
-      "name": "all-components-debug",
-      "configurePreset": "all-components-debug",
+      "name": "all-addons-debug",
+      "configurePreset": "all-addons-debug",
       "output": {
         "outputOnFailure": true
       }
@@ -244,8 +244,8 @@
       }
     },
     {
-      "name": "python-all-components",
-      "configurePreset": "python-all-components",
+      "name": "python-all-addons",
+      "configurePreset": "python-all-addons",
       "output": {
         "outputOnFailure": true
       }

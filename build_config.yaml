@@ -1,18 +1,18 @@
 # Build configurations: named sets of CMake switches, for tools/configure.py.
 #
-#   python tools/configure.py --list                       switches, components, configurations
+#   python tools/configure.py --list                       switches, add-ons, configurations
 #   python tools/configure.py minimal debug                the cmake command for both
-#   python tools/configure.py all-components --run         configure it, in build/all-components
+#   python tools/configure.py all-addons --run         configure it, in build/all-addons
 #
 # The switches themselves (the option()s of the CMakeLists.txt files, and the switch of each
-# external component, externals_add(... OPTION ...)) are read from CMake, so they cannot get
+# external add-on, externals_add(... OPTION ...)) are read from CMake, so they cannot get
 # out of step with it; this file only names combinations. Configurations given later, and
 # -D on the command line, override earlier ones.
 #
 # A configuration may have:
 #   description:  one line
 #   options:      GOTM switches (checked: an unknown name is an error)
-#   components:   all (every optional component on) or a list of component names
+#   addons:    all (every optional add-on on) or a list of add-on names
 #   cmake:        any other CMake cache variable, not checked (CMAKE_BUILD_TYPE, ...)
 #   modifier:     true: only added to other configurations (debug, release, profiling), not a preset
 #                 of its own
@@ -34,9 +34,9 @@ defaults:
   build_dir: build
   generator: Ninja          # empty: CMake's default generator
 
-# Switches that turn on an optional component (in GOTM 7 all are plain option()s). Absent
-# switches (e.g. on a branch without that component) are skipped by "components: all".
-components:
+# Switches that turn on an optional add-on (in GOTM 7 all are plain option()s). Absent
+# switches (e.g. on a branch without that add-on) are skipped by "addons: all".
+addons:
   fabm: GOTM_USE_FABM
   cvmix: GOTM_USE_CVMIX
   stim: GOTM_USE_STIM
@@ -50,9 +50,9 @@ configurations:
       GOTM_USE_FABM: OFF
       GOTM_USE_SEAGRASS: OFF
       GOTM_USE_NetCDF: OFF
-  all-components:
-    description: every optional component (FABM, CVMix, STIM)
-    components: all
+  all-addons:
+    description: every optional add-on (FABM, CVMix, STIM)
+    addons: all
   libraries:
     description: only the libraries (turbulence, airsea, util) for other models, no gotm executable
     cmake:
@@ -82,7 +82,7 @@ configurations:
 # Combinations offered as CMake presets as well (--presets): name: [configurations, in order]
 presets:
   standard-debug: [standard, debug]
-  all-components-debug: [all-components, debug]
+  all-addons-debug: [all-addons, debug]
   minimal-debug: [minimal, debug]
   standard-profiling: [standard, profiling]
-  python-all-components: [python, all-components]
+  python-all-addons: [python, all-addons]

@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """The cmake command for a GOTM build, from named configurations in build_config.yaml.
 
-    python tools/configure.py --list                     switches, components, configurations
+    python tools/configure.py --list                     switches, add-ons, configurations
     python tools/configure.py minimal debug              print the cmake command
-    python tools/configure.py all-components --run       (in build/all-components)
+    python tools/configure.py all-addons --run       (in build/all-addons)
     python tools/configure.py python -D GOTM_USE_CVMIX=ON
     python tools/configure.py --presets                  write CMakePresets.json (in git)
     python tools/configure.py --user-presets --build-root /tmp/gotm-model/build
@@ -19,7 +19,7 @@ build root, compiler, your checkout of an external) go into CMakeUserPresets.jso
 git): presets <preset>-<name> that inherit the project's. The same scheme as MBW's.
 
 The switches are read from CMake itself: the option()s of the CMakeLists.txt files and,
-for the external components, the OPTION of externals_add(...) in CMakeLists.txt. So the
+for the external add-ons, the OPTION of externals_add(...) in CMakeLists.txt. So the
 tool works on any branch and cannot get out of step with CMake; build_config.yaml only
 names combinations of switches. Configurations given later, and -D, override earlier ones.
 """
@@ -43,7 +43,7 @@ _OFF = {"OFF", "FALSE", "NO", "0", "N", ""}
 
 
 class ConfigError(RuntimeError):
-    """An unknown configuration, switch or component."""
+    """An unknown configuration, switch or add-on."""
 
 
 def _cmake_files(root: Path):
@@ -118,16 +118,16 @@ def _calls(text: str, command: str):
         yield words
 
 
-def read_components(root: Path = ROOT, extra=None) -> dict:
-    """External components with a switch: {name: option} from externals_add(... OPTION X)
+def read_addons(root: Path = ROOT, extra=None) -> dict:
+    """External add-ons with a switch: {name: option} from externals_add(... OPTION X)
     in CMakeLists.txt, plus ``extra`` ({name: option}, from build_config.yaml)."""
-    components = {}
+    addons = {}
     text = _strip_comments((root / "CMakeLists.txt").read_text())
     for words in _calls(text, "externals_add"):
         if "OPTION" in words[:-1]:
-            components[words[0]] = words[words.index("OPTION") + 1]
-    components.update(extra or {})
-    return components
+            addons[words[0]] = words[words.index("OPTION") + 1]
+    addons.update(extra or {})
+    return addons
 
 
 def _value(v) -> str:
@@ -138,32 +138,32 @@ def _value(v) -> str:
     return str(v)
 
 
-def resolve(names, config: dict, options: dict, components: dict, defines=()):
+def resolve(names, config: dict, options: dict, addons: dict, defines=()):
     """The CMake cache variables of the configurations ``names`` (in order), then ``defines``
-    (NAME=VALUE): an ordered dict. Unknown configurations, switches and components are errors."""
+    (NAME=VALUE): an ordered dict. Unknown configurations, switches and add-ons are errors."""
     configurations = config.get("configurations") or {}
     result = {}
     for name in names:
         if name not in configurations:
             raise ConfigError(f"unknown configuration '{name}' (known: {', '.join(configurations)})")
         c = configurations[name] or {}
-        unknown = set(c) - {"description", "options", "components", "cmake", "modifier"}
+        unknown = set(c) - {"description", "options", "addons", "cmake", "modifier"}
         if unknown:
             raise ConfigError(f"configuration '{name}': unknown keys {sorted(unknown)}")
-        wanted = c.get("components")
+        wanted = c.get("addons")
         if wanted == "all":
-            for comp, opt in components.items():
+            for comp, opt in addons.items():
                 if opt in options:          # absent on this branch: skipped
                     result[opt] = "ON"
         elif wanted:
             for comp in wanted:
-                if comp not in components:
-                    raise ConfigError(f"configuration '{name}': unknown component '{comp}' "
-                                      f"(known: {', '.join(components)})")
-                if components[comp] not in options:
-                    raise ConfigError(f"configuration '{name}': component '{comp}' has no switch "
-                                      f"{components[comp]} in this source tree")
-                result[components[comp]] = "ON"
+                if comp not in addons:
+                    raise ConfigError(f"configuration '{name}': unknown add-on '{comp}' "
+                                      f"(known: {', '.join(addons)})")
+                if addons[comp] not in options:
+                    raise ConfigError(f"configuration '{name}': add-on '{comp}' has no switch "
+                                      f"{addons[comp]} in this source tree")
+                result[addons[comp]] = "ON"
         for opt, v in (c.get("options") or {}).items():
             if opt not in options:
                 raise ConfigError(f"configuration '{name}': unknown switch '{opt}' "
@@ -225,7 +225,7 @@ def default_build_dir(configurations, build_dir: str = "build") -> str:
     return f"{build_dir}/{'-'.join(configurations)}"
 
 
-def presets(config: dict, options: dict, components: dict) -> dict:
+def presets(config: dict, options: dict, addons: dict) -> dict:
     """CMake presets (version 3, CMake >= 3.21) for every configuration of build_config.yaml
     and every combination of its 'presets' section: configure, build and test presets of the
     same name, each with its own build directory build/<name> (the project's file: a
@@ -242,7 +242,7 @@ def presets(config: dict, options: dict, components: dict) -> dict:
         named[name] = list(parts)
     configure_presets, build_presets, test_presets = [], [], []
     for name, parts in named.items():
-        variables = resolve(parts, config, options, components)
+        variables = resolve(parts, config, options, addons)
         descr = " + ".join(parts) if len(parts) > 1 else \
             ((config["configurations"][name] or {}).get("description") or name)
         p = {"name": name, "displayName": descr, "description": descr,
@@ -322,12 +322,12 @@ def load_config(path: Path = CONFIG) -> dict:
     return yaml.safe_load(path.read_text()) or {}
 
 
-def _list(config, options, components):
+def _list(config, options, addons):
     print("Switches (option() in CMake):")
     for name, (doc, default, where) in sorted(options.items()):
         print(f"  {name:28s} {default:4s} {doc}  [{where}]")
-    print("\nComponents with a switch:")
-    for comp, opt in components.items():
+    print("\nAdd-ons with a switch:")
+    for comp, opt in addons.items():
         state = "" if opt in options else "  (not in this source tree)"
         print(f"  {comp:16s} {opt}{state}")
     print("\nConfigurations (build_config.yaml):")
@@ -352,7 +352,7 @@ def main(argv=None):
     p.add_argument("-D", dest="defines", action="append", default=[], metavar="NAME=VALUE",
                    help="a further CMake variable (overrides the configurations)")
     p.add_argument("--config", type=Path, default=CONFIG, help="the configurations file")
-    p.add_argument("--list", action="store_true", help="list switches, components and configurations")
+    p.add_argument("--list", action="store_true", help="list switches, add-ons and configurations")
     p.add_argument("--run", action="store_true", help="run cmake instead of printing the command")
     p.add_argument("--presets", action="store_true",
                    help="write CMakePresets.json (in git): a CMake preset per configuration and "
@@ -368,16 +368,16 @@ def main(argv=None):
 
     config = load_config(a.config)
     options = read_options(ROOT)
-    components = read_components(ROOT, config.get("components"))
+    addons = read_addons(ROOT, config.get("addons"))
     if a.list:
-        _list(config, options, components)
+        _list(config, options, addons)
         return 0
     if a.presets or a.user_presets:
         try:
             if a.presets and (a.defines or a.build_root):
                 raise ConfigError("CMakePresets.json is shared: put local settings (-D, --build-root) "
                                   "in CMakeUserPresets.json with --user-presets")
-            project = presets(config, options, components)
+            project = presets(config, options, addons)
             written = []
             if a.presets:
                 written.append(write_presets(project, PRESETS, a.force))
@@ -402,7 +402,7 @@ def main(argv=None):
         return 0
     defaults = config.get("defaults") or {}
     try:
-        variables = resolve(a.configurations or [STANDARD], config, options, components, a.defines)
+        variables = resolve(a.configurations or [STANDARD], config, options, addons, a.defines)
     except ConfigError as e:
         print(f"configure.py: {e}", file=sys.stderr)
         return 2

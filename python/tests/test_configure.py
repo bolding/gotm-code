@@ -18,51 +18,51 @@ spec.loader.exec_module(configure)
 def setup():
     config = configure.load_config(ROOT / "build_config.yaml")
     options = configure.read_options(ROOT)
-    components = configure.read_components(ROOT, config.get("components"))
-    return config, options, components
+    addons = configure.read_addons(ROOT, config.get("addons"))
+    return config, options, addons
 
 
 def test_switches_read_from_cmake(setup):
-    _, options, components = setup
+    _, options, addons = setup
     assert {"GOTM_USE_FABM", "GOTM_USE_CVMIX", "GOTM_USE_STIM", "GOTM_BUILD_PYTHON"} <= set(options)
     assert options["GOTM_USE_FABM"][1] == "ON" and options["GOTM_USE_CVMIX"][1] == "OFF"
-    # the components of build_config.yaml (and, from GOTM 8, externals_add(... OPTION ...))
-    assert components["fabm"] == "GOTM_USE_FABM" and components["stim"] == "GOTM_USE_STIM"
+    # the add-ons of build_config.yaml (and, from GOTM 8, externals_add(... OPTION ...))
+    assert addons["fabm"] == "GOTM_USE_FABM" and addons["stim"] == "GOTM_USE_STIM"
 
 
 def test_every_configuration_resolves(setup):
-    config, options, components = setup
+    config, options, addons = setup
     for name in config["configurations"]:
-        configure.resolve([name], config, options, components)
+        configure.resolve([name], config, options, addons)
 
 
 def test_order_and_overrides(setup):
-    config, options, components = setup
-    v = configure.resolve(["minimal", "debug"], config, options, components, ["GOTM_USE_FABM=ON"])
+    config, options, addons = setup
+    v = configure.resolve(["minimal", "debug"], config, options, addons, ["GOTM_USE_FABM=ON"])
     assert v["GOTM_USE_FABM"] == "ON" and v["GOTM_USE_SEAGRASS"] == "OFF"
     assert v["CMAKE_BUILD_TYPE"] == "Debug"
-    v = configure.resolve(["debug", "release"], config, options, components)
+    v = configure.resolve(["debug", "release"], config, options, addons)
     assert v["CMAKE_BUILD_TYPE"] == "Release"
     cmd = configure.cmake_command(v, "b", "Ninja")
     assert cmd[:7] == ["cmake", "-S", ".", "-B", "b", "-G", "Ninja"] and "-DCMAKE_BUILD_TYPE=Release" in cmd
 
 
-def test_all_components_only_switches_of_this_tree(setup):
-    config, options, components = setup
-    v = configure.resolve(["all-components"], config, options, components)
+def test_all_addons_only_switches_of_this_tree(setup):
+    config, options, addons = setup
+    v = configure.resolve(["all-addons"], config, options, addons)
     assert v["GOTM_USE_FABM"] == v["GOTM_USE_CVMIX"] == v["GOTM_USE_STIM"] == "ON"
     assert all(k in options for k in v)
 
 
 def test_errors(setup):
-    config, options, components = setup
+    config, options, addons = setup
     with pytest.raises(configure.ConfigError, match="unknown configuration"):
-        configure.resolve(["nosuch"], config, options, components)
+        configure.resolve(["nosuch"], config, options, addons)
     bad = {"configurations": {"x": {"options": {"GOTM_NO_SUCH_SWITCH": True}}}}
     with pytest.raises(configure.ConfigError, match="unknown switch"):
-        configure.resolve(["x"], bad, options, components)
+        configure.resolve(["x"], bad, options, addons)
     with pytest.raises(configure.ConfigError, match="ON or OFF"):
-        configure.resolve([], config, options, components, ["GOTM_USE_FABM=maybe"])
+        configure.resolve([], config, options, addons, ["GOTM_USE_FABM=maybe"])
 
 
 def test_cli_prints_command(capsys):
@@ -74,8 +74,8 @@ def test_cli_prints_command(capsys):
 def test_presets(setup, tmp_path, monkeypatch):
     monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
     monkeypatch.setattr(configure, "_git_config", lambda key: "")
-    config, options, components = setup
-    data = configure.presets(config, options, components)
+    config, options, addons = setup
+    data = configure.presets(config, options, addons)
     names = [p["name"] for p in data["configurePresets"]]
     standalone = {n for n, c in config["configurations"].items() if not (c or {}).get("modifier")}
     assert standalone <= set(names) and set(config.get("presets") or {}) <= set(names)
@@ -104,7 +104,7 @@ def test_default_build_dir():
 
 
 def test_build_root(setup, monkeypatch):
-    config, options, components = setup
+    config, options, addons = setup
     monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
     monkeypatch.setattr(configure, "_git_config", lambda key: "")
     assert configure.build_root({}) == "build"
@@ -117,14 +117,14 @@ def test_build_root(setup, monkeypatch):
 
 def test_project_presets_in_step(setup):
     """CMakePresets.json (in git) is what --presets writes from build_config.yaml."""
-    config, options, components = setup
-    assert json.loads(configure.PRESETS.read_text()) == configure.presets(config, options, components), \
+    config, options, addons = setup
+    assert json.loads(configure.PRESETS.read_text()) == configure.presets(config, options, addons),\
         "CMakePresets.json is out of step: python tools/configure.py --presets"
 
 
 def test_user_presets(setup):
-    config, options, components = setup
-    project = configure.presets(config, options, components)
+    config, options, addons = setup
+    project = configure.presets(config, options, addons)
     with pytest.raises(configure.ConfigError, match="build root"):
         configure.user_presets(project)                       # nothing of your own
     data = configure.user_presets(project, root="/tmp/gotm-model/build")

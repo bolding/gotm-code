@@ -11,7 +11,7 @@ that was done:
 
     # breaking changes from the base to this commit; fails if there are any and
     # python/gotm/update.py did not change between BASE and HEAD. Both executables must
-    # be built with the same options: a component left out looks like removed settings.
+    # be built with the same options: an add-on left out looks like removed settings.
     python tools/config_check.py compare --base-exe build-base/gotm --exe build/gotm --base BASE
     python tools/config_check.py compare --base-json base.json --exe build/gotm --base BASE
 
@@ -181,7 +181,7 @@ def _changed_files(base, head="HEAD"):
 # ---------------------------------------------------------------------------
 def check_cases(exe, cases):
     """Problems of the cases: {message: [files]} for files not up to date or not accepted by exe,
-    the files skipped (they need a component exe was built without) and the number of files."""
+    the files skipped (they need an add-on exe was built without) and the number of files."""
     update = _update_module()
     problems, skipped = {}, []
     files = sorted(Path(cases).glob("*/gotm*.yaml"))
@@ -256,7 +256,7 @@ def main(argv=None):
     if args.command == "cases":
         problems, skipped, n = check_cases(args.exe, args.cases)
         if skipped:
-            print(f"{len(skipped)} file(s) skipped, they need components {args.exe} was built without: "
+            print(f"{len(skipped)} file(s) skipped, they need add-ons {args.exe} was built without: "
                   + ", ".join(skipped))
         if problems:
             bad = sum(len(v) for v in problems.values())

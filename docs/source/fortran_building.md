@@ -80,7 +80,7 @@ This builds the libraries `turbulence`, `util`, `airsea` (and `gotm_fabm`,
 
 `build_config.yaml` names combinations of the build options: `standard` (the recommended
 build: CMake's defaults, used when no configuration is named), `minimal` (no FABM, no
-seagrass, no NetCDF), `all-components` (FABM, CVMix and STIM), `libraries` (libraries
+seagrass, no NetCDF), `all-addons` (FABM, CVMix and STIM), `libraries` (libraries
 only), `python`, and the modifiers `debug`, `release` and `profiling` (optimised, with
 `-g -pg` for gprof, perf and callgrind; gfortran flags), which are added to another
 configuration (`minimal debug`). `tools/configure.py` (Python 3 with PyYAML) turns them into the cmake command;
@@ -88,9 +88,9 @@ it reads the options themselves from the `CMakeLists.txt` files, so its list is 
 that of your source tree:
 
 ```sh
-python tools/configure.py --list                  # options, components, configurations
+python tools/configure.py --list                  # options, add-ons, configurations
 python tools/configure.py minimal debug           # prints the cmake command
-python tools/configure.py all-components --run   # in build/all-components (-B elsewhere)
+python tools/configure.py all-addons --run   # in build/all-addons (-B elsewhere)
 python tools/configure.py standard -D GOTM_USE_CVMIX=ON
 ```
 
@@ -100,15 +100,15 @@ Configurations given later, and `-D`, override earlier ones. Add your own to
 ### CMake presets
 
 GOTM has a CMake preset for every configuration, and for the combinations under `presets`
-in `build_config.yaml` (`standard-debug`, `all-components-debug`, `minimal-debug`,
-`standard-profiling`, `python-all-components`; the modifiers alone are not presets), in
+in `build_config.yaml` (`standard-debug`, `all-addons-debug`, `minimal-debug`,
+`standard-profiling`, `python-all-addons`; the modifiers alone are not presets), in
 `CMakePresets.json` (CMake 3.21 or newer). CMake, and IDEs such as VS Code, CLion and Visual
 Studio, offer them by name:
 
 ```sh
 cmake --list-presets
-cmake --preset all-components-debug
-cmake --build --preset all-components-debug
+cmake --preset all-addons-debug
+cmake --build --preset all-addons-debug
 ```
 
 Each preset has its own build directory under `build`: `build/<name>` (also
@@ -129,7 +129,7 @@ faster disk:
 
 ```sh
 python tools/configure.py --user-presets --build-root /tmp/gotm-model/build
-cmake --preset all-components-local          # builds in /tmp/gotm-model/build/all-components
+cmake --preset all-addons-local          # builds in /tmp/gotm-model/build/all-addons
 ```
 
 The build folder can also come from `GOTM_BUILD_ROOT` or from `git config gotm.buildroot`
@@ -146,6 +146,6 @@ Every build has two targets for the Python package, with the compilers and the
 `GOTM_USE_*` switches of that build:
 
 ```sh
-cmake --build --preset all-components --target pip_install   # pip install -e . (built in <root>/py)
-cmake --build --preset all-components --target pip_wheel     # a wheel in build/all-components/dist
+cmake --build --preset all-addons --target pip_install   # pip install -e . (built in <root>/py)
+cmake --build --preset all-addons --target pip_wheel     # a wheel in build/all-addons/dist
 ```

@@ -9,7 +9,7 @@ directly. Every pull request is checked by CI and reviewed before it is merged.
 :maxdepth: 2
 
 Contributing <developers_contributing>
-Writing a component <developers_components>
+Writing an add-on <developers_addons>
 Releases <developers_releases>
 Documentation to do <developers_documentation>
 Reporting problems <developers_problems>
