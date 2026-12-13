@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.10)
 
+# In a conda environment, its gfortran (the one that built the environment's netcdf.mod and
+# other Fortran modules), not one found first on the PATH (e.g. /usr/bin, another version).
+# FC or -DCMAKE_Fortran_COMPILER still decide; an existing build folder keeps its compiler.
+# As MBW (d7850a80).
+if(DEFINED ENV{CONDA_PREFIX} AND NOT DEFINED CMAKE_Fortran_COMPILER AND NOT DEFINED ENV{FC})
+  find_program(_conda_gfortran NAMES gfortran HINTS "$ENV{CONDA_PREFIX}/bin" NO_CACHE)
+  if(_conda_gfortran)
+    set(CMAKE_Fortran_COMPILER "${_conda_gfortran}")
+  endif()
+endif()
+
 if(NOT PROJECT_NAME STREQUAL gotm)
   project(
     gotm
