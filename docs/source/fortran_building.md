@@ -122,9 +122,14 @@ itself. To build elsewhere, e.g. outside a synchronised folder or on a faster di
 the folder once:
 
 ```sh
-python tools/configure.py --presets --build-root /tmp/gotm-model/build
-# or: export GOTM_BUILD_ROOT=/tmp/gotm-model/build; python tools/configure.py --presets
+git config gotm.buildroot /tmp/gotm-model/build     # once per clone (all its worktrees)
+python tools/configure.py --presets
 ```
+
+or for one shell `export GOTM_BUILD_ROOT=/tmp/gotm-model/build`, or for one call
+`python tools/configure.py --presets --build-root /tmp/gotm-model/build` (in that order:
+the option, the environment variable, git config, then `build`). The test cases are found
+the same way: `git config gotm.cases /path/to/gotm-cases`.
 
 Then the presets build in `/tmp/gotm-model/build/<name>`. Every build also gets two
 targets for the Python package, with the compilers and the `GOTM_USE_*` switches of that

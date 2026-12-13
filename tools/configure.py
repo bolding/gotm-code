@@ -7,7 +7,8 @@
     python tools/configure.py python -D GOTM_USE_CVMIX=ON
     python tools/configure.py --presets                  write CMakeUserPresets.json
     python tools/configure.py --presets --build-root /tmp/gotm-model/build
-                                                         (or GOTM_BUILD_ROOT=...) builds elsewhere
+                                                         (or GOTM_BUILD_ROOT=..., or once per clone
+                                                         git config gotm.buildroot ...) builds elsewhere
 
 The switches are read from CMake itself: the option()s of the CMakeLists.txt files and,
 for the external components, the OPTION of externals_add(...) in CMakeLists.txt. So the
@@ -186,10 +187,19 @@ STANDARD = "standard"          # the configuration used when none is named
 VENDOR = "gotm/configure.py"   # marks a presets file written by this tool
 
 
+def _git_config(key: str) -> str:
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), "config", key], capture_output=True, text=True)
+    except OSError:
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
 def build_root(config: dict, given: str = None) -> str:
-    """The folder of all builds: --build-root, else $GOTM_BUILD_ROOT, else defaults.build_dir
-    of build_config.yaml, else build. CMake takes the same default (GOTM_BUILD_ROOT)."""
-    return (given or os.environ.get("GOTM_BUILD_ROOT")
+    """The folder of all builds: --build-root, else $GOTM_BUILD_ROOT, else git config
+    gotm.buildroot, else defaults.build_dir of build_config.yaml, else build. CMake takes
+    the same default (GOTM_BUILD_ROOT)."""
+    return (given or os.environ.get("GOTM_BUILD_ROOT") or _git_config("gotm.buildroot")
             or (config.get("defaults") or {}).get("build_dir") or "build")
 
 
@@ -284,7 +294,8 @@ def main(argv=None):
     p.add_argument("configurations", nargs="*", help="names from build_config.yaml (in order)")
     p.add_argument("-B", dest="build_dir", help="build directory (default from build_config.yaml)")
     p.add_argument("--build-root", metavar="DIR",
-                   help="folder of all builds (default: $GOTM_BUILD_ROOT, else build_dir of build_config.yaml, "
+                   help="folder of all builds (default: $GOTM_BUILD_ROOT, git config gotm.buildroot, "
+                        "build_dir of build_config.yaml, "
                         "else build); e.g. /tmp/gotm-model/build")
     p.add_argument("-G", dest="generator", help="CMake generator (default from build_config.yaml)")
     p.add_argument("-D", dest="defines", action="append", default=[], metavar="NAME=VALUE",

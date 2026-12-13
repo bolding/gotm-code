@@ -71,6 +71,7 @@ def test_cli_prints_command(capsys):
 
 def test_presets(setup, tmp_path, monkeypatch):
     monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
+    monkeypatch.setattr(configure, "_git_config", lambda key: "")
     config, options, components = setup
     data = configure.presets(config, options, components)
     names = [p["name"] for p in data["configurePresets"]]
@@ -103,7 +104,10 @@ def test_default_build_dir():
 def test_build_root(setup, monkeypatch):
     config, options, components = setup
     monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
+    monkeypatch.setattr(configure, "_git_config", lambda key: "")
     assert configure.build_root({}) == "build"
+    monkeypatch.setattr(configure, "_git_config", lambda key: "/from/git")
+    assert configure.build_root({}) == "/from/git"
     monkeypatch.setenv("GOTM_BUILD_ROOT", "/tmp/gotm-model/build")
     assert configure.build_root(config) == "/tmp/gotm-model/build"
     assert configure.build_root(config, "/x") == "/x"

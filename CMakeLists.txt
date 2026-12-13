@@ -18,11 +18,20 @@ option(GOTM_BUILD_PYTHON
 
 # The folder that holds all builds of this source tree: the presets in <root>/<name>,
 # pip's build in <root>/py (tools/configure.py, the pip_install target). Default: the
-# environment variable GOTM_BUILD_ROOT, else build/ in the source tree.
+# environment variable GOTM_BUILD_ROOT, else git config gotm.buildroot (for all worktrees
+# of a clone, as gotm.cases for the test cases), else build/ in the source tree.
+set(_root "${CMAKE_CURRENT_SOURCE_DIR}/build")
 if(DEFINED ENV{GOTM_BUILD_ROOT} AND NOT "$ENV{GOTM_BUILD_ROOT}" STREQUAL "")
   set(_root "$ENV{GOTM_BUILD_ROOT}")
 else()
-  set(_root "${CMAKE_CURRENT_SOURCE_DIR}/build")
+  find_package(Git QUIET)
+  if(GIT_FOUND)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}" config gotm.buildroot
+                    OUTPUT_VARIABLE _git_root OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(_git_root)
+      set(_root "${_git_root}")
+    endif()
+  endif()
 endif()
 set(GOTM_BUILD_ROOT "${_root}" CACHE PATH "Folder of all builds of this source tree (presets, pip)")
 mark_as_advanced(GOTM_BUILD_ROOT)
