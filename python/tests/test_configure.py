@@ -69,7 +69,8 @@ def test_cli_prints_command(capsys):
     assert out.startswith("cmake -S . -B bmin") and "-DGOTM_USE_FABM=OFF" in out
 
 
-def test_presets(setup, tmp_path):
+def test_presets(setup, tmp_path, monkeypatch):
+    monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
     config, options, components = setup
     data = configure.presets(config, options, components)
     names = [p["name"] for p in data["configurePresets"]]
@@ -77,7 +78,9 @@ def test_presets(setup, tmp_path):
     assert standalone <= set(names) and set(config.get("presets") or {}) <= set(names)
     by_name = {p["name"]: p for p in data["configurePresets"]}
     assert by_name["standard"]["binaryDir"] == "${sourceDir}/build/standard"
-    assert by_name["standard-debug"]["cacheVariables"] == {"CMAKE_BUILD_TYPE": "Debug"}
+    assert by_name["standard"]["cacheVariables"] == {"GOTM_BUILD_ROOT": "${sourceDir}/build"}
+    assert by_name["standard-debug"]["cacheVariables"] == {"CMAKE_BUILD_TYPE": "Debug",
+                                                           "GOTM_BUILD_ROOT": "${sourceDir}/build"}
     assert "debug" not in by_name and "release" not in by_name      # modifiers only
     combo = by_name["minimal-debug"]["cacheVariables"]
     assert combo["GOTM_USE_FABM"] == "OFF" and combo["CMAKE_BUILD_TYPE"] == "Debug"
@@ -95,3 +98,16 @@ def test_default_build_dir():
     assert configure.default_build_dir([]) == "build"
     assert configure.default_build_dir(["standard"]) == "build"
     assert configure.default_build_dir(["minimal", "debug"]) == "build/minimal-debug"
+
+
+def test_build_root(setup, monkeypatch):
+    config, options, components = setup
+    monkeypatch.delenv("GOTM_BUILD_ROOT", raising=False)
+    assert configure.build_root({}) == "build"
+    monkeypatch.setenv("GOTM_BUILD_ROOT", "/tmp/gotm-model/build")
+    assert configure.build_root(config) == "/tmp/gotm-model/build"
+    assert configure.build_root(config, "/x") == "/x"
+    data = configure.presets(config, options, components, "/tmp/gotm-model/build")
+    std = {p["name"]: p for p in data["configurePresets"]}["standard"]
+    assert std["binaryDir"] == "/tmp/gotm-model/build/standard"
+    assert std["cacheVariables"]["GOTM_BUILD_ROOT"] == "/tmp/gotm-model/build"

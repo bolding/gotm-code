@@ -348,7 +348,8 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 | get the newest test cases | `git -C ../gotm-cases pull` |
 | rebuild the executable | `cmake --build build` |
 | change a build option | `cmake -S . -B build -D<option>=ON && cmake --build build` |
-| make the presets | `python tools/configure.py --presets` |
+| make the presets | `python tools/configure.py --presets` (`--build-root DIR` to build elsewhere) |
+| the Python package from a build | `cmake --build --preset <name> --target pip_install` |
 | build a preset | `cmake --preset <name>` (once), then `cmake --build --preset <name>` |
 | rebuild the Python package | `pip install --no-build-isolation -e .` |
 | see what the package was built from | `gotm-py info` |

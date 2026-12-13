@@ -16,6 +16,17 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 option(GOTM_BUILD_PYTHON
        "Build the Python front end (normally set by pip/scikit-build-core)" OFF)
 
+# The folder that holds all builds of this source tree: the presets in <root>/<name>,
+# pip's build in <root>/py (tools/configure.py, the pip_install target). Default: the
+# environment variable GOTM_BUILD_ROOT, else build/ in the source tree.
+if(DEFINED ENV{GOTM_BUILD_ROOT} AND NOT "$ENV{GOTM_BUILD_ROOT}" STREQUAL "")
+  set(_root "$ENV{GOTM_BUILD_ROOT}")
+else()
+  set(_root "${CMAKE_CURRENT_SOURCE_DIR}/build")
+endif()
+set(GOTM_BUILD_ROOT "${_root}" CACHE PATH "Folder of all builds of this source tree (presets, pip)")
+mark_as_advanced(GOTM_BUILD_ROOT)
+
 # Use use position-independent code (-fPIC) everywhere if building shared
 # libraries or the Python extension
 if(BUILD_SHARED_LIBS OR GOTM_BUILD_PYTHON)
@@ -223,6 +234,9 @@ if(GOTM_BUILD_PYTHON)
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/python" python)
 endif()
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/tests" tests)
+if(NOT GOTM_BUILD_PYTHON AND NOT GOTM_BUILD_LIBRARIES_ONLY AND CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/pip_install.cmake")
+endif()
 
 include(FeatureSummary)
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)

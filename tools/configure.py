@@ -6,6 +6,8 @@
     python tools/configure.py all-components --run       (in build/all-components)
     python tools/configure.py python -D GOTM_USE_CVMIX=ON
     python tools/configure.py --presets                  write CMakeUserPresets.json
+    python tools/configure.py --presets --build-root /tmp/gotm-model/build
+                                                         (or GOTM_BUILD_ROOT=...) builds elsewhere
 
 The switches are read from CMake itself: the option()s of the CMakeLists.txt files and,
 for the external components, the OPTION of externals_add(...) in CMakeLists.txt. So the
@@ -15,6 +17,7 @@ names combinations of switches. Configurations given later, and -D, override ear
 
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -183,6 +186,18 @@ STANDARD = "standard"          # the configuration used when none is named
 VENDOR = "gotm/configure.py"   # marks a presets file written by this tool
 
 
+def build_root(config: dict, given: str = None) -> str:
+    """The folder of all builds: --build-root, else $GOTM_BUILD_ROOT, else defaults.build_dir
+    of build_config.yaml, else build. CMake takes the same default (GOTM_BUILD_ROOT)."""
+    return (given or os.environ.get("GOTM_BUILD_ROOT")
+            or (config.get("defaults") or {}).get("build_dir") or "build")
+
+
+def _in_source(path: str) -> str:
+    """A path for a presets file: absolute as it is, a relative one from ${sourceDir}."""
+    return path if os.path.isabs(path) else "${sourceDir}/" + path
+
+
 def default_build_dir(configurations, build_dir: str = "build") -> str:
     """build for the standard build (as cmake -B build), build/<a>-<b> for named
     configurations: the folder the preset of that name uses."""
@@ -191,13 +206,13 @@ def default_build_dir(configurations, build_dir: str = "build") -> str:
     return f"{build_dir}/{'-'.join(configurations)}"
 
 
-def presets(config: dict, options: dict, components: dict) -> dict:
+def presets(config: dict, options: dict, components: dict, root: str = None) -> dict:
     """CMake presets (version 3, CMake >= 3.21) for every configuration of build_config.yaml
     and every combination of its 'presets' section: configure, build and test presets of the
-    same name, each with its own build directory under build_dir: build/<name>.
+    same name, each with its own build directory in the build root (build_root): <root>/<name>.
     Modifiers (debug, release: 'modifier: true') are only part of combinations."""
     defaults = config.get("defaults") or {}
-    build_dir = defaults.get("build_dir") or "build"
+    build_dir = root or build_root(config)
     generator = defaults.get("generator") or ""
     named = {name: [name] for name, c in (config.get("configurations") or {}).items()
              if not (c or {}).get("modifier")}
@@ -211,8 +226,8 @@ def presets(config: dict, options: dict, components: dict) -> dict:
         descr = " + ".join(parts) if len(parts) > 1 else \
             ((config["configurations"][name] or {}).get("description") or name)
         p = {"name": name, "displayName": descr, "description": descr,
-             "binaryDir": f"${{sourceDir}}/{build_dir}/{name}",
-             "cacheVariables": variables}
+             "binaryDir": _in_source(f"{build_dir}/{name}"),
+             "cacheVariables": {**variables, "GOTM_BUILD_ROOT": _in_source(build_dir)}}
         if generator:
             p["generator"] = generator
         configure_presets.append(p)
@@ -268,6 +283,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     p.add_argument("configurations", nargs="*", help="names from build_config.yaml (in order)")
     p.add_argument("-B", dest="build_dir", help="build directory (default from build_config.yaml)")
+    p.add_argument("--build-root", metavar="DIR",
+                   help="folder of all builds (default: $GOTM_BUILD_ROOT, else build_dir of build_config.yaml, "
+                        "else build); e.g. /tmp/gotm-model/build")
     p.add_argument("-G", dest="generator", help="CMake generator (default from build_config.yaml)")
     p.add_argument("-D", dest="defines", action="append", default=[], metavar="NAME=VALUE",
                    help="a further CMake variable (overrides the configurations)")
@@ -288,7 +306,8 @@ def main(argv=None):
         return 0
     if a.presets:
         try:
-            path = write_presets(presets(config, options, components), PRESETS, a.force)
+            path = write_presets(presets(config, options, components, build_root(config, a.build_root)),
+                                 PRESETS, a.force)
         except ConfigError as e:
             print(f"configure.py: {e}", file=sys.stderr)
             return 2
@@ -301,7 +320,10 @@ def main(argv=None):
     except ConfigError as e:
         print(f"configure.py: {e}", file=sys.stderr)
         return 2
-    build_dir = a.build_dir or default_build_dir(a.configurations, defaults.get("build_dir") or "build")
+    root = build_root(config, a.build_root)
+    build_dir = a.build_dir or default_build_dir(a.configurations, root)
+    if root != "build":
+        variables = {**variables, "GOTM_BUILD_ROOT": os.path.abspath(root)}
     generator = a.generator if a.generator is not None else (defaults.get("generator") or "")
     cmd = cmake_command(variables, build_dir, generator, str(ROOT) if a.run else ".")
     if not a.run:

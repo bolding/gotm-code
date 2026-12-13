@@ -118,7 +118,22 @@ cmake --build --preset all-components-debug
 Each preset has its own build directory under `build`: `build/<name>` (also
 `build/standard`), so the configurations live side by side. `build` holds every build:
 `build/<preset>`, `build/py/` for `pip install`, and a plain `cmake -S . -B build` in `build`
-itself. The presets do not choose a compiler: with conda,
+itself. To build elsewhere, e.g. outside a synchronised folder or on a faster disk, give
+the folder once:
+
+```sh
+python tools/configure.py --presets --build-root /tmp/gotm-model/build
+# or: export GOTM_BUILD_ROOT=/tmp/gotm-model/build; python tools/configure.py --presets
+```
+
+Then the presets build in `/tmp/gotm-model/build/<name>`. Every build also gets two
+targets for the Python package, with the compilers and the `GOTM_USE_*` switches of that
+build:
+
+```sh
+cmake --build --preset all-components --target pip_install   # pip install -e . (build in <root>/py)
+cmake --build --preset all-components --target pip_wheel     # a wheel in build/all-components/dist
+``` The presets do not choose a compiler: with conda,
 activate the environment first (it sets `FC=gfortran`, see {ref}`mixing`). The file is
 generated: after a change of `build_config.yaml`, run `--presets` again (a presets file
 you wrote yourself is not overwritten without `--force`).
