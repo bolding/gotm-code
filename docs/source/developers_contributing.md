@@ -113,8 +113,9 @@ name in each.
   one) to be up to date and accepted. To get the same check before each push, install
   the hook once: `tools/install_hooks.sh` (it builds the base commit in `.git/gotm-config`
   the first time, which takes a minute; skip it once with `git push --no-verify`). It
-  looks for the test cases in `../gotm-cases`; elsewhere, tell it once with
-  `git config gotm.cases /path/to/gotm-cases`.
+  looks for the test cases in `$GOTM_CASES`, else in `git config gotm.cases`, else in
+  `../gotm-cases`; the tools and the Python tests look in the same places (and take
+  `--cases`).
 - New behaviour gets an option, with the old behaviour as the default, unless the old
   behaviour is a bug.
 
@@ -139,7 +140,7 @@ and explain why (which cases, how much, and what is better now).
 Run the Python tests as well:
 
 ```sh
-GOTM_CASES=../gotm-cases GOTM_EXE=build/gotm pytest python/tests
+pytest --cases ../gotm-cases --exe build/gotm    # or GOTM_CASES=... GOTM_EXE=... pytest
 ```
 
 and, if you changed documentation, build it and look at the result in

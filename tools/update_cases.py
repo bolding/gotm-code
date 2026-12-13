@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from gotm_cases import default_cases  # noqa: E402
 
 
 def _update_module():
@@ -33,7 +35,7 @@ def _update_module():
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    p.add_argument("--cases", default=str(ROOT.parent / "gotm-cases"), help="gotm-cases checkout")
+    p.add_argument("--cases", default=str(default_cases()), help="gotm-cases checkout (default: $GOTM_CASES, git config gotm.cases, else ../gotm-cases)")
     p.add_argument("--gotm", metavar="EXE", help="rewrite converted files with this executable (comments, defaults)")
     p.add_argument("--detail", choices=("minimal", "default", "full"), default="default",
                    help="with --gotm: settings to include (default: default)")

@@ -32,6 +32,8 @@ from pathlib import Path
 
 import numpy as np
 
+from gotm_cases import default_cases
+
 SKIP_DIRS = {".git", ".github", "extern", "scripts", "build"}
 
 
@@ -191,7 +193,8 @@ def main():
 
     p = sub.add_parser("run", help="run cases and collect output")
     p.add_argument("outdir")
-    p.add_argument("--cases", default=os.environ.get("GOTM_CASES", "../gotm-cases"))
+    p.add_argument("--cases", default=str(default_cases()),
+                   help="gotm-cases checkout (default: $GOTM_CASES, git config gotm.cases, else ../gotm-cases)")
     p.add_argument("--exe", default="build/gotm")
     p.add_argument("--python", action="store_true", help="use the Python driver (python -m gotm run)")
     p.add_argument("--python-io", action="store_true",

@@ -19,12 +19,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from gotm_cases import default_cases  # noqa: E402
 CASE = re.compile(r"^# gotm-case:\s*(\S+)\s*$", re.M)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--cases", required=True, help="the gotm-cases checkout")
+    p.add_argument("--cases", default=str(default_cases()),
+                   help="gotm-cases checkout (default: $GOTM_CASES, git config gotm.cases, else ../gotm-cases)")
     p.add_argument("scripts", nargs="*", help="default: all of python/examples/*.py")
     args = p.parse_args()
     scripts = [Path(s).resolve() for s in args.scripts] or sorted((ROOT / "python" / "examples").glob("*.py"))

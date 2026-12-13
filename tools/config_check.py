@@ -38,6 +38,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from gotm_cases import default_cases  # noqa: E402
 UPDATE_PY = "python/gotm/update.py"
 
 
@@ -222,7 +224,8 @@ def main(argv=None):
     c.add_argument("--base", help="base commit: the update tool must have changed since then")
     k = sub.add_parser("cases", help="cases up to date and accepted by the executable")
     k.add_argument("--exe", required=True)
-    k.add_argument("--cases", default=str(ROOT.parent / "gotm-cases"))
+    k.add_argument("--cases", default=str(default_cases()),
+                   help="gotm-cases checkout (default: $GOTM_CASES, git config gotm.cases, else ../gotm-cases)")
     args = p.parse_args(argv)
 
     if args.command == "describe":

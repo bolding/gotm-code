@@ -1,9 +1,10 @@
 """Model runs through the Python front end.
 
 GOTM allows one simulation per process, so each test runs in a subprocess.
-The cases come from a gotm-cases checkout: set GOTM_CASES (default ../gotm-cases
-relative to the repository root). The bit-for-bit test also needs the Fortran
-executable: set GOTM_EXE (default build/gotm).
+The cases come from a gotm-cases checkout: pytest --cases DIR, or GOTM_CASES, or git
+config gotm.cases, else ../gotm-cases next to the repository (conftest.py). The
+bit-for-bit test also needs the Fortran executable: pytest --exe EXE, or GOTM_EXE
+(default build/gotm).
 """
 
 import os
