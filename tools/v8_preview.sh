@@ -23,7 +23,15 @@ ssh_cmd() { echo "ssh -i $work/$1 -o IdentitiesOnly=yes -o StrictHostKeyChecking
 
 GIT_SSH_COMMAND=$(ssh_cmd v8.key) git clone -q --branch pre-v8 git@github.com:gotm-model/gotm-v8.git "$work/v8"
 git -C "$work/v8" fetch -q --no-recurse-submodules https://github.com/gotm-model/code.git 'refs/tags/v*:refs/tags/v*' || true
-pin=$(grep -A2 'FetchContent_Declare.externals' "$work/v8/CMakeLists.txt" | sed -n 's/.*GIT_TAG *\([0-9a-f]*\).*/\1/p')
+# the externals pin: set(GOTM_EXTERNALS_COMMIT <sha>), else a literal GIT_TAG <sha>
+pin=$(sed -n 's/^ *set(GOTM_EXTERNALS_COMMIT *\([0-9a-f]\{7,\}\).*/\1/p' "$work/v8/CMakeLists.txt" | head -1)
+if [ -z "$pin" ]; then
+  pin=$(grep -A2 'FetchContent_Declare.externals' "$work/v8/CMakeLists.txt" | sed -n 's/.*GIT_TAG *\([0-9a-f]\{7,\}\).*/\1/p' | head -1)
+fi
+if [ -z "$pin" ]; then
+  echo "v8_preview.sh: no externals pin found in pre-v8's CMakeLists.txt" >&2
+  exit 1
+fi
 GIT_SSH_COMMAND=$(ssh_cmd ext.key) git clone -q git@github.com:gotm-model/externals.git "$work/v8/docs/_externals"
 git -C "$work/v8/docs/_externals" checkout -q "$pin"
 
