@@ -41,6 +41,7 @@ bibtex_reference_style = "author_year_round"
 bibtex_default_style = "plain"
 suppress_warnings = ["myst.header"]
 
+templates_path = ["../source/_templates"]   # the sidebar brand with the date
 html_theme = "furo"
 html_favicon = os.path.join(HERE, "..", "images", "gotm-icon.png")
 html_logo = os.path.join(HERE, "..", "images", "gotm-icon-512.png")
@@ -79,3 +80,20 @@ latex_elements = {
 \end{titlepage}
 """,
 }
+
+# The date of the last change, below the title in the left column (_templates/sidebar/brand.html):
+# the date of the commit built (the nightly rebuild does not change it), else today
+def _last_updated():
+    import datetime
+    import subprocess
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                             capture_output=True, text=True, check=True).stdout.strip()
+        if out:
+            return out
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return datetime.date.today().isoformat()
+
+
+html_context = {"gotm_last_updated": _last_updated()}

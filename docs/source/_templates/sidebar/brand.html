@@ -1,0 +1,9 @@
+{#- furo's sidebar brand (logo, title) with the date of the last change below the title:
+    gotm_last_updated, the date of the commit the documentation is built from (conf.py) -#}
+{% extends "!sidebar/brand.html" %}
+{% block brand_content %}
+{{ super() }}
+{%- if gotm_last_updated %}
+  <span class="sidebar-brand-date">Last updated {{ gotm_last_updated }}</span>
+{%- endif %}
+{% endblock brand_content %}

@@ -25,6 +25,7 @@ All contributors, and the users who helped improve GOTM: {doc}`authors`.
 
 ```{toctree}
 :maxdepth: 2
+:hidden:
 
 releases
 getting_code

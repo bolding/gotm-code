@@ -85,3 +85,20 @@ html_theme_options = {
     "announcement": "Development version of GOTM 7: the code and this documentation are work in progress. "
                     "<a href=\"/source/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
 }
+
+# The date of the last change, below the title in the left column (_templates/sidebar/brand.html):
+# the date of the commit built (the nightly rebuild does not change it), else today
+def _last_updated():
+    import datetime
+    import subprocess
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                             capture_output=True, text=True, check=True).stdout.strip()
+        if out:
+            return out
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return datetime.date.today().isoformat()
+
+
+html_context = {"gotm_last_updated": _last_updated()}

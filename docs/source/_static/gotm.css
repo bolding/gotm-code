@@ -23,3 +23,6 @@ table.gotm-status td.gotm-done { font-size: 0.85em; }
 
 /* The GOTM logo above the title in the left column */
 .sidebar-logo { max-width: 5rem; }
+
+/* Below the title in the left column: the date of the last change (_templates/sidebar/brand.html) */
+.sidebar-brand-date { display: block; text-align: center; font-size: 0.8em; color: var(--color-foreground-secondary); margin-top: 0.2em; }
