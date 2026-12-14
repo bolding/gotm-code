@@ -8,7 +8,7 @@
 # the test case `nns_annual`, add a component that nudges the temperature of the top
 # layer towards an external sea surface temperature (SST), and compare the runs.
 #
-# Run it in the directory of the case (`git clone https://github.com/gotm-model/cases.git
+# Run it in the directory of the case (`git clone --branch v7 https://github.com/gotm-model/cases.git
 # gotm-cases; cd gotm-cases/nns_annual`). Needs the `gotm` package, `xarray`, `netCDF4`
 # and `matplotlib`. The cells are marked with `# %%`: run them one by one in an editor
 # that knows them (VS Code, Spyder, PyCharm), as a notebook (`gotm-py notebook nudge_sst.py`

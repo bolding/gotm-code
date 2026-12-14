@@ -21,10 +21,11 @@ package in particular) work only with `pre-v7`.
 ## The test cases
 
 The test cases, ready-made setups to run, are in a repository of their own (see
-{doc}`cases`). Clone them next to the code, in the same directory:
+{doc}`cases`). Clone them next to the code, in the same directory; until GOTM 7 is released,
+from the branch `v7` (the cases for GOTM 7):
 
 ```sh
-git clone https://github.com/gotm-model/cases.git gotm-cases
+git clone --branch v7 https://github.com/gotm-model/cases.git gotm-cases
 cd code
 ```
 

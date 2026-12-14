@@ -88,7 +88,7 @@ other:
 
 ```
 git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/source.git code
-git clone https://github.com/gotm-model/cases.git gotm-cases
+git clone --branch v7 https://github.com/gotm-model/cases.git gotm-cases
 cd code
 ```
 

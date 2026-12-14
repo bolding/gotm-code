@@ -31,7 +31,7 @@ Until GOTM 7 is released, its code is on the branch `pre-v7` of
 The test cases go next to it, in `../gotm-cases`, as described in {ref}`get-cases`:
 
 ```sh
-git clone https://github.com/gotm-model/cases.git ../gotm-cases
+git clone --branch v7 https://github.com/gotm-model/cases.git ../gotm-cases
 ```
 
 ## 2. Build

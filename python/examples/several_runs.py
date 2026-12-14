@@ -9,7 +9,7 @@
 # worker processes (`gotm.Ensemble`). Part 2 runs five columns in one process
 # (`gotm.Columns`), each with the wind scaled by a different factor.
 #
-# Run it in the directory of the case (`git clone https://github.com/gotm-model/cases.git
+# Run it in the directory of the case (`git clone --branch v7 https://github.com/gotm-model/cases.git
 # gotm-cases; cd gotm-cases/nns_annual`). Needs the `gotm` package, `xarray`, `netCDF4`
 # and `matplotlib`.
 #
