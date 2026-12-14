@@ -16,6 +16,8 @@
    use time
    use gotm
    use turbulence, only: turb_method, no_model
+   use gotm_version, only: git_commit_id
+   use gotm_compilation, only: build_type
 #ifdef _FABM_
    use fabm, only: fabm_finalize_library
    use fabm_driver, only: driver
@@ -38,16 +40,13 @@
    call Date_And_Time(DATE=systemdate,TIME=systemtime)
 
    STDERR LINE
-   STDERR 'GOTM started on ', systemdate(1:4), '/', &
+   STDERR 'GOTM ', trim(git_commit_id), ' (', trim(build_type), ' build) started on ', &
+                              systemdate(1:4), '/', &
                               systemdate(5:6), '/', &
                               systemdate(7:8),      &
                       ' at ', systemtime(1:2), ':', &
                               systemtime(3:4), ':', &
-#ifdef DEBUG
-                              systemtime(5:6), ' - DEBUG compilation'
-#else
                               systemtime(5:6)
-#endif
    STDERR LINE
 #else
    STDERR LINE

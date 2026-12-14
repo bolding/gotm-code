@@ -62,6 +62,7 @@
 #endif
    LEVEL0 LINE
    LEVEL0 'Compiler: ',compiler_id,' ',compiler_version
+   LEVEL0 'Build:    ',build_type
    return
    end subroutine print_version
 

@@ -388,6 +388,18 @@
 
 !-----------------------------------------------------------------------
 
+   subroutine gotm_c_build_type(build, nstr) bind(c)
+      !! Return the build type of the GOTM library (CMAKE_BUILD_TYPE: Release, Debug, ...)
+      use gotm_compilation, only: build_type
+      integer(c_int), value,  intent(in)  :: nstr
+         !! Size of the string
+      character(kind=c_char), intent(out) :: build(*)
+         !! Build type
+      call f2c_string(build_type, build, nstr)
+   end subroutine
+
+!-----------------------------------------------------------------------
+
    function gotm_c_features() result(flags) bind(c)
       !! Bit flags of the optional components compiled in
       !!

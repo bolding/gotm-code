@@ -40,6 +40,7 @@ cdef extern int gotm_c_field_count()
 cdef extern void gotm_c_field_info(int i, char* name, char* units, char* long_name, int nstr,
                                    int* ndim, int* length, double** ptr)
 cdef extern void gotm_c_version(char* commit, char* branch, int nstr)
+cdef extern void gotm_c_build_type(char* build, int nstr)
 cdef extern int gotm_c_features()
 cdef extern void gotm_c_field_meta(int i, char* standard_name, char* category, char* dimension, int nstr,
                                    int* output_level)
@@ -185,6 +186,12 @@ def version():
     cdef char branch[NSTR]
     gotm_c_version(commit, branch, NSTR)
     return commit.decode(), branch.decode()
+
+
+def build_type():
+    cdef char build[NSTR]
+    gotm_c_build_type(build, NSTR)
+    return build.decode()
 
 
 def features():

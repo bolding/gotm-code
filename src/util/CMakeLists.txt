@@ -1,4 +1,12 @@
-# Generate source file with compilation information
+# Generate source file with compilation information. The build type: CMAKE_BUILD_TYPE; with a
+# multi-config generator (Visual Studio, Xcode) it is chosen at build time and not known here.
+if(CMAKE_CONFIGURATION_TYPES)
+  set(GOTM_BUILD_TYPE "multi-config")
+elseif(CMAKE_BUILD_TYPE)
+  set(GOTM_BUILD_TYPE "${CMAKE_BUILD_TYPE}")
+else()
+  set(GOTM_BUILD_TYPE "none")
+endif()
 configure_file(compilation.F90.in compilation.F90)
 
 # Create placeholder file with version information, used when GOTM_EMBED_VERSION is off.
@@ -39,7 +47,7 @@ set_property(TARGET util PROPERTY FOLDER gotm)
 if(GOTM_EMBED_VERSION)
    # Create a custom target for generating version  information (only if GOTM_EMBED_VERSION is on)
    add_custom_target(version
-      ${CMAKE_COMMAND} -DINFILE=${CMAKE_CURRENT_SOURCE_DIR}/gotm_version.F90.in -DOUTFILE=${CMAKE_CURRENT_BINARY_DIR}/gotm_version.F90 -P "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/Modules/GetGitInfo.cmake"
+      ${CMAKE_COMMAND} -DFALLBACK_VERSION=${gotm_VERSION} -DINFILE=${CMAKE_CURRENT_SOURCE_DIR}/gotm_version.F90.in -DOUTFILE=${CMAKE_CURRENT_BINARY_DIR}/gotm_version.F90 -P "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/Modules/GetGitInfo.cmake"
       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
       COMMENT "Retrieving description of last GOTM commit..."
       SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/gotm_version.F90.in "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/Modules/GetGitInfo.cmake"

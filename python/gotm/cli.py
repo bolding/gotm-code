@@ -30,6 +30,9 @@ def _run(args):
         _gotm.initialize()
         return 0
     t0 = time.perf_counter()
+    commit, _ = _gotm.version()
+    logging.getLogger("gotm").info(f"GOTM {commit} ({_gotm.build_type()} build) started on "
+                                   f"{time.strftime('%Y/%m/%d at %H:%M:%S')} (Python {__version__})")
     sim = Simulation(args.yaml_file, output_id=args.output_id, ignore_unknown_config=args.ignore_unknown_config,
                      python_io=args.python_io)
     sim.run(progress=not args.quiet)
@@ -40,7 +43,7 @@ def _run(args):
 def _info(args):
     commit, branch = _gotm.version()
     print(f"gotm (Python) {__version__}")
-    print(f"GOTM Fortran: {commit} ({branch})")
+    print(f"GOTM Fortran: {commit} ({branch}), {_gotm.build_type()} build")
     print("Compiled-in components: " + ", ".join(k for k, v in _gotm.features().items() if v))
     return 0
 
