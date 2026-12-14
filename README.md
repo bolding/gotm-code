@@ -82,10 +82,12 @@ it, the build is the same as before.
 
 The full description is in the documentation: [Getting the code](https://gotm.net/source/getting_code.html),
 then [Fortran](https://gotm.net/source/fortran_index.html) or [Python](https://gotm.net/source/python_index.html).
-In short, clone the code and the test cases next to each other:
+In short, clone the code (GOTM 7, in development on the branch `pre-v7` of
+gotm-model/source; a default branch is not this version) and the test cases next to each
+other:
 
 ```
-git clone --recurse-submodules https://github.com/gotm-model/code.git
+git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/source.git code
 git clone https://github.com/gotm-model/cases.git gotm-cases
 cd code
 ```

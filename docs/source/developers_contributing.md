@@ -21,6 +21,13 @@ cd gotm
 git remote add upstream https://github.com/gotm-model/code.git
 ```
 
+```{note}
+Until GOTM 7 is released, its code is on the branch `pre-v7` of
+[gotm-model/source](https://github.com/gotm-model/source), not in gotm-model/code (see
+{doc}`getting_code`): fork gotm-model/source and clone your fork with
+`--branch pre-v7`; `upstream` is `https://github.com/gotm-model/source.git`.
+```
+
 The test cases go next to it, in `../gotm-cases`, as described in {ref}`get-cases`:
 
 ```sh
