@@ -8,6 +8,10 @@
 #
 # Needs the read-only deploy keys of gotm-v8 and externals in GOTM_V8_KEY and
 # GOTM_EXTERNALS_KEY (secrets of gotm-model/source); without them it does nothing.
+# The add-ons' pages and chapters (docs/Makefile: the externals repository's
+# tools/addon_docs.py) fetch the add-ons over https; while they are private, they need
+# GOTM_ADDONS_TOKEN (a secret too: a token that can read the gotm-model add-on
+# repositories). Without it the preview is built without them.
 set -euo pipefail
 dest=$(realpath -m "$1")
 if [ -z "${GOTM_V8_KEY:-}" ] || [ -z "${GOTM_EXTERNALS_KEY:-}" ]; then
@@ -35,6 +39,14 @@ fi
 GIT_SSH_COMMAND=$(ssh_cmd ext.key) git clone -q git@github.com:gotm-model/externals.git "$work/v8/docs/_externals"
 git -C "$work/v8/docs/_externals" checkout -q "$pin"
 
+export GIT_TERMINAL_PROMPT=0        # never wait for a password
+if [ -n "${GOTM_ADDONS_TOKEN:-}" ]; then
+  export GIT_CONFIG_GLOBAL="$work/gitconfig"
+  git config --file "$GIT_CONFIG_GLOBAL" \
+    url."https://x-access-token:${GOTM_ADDONS_TOKEN}@github.com/gotm-model/".insteadOf https://github.com/gotm-model/
+else
+  echo "no GOTM_ADDONS_TOKEN: the private add-ons are left out of the GOTM 8 preview"
+fi
 make -C "$work/v8/docs" html
 rm -rf "$dest"
 mv "$work/v8/docs/_build/html" "$dest"

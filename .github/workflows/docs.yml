@@ -71,6 +71,7 @@ jobs:
         env:
           GOTM_V8_KEY: ${{ secrets.GOTM_V8_KEY }}
           GOTM_EXTERNALS_KEY: ${{ secrets.GOTM_EXTERNALS_KEY }}
+          GOTM_ADDONS_TOKEN: ${{ secrets.GOTM_ADDONS_TOKEN }}
         run: tools/v8_preview.sh docs/_build/html/v8
       - name: Scientific documentation as PDF (gotm.pdf)
         if: env.BUILD_PDF == 'true'
