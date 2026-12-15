@@ -44,6 +44,14 @@ if [ -n "${GOTM_ADDONS_TOKEN:-}" ]; then
   export GIT_CONFIG_GLOBAL="$work/gitconfig"
   git config --file "$GIT_CONFIG_GLOBAL" \
     url."https://x-access-token:${GOTM_ADDONS_TOKEN}@github.com/gotm-model/".insteadOf https://github.com/gotm-model/
+  # say why when the token cannot read an add-on (git's message; Actions masks the token)
+  for r in massflux airsea cf-input ket; do
+    if out=$(git ls-remote https://github.com/gotm-model/$r.git HEAD 2>&1); then
+      echo "GOTM_ADDONS_TOKEN: can read gotm-model/$r"
+    else
+      echo "GOTM_ADDONS_TOKEN: cannot read gotm-model/$r: $(echo "$out" | tail -1)"
+    fi
+  done
 else
   echo "no GOTM_ADDONS_TOKEN: the private add-ons are left out of the GOTM 8 preview"
 fi
