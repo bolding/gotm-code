@@ -650,6 +650,15 @@
 #ifdef _ICE_
    call post_init_ice(ta,S(nlev))
 #endif
+!  The surface stress as in step_surface: kinematic (m2/s2), as the output and the mean
+!  flow expect it (do_airsea gives it in Pa); without this the initial record had it in Pa
+   if (ice_cover .gt. 0) then
+      tx = 0._rk
+      ty = 0._rk
+   else
+      tx = tx/rho0
+      ty = ty/rho0
+   end if
 
    ! Call stratification to make sure density has sensible value.
    ! This is needed to ensure the initial density is saved correctly, and also for FABM.
