@@ -48,7 +48,22 @@ html_logo = os.path.join(HERE, "..", "images", "gotm-icon-512.png")
 html_title = f"GOTM {release}: scientific documentation"
 html_static_path = ["_static", "../source/_static"]
 html_css_files = ["gotm.css", "gotm-front.css"]
+# A look of its own (it opens in a window of its own): teal instead of furo's blue, a
+# paper-coloured left column and serif headings, as a printed manual; the user guide keeps
+# furo's colours.
 html_theme_options = {
+    "light_css_variables": {
+        "color-brand-primary": "#0b6e69",
+        "color-brand-content": "#0b6e69",
+        "color-sidebar-background": "#f5f3ec",
+        "color-sidebar-item-background--hover": "#ebe7da",
+    },
+    "dark_css_variables": {
+        "color-brand-primary": "#5cc8bd",
+        "color-brand-content": "#5cc8bd",
+        "color-sidebar-background": "#1d2422",
+        "color-sidebar-item-background--hover": "#26302d",
+    },
     "announcement": "Development version of GOTM 7: the code and this documentation are work in progress. "
                     "<a href=\"/gotm/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
 }

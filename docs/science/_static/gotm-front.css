@@ -9,3 +9,9 @@
 .gotm-front-motto { font-size: 1.2em; margin-top: 1.5em !important; }
 /* the page title is the front page itself (the heading stays for the menu and the tab) */
 section:has(> .gotm-front) > h1 { display: none; }
+
+/* The scientific documentation's own look (conf.py: colours): serif headings, as in the
+   printed manual */
+article h1, article h2, article h3, article h4, .sidebar-brand-text {
+  font-family: "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+}
