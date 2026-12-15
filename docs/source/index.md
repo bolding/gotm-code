@@ -37,10 +37,15 @@ fortran_index
 python_index
 workflow
 cases
-science
 publications
 developers
 tests
 authors
 history
+```
+
+```{toctree}
+:hidden:
+
+science
 ```
