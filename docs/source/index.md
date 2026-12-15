@@ -23,11 +23,14 @@ bit-identical.
 
 All contributors, and the users who helped improve GOTM: {doc}`authors`.
 
+Questions, news and bug reports: {doc}`getting_help`.
+
 ```{toctree}
 :maxdepth: 2
 :hidden:
 
 releases
+getting_help
 getting_code
 updating
 fortran_index

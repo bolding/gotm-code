@@ -6,6 +6,12 @@ GOTM - the **G**eneral **O**cean **T**urbulence **M**odel is an ambitious name f
 
 Further information about GOTM can be found [here](https://gotm.net).
 
+## Getting help
+
+- Questions: [Discussions, Q&A](https://github.com/gotm-model/code/discussions/categories/q-a)
+- News and releases: [Discussions, Announcements](https://github.com/gotm-model/code/discussions/categories/announcements) ("Watch" the repository to be told)
+- Bugs: [issues](https://github.com/gotm-model/code/issues/new/choose)
+
 ## Two roads: Fortran and Python
 
 GOTM can be used in two ways, and both give bit-identical results:
