@@ -28,8 +28,10 @@ New features or changes you would like to see go in
 
 ## Reporting problems
 
-GOTM crashes, gives wrong results or does not build: open an
-[issue](https://github.com/gotm-model/gotm/issues/new/choose). Please include
+GOTM crashes, gives wrong results or does not build: look in the
+[issues](https://github.com/gotm-model/gotm/issues) first, the problem may be known already
+(add what you found to that issue); otherwise open a
+[new issue](https://github.com/gotm-model/gotm/issues/new/choose). Please include
 
 - the GOTM version (the output of `gotm --version` or `gotm-py --version`);
 - the operating system, the compiler and its version, and how GOTM was built (CMake,
