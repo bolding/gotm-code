@@ -12,5 +12,4 @@ Contributing <developers_contributing>
 Writing an add-on <developers_addons>
 Releases <developers_releases>
 Documentation to do <developers_documentation>
-Reporting problems <developers_problems>
 ```

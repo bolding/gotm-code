@@ -6,10 +6,13 @@ GOTM - the **G**eneral **O**cean **T**urbulence **M**odel is an ambitious name f
 
 Further information about GOTM can be found [here](https://gotm.net).
 
-## Getting help
+## Communication
+
+On GitHub, not by email ([details](https://gotm.net/gotm/communication.html)):
 
 - Questions: [Discussions, Q&A](https://github.com/gotm-model/gotm/discussions/categories/q-a)
 - News and releases: [Discussions, Announcements](https://github.com/gotm-model/gotm/discussions/categories/announcements) ("Watch" the repository to be told)
+- Ideas: [Discussions, Ideas](https://github.com/gotm-model/gotm/discussions/categories/ideas)
 - Bugs: [issues](https://github.com/gotm-model/gotm/issues/new/choose)
 
 ## Two roads: Fortran and Python
