@@ -140,6 +140,27 @@ cmake --build build/check
 ```
 ````
 
+### Clean builds and fresh builds
+
+To build everything again, without configuring again (the options are kept):
+
+```sh
+cmake --build build --target clean          # remove what the build made
+cmake --build build --clean-first           # clean, then build
+cmake --build --preset standard --clean-first
+```
+
+To start over completely, also forgetting the options and the compiler that were chosen
+(the cache, `CMakeCache.txt`):
+
+```sh
+cmake --fresh --preset standard             # CMake 3.24 or newer
+rm -rf build/standard                       # or remove the build directory
+```
+
+CMake has no command that removes a build directory; as all builds are in `build/`,
+`rm -rf build/<name>` is the way.
+
 ### Python
 
 ```sh
@@ -350,6 +371,7 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 | after a change of `build_config.yaml` | `python tools/configure.py --presets`, commit `CMakePresets.json` too |
 | the Python package from a build | `cmake --build --preset <name> --target pip_install` |
 | build a preset | `cmake --preset <name>` (once), then `cmake --build --preset <name>` |
+| build again from scratch | `cmake --build build --clean-first`; also the options: `cmake --fresh --preset <name>` |
 | rebuild the Python package | `pip install --no-build-isolation -e .` |
 | see what the package was built from | `gotm-py info` |
 | run a setup | `gotm` or `gotm-py run` in its directory |
