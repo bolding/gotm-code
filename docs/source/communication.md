@@ -40,6 +40,10 @@ GOTM crashes, gives wrong results or does not build: look in the
 - a setup that shows the problem: one of the {doc}`cases <cases>`, or your `gotm.yaml`
   and its input files.
 
+Issues are labelled with the version they concern (`GOTM 6`, `GOTM 7`, `GOTM 8`): the
+form asks for it. To see the issues of one version, click its label, e.g.
+[GOTM 7](https://github.com/gotm-model/gotm/issues?q=is%3Aissue+is%3Aopen+label%3A%22GOTM+7%22).
+
 Not sure whether it is a bug? Ask in Q&A first.
 
 ## Changing GOTM

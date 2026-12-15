@@ -20,6 +20,18 @@ body:
       description: The case (one of gotm-cases, or attach your gotm.yaml and input files) and the commands you ran.
     validations:
       required: true
+  - type: dropdown
+    id: line
+    attributes:
+      label: GOTM version line
+      description: Sets the label the issues are sorted by (the exact version goes below).
+      options:
+        - GOTM 6 (master, releases 6.x)
+        - GOTM 7 (branch pre-v7, in development)
+        - GOTM 8 (preview)
+        - older than GOTM 6
+    validations:
+      required: true
   - type: input
     id: version
     attributes:

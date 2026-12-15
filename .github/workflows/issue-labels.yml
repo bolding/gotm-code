@@ -1,0 +1,35 @@
+name: Issue labels
+# Labels a new or edited issue with the GOTM version line chosen in the bug report form
+# ("GOTM version line"): GOTM 6, GOTM 7, GOTM 8 or "GOTM older". Issues events run this file
+# from the default branch (master).
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label by version line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | awk '/^### GOTM version line/{f=1;next} f&&NF{print;exit}')
+          case "$line" in
+            "GOTM 6"*) label="GOTM 6" ;;
+            "GOTM 7"*) label="GOTM 7" ;;
+            "GOTM 8"*) label="GOTM 8" ;;
+            older*)    label="GOTM older" ;;
+            *) echo "no version line in the issue"; exit 0 ;;
+          esac
+          others=()
+          for l in "GOTM 6" "GOTM 7" "GOTM 8" "GOTM older"; do
+            [ "$l" != "$label" ] && others+=(--remove-label "$l")
+          done
+          gh issue edit "$NUMBER" -R "$REPO" --add-label "$label" "${others[@]}"
