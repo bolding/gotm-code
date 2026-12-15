@@ -9,9 +9,9 @@
 # Needs the read-only deploy keys of gotm-v8 and externals in GOTM_V8_KEY and
 # GOTM_EXTERNALS_KEY (secrets of gotm-model/gotm); without them it does nothing.
 # The add-ons' pages and chapters (docs/Makefile: the externals repository's
-# tools/addon_docs.py) fetch the add-ons over https; while they are private, they need
-# GOTM_ADDONS_TOKEN (a secret too: a token that can read the gotm-model add-on
-# repositories). Without it the preview is built without them.
+# tools/addon_docs.py) fetch the add-ons from https://github.com/gotm-model/<name>; while
+# they are private, GOTM_ADDON_KEYS (a secret too) holds a read-only deploy key for each
+# (see below). Without it the preview is built without them.
 set -euo pipefail
 dest=$(realpath -m "$1")
 if [ -z "${GOTM_V8_KEY:-}" ] || [ -z "${GOTM_EXTERNALS_KEY:-}" ]; then
@@ -40,20 +40,32 @@ GIT_SSH_COMMAND=$(ssh_cmd ext.key) git clone -q git@github.com:gotm-model/extern
 git -C "$work/v8/docs/_externals" checkout -q "$pin"
 
 export GIT_TERMINAL_PROMPT=0        # never wait for a password
-if [ -n "${GOTM_ADDONS_TOKEN:-}" ]; then
+# The private add-ons: one read-only deploy key each, all in GOTM_ADDON_KEYS as blocks
+# "### <repository>" followed by the private key. https://github.com/gotm-model/<repository>
+# is then cloned over ssh with that key (an ssh host alias per add-on).
+if [ -n "${GOTM_ADDON_KEYS:-}" ]; then
   export GIT_CONFIG_GLOBAL="$work/gitconfig"
-  git config --file "$GIT_CONFIG_GLOBAL" \
-    url."https://x-access-token:${GOTM_ADDONS_TOKEN}@github.com/gotm-model/".insteadOf https://github.com/gotm-model/
-  # say why when the token cannot read an add-on (git's message; Actions masks the token)
-  for r in massflux airsea cf-input ket; do
-    if out=$(git ls-remote https://github.com/gotm-model/$r.git HEAD 2>&1); then
-      echo "GOTM_ADDONS_TOKEN: can read gotm-model/$r"
+  : > "$work/ssh_config"
+  printf '%s\n' "$GOTM_ADDON_KEYS" | awk -v dir="$work" '
+    /^### /{name=$2; file=dir "/addon-" name ".key"; print name > (dir "/addons.txt"); next}
+    name{print > file}'
+  while read -r r; do
+    chmod 600 "$work/addon-$r.key"
+    printf 'Host gotm-addon-%s\n  HostName github.com\n  User git\n  IdentityFile %s\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n' \
+      "$r" "$work/addon-$r.key" >> "$work/ssh_config"
+    git config --file "$GIT_CONFIG_GLOBAL" \
+      url."gotm-addon-$r:gotm-model/$r".insteadOf "https://github.com/gotm-model/$r"
+  done < "$work/addons.txt"
+  export GIT_SSH_COMMAND="ssh -F $work/ssh_config"
+  while read -r r; do
+    if out=$(git ls-remote "https://github.com/gotm-model/$r.git" HEAD 2>&1); then
+      echo "add-on keys: can read gotm-model/$r"
     else
-      echo "GOTM_ADDONS_TOKEN: cannot read gotm-model/$r: $(echo "$out" | tail -1)"
+      echo "add-on keys: cannot read gotm-model/$r: $(echo "$out" | tail -1)"
     fi
-  done
+  done < "$work/addons.txt"
 else
-  echo "no GOTM_ADDONS_TOKEN: the private add-ons are left out of the GOTM 8 preview"
+  echo "no GOTM_ADDON_KEYS: the private add-ons are left out of the GOTM 8 preview"
 fi
 make -C "$work/v8/docs" html
 rm -rf "$dest"
