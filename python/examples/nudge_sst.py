@@ -4,7 +4,7 @@
 # # GOTM from Python: nudging towards an external SST
 #
 # The tutorial of the GOTM documentation
-# (https://gotm.net/source/tutorials/nudge_sst.html) as a script and a notebook: run
+# (https://gotm.net/gotm/tutorials/nudge_sst.html) as a script and a notebook: run
 # the test case `nns_annual`, add a component that nudges the temperature of the top
 # layer towards an external sea surface temperature (SST), and compare the runs.
 #

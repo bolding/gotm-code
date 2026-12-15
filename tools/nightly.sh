@@ -37,10 +37,10 @@
 #   GOTM_NIGHTLY_HOST     the machine the nightly run belongs to          (default: orca)
 #   GOTM_NIGHTLY_ANY_HOST=1   run on any machine (for a manual test)
 #   GOTM_NIGHTLY_WORK     clones, build and logs                (default: ~/.cache/gotm-nightly)
-#   GOTM_REPO, GOTM_BRANCH            code to test   (default: gotm-model/code, main)
+#   GOTM_REPO, GOTM_BRANCH            code to test   (default: gotm-model/gotm, main)
 #   GOTM_CASES_REPO, GOTM_CASES_BRANCH  test cases   (default: gotm-model/cases, master)
-#   GOTM_RESULTS_REPO     where the branch "nightly" is pushed (default: git@github.com:gotm-model/code.git)
-#   GOTM_DOCS_REPO, GOTM_DOCS_REF   documentation workflow to start (default: gotm-model/code, main)
+#   GOTM_RESULTS_REPO     where the branch "nightly" is pushed (default: git@github.com:gotm-model/gotm.git)
+#   GOTM_DOCS_REPO, GOTM_DOCS_REF   documentation workflow to start (default: gotm-model/gotm, main)
 #   GOTM_CONDA_ENV        conda environment, made from environment.yml if missing (default: gotm-nightly)
 #   GOTM_CONDA_SH         conda's profile script        (default: found under ~/miniconda3, ...)
 #   NO_PUSH=1             write results.json, but do not push it or start the documentation build
@@ -56,12 +56,12 @@ if [ "$(hostname -s)" != "$NIGHTLY_HOST" ] && [ -z "${GOTM_NIGHTLY_ANY_HOST:-}" 
   exit 0
 fi
 WORK="${GOTM_NIGHTLY_WORK:-${XDG_CACHE_HOME:-$HOME/.cache}/gotm-nightly}"
-REPO="${GOTM_REPO:-https://github.com/gotm-model/code.git}"
+REPO="${GOTM_REPO:-https://github.com/gotm-model/gotm.git}"
 BRANCH="${GOTM_BRANCH:-main}"
 CASES_REPO="${GOTM_CASES_REPO:-https://github.com/gotm-model/cases.git}"
 CASES_BRANCH="${GOTM_CASES_BRANCH:-master}"
-RESULTS_REPO="${GOTM_RESULTS_REPO:-git@github.com:gotm-model/code.git}"
-DOCS_REPO="${GOTM_DOCS_REPO:-gotm-model/code}"
+RESULTS_REPO="${GOTM_RESULTS_REPO:-git@github.com:gotm-model/gotm.git}"
+DOCS_REPO="${GOTM_DOCS_REPO:-gotm-model/gotm}"
 DOCS_REF="${GOTM_DOCS_REF:-main}"
 ENV_NAME="${GOTM_CONDA_ENV:-gotm-nightly}"
 mkdir -p "$WORK"

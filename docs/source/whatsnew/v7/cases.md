@@ -12,6 +12,6 @@ is still to open.
 
 ## Commits
 
-- 2026-12-08 [dce47e0b](https://github.com/gotm-model/code/commit/dce47e0b) Configuration format checks: CI, a pre-push hook, and converting the cases
+- 2026-12-08 [dce47e0b](https://github.com/gotm-model/gotm/commit/dce47e0b) Configuration format checks: CI, a pre-push hook, and converting the cases
 
 Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

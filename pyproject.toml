@@ -35,8 +35,8 @@ docs = ["sphinx", "furo", "myst-parser", "ford"]
 
 [project.urls]
 Homepage = "https://gotm.net"
-Repository = "https://github.com/gotm-model/code"
-Documentation = "https://gotm.net/source/"
+Repository = "https://github.com/gotm-model/gotm"
+Documentation = "https://gotm.net/gotm/"
 
 [project.scripts]
 gotm-py = "gotm.cli:main"

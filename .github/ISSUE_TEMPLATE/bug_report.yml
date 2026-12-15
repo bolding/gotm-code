@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Questions about using GOTM belong in [Discussions (Q&A)](https://github.com/gotm-model/code/discussions/categories/q-a).
+        Questions about using GOTM belong in [Discussions (Q&A)](https://github.com/gotm-model/gotm/discussions/categories/q-a).
   - type: textarea
     id: what
     attributes:

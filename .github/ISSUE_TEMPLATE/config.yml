@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or help with a setup
-    url: https://github.com/gotm-model/code/discussions/categories/q-a
+    url: https://github.com/gotm-model/gotm/discussions/categories/q-a
     about: Ask how to build, configure or run GOTM in Discussions (Q&A), not as an issue.
   - name: Idea or feature request
-    url: https://github.com/gotm-model/code/discussions/categories/ideas
+    url: https://github.com/gotm-model/gotm/discussions/categories/ideas
     about: Suggest new features or changes in Discussions (Ideas).
   - name: Announcements
-    url: https://github.com/gotm-model/code/discussions/categories/announcements
+    url: https://github.com/gotm-model/gotm/discussions/categories/announcements
     about: Releases and other news. Use "Watch" on the repository to be told about them.

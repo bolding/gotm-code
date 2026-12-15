@@ -308,7 +308,7 @@ git add -A && git commit
 git push -u origin fix/my-change             # to your fork
 ```
 
-Then open a pull request into `gotm-model/code:main` on GitHub. One feature or fix per
+Then open a pull request into `gotm-model/gotm:main` on GitHub. One feature or fix per
 pull request, small and self-contained; a change that needs new test cases uses a branch
 of the same name in gotm-cases. CI runs the jobs the change needs; after review, the pull
 request is merged as one commit. Afterwards: update your `main` (above) and

@@ -83,7 +83,7 @@ html_static_path = ["_static"]
 html_css_files = ["gotm.css"]
 html_theme_options = {
     "announcement": "Development version of GOTM 7: the code and this documentation are work in progress. "
-                    "<a href=\"/source/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
+                    "<a href=\"/gotm/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
 }
 
 # The date of the last change, below the title in the left column (_templates/sidebar/brand.html):

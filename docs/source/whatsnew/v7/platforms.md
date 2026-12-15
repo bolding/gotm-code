@@ -16,6 +16,6 @@ on the linker's path (`LIBRARY_PATH=$(brew --prefix)/lib`).
 
 ## Commits
 
-- 2026-12-11 [4c1ac8a8](https://github.com/gotm-model/code/commit/4c1ac8a8) CI: not on the test/\* branches (Windows, macOS: rebased onto pre-v7 and force-pushed)
+- 2026-12-11 [4c1ac8a8](https://github.com/gotm-model/gotm/commit/4c1ac8a8) CI: not on the test/\* branches (Windows, macOS: rebased onto pre-v7 and force-pushed)
 
 Back to {doc}`GOTM 7.0.0 </whatsnew/v7.0.0>` · {doc}`What's done, planned and wanted </releases>`.

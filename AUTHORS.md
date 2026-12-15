@@ -47,7 +47,7 @@ Karsten Bolding:
 ## Users
 
 GOTM has improved greatly through its users: questions, bug reports, test cases and
-suggestions on the mailing list, in [GitHub issues](https://github.com/gotm-model/code/issues)
+suggestions on the mailing list, in [GitHub issues](https://github.com/gotm-model/gotm/issues)
 and at workshops over more than 25 years. Among those credited in the history of the code:
 Hakase Hayashida, Markus Kreus, Patrizio Mariani, Paul McCloghrie and Mira Schmitt.
 Thank you all.

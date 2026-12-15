@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # The GOTM 8 preview: the documentation of the branch pre-v8 of gotm-model/gotm-v8 (a
 # private repository), built into DEST (docs/_build/html/v8 in the Documentation workflow,
-# i.e. https://gotm.net/source/v8/). It is not in any navigation or search index: the only
+# i.e. https://gotm.net/gotm/v8/). It is not in any navigation or search index: the only
 # link is the banner of the GOTM 7 documentation, and its pages say "noindex".
 #
 #   tools/v8_preview.sh DEST
 #
 # Needs the read-only deploy keys of gotm-v8 and externals in GOTM_V8_KEY and
-# GOTM_EXTERNALS_KEY (secrets of gotm-model/source); without them it does nothing.
+# GOTM_EXTERNALS_KEY (secrets of gotm-model/gotm); without them it does nothing.
 # The add-ons' pages and chapters (docs/Makefile: the externals repository's
 # tools/addon_docs.py) fetch the add-ons over https; while they are private, they need
 # GOTM_ADDONS_TOKEN (a secret too: a token that can read the gotm-model add-on
@@ -26,7 +26,7 @@ chmod 600 "$work"/*.key
 ssh_cmd() { echo "ssh -i $work/$1 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"; }
 
 GIT_SSH_COMMAND=$(ssh_cmd v8.key) git clone -q --branch pre-v8 git@github.com:gotm-model/gotm-v8.git "$work/v8"
-git -C "$work/v8" fetch -q --no-recurse-submodules https://github.com/gotm-model/code.git 'refs/tags/v*:refs/tags/v*' || true
+git -C "$work/v8" fetch -q --no-recurse-submodules https://github.com/gotm-model/gotm.git 'refs/tags/v*:refs/tags/v*' || true
 # the externals pin: set(GOTM_EXTERNALS_COMMIT <sha>), else a literal GIT_TAG <sha>
 pin=$(sed -n 's/^ *set(GOTM_EXTERNALS_COMMIT *\([0-9a-f]\{7,\}\).*/\1/p' "$work/v8/CMakeLists.txt" | head -1)
 if [ -z "$pin" ]; then
@@ -65,7 +65,7 @@ import re, sys
 from pathlib import Path
 dest, commit = Path(sys.argv[1]), sys.argv[2]
 text = (f'Preview of GOTM 8 (branch pre-v8, <code>{commit}</code>): in development, not released. '
-        'The current version is <a href="/source/">GOTM 7</a>.')
+        'The current version is <a href="/gotm/">GOTM 7</a>.')
 banner = ('<div style="background:#f0a000;color:#000;text-align:center;padding:0.4rem;'
           f'font-size:0.9rem">{text}</div>')
 for f in dest.rglob("*.html"):

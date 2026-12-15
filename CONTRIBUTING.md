@@ -1,8 +1,8 @@
 # Contributing to GOTM
 
 Every change comes in through a public pull request from a fork into `main` of
-gotm-model/code. The step-by-step description is in the documentation:
-[Contributing](https://gotm.net/source/developers_contributing.html) (`docs/source/developers_contributing.md`).
+gotm-model/gotm. The step-by-step description is in the documentation:
+[Contributing](https://gotm.net/gotm/developers_contributing.html) (`docs/source/developers_contributing.md`).
 
 ## Branches and releases
 

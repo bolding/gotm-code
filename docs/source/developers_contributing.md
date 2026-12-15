@@ -2,30 +2,28 @@
 
 Everyone, the GOTM developers included, changes GOTM the same way: in their own fork,
 on a branch, and through a **public pull request** into `main` of
-[gotm-model/code](https://github.com/gotm-model/code). The steps below use the command
+[gotm-model/gotm](https://github.com/gotm-model/gotm). The steps below use the command
 line; the same can be done in GitHub's web interface or in an editor with Git support.
 
 ## 1. Fork and clone
 
 A personal GitHub repository, a fork of GOTM, is **required**: all work is pushed there,
 and every pull request comes from it. Nobody, the GOTM developers included, pushes
-branches to gotm-model/code.
+branches to gotm-model/gotm.
 
-Make a fork of [gotm-model/code](https://github.com/gotm-model/code) on GitHub
+Make a fork of [gotm-model/gotm](https://github.com/gotm-model/gotm) on GitHub
 (the *Fork* button), then clone your fork with its submodules and add the GOTM
 repository as `upstream`:
 
 ```sh
 git clone --recurse-submodules https://github.com/<you>/code.git gotm
 cd gotm
-git remote add upstream https://github.com/gotm-model/code.git
+git remote add upstream https://github.com/gotm-model/gotm.git
 ```
 
 ```{note}
-Until GOTM 7 is released, its code is on the branch `pre-v7` of
-[gotm-model/source](https://github.com/gotm-model/source), not in gotm-model/code (see
-{doc}`getting_code`): fork gotm-model/source and clone your fork with
-`--branch pre-v7`; `upstream` is `https://github.com/gotm-model/source.git`.
+Until GOTM 7 is released, its code is on the branch `pre-v7` (see {doc}`getting_code`):
+clone your fork with `--branch pre-v7`.
 ```
 
 The test cases go next to it, in `../gotm-cases`, as described in {ref}`get-cases`:
@@ -162,7 +160,7 @@ Fortran reference with FORD (see `docs/Makefile`). It needs `sphinx`, `furo`,
 `myst-parser`, `sphinxcontrib-bibtex`, `ford`, `numpy` and `pyyaml`. `make -C docs pdf`
 builds the scientific documentation also as PDF (`docs/_build/html/gotm.pdf`); it needs
 XeLaTeX (TeX Live) and the FreeFont fonts. The documentation is published at
-<https://gotm.net/source/> on every push to `main`; the PDF is rebuilt only for a release
+<https://gotm.net/gotm/> on every push to `main`; the PDF is rebuilt only for a release
 (a tag `v*`), other builds keep the published one.
 
 ## 6. Commit and push to your fork
@@ -179,7 +177,7 @@ git push -u origin fix/my-change
 ## 7. Open a pull request
 
 On GitHub, open a pull request from `<you>:fix/my-change` into
-`gotm-model/code:main`. Describe:
+`gotm-model/gotm:main`. Describe:
 
 - what the change does and why;
 - whether results change (and which), or that the test cases are bit-identical;

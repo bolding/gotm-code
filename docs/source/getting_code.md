@@ -2,17 +2,16 @@
 
 GOTM is on GitHub, with its submodules (FABM, CVMix, STIM, flexout, ...). This
 documentation is for GOTM 7, which is in development on the branch `pre-v7` of
-[gotm-model/source](https://github.com/gotm-model/source); until it is released, clone
+[gotm-model/gotm](https://github.com/gotm-model/gotm); until it is released, clone
 that branch (into the folder `code`, as the pages below expect):
 
 ```sh
-git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/source.git code
+git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/gotm.git code
 ```
 
 ```{note}
-A plain clone gives a default branch, which is not this version: the `master` of
-[gotm-model/code](https://github.com/gotm-model/code) is the GOTM 6 line, the `main` of
-gotm-model/source an earlier development line. The builds described here (the Python
+A plain clone gives the default branch `master`, which is not this version: `master` is
+the GOTM 6 line, `main` an earlier development line. The builds described here (the Python
 package in particular) work only with `pre-v7`.
 ```
 

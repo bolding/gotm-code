@@ -4,7 +4,7 @@
 # # Several runs at once: an ensemble and several columns
 #
 # The tutorial of the GOTM documentation
-# (https://gotm.net/source/tutorials/several_runs.html) as a script and a notebook. Part 1
+# (https://gotm.net/gotm/tutorials/several_runs.html) as a script and a notebook. Part 1
 # runs `nns_annual` with five values of the turbulence parameter `k_min`, side by side in
 # worker processes (`gotm.Ensemble`). Part 2 runs five columns in one process
 # (`gotm.Columns`), each with the wind scaled by a different factor.

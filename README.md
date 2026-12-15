@@ -1,4 +1,4 @@
-[![CI](https://github.com/gotm-model/code/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/code/actions/workflows/ci.yml) [![Documentation](https://img.shields.io/badge/docs-gotm.net%2Fsource-blue)](https://gotm.net/source/)
+[![CI](https://github.com/gotm-model/gotm/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/gotm/actions/workflows/ci.yml) [![Documentation](https://img.shields.io/badge/docs-gotm.net%2Fgotm-blue)](https://gotm.net/gotm/)
 
 ## What is GOTM?
 
@@ -8,9 +8,9 @@ Further information about GOTM can be found [here](https://gotm.net).
 
 ## Getting help
 
-- Questions: [Discussions, Q&A](https://github.com/gotm-model/code/discussions/categories/q-a)
-- News and releases: [Discussions, Announcements](https://github.com/gotm-model/code/discussions/categories/announcements) ("Watch" the repository to be told)
-- Bugs: [issues](https://github.com/gotm-model/code/issues/new/choose)
+- Questions: [Discussions, Q&A](https://github.com/gotm-model/gotm/discussions/categories/q-a)
+- News and releases: [Discussions, Announcements](https://github.com/gotm-model/gotm/discussions/categories/announcements) ("Watch" the repository to be told)
+- Bugs: [issues](https://github.com/gotm-model/gotm/issues/new/choose)
 
 ## Two roads: Fortran and Python
 
@@ -86,14 +86,14 @@ it, the build is the same as before.
 
 ### Getting the code, building and the test cases
 
-The full description is in the documentation: [Getting the code](https://gotm.net/source/getting_code.html),
-then [Fortran](https://gotm.net/source/fortran_index.html) or [Python](https://gotm.net/source/python_index.html).
+The full description is in the documentation: [Getting the code](https://gotm.net/gotm/getting_code.html),
+then [Fortran](https://gotm.net/gotm/fortran_index.html) or [Python](https://gotm.net/gotm/python_index.html).
 In short, clone the code (GOTM 7, in development on the branch `pre-v7` of
-gotm-model/source; a default branch is not this version) and the test cases next to each
+gotm-model/gotm; a default branch is not this version) and the test cases next to each
 other:
 
 ```
-git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/source.git code
+git clone --recurse-submodules --branch pre-v7 https://github.com/gotm-model/gotm.git code
 git clone --branch v7 https://github.com/gotm-model/cases.git gotm-cases
 cd code
 ```
@@ -118,5 +118,5 @@ cd ../gotm-cases/nns_annual
 gotm
 ```
 
-Contributing: see the [developers page](https://gotm.net/source/developers.html) and
+Contributing: see the [developers page](https://gotm.net/gotm/developers.html) and
 [CONTRIBUTING.md](CONTRIBUTING.md).

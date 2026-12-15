@@ -1,7 +1,7 @@
 name: Documentation
 # Builds the documentation (Sphinx for Python and the scientific documentation, FORD for
 # Fortran, the scientific documentation also as PDF) and publishes it
-# with GitHub Pages at https://gotm.net/source/
+# with GitHub Pages at https://gotm.net/gotm/
 # The PDF is built only for a release (a tag v*) or when asked (manual run, pdf: true);
 # every other build keeps the published PDF.
 # The Tests page uses the nightly results in the branch "nightly" (tools/nightly.sh starts
@@ -37,8 +37,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0      # tags and history for the What's new page
-      - name: Release tags of gotm-model/code (6.0.x are on a release branch)
-        run: git fetch --no-recurse-submodules https://github.com/gotm-model/code.git 'refs/tags/v*:refs/tags/v*' || true
+      - name: Release tags (6.0.x are on a release branch)
+        run: git fetch --no-recurse-submodules https://github.com/gotm-model/gotm.git 'refs/tags/v*:refs/tags/v*' || true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -63,7 +63,7 @@ jobs:
             echo "no branch nightly yet"
           fi
       - name: Build
-        run: make -C docs html      # links to commits: gotm-model/code (the 6.0.x commits are only there)
+        run: make -C docs html      # links to commits: gotm-model/gotm
       # The GOTM 8 preview (pre-v8 of the private gotm-model/gotm-v8) at v8/, linked only
       # from the banner; a failure here must not stop the GOTM 7 documentation.
       - name: GOTM 8 preview
@@ -78,7 +78,7 @@ jobs:
         run: make -C docs pdf
       - name: Keep the published PDF
         if: env.BUILD_PDF != 'true'
-        run: curl -fsSL -o docs/_build/html/gotm.pdf https://gotm.net/source/gotm.pdf || echo "no published PDF"
+        run: curl -fsSL -o docs/_build/html/gotm.pdf https://gotm.net/gotm/gotm.pdf || echo "no published PDF"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html

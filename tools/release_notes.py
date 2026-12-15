@@ -30,7 +30,7 @@ item shows it, a done one its date and commit instead: given in the YAML
 (done: {date: ..., commit: ...}), or with done: true those of the last commit listed on
 the item's page ("- YYYY-MM-DD [hash](...)" lines).
 
-The repository for the links is $GOTM_REPO (default gotm-model/code). Needs the tags and
+The repository for the links is $GOTM_REPO (default gotm-model/gotm). Needs the tags and
 the history (actions/checkout with fetch-depth: 0); without them only the highlights.
 """
 import os
@@ -43,7 +43,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "releases"
-REPO = os.environ.get("GOTM_REPO", "gotm-model/code")
+REPO = os.environ.get("GOTM_REPO", "gotm-model/gotm")
 FIRST = (6, 0, 0)        # older releases: GitHub
 MAIN = (7, 0, 0)         # releases on main (6.0.x: on a release branch)
 MAX = 100                # characters of a subject

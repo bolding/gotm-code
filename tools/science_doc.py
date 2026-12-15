@@ -236,7 +236,7 @@ of GOTM; an alternative for lakes is
 
 The list is kept by hand in `docs/gotm_pub.bib`. To add your publication, open a pull
 request that adds its BibTeX entry (with the DOI) to that file, or send the entry in an
-[issue](https://github.com/gotm-model/code/issues).
+[issue](https://github.com/gotm-model/gotm/issues).
 
 The references of the scientific documentation are listed in its
 [References](science/references.html).

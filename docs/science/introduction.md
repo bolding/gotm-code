@@ -129,7 +129,7 @@ GOTM are introduced in a practical way.
 This part of the documentation describes the science and its implementation. How to
 build and run GOTM and its test cases is described in [Building GOTM](../building.html),
 [Running GOTM from Fortran](../running_fortran.html) and [the test cases](../cases.html); questions and bug reports go to the
-[issues](https://github.com/gotm-model/code/issues) of GOTM on GitHub.
+[issues](https://github.com/gotm-model/gotm/issues) of GOTM on GitHub.
 
 ## Acknowledgements
 
