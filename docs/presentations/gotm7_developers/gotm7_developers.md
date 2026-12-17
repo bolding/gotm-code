@@ -260,18 +260,19 @@ How new code comes into GOTM from GOTM 8 – and the words we use for it
 - **Dependency**: an external GOTM uses as it is – flexout, GSW, chrono
 - **Add-on**: an external with an **adapter** (GOTM's side of it) and an `addon.yaml`; its kind is
     - **extension**: another way to do something GOTM already does – airsea, AeroBulk, cf-input, massflux
-    - **plug-in**: something GOTM does not do at all – FABM (biogeochemistry), STIM (ice)
+    - **plug-in**: something GOTM does not do at all – FABM (biogeochemistry), STIM (ice), seagrass
 - Dependencies and add-ons are **required** or **optional** (a switch): airsea is a required add-on, FABM an optional one
 
 ::: notes
-Built in is GOTM's own code, reviewed in the GOTM repository – seagrass, for example. An external is code from another repository that somebody else looks after; GOTM pins the commit it uses, so a new version can never change results unnoticed. A dependency is an external GOTM uses as it is; an add-on has an adapter: its configuration, the links to GOTM's arrays, the calls in the time step. Extension and plug-in say what an add-on does; they are the kind in its addon.yaml. No add-on is ever built in: code in GOTM's own repository is simply GOTM. Required or optional is a separate question, for dependencies and add-ons alike. These terms are defined in one place, docs/addon.md of gotm-model/externals, and tools/check_terms.py there finds the old ones. The adapter usually lives in GOTM (gotm_fabm.F90), but may live in the add-on (gotm_stim.F90 in STIM) or in another external (AeroBulk's in airsea). "Component" keeps only its Python meaning (gotm.Component).
+Built in is GOTM's own code, reviewed in the GOTM repository. Seagrass, built in until GOTM 7, becomes an add-on (a plug-in) in GOTM 8. An external is code from another repository that somebody else looks after; GOTM pins the commit it uses, so a new version can never change results unnoticed. A dependency is an external GOTM uses as it is; an add-on has an adapter: its configuration, the links to GOTM's arrays, the calls in the time step. Extension and plug-in say what an add-on does; they are the kind in its addon.yaml. No add-on is ever built in: code in GOTM's own repository is simply GOTM. Required or optional is a separate question, for dependencies and add-ons alike. These terms are defined in one place, docs/addon.md of gotm-model/externals, and tools/check_terms.py there finds the old ones. The adapter usually lives in GOTM (gotm_fabm.F90), but may live in the add-on (gotm_stim.F90 in STIM) or in another external (AeroBulk's in airsea). "Component" keeps only its Python meaning (gotm.Component).
 :::
 
 ## Externals in GOTM 8
 
 - One `externals_add` call per external, in `cmake/externals/<name>.cmake`: a git submodule or fetched by CMake, pinned to a commit
-- Required: flexout, GSW, chrono, airsea – optional: FABM (on by default), CVMix, STIM, AeroBulk, cf-input, massflux
+- Required: flexout, GSW, chrono, airsea – optional: FABM and seagrass (on by default), CVMix, STIM, AeroBulk, cf-input, massflux
 - An add-on's **adapter is one file** in GOTM, the full adapter or stubs (`#ifdef` inside): GOTM's own files change by a few lines
+- Shared sources (`drag`, `xP`, `tke_extra`) are sums: GOTM resets them each step, add-ons only **add**
 - Each add-on has an `addon.yaml`; those of other projects (FABM, STIM, CVMix, AeroBulk) are kept in gotm-model/externals
 - **Licences**: GOTM is GPL; externals have their own (FABM: EUPL-1.2 by 2027)
 - **KPP** leaves GOTM's code: an add-on of its own
@@ -327,6 +328,7 @@ The template is a complete small add-on: a relaxation equation, its YAML configu
 | AeroBulk | COARE, ECMWF, NCAR (Brodeau) | extension | through airsea; GPL v3: licence to settle |
 | airsea-kara | Kara et al. transfer coefficients | extension | beta |
 | massflux | plumes for convection (EDMF) | extension | beta; scientific review |
+| seagrass | canopies that exert friction on the flow | plug-in | moved out of GOTM: `v8/seagrass` |
 | cf-input | forcing from NetCDF (CF) | extension | development |
 | chrono | dates, calendars, the model clock | dependency | on `v8/chrono` |
 | ket | k-ε with buoyancy variance (Legay et al. 2025) | extension | development; to agree with the authors |
