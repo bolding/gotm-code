@@ -329,11 +329,23 @@ The template is a complete small add-on: a relaxation equation, its YAML configu
 | airsea-kara | Kara et al. transfer coefficients | extension | beta |
 | massflux | plumes for convection (EDMF) | extension | beta; scientific review |
 | seagrass | canopies that exert friction on the flow | plug-in | moved out of GOTM: `v8/seagrass` |
+| sediment-heat | heat stored in the sediment | plug-in | beta; GOTM and MBW: `v8/sediment-heat` |
 | cf-input | forcing from NetCDF (CF) | extension | development |
 | chrono | dates, calendars, the model clock | dependency | on `v8/chrono` |
 | ket | k-ε with buoyancy variance (Legay et al. 2025) | extension | development; to agree with the authors |
 | KPP | from GOTM's CVMix wrapper | extension | planned |
 
 ::: notes
-The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into a library of their own, for a column and for a grid (MBW uses it too), maintained by the GOTM developers. AeroBulk is Laurent Brodeau's; we have contacted him. airsea-kara adds the coefficients of Kara et al. (2000, 2005). massflux is maintained by Florian Lemarié; its results match pull request #82 on the free-convection case. cf-input reads CF-NetCDF forcing; GOTM's input manager uses it on v8/netcdf-input. chrono (EUPL-1.2) gives the CF calendars and inputs at irregular times. ket is the closure of Legay, Deremble and Burchard (2025): name and maintainer still to be agreed with the authors. KPP moves out of GOTM's code into an add-on of its own, made from the CVMix wrapper.
+The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into a library of their own, for a column and for a grid (MBW uses it too), maintained by the GOTM developers. AeroBulk is Laurent Brodeau's; we have contacted him. airsea-kara adds the coefficients of Kara et al. (2000, 2005). massflux is maintained by Florian Lemarié; its results match pull request #82 on the free-convection case. cf-input reads CF-NetCDF forcing; GOTM's input manager uses it on v8/netcdf-input. chrono (EUPL-1.2) gives the CF calendars and inputs at irregular times. ket is the closure of Legay, Deremble and Burchard (2025): name and maintainer still to be agreed with the authors. KPP moves out of GOTM's code into an add-on of its own, made from the CVMix wrapper. sediment-heat (EUPL-1.2) began in MBW and moved to an add-on, so that GOTM and MBW share it: next slide.
+:::
+
+## One add-on, two models: sediment heat
+
+- An 8 m lake, two years, a slab of 2.5 m: the sediment damps the bottom water and heats it in winter
+- MBW (3D) and GOTM (1D) call the same Fortran kernels, with the same results
+
+![](sediment_heat_shallow_lake.png)
+
+::: notes
+Heat stored in the sediment under each water column: one slab or a few layers with heat diffusion, an exchange with the lowest water that is exact for the pair (stable for any time step), and at the base no flux, a clamped temperature or a geothermal flux. It was written in MBW as a component; at KB's request it became an add-on, gotm-model/sediment-heat: Fortran kernels for many columns at once, bind(c), with a Python package that MBW now calls, and GOTM's adapter (bottom: sediment_heat in gotm.yaml). The figure is the add-on's GOTM example, the 1D version of MBW's 3D lake, with the same results: left the bottom water without sediment (grey) and with it (blue), and the sediment's top layer (dashed); middle the difference; right the heat flux from the sediment. Its page in the user guide also has time-depth diagrams of the layered sediment. The example checks that the heat budget closes; GOTM's results are bit-identical with the add-on off and after a restart.
 :::
