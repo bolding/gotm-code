@@ -2,7 +2,7 @@
 title: GOTM 7
 subtitle: What changed, how we work from now on, and what is left before the 7.0.0 tag
 author: Karsten Bolding
-date: December 2026 · GOTM developer meeting
+date: Early 2027 · GOTM developer meeting
 ---
 
 ## GOTM 7 in one slide
@@ -85,23 +85,28 @@ Three ways to run more than one column: Ensemble for independent runs in paralle
 
 # Build, code and setups
 
-## CMake for the model, scikit-build-core for Python
+## CMake presets for the model, scikit-build-core for Python
 
 ```sh
-cmake -S . -B build -G Ninja -DGOTM_USE_CVMIX=ON -DGOTM_USE_STIM=ON
+cmake --list-presets
+cmake --preset all-addons                     # configure, in build/all-addons
+cmake --build --preset all-addons
+cmake -S . -B build -DGOTM_USE_CVMIX=ON       # or by hand, with any option
 cmake --build build
-pip install .          # the Python package
+pip install .                                 # the Python package, in build/py
 ```
 
-| Option | Default |
+| Preset | What |
 |---|---|
-| `GOTM_USE_FABM`, `GOTM_USE_SEAGRASS`, `GOTM_USE_NetCDF` | ON |
-| `GOTM_USE_CVMIX`, `GOTM_USE_STIM` | OFF |
+| `standard` | CMake's defaults: FABM, seagrass and NetCDF on; CVMix and STIM off |
+| `minimal` | no FABM, no seagrass, no NetCDF: text input and output only |
+| `all-addons` | FABM, CVMix and STIM |
+| `libraries`, `python` | only the libraries for other models; also the Python front end |
 
-With conda (`environment.yml`) or the system’s own tools; `cmake --install` gives a self-contained tree.
+Also `-debug` of each; your own presets: `CMakeUserPresets.json`.
 
 ::: notes
-CMake everywhere now. scikit-build-core drives the same CMake build for the Python package. CVMix and STIM are off by default.
+Presets or the options by hand, as before: both work, the presets only save typing and keep the builds apart. ctest --preset <name> runs the tests of a preset build. The presets are named configurations from build_config.yaml, written to CMakePresets.json by tools/configure.py; VS Code, CLion and Visual Studio offer them by name. All builds live side by side under build/, or under your own build root (GOTM_BUILD_ROOT or git config gotm.buildroot). tools/configure.py also prints the plain cmake command for any combination, e.g. minimal debug. scikit-build-core drives the same CMake build for pip. The presets do not choose a compiler: with conda, activate the environment first.
 :::
 
 ## Proper Fortran kinds – and one fix that changes results
