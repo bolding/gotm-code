@@ -75,7 +75,7 @@ Instead of editing Fortran to try a nudging or a new forcing, you write a small 
 | Turbulence | columns in arrays | host models |
 | Turbulence3D | on a 3D host’s own arrays | 3D models |
 
-Each column of `gotm.Columns` gives bit for bit the result of a single run. `Turbulence` and `Turbulence3D` come from `gotm.turbulence`.
+Each column of `gotm.Columns` gives bit for bit the result of a single run. `Turbulence` and `Turbulence3D` come from `gotm.turbulence`; `Turbulence3D` columns may be shallower than the grid (`kbot`).
 
 Fortran side: `-DGOTM_BUILD_LIBRARIES_ONLY=ON` builds the turbulence closure, air-sea fluxes and utilities without the GOTM driver.
 
@@ -155,7 +155,7 @@ Every setup carries a version number. The update tool moves renamed settings and
 - **Python reference** (Sphinx autosummary) from the docstrings
 - **Tutorials** as scripts in `python/examples`, run by CI in their test case; `gotm-py notebook` makes Jupyter notebooks from them (cells marked `# %%`)
 - Pages for the **test cases** and the **publications**
-- Published at gotm.net/source on every push to `main`
+- Published at gotm.net/source: from `main` on every push after the tag; until then daily from `pre-v7`
 
 ::: notes
 The documentation now lives with the code. Equations in LaTeX in the doc comments, citations link into the bibliography. What is not fully described yet is marked @todo and listed on the "Documentation to do" page – a good first contribution.
@@ -225,24 +225,26 @@ Extensions add a choice for something GOTM already computes – a closure, air-s
 - **Built in**: the code is in the GOTM repository (`src/`)
 - **External**: its own repository and maintainers, pinned to a commit in `CMakeLists.txt` (`externals_add`), built with GOTM
 - An extension may be built in or external; **a plug-in is always external**, with an adapter
-- **Component** = an external with an adapter; its `component.yaml` says what it is: kind (extension or plug-in), maintainer, licence, tests, a real example
-- Components of other projects (FABM, STIM, CVMix) are described in gotm-model/externals – their repositories stay as they are
+- **Add-on** = an external with its adapter; its `addon.yaml` says what it is: kind (extension or plug-in), maintainer, licence, tests, a real example
+- Add-ons of other projects (FABM, STIM, CVMix) are described in gotm-model/externals – their repositories stay as they are
+- Licences: GOTM is GPL; add-ons have their own (FABM moves to the EUPL-1.2 by 2027)
 - GOTM 8: KPP becomes an external extension
 
 ::: notes
-Built in means it lives and is reviewed in the GOTM repository. External means somebody else looks after it, in its own repository, and GOTM pins the commit it uses, so a new version can never change results unnoticed. The component.yaml file is the same for GOTM and other models such as MBW.
+Built in means it lives and is reviewed in the GOTM repository. External means somebody else looks after it, in its own repository, and GOTM pins the commit it uses, so a new version can never change results unnoticed. The addon.yaml file is the same for GOTM and other models such as MBW. "Component" keeps only its Python meaning (gotm.Component). An add-on's licence must allow the combination with GOTM: FABM's EUPL-1.2 does, as the GPL v2 is one of its compatible licences.
 :::
 
-## Writing a component
+## Writing an add-on
 
-- A **guide** and a **template** (gotm-model/externals): `tools/new_component.py NAME DIR` starts a new one
+- A **guide**, a **reference** and a **template** (gotm-model/externals: `docs/writing_an_addon.md`, `docs/addon.md`, `template/`)
+- `tools/new_addon.py NAME DIR` starts a new one; `tools/check_addon.py` checks it
 - **Share GOTM's arrays** – pointers linked every step, no copies (cheap: a few pointer assignments)
 - **Kinds** from CMake, so the reals match GOTM's
 - **Tests** (`ctest -L name`) that run in seconds, and **a real example** with reference results
 - GOTM's regression tests run the example with the pinned commit
 
 ::: notes
-The template is a complete small component: a relaxation equation, its YAML configuration, tests, an example and the adapter for GOTM. The guide goes from the first decision – built in or external – to the pull request into GOTM.
+The template is a complete small add-on: a relaxation equation, its YAML configuration, tests, an example and the adapter for GOTM. The guide goes from the first decision – built in or external – to the pull request into GOTM. check_addon.py checks addon.yaml, the licence and the tests, for GOTM and for MBW alike.
 :::
 
 # Before the 7.0.0 tag
@@ -252,30 +254,33 @@ The template is a complete small component: a relaxation equation, its YAML conf
 - Preview of GOTM 7 on the branch `pre-v7`; documentation preview online
 - **FABM 3** in GOTM 7, as in 6.0.8: results bit-identical
 - **Still to do** before the tag:
-    - CI matrix with all options
-    - Windows (flang) and older gfortran versions in CI; gfortran on Windows and macOS is tested
+    - CI matrix with all options and gfortran 11–14
+    - Windows: gfortran done, flang under way; macOS tested
     - Submodule URLs
+    - Decide: licence of 7.0.0, repository name, home of the documentation, PyPI name
     - Squash, tag **v7.0.0**, rename `master` to `main`
 
 **Please:** build `pre-v7`, run your own setups (after `gotm-py update`) and report what breaks.
 
 ::: notes
-Fill in dates once agreed. The Windows test checks gfortran and flang builds with conda-forge, all test cases and the Python package.
+Fill in dates once agreed. The Windows test checks gfortran and flang builds with conda-forge, all test cases and the Python package. The PyPI name "gotm" is taken. After the tag, the documentation of the release and of main may need separate places (gotm.net/source and gotm.net/source/dev).
 :::
 
 ## Outlook: GOTM 8
 
-**Under way** (on feature branches, not yet public)
+**Done on topic branches** (not yet public; documentation preview at gotm.net/gotm/v8)
 
-- **Air-sea**: the shared airsea package; constant transfer coefficients and AeroBulk’s COARE 3.0/3.6, ECMWF and NCAR
-- **Mass flux (EDMF)** for convection, as a library feeding the turbulence closure
-- **Forcing directly from NetCDF**; **ISO 8601 times**; a **profiler** (`gotm --profile`)
-- External components pinned in `CMakeLists.txt`: submodules or fetched by CMake
+- **Air-sea**: the airsea add-on; AeroBulk (COARE, ECMWF, NCAR); Kara
+- **Mass flux (EDMF)** for convection, feeding the turbulence closure
+- **Forcing from NetCDF** (cf-input); **calendars**, ISO 8601 times, inputs at irregular times
+- **Builds**: presets for every configuration, compiler flags by purpose, data folders, a profiler
+- **Externals**: one CMake file each; an add-on is one adapter file – no `#ifdef` in `gotm.F90`
+- **Python**: several `Turbulence3D` in one process
 
 **Planned**: several columns from Fortran; FABM, CVMix and STIM in `gotm.Columns`; data assimilation with pyPDAF; mixed precision
 
 ::: notes
-A preview only: these are on topic branches and will come as separate pull requests after 7.0.0, each checked against the test cases like any other change. Nothing here changes GOTM 7. Plans may change; input welcome.
+A preview only: these are on topic branches and will come as separate pull requests after 7.0.0, each checked against the test cases like any other change. Nothing here changes GOTM 7. Calendars: the CF calendars (noleap, 360_day, ...) from the new chrono library (EUPL-1.2); text inputs may have records at irregular times, read once. Data folders: $name in input paths. Several Turbulence3D in one process: e.g. a river network next to a 3D model, each with its own grid. Each add-on (airsea, massflux, cf-input) is one file in GOTM with the full adapter or stubs, so the GOTM files change by a few lines only – easier to review. Plans may change; input welcome.
 :::
 
 ## Discussion
