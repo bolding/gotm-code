@@ -19,9 +19,9 @@ of gotm-model/externals, shared with MBW. In short:
 | **add-on** | an external with an adapter and an `addon.yaml` | FABM, STIM, CVMix |
 | **adapter** | GOTM's side of an add-on: its configuration, the linking of the arrays, the calls in the time step | `gotm_fabm.F90` |
 
-An add-on's kind is **extension** (another way to do something GOTM already does, next to
-the existing code; e.g. KPP through CVMix) or **plug-in** (something GOTM does not do at
-all: FABM for biogeochemistry, STIM for ice). Dependencies and add-ons can be required or
+An add-on's kind is **extension** (a process of GOTM's own physics, which the add-on
+provides or computes in another way; e.g. KPP through CVMix) or **plug-in** (a process
+beyond GOTM's own physics: FABM for biogeochemistry, STIM for ice). Dependencies and add-ons can be required or
 optional. No add-on is ever built in: code in GOTM's repository is GOTM's own. From GOTM 8,
 KPP becomes an add-on of its own.
 
