@@ -1,4 +1,4 @@
-# Components
+# Python components
 
 ```{eval-rst}
 .. automodule:: gotm.component

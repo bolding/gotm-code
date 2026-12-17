@@ -1,26 +1,32 @@
 # Writing an add-on
 
 A process of its own (a closure, a parameterisation, an ice or biogeochemical model) can
-be written as an *add-on*: a library in its own repository, with its own maintainers,
-tests and example, which GOTM (from GOTM 8) and other models such as MBW build with
-themselves.
+be written as an *add-on*: code in its own repository, with its own maintainers, tests
+and example, and an adapter that connects it to GOTM. GOTM (from GOTM 8) and other models
+such as MBW build it with themselves.
 
 ## Definitions
 
-| | What it is | Examples |
-|---|---|---|
-| **extension** | another way to do something GOTM already does; added next to the existing code, it replaces nothing | AeroBulk's air-sea fluxes, k-ε-t (turbulence), cf-input (forcing from NetCDF), KPP through CVMix |
-| **plug-in** | something GOTM does not do at all | FABM (biogeochemistry), STIM (ice) |
+The terms are defined in one place, the
+[Definitions](https://github.com/gotm-model/externals/blob/main/docs/addon.md#definitions)
+of gotm-model/externals, shared with MBW. In short:
 
-- **Built in** or **external**: where the code is. Built in means in GOTM's repository;
-  external means in a repository of its own, pinned to a commit. An extension can be
-  either; a plug-in is always external. From GOTM 8, KPP becomes an external extension.
-- An **adapter** is GOTM's side of an external: its configuration, the linking of the
-  arrays, the calls in the time step.
-- An **add-on** is an external extension or plug-in with its adapter. Its
-  `addon.yaml` says which `kind` it is. Extensions and plug-ins of other projects
-  (FABM, STIM, CVMix) are described in `addons/` of gotm-model/externals, as their
-  repositories are not changed.
+| Term | What it is | Examples |
+|---|---|---|
+| **built in** | GOTM's own code, in its repository | `src/`, seagrass |
+| **external** | code in a repository of its own, pinned to a commit, built with GOTM | all below |
+| **dependency** | an external GOTM uses as it is, without an adapter | GSW-Fortran, fortran-yaml, flexout |
+| **add-on** | an external with an adapter and an `addon.yaml` | FABM, STIM, CVMix |
+| **adapter** | GOTM's side of an add-on: its configuration, the linking of the arrays, the calls in the time step | `gotm_fabm.F90` |
+
+An add-on's kind is **extension** (another way to do something GOTM already does, next to
+the existing code; e.g. KPP through CVMix) or **plug-in** (something GOTM does not do at
+all: FABM for biogeochemistry, STIM for ice). Dependencies and add-ons can be required or
+optional. No add-on is ever built in: code in GOTM's repository is GOTM's own. From GOTM 8,
+KPP becomes an add-on of its own.
+
+- Add-ons of other projects (FABM, STIM, CVMix) are described in `addons/` of
+  gotm-model/externals, as their repositories are not changed.
 - When an add-on's repository disappears, or nobody maintains it any more, GOTM marks
   it `unmaintained` and then `retired`, keeps a mirror of its repository in gotm-model, and
   can take it over: see "The end of an add-on's life" in the reference below.
