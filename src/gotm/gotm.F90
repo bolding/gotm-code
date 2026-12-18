@@ -110,7 +110,6 @@
    integer                   :: nlev
    real(rk)                  :: dt
    real(rk)                  :: cnpar
-   integer                   :: buoy_method
 !  station description
    character(len=80)         :: name
    real(rk),target           :: latitude,longitude

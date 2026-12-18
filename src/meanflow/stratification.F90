@@ -2,9 +2,7 @@
    subroutine stratification(nlev)
    !! Calculation of the stratification
    !!
-   !! This routine computes the mean potential density, \(\mean{\rho}\), the mean
-   !! potential buoyancy, \(B=-g(\langle\rho\rangle-\rho_0)/\rho_0\), and the mean buoyancy
-   !! frequency,
+   !! This routine computes the mean buoyancy frequency,
    !! \begin{equation}
    !! \label{DefBuoyancyFrequency}
    !! N^2 = - \dfrac{g}{\rho_0} \partder{\rho}{z} = \partder{B}{z}
@@ -54,19 +52,18 @@
    !! see [[density]], the model is truely based on potential temperature and density.
    !! Otherwise,  the model is based on *in-situ* quantities.
    !!
-   !! Alternatively to the procedure outlined above, depending on the values of the
-   !! parameter `buoy_method`, the buoyancy may be calculated by means of the
-   !! transport equation for \(B\). This equation then replaces the computation of \(\Theta\)
-   !! and \(S\) and is only recommended for idealized studies.
+   !! In the code, \(N_\Theta^2\) and \(N_S^2\) are differences of \(\Theta\) and \(S\) between
+   !! neighbouring layers, with \(\alpha\) and \(\beta\) at the interface between them (from
+   !! [[do_density]]), and are zero at the surface and the bottom. The mean potential
+   !! density and the mean buoyancy, \(B=-g(\langle\rho\rangle-\rho_0)/\rho_0\), are computed
+   !! by [[do_density]] and in `gotm.F90` right after it.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
    use gotm_kinds, only: rk
 
    use density,    only: alpha,beta
-   use density,    only: rho0,rho_p
    use meanflow,   only: h,T,S
-   use meanflow,   only: buoy
    use meanflow,   only: NN,NNT,NNS
    use meanflow,   only: gravity
 
