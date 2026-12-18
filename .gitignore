@@ -58,3 +58,5 @@ docs/source/api/
 python/examples/*.ipynb
 .ipynb_checkpoints/
 CMakeUserPresets.json
+# LibreOffice lock files
+.~lock.*#
