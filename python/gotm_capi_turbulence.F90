@@ -288,7 +288,7 @@
          !! Extra turbulence production at the interfaces (m^2/s^3), used if has_xp /= 0
       integer :: i
       if (ncols /= ncols_ .or. nlev /= nlev_ .or. .not. allocated(columns)) &
-         stop 'gotm_c_turbulence_step: ncols/nlev differ from initialisation'
+         error stop 'gotm_c_turbulence_step: ncols/nlev differ from initialisation'
       do i = 1, ncols
          if (mask(i) == 0) cycle
          if (poison) call poison_work()
@@ -340,9 +340,9 @@
       type (type_turbulence_state) :: col
       logical :: hkb, hepsb
       integer :: i, i0, i1, j, k, n, kb, nk
-      if (.not. allocated(wet)) stop 'gotm_c_turbulence_step_3d: not initialised for a 3D host'
+      if (.not. allocated(wet)) error stop 'gotm_c_turbulence_step_3d: not initialised for a 3D host'
       if (nx /= size(wet, 1) .or. ny /= size(wet, 2) .or. nlev /= nlev_) &
-         stop 'gotm_c_turbulence_step_3d: nx/ny/nlev differ from initialisation'
+         error stop 'gotm_c_turbulence_step_3d: nx/ny/nlev differ from initialisation'
       hkb = iand(flags, has_kb) /= 0
       hepsb = iand(flags, has_epsb) /= 0
       hb(0, :) = 0._rk

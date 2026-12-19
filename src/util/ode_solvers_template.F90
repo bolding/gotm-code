@@ -159,7 +159,7 @@
       case (11)
          call emp_2()
       case default
-         stop "ode_solvers_template: no valid solver method specified in gotm.yaml !"
+         error stop "ode_solvers_template: no valid solver method specified in gotm.yaml !"
    end select
 
 
@@ -925,7 +925,7 @@
       !! Solution vector
    integer  :: i,j,k
    do i=1,n
-      if (a(i,i) .eq. 0._rk) stop 'ode_solvers matrix: zero pivot (Gauss elimination without pivoting)'
+      if (a(i,i) .eq. 0._rk) error stop 'ode_solvers matrix: zero pivot (Gauss elimination without pivoting)'
       r(i)=r(i)/a(i,i)
       do j=n,i,-1
          a(i,j)=a(i,j)/a(i,i)

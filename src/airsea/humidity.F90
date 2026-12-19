@@ -89,7 +89,7 @@
          ea = qa *airp/(const06+0.378_rk*qa)
       case default
          FATAL 'not a valid hum_method'
-         stop 'bulk_fluxes()'
+         error stop 'bulk_fluxes()'
    end select
 
    rhoa = airp/(rgas*(ta+kelvin)*(1.0_rk+const06*qa))

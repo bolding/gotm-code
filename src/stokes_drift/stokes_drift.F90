@@ -182,10 +182,10 @@
          call register_input(vwnd)
       case (CONSTANT)
          LEVEL1 'The following us_prof_method has yet been supported: ', usprof%method
-         stop 'init_stokes_drift()'
+         error stop 'init_stokes_drift()'
       case default
          LEVEL1 'A non-valid us_prof_method has been given ', usprof%method
-         stop 'init_stokes_drift()'
+         error stop 'init_stokes_drift()'
    end select
 
    ! Langmuir number

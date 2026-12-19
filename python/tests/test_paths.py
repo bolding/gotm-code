@@ -273,3 +273,18 @@ def test_fabm_patankar_needs_ppdd(tmp_path):
     with pytest.raises(AssertionError, match="needs production and"):
         run_case(tmp_path, "nns_annual", "ergom_patankar", {"fabm/use": True, "fabm/numerics/ode_method": "Patankar1"},
                  "1998-01-02 00:00:00", ["ergom_nit"], fabm_yaml=ergom)
+
+
+def test_fatal_error_exit_code(tmp_path):
+    """A fatal error in the model (here a grid file with the wrong number of layers) ends
+    gotm with a non-zero exit code, so scripts and CI see it (TODO 123: `stop 'name'` gave 0)."""
+    work = tmp_path / "couette"
+    shutil.copytree(CASES / "couette", work)
+    (work / "grid.dat").write_text("3\n0.2\n0.3\n0.5\n")
+    cfg = Config.load(work / "gotm.yaml")
+    cfg["grid/method"] = "file_h"
+    cfg["grid/file"] = "grid.dat"
+    cfg.write(work / "gotm.yaml")
+    proc = subprocess.run([str(EXE)], cwd=work, capture_output=True, text=True)
+    assert "number of layers" in proc.stdout + proc.stderr
+    assert proc.returncode != 0

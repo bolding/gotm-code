@@ -274,7 +274,7 @@
          cu(N) = cu(N-1)
       case default
          FATAL 'unkown upper boundary condition type in adv_center()'
-         stop
+         error stop
       end select
 
 
@@ -294,7 +294,7 @@
          cu(0) = cu(1)
       case default
          FATAL 'unkown lower boundary condition type in adv_center()'
-         stop
+         error stop
       end select
 
 !     do the vertical advection step which will be used for prescribed

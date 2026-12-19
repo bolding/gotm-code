@@ -314,15 +314,15 @@
    LEVEL2 'allocation cvmix memory..'
 
    allocate(z_w(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_cvmix: Error allocating (z_w)'
+   if (rc /= 0) error stop 'init_cvmix: Error allocating (z_w)'
    z_w = 0._rk
 
    allocate(z_r(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_cvmix: Error allocating (z_r)'
+   if (rc /= 0) error stop 'init_cvmix: Error allocating (z_r)'
    z_r = 0._rk
 
    allocate(h_r(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_cvmix: Error allocating (h_r)'
+   if (rc /= 0) error stop 'init_cvmix: Error allocating (h_r)'
    h_r = 0._rk
 
    LEVEL2 'done.'
@@ -352,14 +352,14 @@
             shear_mix_scheme_name = 'KPP'
          case default
             STDERR 'Unsupported shear_mix_scheme: ', shear_mix_scheme
-            stop 'init_cvmix'
+            error stop 'init_cvmix'
          end select
          LEVEL4 ' - mixing scheme: ', trim(shear_mix_scheme_name)
          if (.not. use_background .and.                                &
             shear_mix_scheme==CVMIX_SHEAR_PP) then
             STDERR 'Pacanowski-Philander shear mixing scheme requires'
             STDERR 'use_background = .true.'
-            stop 'init_cvmix'
+            error stop 'init_cvmix'
          endif
       else
          LEVEL4 'shear instability mixing           - not active -'
@@ -369,7 +369,7 @@
          if (.not. convection_basedOnBVF) then
             STDERR 'Convection based on density is not yet supported'
             STDERR 'Please set convection_basedOnBVF = .true.'
-            stop 'init_cvmix'
+            error stop 'init_cvmix'
          endif
       else
          LEVEL4 'convective instability mixing      - not active -'
@@ -383,7 +383,7 @@
          ! LEVEL4 'tidal mixing                           - active -'
          STDERR 'tidal mixing with CVMix is not yet supported'
          STDERR 'Please set use_tital_mixing = .false.'
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       else
          LEVEL4 'tidal mixing                       - not active -'
       endif
@@ -426,7 +426,7 @@
          sbl_match_method = 'ParabolicNonLocal'
       case default
          STDERR 'Unsupported sbl_match_technique: ', sbl_match_technique
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Matching technique: ', trim(sbl_match_method)
 
@@ -439,7 +439,7 @@
          sbl_bulk_Ri_interp_method = 'cubic'
       case default
          STDERR 'Unsupported sbl_bulk_Ri_interp_type: ', sbl_bulk_Ri_interp_type
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Interpolation type for Ri: ', trim(sbl_bulk_Ri_interp_method)
 
@@ -454,7 +454,7 @@
          sbl_OBL_interp_method = 'LMD94'
       case default
          STDERR 'Unsupported sbl_OBL_interp_type: ', sbl_OBL_interp_type
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Interpolation type for diff and visc: ', trim(sbl_OBL_interp_method)
 
@@ -480,7 +480,7 @@
          LEVEL4 ' - Langmuir mixing in hurricanes (Reichl et al. 2016)'
       case default
          STDERR 'Unsupported sbl_langmuir_method: ', sbl_langmuir_method
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
    else
       LEVEL3 'Surface layer mixing algorithm         - not active -'
@@ -516,7 +516,7 @@
          bbl_match_method = 'ParabolicNonLocal'
       case default
          STDERR 'Unsupported bbl_match_technique: ', bbl_match_technique
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Matching technique: ', trim(bbl_match_method)
 
@@ -529,7 +529,7 @@
          bbl_bulk_Ri_interp_method = 'cubic'
       case default
          STDERR 'Unsupported bbl_bulk_Ri_interp_type: ', bbl_bulk_Ri_interp_type
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Interpolation type for Ri: ', trim(bbl_bulk_Ri_interp_method)
 
@@ -544,7 +544,7 @@
          bbl_OBL_interp_method = 'LMD94'
       case default
          STDERR 'Unsupported bbl_OBL_interp_type: ', bbl_OBL_interp_type
-         stop 'init_cvmix'
+         error stop 'init_cvmix'
       end select
       LEVEL4 'Interpolation type for diff and visc: ', trim(bbl_OBL_interp_method)
    else

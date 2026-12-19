@@ -473,25 +473,25 @@
    return
 
 80 FATAL 'I could not open "gotmturb.nml"'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 81 FATAL 'I could not read "turbulence" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 82 FATAL 'I could not read "bc" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 83 FATAL 'I could not read "turb_param" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 84 FATAL 'I could not read "generic" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 85 FATAL 'I could not read "keps" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 86 FATAL 'I could not read "kw" namelist'
-   stop 'init_turbulence'   
+   error stop 'init_turbulence'   
 87 FATAL 'I could not read "my" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 88 FATAL 'I could not read "scnd" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 89 FATAL 'I could not read "iw" namelist'
-   stop 'init_turbulence'
+   error stop 'init_turbulence'
 
  end subroutine init_turbulence_nml
 
@@ -802,153 +802,153 @@
 !  allocate memory
    LEVEL2 'allocation turbulence memory..'
    allocate(tke(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (tke)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (tke)'
    tke = k_min
 
    allocate(tkeo(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (tkeo)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (tkeo)'
    tkeo = k_min
 
    allocate(eps(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (eps)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (eps)'
    eps = eps_min
 
    allocate(L(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (L)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (L)'
    L = 0._rk
 
    allocate(kb(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (kb)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (kb)'
    kb = kb_min
 
    allocate(epsb(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (epsb)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (epsb)'
    epsb = epsb_min
 
    allocate(P(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (P)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (P)'
    P = 0._rk
 
    allocate(B(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (B)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (B)'
    B = 0._rk
 
    allocate(Pb(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (Pb)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (Pb)'
    Pb = 0._rk
 
    allocate(Px(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (Px)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (Px)'
    Px = 0._rk
 
    ! Stokes production
    allocate(PSTK(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (PSTK)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (PSTK)'
    PSTK = 0._rk
 
    allocate(num(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (num)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (num)'
    num = 1.0D-6
 
    allocate(nuh(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (nuh)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (nuh)'
    nuh = 1.0D-6
 
    allocate(nus(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (nus)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (nus)'
    nus = 1.0D-6
 
    allocate(nucl(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (nucl)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (nucl)'
    nucl = 0._rk
 
    allocate(gamu(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gamu)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gamu)'
    gamu = 0._rk
 
    allocate(gamv(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gamv)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gamv)'
    gamv = 0._rk
 
    allocate(gamb(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gamb)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gamb)'
    gamb = 0._rk
 
    allocate(gamh(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gamh)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gamh)'
    gamh = 0._rk
 
    allocate(gams(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gams)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gams)'
    gams = 0._rk
 
    allocate(cmue1(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (cmue1)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (cmue1)'
    cmue1 = 0._rk
 
    allocate(cmue2(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (cmue2)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (cmue2)'
    cmue2 = 0._rk
 
    allocate(cmue3(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (cmue3)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (cmue3)'
    cmue3 = 0._rk
 
    allocate(sq_var(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (sq_var)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (sq_var)'
    sq_var = sq
 
    allocate(sl_var(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (sl_var)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (sl_var)'
    sl_var = sl
 
    allocate(gam(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (gam)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (gam)'
    gam = 0._rk
 
    allocate(an(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (an)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (an)'
    an = 0._rk
 
    allocate(as(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (as)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (as)'
    as = 0._rk
 
    allocate(at(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (at)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (at)'
    at = 0._rk
 
    allocate(av(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (av)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (av)'
    av = 0._rk
 
    allocate(aw(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (aw)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (aw)'
    aw = 0._rk
 
    allocate(SPF(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (SPF)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (SPF)'
    SPF = 1._rk
 
    allocate(r(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (r)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (r)'
    r = 0._rk
 
    allocate(Rig(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (Rig)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (Rig)'
    Rig = 0._rk
 
 
    allocate(uu(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (uu)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (uu)'
    uu = 0._rk
 
    allocate(vv(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (vv)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (vv)'
    vv = 0._rk
 
    allocate(ww(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (ww)'
+   if (rc /= 0) error stop 'init_turbulence: Error allocating (ww)'
    ww = 0._rk
 
    LEVEL2 'done.'
@@ -1200,7 +1200,7 @@
       STDERR '... not a valid parameter set'
       STDERR 'Choose different value for scnd_coeff'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
    end select
 
 
@@ -1591,7 +1591,7 @@
       STDERR 'the tke (use tke_method = 2).'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
    if (gen_d.gt.0._rk) then
@@ -1600,7 +1600,7 @@
       STDERR 'Measured values are: -1.0 < d < -1.3'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
    if (gen_alpha.gt.0._rk) then
@@ -1608,7 +1608,7 @@
       STDERR 'Measured values are: -3 < alpha < -2'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
    if (gen_l.lt.0._rk) then
@@ -1617,7 +1617,7 @@
       STDERR 'Measured values are: 0.15 < L < 0.25'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
 ! compute the parameters as decribed in
@@ -1642,7 +1642,7 @@
       STDERR 'exponent n of the generic model.'
       STDERR 'Please choose other value for gen_m in the turbulence configuration'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
 ! check for positive exponent n
@@ -1652,7 +1652,7 @@
       STDERR 'would require a wall-function.'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
 
 ! compute Schmidt-number for psi
@@ -1665,7 +1665,7 @@
       STDERR 'Possible reason: You set gen_d < -2 in the turbulence configuration?'
       STDERR 'Please change the turbulence configuration accordingly'
       STDERR 'Program aborts now in turbulence.F90'
-      stop
+      error stop
    endif
    cpsi2    = gen_n**2*kappa**2/(cm0**2*sig_psi)+cpsi1
 
@@ -1873,7 +1873,7 @@
             STDERR 'Possible reason: you took ce2 < ce1 '
             STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
-            stop
+            error stop
          endif
          if (sig_peps) then
             STDERR 'For using the Craig & Banner 1994 parameterisation'
@@ -1881,7 +1881,7 @@
             STDERR 'For doing so, compute_kappa=.false. must be set.'
             STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
-            stop
+            error stop
          end if
 
          sig_e0=sig_e  ! use constant Schmidt-number always
@@ -1927,7 +1927,7 @@
             STDERR 'Possible reason: you took cw2 < cw1 '
             STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
-            stop
+            error stop
          endif
 
       ! or compute the Schmidt-number for given kappa
@@ -1960,7 +1960,7 @@
          STDERR 'Possible reason: you took cpsi2 < cpsi1'
          STDERR 'Please change the turbulence configuration accordingly.'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
       endif
       
       ! compute model propeties
@@ -2000,7 +2000,7 @@
             STDERR 'Possible reason: you took E2 < E1-1 '
             STDERR 'Please change the turbulence configuration accordingly.'
             STDERR 'Program aborts now in turbulence.F90'
-            stop
+            error stop
          endif
       else
          ! E_2 instead of S_l is used here to tune kappa
@@ -2405,7 +2405,7 @@
       STDERR 'Model for turb_method=1 not coded yet.'
       STDERR 'Choose turb_method: no_model, first_order, second_order or cvmix'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
       STDERR '----------------------------------------------------------'
 
    case (first_order)
@@ -2458,7 +2458,7 @@
       STDERR 'This second-order model is not yet tested.'
       STDERR 'Choose scnd_method=1,2 in the turbulence configuration.'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
 
       case (quasi_Eq_H15)
          ! quasi-equilibrium model
@@ -2480,7 +2480,7 @@
       STDERR 'Not a valid method for second-order model'
       STDERR 'Choose scnd_method=1,2,3 in the turbulence configuration.'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
 
       end select
 
@@ -2489,7 +2489,7 @@
       STDERR 'Not a valid method for turbulence calculation'
       STDERR 'Choose turb_method: no_model, first_order or second_order'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
 
    end select
 
@@ -2599,7 +2599,7 @@
       STDERR '... not a valid method to compute kb'
       STDERR 'Choose  kb_method=1,2 in the turbulence configuration'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
 
 
    end select
@@ -2718,14 +2718,14 @@
          STDERR '... sorry, epsb_method = 2 not yet implemented.'
          STDERR 'Choose  epsb_method=1 in the turbulence configuration'
          STDERR 'Program execution stopped ...'
-         stop 'turbulence.F90'
+         error stop 'turbulence.F90'
 
       case default
 
          STDERR '... not a valid method to compute epsb'
          STDERR 'Choose  epsb_method=1,2 in the turbulence configuration'
          STDERR 'Program execution stopped ...'
-         stop 'turbulence.F90'
+         error stop 'turbulence.F90'
 
    end select
 
@@ -2823,7 +2823,7 @@
       STDERR '... not a valid stability function'
       STDERR 'Choose different value for stab_method'
       STDERR 'Program execution stopped ...'
-      stop 'turbulence.F90'
+      error stop 'turbulence.F90'
 
    end select
 
@@ -2958,7 +2958,7 @@
            STDERR '... not a valid stability function to compute cm0'
              STDERR 'Choose different value for stab_method'
              STDERR 'Program execution stopped ...'
-             stop 'turbulence.F90'
+             error stop 'turbulence.F90'
 
           end select
        endif
@@ -3152,7 +3152,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
 
       case(logarithmic)
          if (bc.eq.Dirichlet) then
@@ -3288,7 +3288,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
 
       case(logarithmic)
          if (bc.eq.Dirichlet) then
@@ -3412,7 +3412,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
       case(logarithmic)
          if (bc.eq.Dirichlet) then
             epsilon_bc = cde*ki**1.5_rk/(kappa*(zi+z0))
@@ -3472,7 +3472,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
       case(logarithmic)
          if (bc.eq.Dirichlet) then
             omega_bc = ki**0.5_rk/(cm0*kappa*(zi+z0))
@@ -3590,7 +3590,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
       case(logarithmic)
          if (bc.eq.Dirichlet) then
             psi_bc = cm0**gen_p*kappa**gen_n*ki**gen_m*(zi+z0)**gen_n
@@ -3723,7 +3723,7 @@
          STDERR 'Sorry, viscous boundary layers not yet implemented.'
          STDERR 'Please change the turbulence configuration accordingly'
          STDERR 'Program aborts now in turbulence.F90'
-         stop
+         error stop
       case(logarithmic)
          if (bc.eq.Dirichlet) then
             q2l_bc = 2._rk*kappa*ki*(zi+z0)

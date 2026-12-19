@@ -146,7 +146,7 @@
             input_variable%scalar_id = model%get_scalar_variable_id(pair%name)
             if (.not. model%is_variable_used(input_variable%scalar_id)) then
                FATAL 'Variable '//pair%name//', referenced among FABM inputs was not found in model.'
-               stop 'gotm_fabm_input:init_gotm_fabm_input'
+               error stop 'gotm_fabm_input:init_gotm_fabm_input'
             end if
             call type_input_create(pair, input_variable%scalar_input, trim(input_variable%scalar_id%variable%long_name), trim(input_variable%scalar_id%variable%units), default=0._rk, pchild=branch)
          end if

@@ -88,7 +88,7 @@
          read (grid_unit,*) nlayers
          if (nlayers /= nlev) then
             FATAL "number of layers spefified in file <> # of model layers"
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
          depth = 0._rk
          j = 0
@@ -99,12 +99,12 @@
          end do
          if (j /= nlayers) then
             FATAL "number of layers read from file <> # of model layers"
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
          close (grid_unit)
          if (abs(depth-1._rk).gt.1.e-8_rk) then
             FATAL "sum of all layers in grid_file should be 1."
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
      case(2) !Cartesian, the layer thickness is read from file
          LEVEL2 "external specified cartesian coordinates"
@@ -118,7 +118,7 @@
          if(nlayers /= nlev) then
             FATAL "nlev must be equal to the number of layers in: ", &
                    trim(grid_file)
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
          depth = 0._rk
          j=0
@@ -129,12 +129,12 @@
          end do
          if (j /= nlayers) then
             FATAL "number of layers read from file <> # of model layers"
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
          close (grid_unit)
          if (abs(depth-depth0).gt.1.e-5_rk) then
             FATAL "sum of all layers should be equal to the total depth",depth0,depth
-            stop 'updategrid'
+            error stop 'updategrid'
          end if
      case(3) ! Adaptive grid
           ga(0)=-1._rk
@@ -153,7 +153,7 @@
              h(i)  = (ga(i)-ga(i-1)) * depth
           end do
      case default
-         stop "updategrid: No valid grid_method specified"
+         error stop "updategrid: No valid grid_method specified"
      end select
 
      grid_ready=.true.  !  Grid is now initialised !
@@ -173,7 +173,7 @@
    case (2)
       ho=h
     case default
-         stop "updategrid: No valid grid_method specified"
+         error stop "updategrid: No valid grid_method specified"
    end select
 
    zi(0) = -depth0
@@ -185,9 +185,9 @@
    return
 
 100 FATAL 'Unable to open ',trim(grid_file),' for reading'
-   stop 'updategrid'
+   error stop 'updategrid'
 101 FATAL 'Error reading grid file ',trim(grid_file)
-   stop 'updategrid'
+   error stop 'updategrid'
 
    end subroutine updategrid
 

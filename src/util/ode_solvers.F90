@@ -130,7 +130,7 @@
       case (11)
          call emp_2(dt,numc,nlev,cc,right_hand_side_rhs)
       case default
-         stop "ode_solvers: no valid solver method"
+         error stop "ode_solvers: no valid solver method"
    end select
 
    return
@@ -1360,7 +1360,7 @@
   integer  :: i,j,k
 
    do i=1,n
-      if (a(i,i) .eq. 0._rk) stop 'ode_solvers matrix: zero pivot (Gauss elimination without pivoting)'
+      if (a(i,i) .eq. 0._rk) error stop 'ode_solvers matrix: zero pivot (Gauss elimination without pivoting)'
       r(i)=r(i)/a(i,i)
       do j=n,i,-1
          a(i,j)=a(i,j)/a(i,i)

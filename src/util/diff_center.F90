@@ -124,7 +124,7 @@
       du(N) = Yup
    case default
       FATAL 'invalid boundary condition type for upper boundary'
-      stop  'diff_center.F90'
+      error stop  'diff_center.F90'
    end select
 
 !   set up lower boundary condition
@@ -149,7 +149,7 @@
       du(1) = Ydw
    case default
       FATAL 'invalid boundary condition type for lower boundary'
-      stop  'diff_center.F90'
+      error stop  'diff_center.F90'
    end select
 
 !  relaxation to observed value

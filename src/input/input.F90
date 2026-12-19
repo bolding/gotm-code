@@ -512,15 +512,15 @@
    end do
 
    allocate(self%prof1(0:nlev,nvar),stat=rc)
-   if (rc /= 0) stop 'input::profile_file_initialize: Error allocating memory (prof1)'
+   if (rc /= 0) error stop 'input::profile_file_initialize: Error allocating memory (prof1)'
    self%prof1 = 0
 
    allocate(self%prof2(0:nlev,nvar),stat=rc)
-   if (rc /= 0) stop 'input::profile_file_initialize: Error allocating memory (prof2)'
+   if (rc /= 0) error stop 'input::profile_file_initialize: Error allocating memory (prof2)'
    self%prof2 = 0
 
    allocate(self%alpha(0:nlev,nvar),stat=rc)
-   if (rc /= 0) stop 'input::profile_file_initialize: Error allocating memory (alpha)'
+   if (rc /= 0) error stop 'input::profile_file_initialize: Error allocating memory (alpha)'
    self%alpha = 0
 
    end subroutine profile_file_initialize
@@ -662,15 +662,15 @@
    end do
 
    allocate(self%obs1(nvar),stat=rc)
-   if (rc /= 0) stop 'input::timeseries_file_initialize: Error allocating memory (obs1)'
+   if (rc /= 0) error stop 'input::timeseries_file_initialize: Error allocating memory (obs1)'
    self%obs1 = 0
 
    allocate(self%obs2(nvar),stat=rc)
-   if (rc /= 0) stop 'input::timeseries_file_initialize: Error allocating memory (obs2)'
+   if (rc /= 0) error stop 'input::timeseries_file_initialize: Error allocating memory (obs2)'
    self%obs2 = 0
 
    allocate(self%alpha(nvar),stat=rc)
-   if (rc /= 0) stop 'input::timeseries_file_initialize: Error allocating memory (alpha)'
+   if (rc /= 0) error stop 'input::timeseries_file_initialize: Error allocating memory (alpha)'
    self%alpha = 0
 
    end subroutine timeseries_file_initialize
@@ -912,9 +912,9 @@
    end do
 
    allocate(tmp_depth(0:N),stat=rc)
-   if (rc /= 0) stop 'read_profiles: Error allocating memory (tmp_depth)'
+   if (rc /= 0) error stop 'read_profiles: Error allocating memory (tmp_depth)'
    allocate(tmp_profs(0:N,cols),stat=rc)
-   if (rc /= 0) stop 'read_profiles: Error allocating memory (tmp_profs)'
+   if (rc /= 0) error stop 'read_profiles: Error allocating memory (tmp_profs)'
 
    if(up_down .eq. 1) then
       idx1=1; idx2 = N; stride=1

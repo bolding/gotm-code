@@ -295,7 +295,7 @@
       case (11)
          LEVEL2 'Using emp_2()'
       case default
-         stop "init_gotm_fabm: no valid ode_method specified in gotm.yaml!"
+         error stop "init_gotm_fabm: no valid ode_method specified in gotm.yaml!"
    end select
 
    ! Identifiers of standard variables that GOTM provides

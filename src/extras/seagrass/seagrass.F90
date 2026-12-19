@@ -87,27 +87,27 @@
       read(iu,*) grassn
 
       allocate(xx(0:nlev),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (xx)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (xx)'
       xx = 0._rk
 
       allocate(yy(0:nlev),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (yy)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (yy)'
       yy = 0._rk
 
       allocate(xxP(0:nlev),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (xxP)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (xxP)'
       xxP= 0._rk
 
       allocate(exc(0:grassn),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (exc)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (exc)'
       exc = 0._rk
 
       allocate(vfric(0:grassn),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (vfric)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (vfric)'
       vfric = 0._rk
 
       allocate(grassz(0:grassn),stat=rc)
-      if (rc /= 0) STOP 'init_seagrass: Error allocating (grassz)'
+      if (rc /= 0) error stop 'init_seagrass: Error allocating (grassz)'
       grassz = 0._rk
 
       do i=1,grassn

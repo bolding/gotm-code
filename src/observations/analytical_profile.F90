@@ -37,7 +37,7 @@
       STDERR '*   z2 should be larger than z1.             *'
       STDERR '*   Please edit gotm.yaml and restart GOTM.  *'
       STDERR '**********************************************'
-      stop
+      error stop
    end if
 
    do i=nlev,1,-1

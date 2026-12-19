@@ -35,7 +35,7 @@
          albedo_water=albedo_cogley(zenith_angle,yday)
       case default
          FATAL "A non-valide albedo method has been used"
-         stop 'albedo_water()'
+         error stop 'albedo_water()'
    end select
 
    return

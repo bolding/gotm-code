@@ -100,20 +100,20 @@
          LEVEL3 'cp=    ',cp                  
       case default
          FATAL 'density_method must be 1 (TEOS-10), 2 (linear from TEOS-10) or 3 (linear, custom)'
-         stop 'init_density'
+         error stop 'init_density'
    end select
 
    allocate(alpha(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_density: Error allocating (alpha)'  
+   if (rc /= 0) error stop 'init_density: Error allocating (alpha)'  
    alpha = alpha0
    allocate(beta(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_density: Error allocating (beta)'  
+   if (rc /= 0) error stop 'init_density: Error allocating (beta)'  
    beta =  beta0
    allocate(rho(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_density: Error allocating (rho)'  
+   if (rc /= 0) error stop 'init_density: Error allocating (rho)'  
    rho = 0._rk
    allocate(rho_p(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_density: Error allocating (rho_p)'  
+   if (rc /= 0) error stop 'init_density: Error allocating (rho_p)'  
    rho_p = 0._rk
 
    ! The arrays just allocated belong to the current state

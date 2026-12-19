@@ -68,10 +68,10 @@
    epot0=epot
 
    allocate(taux(0:nlev),stat=rc)
-   if (rc /= 0) stop 'diagnostics: Error allocating (taux)'
+   if (rc /= 0) error stop 'diagnostics: Error allocating (taux)'
    taux = 0._rk
    allocate(tauy(0:nlev),stat=rc)
-   if (rc /= 0) stop 'diagnostics: Error allocating (tauy)'
+   if (rc /= 0) error stop 'diagnostics: Error allocating (tauy)'
    tauy = 0._rk
 
    ! The arrays just allocated belong to the default state

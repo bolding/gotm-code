@@ -90,7 +90,7 @@
    ierr = nf90_inq_varid(ncid, trim(var_name), id)
    if (ierr /= NF90_NOERR) then
       FATAL 'Could not find time-variable in restart file'
-      stop 'restart_file()'
+      error stop 'restart_file()'
    else
       ierr = nf90_get_att(ncid, id, 'units', units)
       call read_time_string(trim(units(15:)),jd,secs)
@@ -105,7 +105,7 @@
       FATAL 'from hotstart: ',jd,secs
       call write_time_string(jd,secs,timestr_out)
       LEVEL3 trim(timestr_out)
-      stop 'restart_file()'
+      error stop 'restart_file()'
    else
       call write_time_string(jd,secs,timestr_out)
       LEVEL2 'restart time ',trim(timestr_out)
@@ -176,7 +176,7 @@
    else
       LEVEL3 trim(nf90_strerror(ierr))
    end if
-   stop
+   error stop
    end subroutine handle_err
 
 #endif

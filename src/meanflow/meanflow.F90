@@ -246,131 +246,131 @@
    LEVEL2 'allocation meanflow memory..'
 
    allocate(ga(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (ga)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (ga)'
    ga = 0._rk
 
    allocate(z(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (z)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (z)'
    z = 0._rk
 
    allocate(zi(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (zi)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (zi)'
    zi = 0._rk
 
    allocate(h(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (h)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (h)'
    h = 0._rk
 
    allocate(ho(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (ho)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (ho)'
    ho = 0._rk
 
    allocate(u(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (u)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (u)'
    u = 0._rk
 
    allocate(uo(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (uo)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (uo)'
    uo = 0._rk
 
    allocate(v(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (v)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (v)'
    v = 0._rk
 
    allocate(vo(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (vo)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (vo)'
    vo = 0._rk
 
    allocate(w(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (w)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (w)'
    w = 0._rk
 
    allocate(fric(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (fric)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (fric)'
    fric = 0._rk
 
    allocate(drag(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (drag)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (drag)'
    drag = 0._rk
 
    allocate(T(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (T)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (T)'
    T = 0._rk
 
    allocate(Tp(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (Tp)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (Tp)'
    Tp = 0._rk
 
    allocate(Ti(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (Ti)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (Ti)'
    Ti = 0._rk
 
    allocate(Tobs(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (Tobs)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (Tobs)'
    Tobs = 0._rk
 
    allocate(S(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (S)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (S)'
    S = 0._rk
 
    allocate(Sp(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (Sp)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (Sp)'
    Sp = 0._rk
 
    allocate(Sobs(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (Sobs)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (Sobs)'
    Sobs = 0._rk
 
    allocate(NN(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (NN)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (NN)'
    NN = 0._rk
 
    allocate(NNT(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (NNT)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (NNT)'
    NNT = 0._rk
 
    allocate(NNS(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (NNS)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (NNS)'
    NNS = 0._rk
 
    allocate(SS(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (SS)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (SS)'
    SS = 0._rk
 
    allocate(SSU(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (SSU)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (SSU)'
    SSU = 0._rk
 
    allocate(SSV(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (SSV)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (SSV)'
    SSV = 0._rk
 
    allocate(SSCSTK(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (SSCSTK)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (SSCSTK)'
    SSCSTK = 0._rk
 
    allocate(SSSTK(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (SSSTK)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (SSSTK)'
    SSSTK = 0._rk
 
    allocate(xP(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (xP)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (xP)'
    xP = 0._rk
 
    allocate(buoy(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (buoy)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (buoy)'
    buoy = 0._rk
 
    allocate(rad(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (rad)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (rad)'
    rad = 0._rk
 
    allocate(avh(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (avh)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (avh)'
    avh = 0._rk
 
    allocate(bioshade(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (bioshade)'
+   if (rc /= 0) error stop 'init_meanflow: Error allocating (bioshade)'
    bioshade = 1._rk
 
    ! The arrays just allocated belong to the default state

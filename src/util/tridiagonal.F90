@@ -36,27 +36,27 @@
    LEVEL1 'init_tridiagonal'
 
    allocate(au(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating au)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating au)'
    au = 0._rk
 
    allocate(bu(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating bu)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating bu)'
    bu = 0._rk
 
    allocate(cu(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating cu)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating cu)'
    cu = 0._rk
 
    allocate(du(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating du)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating du)'
    du = 0._rk
 
    allocate(ru(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating ru)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating ru)'
    ru = 0._rk
 
    allocate(qu(0:N),stat=rc)
-   if (rc /= 0) stop 'init_tridiagonal: Error allocating qu)'
+   if (rc /= 0) error stop 'init_tridiagonal: Error allocating qu)'
    qu = 0._rk
 
    return

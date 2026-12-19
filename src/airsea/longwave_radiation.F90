@@ -102,7 +102,7 @@
          x3=0.955_rk*(ta+x2)**4
          ql=-bolz*(x1-x3)
       case default
-         stop 'longwave_radiation: illegal longwave_radiation_method'
+         error stop 'longwave_radiation: illegal longwave_radiation_method'
    end select
 
    return

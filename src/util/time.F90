@@ -103,7 +103,7 @@
          LEVEL2 'Stop:           ',stop
       case default
          STDERR 'Fatal error: A non valid input format has been chosen'
-         stop 'init_time'
+         error stop 'init_time'
    end select
 
    jul0  = jul1

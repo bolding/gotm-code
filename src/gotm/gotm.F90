@@ -1402,7 +1402,7 @@
             ! Here you would read the relevant 1D variable (name: member%field%name) from the NetCDF file and assign it to member%field%data%p1d.
             call read_restart_data(trim(member%field%name),restart_allow_missing_variable,data_1d=member%field%data%p1d)
          else
-            stop 'no data assigned to state field'
+            error stop 'no data assigned to state field'
          end if
          member => member%next
       end do

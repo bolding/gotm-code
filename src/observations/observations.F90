@@ -406,19 +406,19 @@
    LEVEL2 'allocation observation memory..'
 
    allocate(idpdx(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_observations: Error allocating (idpdx)'
+   if (rc /= 0) error stop 'init_observations: Error allocating (idpdx)'
    idpdx = 0._rk
 
    allocate(idpdy(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_observations: Error allocating (idpdy)'
+   if (rc /= 0) error stop 'init_observations: Error allocating (idpdy)'
    idpdy = 0._rk
 
    allocate(SRelaxTau(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_observations: Error allocating (SRelaxTau)'
+   if (rc /= 0) error stop 'init_observations: Error allocating (SRelaxTau)'
    SRelaxTau = 0._rk
 
    allocate(TRelaxTau(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_observations: Error allocating (TRelaxTau)'
+   if (rc /= 0) error stop 'init_observations: Error allocating (TRelaxTau)'
    TRelaxTau = 0._rk
 
    ! The arrays just allocated belong to the default state
@@ -449,7 +449,7 @@
          LEVEL2 'Please correct gotm.yaml and rerun.'
          LEVEL2 'Program aborted.'
          LEVEL2 '***************************************************'
-         stop 'init_observations'
+         error stop 'init_observations'
       end if
       if ((tprof_input%method.ne.0).and.(TRelaxTau(i).le.0._rk)) then
          LEVEL2 ''
@@ -458,7 +458,7 @@
          LEVEL2 'Please correct your configuration and rerun.'
          LEVEL2 'Program aborted.'
          LEVEL2 '***************************************************'
-         stop 'init_observations'
+         error stop 'init_observations'
       end if
    end do
 
@@ -480,7 +480,7 @@
             LEVEL2 'Please correct your configuration and re-run.      '
             LEVEL2 'Program aborted.                                   '
             LEVEL2 '***************************************************'
-            stop 'init_observations'
+            error stop 'init_observations'
          endif
 
          call const_NNS(nlev,z,zi,s_1,tprof_input%constant_value,s_obs_NN,gravity,sprof_input%data)
@@ -506,7 +506,7 @@
             LEVEL2 'Please correct your configuration and re-run.      '
             LEVEL2 'Program aborted.                                   '
             LEVEL2 '***************************************************'
-            stop 'init_observations'
+            error stop 'init_observations'
          endif
 
  

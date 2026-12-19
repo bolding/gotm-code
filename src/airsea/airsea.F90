@@ -383,7 +383,7 @@
       LEVEL2 'Air-sea exchanges will be read from file(s)'
       if (I_0%method .eq. 3) then
          FATAL 'Not possible to calculate swr if heat and momentum fluxes are prescribed'
-         stop 'post_init_airsea'
+         error stop 'post_init_airsea'
       end if
       call register_input(I_0)
 !     The heat fluxes

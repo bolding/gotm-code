@@ -42,7 +42,7 @@
          STDERR 'If the problem persists, then use another'
          STDERR 'stability function or Algebraic Stress Model.'
          STDERR 'Program aborts now in turbulence.F90.'
-         stop
+         error stop
       endif
       if (abs(step).lt.1.e-10_rk) goto 111
    end do
