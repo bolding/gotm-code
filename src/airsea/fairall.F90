@@ -300,8 +300,8 @@
 !  Local variable declarations.
 !
    real(rk), parameter :: r3 = 1.0_rk/3.0_rk
-   real(rk), parameter :: sqr3 = 1.7320508_rk
-   real(rk), parameter :: pi=3.141592653589_rk
+   real(rk), parameter :: sqr3 = sqrt(3._rk)
+   real(rk), parameter :: pi=acos(-1._rk)
    real(rk)            :: Fw, chic, chik, psic, psik
 
 !  Initialize for the zero "ZoL" case.

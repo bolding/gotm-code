@@ -210,7 +210,7 @@
       !! Number of vertical layers
    real(rk), intent(in) :: latitude
       !! Latitude (degrees), used to compute the Coriolis parameter
-   real(rk), parameter       :: pi=3.141592654_rk
+   real(rk), parameter       :: pi=acos(-1._rk)
    integer                   :: rc
    LEVEL1 'post_init_meanflow'
 

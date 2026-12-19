@@ -143,7 +143,7 @@
    CHARACTER(LEN=PATH_MAX)   :: e_prof_file
    real(rk), public          :: b_obs_surf,b_obs_NN !! Buoyancy
    real(rk), public          :: b_obs_sbf
-   real(rk),public, parameter:: pi=3.141592654d0
+   real(rk),public, parameter:: pi=acos(-1._rk)
    integer, parameter        :: NOTHING=0 !! pre-defined parameters
    integer, parameter        :: ANALYTICAL=1
    integer, parameter        :: CONSTANT=1
