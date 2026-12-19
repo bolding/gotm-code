@@ -95,6 +95,21 @@ def test_notes():
     assert len(notes) == 1 and "eifler_schrimpf" in notes[0]
 
 
+def test_stokes_drift():
+    """The old layout (us0, vs0 in exponential) is converted; the current one is left alone."""
+    current = {"version": update.LATEST_VERSION, "waves": {"stokes_drift": {
+        "us0": {"method": "constant", "constant_value": 0.1},
+        "exponential": {"ds": 5.0}, "empirical": {"uwnd": {"method": "off"}}}}}
+    notes = []
+    new, _ = update.update(current, notes)
+    assert new == current and not notes
+    old = {"version": 7, "waves": {"stokes_drift": {"exponential": {
+        "us0": {"method": "constant", "constant_value": 0.1}, "ds": 5.0}}}}
+    new, _ = update.update(old, notes)
+    sd = new["waves"]["stokes_drift"]
+    assert sd["us0"]["constant_value"] == 0.1 and sd["exponential"] == {"ds": 5.0} and not notes
+
+
 def test_newer_version_refused():
     with pytest.raises(ValueError):
         update.update({"version": update.LATEST_VERSION + 1})

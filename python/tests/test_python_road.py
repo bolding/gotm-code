@@ -25,6 +25,17 @@ def test_julian_day():
     assert time_diff(2440589, 10, 2440588, 0) == 86410.0
 
 
+def test_output_schedule_month_end():
+    """Monthly and yearly output times roll over missing days, as the Fortran output manager does."""
+    import datetime
+    from gotm.output import _Schedule
+    s = _Schedule.__new__(_Schedule)
+    s.unit, s.step = "month", 1
+    assert s._advance(datetime.datetime(2001, 1, 31, 12)) == datetime.datetime(2001, 3, 3, 12)
+    s.unit = "year"
+    assert s._advance(datetime.datetime(2000, 2, 29)) == datetime.datetime(2001, 3, 1)
+
+
 def test_gridinterpol_ends_and_interior():
     obs_z = np.array([0.0, -10.0, -5.0, 0.0])  # slot 0 unused
     obs = np.array([[0.0], [1.0], [2.0], [3.0]])
