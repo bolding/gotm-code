@@ -102,7 +102,11 @@ class _Schedule:
         if self.unit == "day":
             return t + datetime.timedelta(days=s)
         months = t.month - 1 + (s if self.unit == "month" else 12 * s)
-        return t.replace(year=t.year + months // 12, month=months % 12 + 1)
+        # A day that the target month does not have rolls over into the next month
+        # (31 January + 1 month = 3 March in a common year), as in the Fortran output
+        # manager, whose julian_day accepts such dates
+        first = t.replace(year=t.year + months // 12, month=months % 12 + 1, day=1)
+        return first + datetime.timedelta(days=t.day - 1)
 
     def in_window(self, t):
         return (self.start is None or t >= self.start) and (self.stop is None or t <= self.stop)
