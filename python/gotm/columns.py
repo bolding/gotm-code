@@ -237,8 +237,13 @@ class Columns:
         if workdir is not None:
             self._previous_cwd = os.getcwd()
             os.chdir(workdir)
-        configs = [c if isinstance(c, Config) else Config.load(c) for c in configs]
-        check_shared_settings(configs)
+        try:
+            configs = [c if isinstance(c, Config) else Config.load(c) for c in configs]
+            check_shared_settings(configs)
+        except BaseException:
+            if self._previous_cwd is not None:
+                os.chdir(self._previous_cwd)
+            raise
         if output_ids is None:
             output_ids = [f"_{i:04d}" for i in range(len(configs))]
 
@@ -247,6 +252,7 @@ class Columns:
         self.columns: List[Column] = []
         self._current: Optional[Column] = None
         _gotm.set_input_function(self._update_inputs)
+        yaml_file = None
         try:
             for i, cfg in enumerate(configs):
                 col = Column(self, i, cfg)
@@ -269,14 +275,17 @@ class Columns:
                     raise RuntimeError(f"Column {i} has a different time range")
                 _gotm.column_capture()
                 Path(yaml_file).unlink(missing_ok=True)
-                if output:
-                    col._components += OutputManager.from_config(
-                        cfg.get("output", {}) or {}, output_id=output_ids[i],
-                        title=str(cfg.get("title", "GOTM simulation")))
+                # as Simulation: the user's components first, then the output (output.yaml first)
                 if components is not None:
                     col._components += list(components(col))
+                if output:
+                    col._components += OutputManager.from_config(
+                        _simulation.output_settings(cfg), output_id=output_ids[i],
+                        title=str(cfg.get("title", "GOTM simulation")))
                 self.columns.append(col)
         except BaseException:
+            if yaml_file is not None:
+                Path(yaml_file).unlink(missing_ok=True)
             self._release()
             raise
         self._current = None

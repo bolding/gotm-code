@@ -85,11 +85,13 @@ def _run_member(args):
         name = f"gotm_python_config{member.output_id}.yaml" if member.output_id else None
         sim = Simulation(member.config, components=list(member.components), output_id=member.output_id,
                          python_io=member.python_io, config_file_name=name)
-        sim.start()
-        while sim.advance():
-            pass
-        result = collect(sim) if collect is not None else None
-        sim.finish()
+        try:
+            sim.start()
+            while sim.advance():
+                pass
+            result = collect(sim) if collect is not None else None
+        finally:
+            sim.finish()
         return result
     finally:
         if saved is not None:

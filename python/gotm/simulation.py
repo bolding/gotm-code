@@ -59,6 +59,14 @@ def _julian_to_datetime(julianday: int, fsecondsofday: float) -> datetime.dateti
     return epoch + datetime.timedelta(days=julianday - 2440588, seconds=fsecondsofday)
 
 
+def output_settings(config: Config) -> dict:
+    """The output settings: output.yaml in the working directory if it is there (as in the
+    Fortran output manager, it takes priority), else the section output of ``config``."""
+    if Path("output.yaml").is_file():
+        return Config.load("output.yaml").data
+    return config.get("output", {}) or {}
+
+
 class Simulation:
     """A GOTM water column, configured by a ``gotm.yaml`` file or a :class:`~gotm.Config`.
 
@@ -114,35 +122,45 @@ class Simulation:
         self.log = log or logging.getLogger("gotm")
         self._components = list(components)
         self._previous_cwd = None
+        self._written_config = None  # the configuration file written here, removed by finish()
+        self._initialized = False
         if workdir is not None:
             self._previous_cwd = os.getcwd()
             os.chdir(workdir)
-        if isinstance(yaml_file, Config):
-            self.config = yaml_file
-            self.yaml_file = str(yaml_file.write(config_file_name or self.config_file_name))
-        else:
-            self.yaml_file = str(yaml_file)
-            if not Path(self.yaml_file).exists():
-                raise FileNotFoundError(f"Configuration file {self.yaml_file} not found in {os.getcwd()}")
-            #: the configuration (read-only: changing it after initialisation has no effect)
-            self.config = Config.load(self.yaml_file)
-        _active = self
-        #: True on the Python road: Python reads the input files and writes the output
-        self.python_io = python_io
-        self.inputs = InputManager(input_sources)
-        self._known_inputs = set()
-        self._ninputs = 0
-        _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config,
-                        external_input=python_io, external_output=python_io)
-        if python_io:
-            _gotm.set_input_function(self._update_inputs)
-        _gotm.initialize()
-        self.fields: Mapping[str, Field] = {
-            f[0]: Field(*f, *m) for f, m in zip(_gotm.fields(), _gotm.field_meta())
-        }
-        if python_io:
-            self._components += self._output_components(output_id)
-        self.first_step, self.last_step = _gotm.time_range()
+        try:
+            if isinstance(yaml_file, Config):
+                self.config = yaml_file
+                self.yaml_file = str(yaml_file.write(config_file_name or self.config_file_name))
+                self._written_config = self.yaml_file
+            else:
+                self.yaml_file = str(yaml_file)
+                if not Path(self.yaml_file).exists():
+                    raise FileNotFoundError(f"Configuration file {self.yaml_file} not found in {os.getcwd()}")
+                #: the configuration (read-only: changing it after initialisation has no effect)
+                self.config = Config.load(self.yaml_file)
+            _active = self
+            #: True on the Python road: Python reads the input files and writes the output
+            self.python_io = python_io
+            self.inputs = InputManager(input_sources)
+            self._known_inputs = set()
+            self._ninputs = 0
+            _gotm.configure(self.yaml_file, output_id=output_id, ignore_unknown_config=ignore_unknown_config,
+                            external_input=python_io, external_output=python_io)
+            if python_io:
+                _gotm.set_input_function(self._update_inputs)
+            # Errors of Python callbacks are raised when initialize() returns, after GOTM's
+            # own initialisation: from here on finalize() is needed to release GOTM's state
+            self._initialized = True
+            _gotm.initialize()
+            self.fields: Mapping[str, Field] = {
+                f[0]: Field(*f, *m) for f, m in zip(_gotm.fields(), _gotm.field_meta())
+            }
+            if python_io:
+                self._components += self._output_components(output_id)
+            self.first_step, self.last_step = _gotm.time_range()
+        except BaseException:
+            self._release()
+            raise
         self.n = self.first_step - 1  # last completed time step (the step in progress during its hooks)
         self.hooks: Optional[HookTable] = None
         self._finished = False
@@ -172,13 +190,8 @@ class Simulation:
                 self.inputs.add_profile(var)
 
     def _output_components(self, output_id: str):
-        # As in the Fortran output manager, output.yaml takes priority over gotm.yaml
-        if Path("output.yaml").is_file():
-            output = Config.load("output.yaml").data
-        else:
-            output = self.config.get("output", {}) or {}
-        title = str(self.config.get("title", "GOTM simulation"))
-        return OutputManager.from_config(output, output_id=output_id, title=title)
+        return OutputManager.from_config(output_settings(self.config), output_id=output_id,
+                                         title=str(self.config.get("title", "GOTM simulation")))
 
     def add_component(self, component: Component):
         """Add a component. Only possible before :meth:`start`."""
@@ -194,7 +207,8 @@ class Simulation:
         return _gotm.fluxes_for_sst(sst)
 
     def __getitem__(self, name: str) -> np.ndarray:
-        """The values of a registered variable, as a view of GOTM's memory."""
+        """The values of a registered variable, as a view of GOTM's memory (valid until
+        :meth:`finish`)."""
         return self.fields[name].values
 
     def __contains__(self, name: str) -> bool:
@@ -266,31 +280,47 @@ class Simulation:
         return True
 
     def run(self, progress: bool = True):
-        """Run to the end and finish."""
-        self.start()
-        report = max(self.nsteps // 10, 1)
-        while self.advance():
-            if progress and (self.n - self.first_step + 1) % report == 0:
-                done = 100 * (self.n - self.first_step + 1) // self.nsteps
-                self.log.info(f"{done:3d} % ({self.time:%Y-%m-%d %H:%M:%S})")
-        self.finish()
+        """Run to the end and finish (also when a step or a hook raises)."""
+        try:
+            self.start()
+            report = max(self.nsteps // 10, 1)
+            while self.advance():
+                if progress and (self.n - self.first_step + 1) % report == 0:
+                    done = 100 * (self.n - self.first_step + 1) // self.nsteps
+                    self.log.info(f"{done:3d} % ({self.time:%Y-%m-%d %H:%M:%S})")
+        finally:
+            self.finish()
 
     def finish(self):
-        """Call the components' ``finish`` hooks, then close all files and release memory."""
-        global _active
+        """Call the components' ``finish`` hooks, then close all files and release memory
+        (also when a hook raises). Arrays taken from the simulation (``sim[name]``,
+        ``Field.values``) are views of GOTM's memory: do not use them after this."""
         if self._finished:
             return
-        if self.hooks is not None:
-            for f in self.hooks.finish:
-                f(self)
+        try:
+            if self.hooks is not None:
+                for f in self.hooks.finish:
+                    f(self)
+        finally:
+            self._release()
+
+    def _release(self):
+        global _active
         self.fields = {}
-        if self.python_io:
-            _gotm.set_input_function(None)
-        _gotm.finalize()
+        if self._initialized:
+            if self.python_io:
+                _gotm.set_input_function(None)
+            _gotm.finalize()
+            self._initialized = False
         self._finished = True
-        _active = None
+        if _active is self:
+            _active = None
+        if self._written_config is not None:
+            Path(self._written_config).unlink(missing_ok=True)
+            self._written_config = None
         if self._previous_cwd is not None:
             os.chdir(self._previous_cwd)
+            self._previous_cwd = None
 
     def __enter__(self):
         return self
