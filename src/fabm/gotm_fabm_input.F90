@@ -38,10 +38,10 @@
       type (type_fabm_horizontal_variable_id) :: horizontal_id        ! FABM identifier of horizontal variable (not associated if variable is not horizontal)
       type (type_fabm_scalar_variable_id)     :: scalar_id            ! FABM identifier of scalar variable (not associated if variable is not scalar)
       integer                                 :: ncid = -1            ! NetCDF id in output file (only used if this variable is included in output)
-      real(rk)                                :: relax_tau            ! Relaxation times
-      real(rk)                                :: relax_tau_bot        ! Relaxation times for bottom layer (depth-dependent variables only)
-      real(rk)                                :: relax_tau_surf       ! Relaxation times for surface layer (depth-dependent variables only)
-      real(rk)                                :: h_bot, h_surf        ! Thickness of bottom and surface layers (for relaxation rates that vary per layer)
+      real(rk)                                :: relax_tau = 1.e15_rk      ! Relaxation times (1e15: no relaxation)
+      real(rk)                                :: relax_tau_bot = 1.e15_rk  ! Relaxation times for bottom layer (depth-dependent variables only)
+      real(rk)                                :: relax_tau_surf = 1.e15_rk ! Relaxation times for surface layer (depth-dependent variables only)
+      real(rk)                                :: h_bot = 0._rk, h_surf = 0._rk ! Thickness of bottom and surface layers (for relaxation rates that vary per layer)
       real(rk), allocatable,dimension(:)      :: relax_tau_1d         ! Relaxation times for profiles (depth-dependent variables)
       type (type_input_variable),pointer      :: next => null()       ! Next variable in current input file
    end type
@@ -132,6 +132,12 @@
             call type_input_create(pair, input_variable%scalar_input, trim(input_variable%horizontal_id%variable%long_name), trim(input_variable%horizontal_id%variable%units), default=0._rk, pchild=branch)
             do i = 1, size(model%bottom_state_variables)
                if (fabm_name == model%bottom_state_variables(i)%name) then
+                  call branch%get(input_variable%relax_tau, 'relax_tau', 'relaxation time scale', 's', minimum=0._rk, default=1.e15_rk)
+                  exit
+               end if
+            end do
+            do i = 1, size(model%surface_state_variables)
+               if (fabm_name == model%surface_state_variables(i)%name) then
                   call branch%get(input_variable%relax_tau, 'relax_tau', 'relaxation time scale', 's', minimum=0._rk, default=1.e15_rk)
                   exit
                end if
