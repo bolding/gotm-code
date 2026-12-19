@@ -28,7 +28,7 @@
       !! value of upper BC
    real(rk), intent(in) :: Ydw
       !! value of lower BC
-   real(rk)                            :: nuY(0:N) ! Bug fix Georg Umgiesser !! diffusivity of Y
+   real(rk), intent(in) :: nuY(0:N) !! diffusivity of Y
    real(rk), intent(in) :: Lsour(0:N)
       !! linear source term (treated implicitly)
    real(rk), intent(in) :: Qsour(0:N)
@@ -38,13 +38,20 @@
 !
    integer                   :: i
    real(rk)                  :: a,c,l
-!  in case of two layers set nuY
-
-   if( N .eq. 2 ) then ! Bug fix Georg Umgiesser
-      nuY(0) = nuY(1)
-      nuY(N) = nuY(1)
-      Y(0)   = Y(1)     
-      Y(N)   = Y(1)
+!  Two layers (fix by Georg Umgiesser, redone): only Y(1) is unknown and both boundary
+!  conditions apply to it. A Dirichlet condition sets it (the lower one first); with two
+!  Neumann conditions there is no diffusion inside, only the two boundary fluxes.
+!  The caller's nuY and Y(0), Y(N) are not changed.
+   if (N .eq. 2) then
+      if (Bcdw .eq. Dirichlet) then
+         Y(1) = Ydw
+      else if (Bcup .eq. Dirichlet) then
+         Y(1) = Yup
+      else
+         Y(1) = (Y(1) + dt*Qsour(1) + 2.0_rk*dt*(Yup+Ydw)/(h(1)+h(2))) &
+                / (1._rk - dt*Lsour(1))
+      end if
+      return
    end if
 
 !  set up matrix
