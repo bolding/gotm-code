@@ -469,7 +469,7 @@
 !KB      case (ANALYTICAL_OFFSET + CONST_PROF)
 !KB          sprof_input%data=sprof_input%constant_value
       case (ANALYTICAL_OFFSET + TWO_LAYERS)
-         call analytical_profile(nlev,z,z_s1,s_1,z_s2,s_2,sprof_input%data)
+         call analytical_profile(nlev,z,zi(nlev),z_s1,s_1,z_s2,s_2,sprof_input%data)
       case (ANALYTICAL_OFFSET + CONST_NN)
 
          if (.not. (tprof_input%method .eq. ANALYTICAL_OFFSET + CONST_PROF))  then
@@ -494,7 +494,7 @@
 !KB      case (ANALYTICAL_OFFSET + CONST_PROF)
 !KB          tprof_input%data=tprof_input%constant_value
       case (ANALYTICAL_OFFSET + TWO_LAYERS)
-         call analytical_profile(nlev,z,z_t1,t_1,z_t2,t_2,tprof_input%data)
+         call analytical_profile(nlev,z,zi(nlev),z_t1,t_1,z_t2,t_2,tprof_input%data)
       case (ANALYTICAL_OFFSET + CONST_NN)
 
          if (.not. (sprof_input%method .eq. ANALYTICAL_OFFSET + CONST_PROF))  then

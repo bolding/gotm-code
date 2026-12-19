@@ -1,5 +1,5 @@
 #include "cppdefs.h"
-   subroutine analytical_profile(nlev,z,z1,v1,z2,v2,prof)
+   subroutine analytical_profile(nlev,z,zs,z1,v1,z2,v2,prof)
    !! Create a three-layer analytical profile
    !!
    !! This routine creates a vertical profile `prof` with value
@@ -19,6 +19,8 @@
       !! Number of vertical layers
    real(rk), intent(in) :: z(0:nlev)
       !! Height of layer centres above bottom (m)
+   real(rk), intent(in) :: zs
+      !! surface elevation (m): z1 and z2 are depths below it
    real(rk), intent(in) :: z1,v1,z2,v2
       !! Depth and value at the base of the surface layer; depth and value at the top of the bottom layer
    real(rk), intent(out) :: prof(0:nlev)
@@ -39,15 +41,15 @@
    end if
 
    do i=nlev,1,-1
-      if(-1._rk*z(i) .le. z1-z(nlev)) then
+      if(-1._rk*z(i) .le. z1-zs) then
          prof(i) = v1
       end if
       if (alpha.le.1.e15_rk) then
-         if(-1._rk*z(i) .gt. z1-z(nlev) .and. -1._rk*z(i) .le. z2-z(nlev)) then
-            prof(i) = v1 + alpha*(-1._rk*z(i)-(z1-z(nlev)))
+         if(-1._rk*z(i) .gt. z1-zs .and. -1._rk*z(i) .le. z2-zs) then
+            prof(i) = v1 + alpha*(-1._rk*z(i)-(z1-zs))
          end if
       end if
-      if(-1._rk*z(i) .gt. z2-z(nlev)) then
+      if(-1._rk*z(i) .gt. z2-zs) then
          prof(i) = v2
       end if
    end do
