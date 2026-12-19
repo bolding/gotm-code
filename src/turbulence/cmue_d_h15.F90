@@ -37,6 +37,7 @@
    use turbulence, only: cmue3
    use turbulence, only: sq, sl, sq_var, sl_var
    use turbulence, only: length_lim
+   use turbulence, only: kappa
 
    IMPLICIT NONE
 
@@ -265,8 +266,8 @@
         cmue2(i) =  sqrt(2.D0)*Sh
         cmue3(i) =  sqrt(2.D0)*Ss
 
-        sq_var(i) = sqrt(sq**2 + (0.41_rk*Sh)**2)
-        sl_var(i) = sqrt(sl**2 + (0.41_rk*Sh)**2)
+        sq_var(i) = sqrt(sq**2 + (kappa*Sh)**2)
+        sl_var(i) = sqrt(sl**2 + (kappa*Sh)**2)
 
      end do
 
