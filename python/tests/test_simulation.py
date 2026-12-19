@@ -155,3 +155,42 @@ def test_bit_identical_with_executable(couette, tmp_path):
     import regression
 
     assert regression.compare_files(fortran / "couette.nc", couette / "couette.nc", 0.0, 0.0) == []
+
+
+# Closures with Stokes drift (review 114, turb-15): the langmuir case gives Stokes drift
+# profiles from file; each closure must run, stay finite and feel the Stokes drift
+# (its results differ from the same run with the Stokes drift switched off).
+STOKES_CLOSURES = {
+    "my_h15": {"turbulence/scnd/method": "quasi_eq_h15"},
+    "keps_h15": {"turbulence/scnd/method": "quasi_eq_h15", "turbulence/tke_method": "tke",
+                 "turbulence/len_scale_method": "dissipation"},
+}
+
+
+@pytest.mark.skipif(not (CASES / "langmuir").is_dir() or not EXE.exists(), reason="needs the langmuir case and the executable")
+@pytest.mark.parametrize("name", STOKES_CLOSURES)
+def test_stokes_closures(name, tmp_path):
+    netCDF4 = pytest.importorskip("netCDF4")
+    import numpy as np
+    from gotm.config import Config
+
+    results = {}
+    for stokes in (True, False):
+        work = tmp_path / f"stokes_{stokes}"
+        shutil.copytree(CASES / "langmuir", work)
+        cfg = Config.load(work / "gotm.yaml")
+        cfg["time/stop"] = "2012-04-21 00:00:00"
+        for key, value in STOKES_CLOSURES[name].items():
+            cfg[key] = value
+        if not stokes:
+            for p in ("us", "vs", "dusdz", "dvsdz"):
+                cfg[f"waves/stokes_drift/{p}/method"] = "off"
+        cfg.write(work / "gotm.yaml")
+        proc = subprocess.run([str(EXE)], cwd=work, capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-3000:]
+        with netCDF4.Dataset(work / "langmuir.nc") as nc:
+            results[stokes] = {v: np.ma.filled(nc[v][:], np.nan) for v in ("temp", "tke", "num", "nuh")}
+        for v, a in results[stokes].items():
+            assert np.isfinite(a).all(), f"{name}, stokes={stokes}: {v} not finite"
+    assert any(not np.array_equal(results[True][v], results[False][v]) for v in results[True]), \
+        f"{name}: the Stokes drift has no effect"

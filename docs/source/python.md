@@ -82,7 +82,7 @@ Only a few arrays carry information from one time step to the next
 (`state_names`): `tke`, `eps`, `L`, `num` and `nuh`, plus `kb` and
 `epsb` for second-order closures. Only these are kept per column; everything else
 is recomputed in every step, in one work set shared by all columns. The tests check
-this for 32 closure configurations: each column alone gives, bit for bit, the same
+this for 34 closure configurations: each column alone gives, bit for bit, the same
 result as all columns together with the shared work set overwritten by NaN before
 every column's step.
 

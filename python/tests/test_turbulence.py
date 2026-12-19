@@ -138,6 +138,10 @@ CLOSURES = [
     *({**_F, "len_scale_method": m} for m in ("dissipation", "omega", "gls")),
     {**_F, "tke_method": "Mellor_Yamada", "len_scale_method": "Mellor_Yamada"},
     {"turb_method": "no_model"},
+    # review 114 (turb-15): paths no test ran
+    {**_S, "len_scale_method": "gls", "generic": {"compute_param": True}},
+    {**_S, "len_scale_method": "omega", "bc": {"ubc_type": "tke_injection"}},
+    {**_F, "stab_method": "ICON", "turb_param": {"compute_c3": False}},
 ]
 
 
