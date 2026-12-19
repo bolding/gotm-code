@@ -11,33 +11,18 @@
    !! \point
    !! \end{equation}
    !!
-   !! The following remark on the thermodynamic interpretation of
-   !! density, temperature, and pressure is useful here.  If \(\Theta\) is
-   !! identified with the in-situ temperature, and \(P\) with the in-situ
-   !! pressure, then \(\mean{\rho}\) will be the in-situ density.  On the
-   !! other hand, if \(P\) is identified with the surface pressure, and
-   !! \(\Theta\) with the potential temperature, the same equation of
-   !! state \(\eqref{DefEOS}\), will yield \(\mean{\rho}\) as the potential
-   !! density. Note that the quantity `sigma_t` found in the GOTM output
-   !! is simply computed from  \(\mean{\rho}\) - 1000 kg m\(^{-3}\), and may
-   !! therefore adopt different meanings.
+   !! GOTM's prognostic variables are absolute salinity \(S_A\) and conservative
+   !! temperature \(\Theta\) (TEOS-10). `density_method` selects the equation of state:
    !!
+   !! 1. TEOS-10 (`gsw_rho`): in-situ density `rho` with pressure, potential density
+   !!    `rho_p` (`gsw_sigma0`, at the surface), and the expansion coefficients `alpha`
+   !!    and `beta` at the interfaces;
+   !! 2. linear, with the reference density, `alpha` and `beta` from TEOS-10 at the
+   !!    given `S0`, `T0` (density at the surface) and `p0` (`alpha`, `beta`);
+   !! 3. linear, with the given `rho0`, `alpha`, `beta` (and `cp`).
    !!
-   !! At present, two different models for the equation of state ("modes"),
-   !! and four different "methods" how to evalute the equation of state
-   !! are implemented.
-   !!
-   !! Modes:
-   !!
-   !! 1. The UNESCO equation of state according to [Fofonoff and Millard (1983)](../page/bibliography.html#FofonoffMillard83)
-   !! 2. The [Jackett et al. (2005)](../page/bibliography.html#JACKETTea05) equation of state
-   !!
-   !! Methods:
-   !!
-   !! 1. the full equation of state --- including pressure effects
-   !! 2. the full equation of state --- without pressure effects
-   !! 3. the linearised equation of state
-   !! 4. a general linear form of the equation of state
+   !! The linear forms have no pressure dependence: `rho` equals `rho_p`.
+   !! `sigma_t` in the output is `rho` - 1000 kg m\(^{-3}\).
    !!
    !! ### Authors
    !! - Original author(s): Hans Burchard & Karsten Bolding
@@ -113,23 +98,25 @@
          LEVEL3 'alpha= ',alpha0
          LEVEL3 'beta=  ',beta0
          LEVEL3 'cp=    ',cp                  
-       case default
+      case default
+         FATAL 'density_method must be 1 (TEOS-10), 2 (linear from TEOS-10) or 3 (linear, custom)'
+         stop 'init_density'
    end select
 
    allocate(alpha(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (alpha)'  
+   if (rc /= 0) STOP 'init_density: Error allocating (alpha)'  
    alpha = alpha0
    allocate(beta(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (beta)'  
+   if (rc /= 0) STOP 'init_density: Error allocating (beta)'  
    beta =  beta0
    allocate(rho(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (rho)'  
+   if (rc /= 0) STOP 'init_density: Error allocating (rho)'  
    rho = 0._rk
    allocate(rho_p(0:nlev),stat=rc)
-   if (rc /= 0) STOP 'init_meanflow: Error allocating (rho_p)'  
+   if (rc /= 0) STOP 'init_density: Error allocating (rho_p)'  
    rho_p = 0._rk
 
-   ! The arrays just allocated belong to the default state
+   ! The arrays just allocated belong to the current state
    current_density_state%alpha => alpha
    current_density_state%beta => beta
    current_density_state%rho => rho
@@ -146,11 +133,9 @@
    !! From absolute salinity and conservative temperature: density `rho` and potential density
    !! `rho_p` in the layers, and with TEOS-10 (`density_method = 1`) the thermal expansion and
    !! haline contraction coefficients `alpha` and `beta` at the interfaces. Methods 2 and 3 use a
-   !! linear equation of state without pressure.
-   !!
-   !! @todo
-   !! Describe methods 2 and 3 and where `alpha`, `beta` come from for them.
-   !! @endtodo
+   !! linear equation of state without pressure, \(\rho = \rho_b (1 - \alpha_0 (\Theta - T_0) +
+   !! \beta_0 (S_A - S_0))\): `alpha` and `beta` keep the constant \(\alpha_0\), \(\beta_0\)
+   !! set by [[init_density]] (see [[get_rho]] for \(\rho_b\)).
 
 !  Subroutine arguments
    ! Arguments
@@ -162,9 +147,9 @@
    real(rk), intent(in), dimension(0:nlev) :: T
       !! Conservative temperature (°C)
    real(rk), intent(in), dimension(0:nlev) :: p
-      !! Pressure at the layer centres (dbar)
+      !! Pressure at the layer centres (dbar; GOTM passes the depth in m, 1 m is about 1 dbar)
    real(rk), intent(in), dimension(0:nlev) :: pi
-      !! Pressure at the interfaces (dbar)
+      !! Pressure at the interfaces (dbar; as `p`)
 
 
    real(rk), dimension(0:nlev)             :: Si, Ti
@@ -206,13 +191,14 @@
    !! 2. Compute \(\rho\) from a linear equation of state:
    !!    \begin{equation}
    !! \label{eosLinear}
-   !! \frac{\rho}{\rho_0} = 1 - \mathtt{alpha} (T - T_0) + \mathtt{beta} (S - S_0)
+   !! \frac{\rho}{\rho_b} = 1 - \mathtt{alpha} (T - T_0) + \mathtt{beta} (S - S_0)
    !! \comma
    !! \end{equation}
-   !!    where  `rho0`, `alpha`, `beta` are computed from TEOS-10 for user-spezified values of
-   !!    `T0`,  `S0`,  and `p0`.
-   !! 3. Compute \(rho\) from the above linear equation of state for user-specified  values of `rho0`,
-   !!    `alpha`, and  `beta`.
+   !!    where \(\rho_b\) is the TEOS-10 potential density at `S0`, `T0` (at the surface) and
+   !!    `alpha`, `beta` are the TEOS-10 values at `S0`, `T0` and `p0` (`rho0` stays the
+   !!    reference density of the model, not used here).
+   !! 3. Compute \(\rho\) from the above linear equation of state with \(\rho_b\) = `rho0`
+   !!    and the given `alpha` and `beta`.
    !!
    !! ### Authors
    !! - Original author(s): Lars Umlauf
@@ -224,7 +210,7 @@
    real(rk),intent(in) :: T
       !! Conservative temperature (°C)
    real(rk),intent(in), optional :: p
-      !! Shear production of TKE (m^2/s^3)
+      !! Sea pressure (dbar)
    select case (density_method)
       case(1)
          if (present(p)) then
@@ -255,7 +241,7 @@
    real(rk),intent(in) :: T
       !! Conservative temperature (°C)
    real(rk),intent(in) :: p
-      !! Shear production of TKE (m^2/s^3)
+      !! Sea pressure (dbar)
    select case (density_method)
       case(1)
          get_alpha = gsw_alpha(S,T,p)
@@ -281,7 +267,7 @@
    real(rk),intent(in) :: T
       !! Conservative temperature (°C)
    real(rk),intent(in) :: p
-      !! Shear production of TKE (m^2/s^3)
+      !! Sea pressure (dbar)
    select case (density_method)
       case(1)
          get_beta = gsw_beta(S,T,p)
