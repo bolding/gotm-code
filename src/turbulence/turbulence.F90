@@ -31,7 +31,7 @@
    private
    public init_turbulence,post_init_turbulence,do_turbulence
    public k_bc,q2over2_bc,epsilon_bc,omega_bc,psi_bc,q2l_bc
-   public clean_turbulence
+   public clean_turbulence, stability_functions_level1
    public type_turbulence_state, get_turbulence_state, set_turbulence_state
    public clone_turbulence_state, free_turbulence_state
 #ifdef _PRINTSTATE_
@@ -43,7 +43,7 @@
       module procedure init_turbulence_yaml
    end interface
 
-   real(rk), public, dimension(:), pointer, contiguous :: tke => null(), eps => null(), omega => null(), L => null() !! TKE, rate of dissipation, omega, turbulent length-scale
+   real(rk), public, dimension(:), pointer, contiguous :: tke => null(), eps => null(), L => null() !! TKE, rate of dissipation, turbulent length-scale
    real(rk), public, dimension(:), pointer, contiguous   :: tkeo => null() !! TKE at old time level
    real(rk), public, dimension(:), pointer, contiguous   :: kb => null(), epsb => null() !! buoyancy variance and its destruction
    real(rk), public, dimension(:), pointer, contiguous   :: P => null(), B => null(), Pb => null() !! shear and buoyancy production of tke and buoyancy variance
@@ -63,7 +63,6 @@
    real(rk), public, dimension(:), pointer, contiguous   :: SPF => null() !! surface proximity function
    real(rk), public, dimension(:), pointer, contiguous   :: r => null() !! time scale ratio r
    real(rk), public, dimension(:), pointer, contiguous   :: Rig => null() !! the gradient Richardson number
-   real(rk), public, dimension(:), pointer, contiguous   :: xRf => null() !! the flux Richardson number
    real(rk), public, dimension(:), pointer, contiguous   :: uu => null(), vv => null(), ww => null() !! turbulent velocity variances
 
    type type_turbulence_state
@@ -77,7 +76,6 @@
       !! ([[set_turbulence_state]]); this re-points the arrays, it copies nothing.
       real(rk), dimension(:), pointer, contiguous :: tke => null()
       real(rk), dimension(:), pointer, contiguous :: eps => null()
-      real(rk), dimension(:), pointer, contiguous :: omega => null()
       real(rk), dimension(:), pointer, contiguous :: L => null()
       real(rk), dimension(:), pointer, contiguous :: tkeo => null()
       real(rk), dimension(:), pointer, contiguous :: kb => null()
@@ -110,7 +108,6 @@
       real(rk), dimension(:), pointer, contiguous :: SPF => null()
       real(rk), dimension(:), pointer, contiguous :: r => null()
       real(rk), dimension(:), pointer, contiguous :: Rig => null()
-      real(rk), dimension(:), pointer, contiguous :: xRf => null()
       real(rk), dimension(:), pointer, contiguous :: uu => null()
       real(rk), dimension(:), pointer, contiguous :: vv => null()
       real(rk), dimension(:), pointer, contiguous :: ww => null()
@@ -376,7 +373,7 @@
    cpsi2=1.92_rk
    cpsi3minus=0.0_rk
    cpsi3plus=1.0_rk
-   cpsix=cpsi1
+   cpsix=-1._rk   ! not given: cpsi1 (set after reading)
    cpsi4=0._rk
    sig_kpsi=1.0_rk
    sig_psi=1.3_rk
@@ -389,7 +386,7 @@
    ce2=1.92_rk
    ce3minus=0.0_rk
    ce3plus=1.5_rk
-   cex=ce1
+   cex=-1._rk     ! not given: ce1
    ce4=0._rk
    sig_k=1.0_rk
    sig_e=1.3_rk
@@ -400,7 +397,7 @@
    cw2=0.833_rk
    cw3minus=0.0_rk
    cw3plus=0.5_rk
-   cwx=cw1
+   cwx=-1._rk     ! not given: cw1
    cw4=0.15_rk
    sig_kw=2.0_rk
    sig_w=2.0_rk
@@ -409,11 +406,12 @@
    e1=1.8_rk
    e2=1.33_rk
    e3=1.8_rk
-   ex=e1
+   ex=-1._rk      ! not given: e1
    e6=4.0_rk
    sq=0.2_rk
    sl=0.2_rk
    my_length=1
+   new_constr=.false.   ! read for old files only, not used
 
 !  the 'scnd' settings
    scnd_method = 0
@@ -463,6 +461,11 @@
       read(namlst,nml=iw,err=89)
       close (namlst)
    endif
+   ! the coefficients of the extra production follow their model's own, as in the YAML path
+   if (cpsix .lt. 0._rk) cpsix=cpsi1
+   if (cex .lt. 0._rk) cex=ce1
+   if (cwx .lt. 0._rk) cwx=cw1
+   if (ex .lt. 0._rk) ex=e1
    LEVEL2 'done.'
 
    if (present(nlev)) call post_init_turbulence(nlev)
@@ -935,9 +938,6 @@
    if (rc /= 0) stop 'init_turbulence: Error allocating (Rig)'
    Rig = 0._rk
 
-   allocate(xRf(0:nlev),stat=rc)
-   if (rc /= 0) stop 'init_turbulence: Error allocating (xRf)'
-   xRf = 0._rk
 
    allocate(uu(0:nlev),stat=rc)
    if (rc /= 0) stop 'init_turbulence: Error allocating (uu)'
@@ -2294,15 +2294,17 @@
    !! of the calls in `do_turbulence()`. At the moment, the following
    !! model types are available:
    !!
-   !! - `turb_method = 1` corresponds to a purely algebraic description
-   !!   of the turbulent diffusivities.
-   !! - `turb_method = 2` corresponds to models computing the diffusivities
+   !! - `turb_method: no_model` (0): constant diffusivities (`turb_param: const_num`,
+   !!   `const_nuh`).
+   !! - `turb_method: first_order` (2) corresponds to models computing the diffusivities
    !!   from the TKE and the turbulent length scale according to \(\eqref{nu}\). TKE and length scale
    !!   are computed from dynamic PDEs or algebraic relations, an empirical (i.e. not
    !!   derived from a second-order model) stability function is used, see
    !!   [[stabilityfunctions]].
-   !! - `turb_method = 3` corresponds to a second-order model for the turbulent
-   !!   fluxes.
+   !! - `turb_method: second_order` (3) corresponds to a second-order model for the
+   !!   turbulent fluxes.
+   !! - `turb_method: cvmix` (100): the diffusivities come from CVMix (computed outside
+   !!   this module; `do_turbulence` is not called).
    !!
    !! The second-order models fall into different categories, depending on the
    !! value of `second_method`. These models, discussed in detail
@@ -2401,7 +2403,7 @@
 
       STDERR '----------------------------------------------------------'
       STDERR 'Model for turb_method=1 not coded yet.'
-      STDERR 'Choose  turb_method=1,2,3,100'
+      STDERR 'Choose turb_method: no_model, first_order, second_order or cvmix'
       STDERR 'Program execution stopped ...'
       stop 'turbulence.F90'
       STDERR '----------------------------------------------------------'
@@ -2485,7 +2487,7 @@
    case default
 
       STDERR 'Not a valid method for turbulence calculation'
-      STDERR 'Choose  turb_method=1,2,3'
+      STDERR 'Choose turb_method: no_model, first_order or second_order'
       STDERR 'Program execution stopped ...'
       stop 'turbulence.F90'
 
@@ -2836,6 +2838,32 @@
 
 !-----------------------------------------------------------------------
 
+   subroutine stability_functions_level1()
+   !! The stability functions at level 1 of a two-layer column, from `an(1)` and `as(1)`
+   !! set by the caller: for the steady-state Richardson number and \(c_{\psi 3}\)
+   !! ([[compute_rist]], [[compute_cpsi3]])
+
+   IMPLICIT NONE
+
+   if (turb_method.eq.2) then
+      select case(stab_method)
+         case(Constant)
+            cmue1=cm0_fix
+            cmue2=cm0_fix/Prandtl0_fix
+         case(Munk_Anderson)
+            call cmue_ma(2)
+         case(Schumann_Gerz)
+            call cmue_sg(2)
+         case(ICON)
+            call cmue_icon(2)
+      end select
+   else
+      call cmue_d(2)
+   end if
+   end subroutine stability_functions_level1
+
+!-----------------------------------------------------------------------
+
    subroutine compute_cm0(turb_method,stab_method,scnd_method)
    !! Compute special values of stability functions
    !!
@@ -2983,7 +3011,7 @@
 !
    integer                  :: i
    real(rk)                 :: lS, znrm, dz
-   real(rk)                 :: fzS(0:nlev), zz(0:nlev)
+   real(rk)                 :: zz(0:nlev)
    real(rk), parameter      :: ClS = 0.25_rk
 
    ! find the length scale
@@ -2997,7 +3025,14 @@
    end do
    znrm = znrm + 0.5_rk*max(0._rk,PSTK(nlev))*h(nlev)
    lS = lS + 0.5_rk*L(nlev)*max(0._rk,PSTK(nlev))*h(nlev)
-   lS = lS/max(SMALL,znrm)
+
+   ! no Stokes production: the limit lS -> 0 (1 below the surface, 0 at it)
+   if (znrm .le. 0._rk) then
+      SPF(0:nlev-1) = 1._rk
+      SPF(nlev) = 0._rk
+      return
+   end if
+   lS = lS/znrm
 
    ! get depth at cell interface
    zz(0) = -depth
@@ -3005,12 +3040,9 @@
       zz(i) = zz(i-1) + h(i)
    end do
 
-   fzS = 0._rk
+   ! surface proximity function 1 - fzS with fzS = 1 + tanh(ClS z/lS)
    do i=0,nlev
-      ! compute fzS
-      fzS(i) = 1._rk + tanh(ClS*zz(i)/lS)
-      ! surface proximity function
-      SPF(i) = 1._rk - fzS(i)
+      SPF(i) = 1._rk - (1._rk + tanh(ClS*zz(i)/lS))
    end do
 
    end subroutine surface_proximity_function
@@ -3767,7 +3799,6 @@
    if (associated(SPF)) deallocate(SPF)
    if (associated(r)) deallocate(r)
    if (associated(Rig)) deallocate(Rig)
-   if (associated(xRf)) deallocate(xRf)
    if (associated(uu)) deallocate(uu)
    if (associated(vv)) deallocate(vv)
    if (associated(ww)) deallocate(ww)
@@ -3806,7 +3837,6 @@
    LEVEL2 'SPF', SPF
    LEVEL2 'r',r
    LEVEL2 'Rig',Rig
-   LEVEL2 'xRf',xRf
    LEVEL2 'uu,vv,ww',uu,vv,ww
    LEVEL2 'cm0,cmsf,cde,rcm, b1',cm0,cmsf,cde,rcm, b1
    LEVEL2 'Prandtl0',Prandtl0
@@ -3863,7 +3893,6 @@
       !! Receives pointers to the current arrays
    state%tke => tke
    state%eps => eps
-   state%omega => omega
    state%L => L
    state%tkeo => tkeo
    state%kb => kb
@@ -3896,7 +3925,6 @@
    state%SPF => SPF
    state%r => r
    state%Rig => Rig
-   state%xRf => xRf
    state%uu => uu
    state%vv => vv
    state%ww => ww
@@ -3913,7 +3941,6 @@
       !! State of the column to work on
    tke => state%tke
    eps => state%eps
-   omega => state%omega
    L => state%L
    tkeo => state%tkeo
    kb => state%kb
@@ -3946,7 +3973,6 @@
    SPF => state%SPF
    r => state%r
    Rig => state%Rig
-   xRf => state%xRf
    uu => state%uu
    vv => state%vv
    ww => state%ww
@@ -3971,10 +3997,6 @@
    if (associated(src%eps)) then
       allocate(dst%eps(lbound(src%eps,1):ubound(src%eps,1)))
       dst%eps = src%eps
-   end if
-   if (associated(src%omega)) then
-      allocate(dst%omega(lbound(src%omega,1):ubound(src%omega,1)))
-      dst%omega = src%omega
    end if
    if (associated(src%L)) then
       allocate(dst%L(lbound(src%L,1):ubound(src%L,1)))
@@ -4104,10 +4126,6 @@
       allocate(dst%Rig(lbound(src%Rig,1):ubound(src%Rig,1)))
       dst%Rig = src%Rig
    end if
-   if (associated(src%xRf)) then
-      allocate(dst%xRf(lbound(src%xRf,1):ubound(src%xRf,1)))
-      dst%xRf = src%xRf
-   end if
    if (associated(src%uu)) then
       allocate(dst%uu(lbound(src%uu,1):ubound(src%uu,1)))
       dst%uu = src%uu
@@ -4134,7 +4152,6 @@
       !! State to release
    if (associated(state%tke)) deallocate(state%tke)
    if (associated(state%eps)) deallocate(state%eps)
-   if (associated(state%omega)) deallocate(state%omega)
    if (associated(state%L)) deallocate(state%L)
    if (associated(state%tkeo)) deallocate(state%tkeo)
    if (associated(state%kb)) deallocate(state%kb)
@@ -4167,7 +4184,6 @@
    if (associated(state%SPF)) deallocate(state%SPF)
    if (associated(state%r)) deallocate(state%r)
    if (associated(state%Rig)) deallocate(state%Rig)
-   if (associated(state%xRf)) deallocate(state%xRf)
    if (associated(state%uu)) deallocate(state%uu)
    if (associated(state%vv)) deallocate(state%vv)
    if (associated(state%ww)) deallocate(state%ww)

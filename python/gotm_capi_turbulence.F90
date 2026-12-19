@@ -191,7 +191,6 @@
    !! For testing: fill the shared work arrays with NaN (see [[gotm_c_turbulence_poison]])
       real(rk) :: nan
       nan = ieee_value(nan, ieee_quiet_nan)
-      call fill(work%omega)
       call fill(work%tkeo)
       if (iand(flags, has_kb) == 0) call fill(work%kb)
       if (iand(flags, has_epsb) == 0) call fill(work%epsb)
@@ -207,7 +206,7 @@
       call fill(work%gam)
       call fill(work%as);   call fill(work%an);    call fill(work%at)
       call fill(work%SPF);   call fill(work%r);     call fill(work%Rig)
-      call fill(work%xRf);  call fill(work%uu);    call fill(work%vv);    call fill(work%ww)
+      call fill(work%uu);    call fill(work%vv);    call fill(work%ww)
    contains
       subroutine fill(a)
       !! Fill an array with NaN
