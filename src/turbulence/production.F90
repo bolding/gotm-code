@@ -93,10 +93,13 @@
       Pb(i)   = -  B(i)*NN(i)
    end do
 
+   ! an input left out in this call counts as zero (not the value of an earlier call)
    if ( PRESENT(xP) ) then
       do i=0,nlev
          Px(i) = xP(i)
       end do
+   else
+      Px = 0._rk
    end if
 
 !  P is -<u'w'>du/dz for q2l production with e1,
@@ -109,8 +112,8 @@
          PSTK(i) =         num (i)*SSCSTK(i)
       end do
    end if
+   if ( .not. PRESENT(SSCSTK) ) PSTK = 0._rk
    if ( PRESENT(SSSTK) ) then
-      if ( .not. PRESENT(SSCSTK) ) PSTK = 0._rk
       do i=0,nlev
          PSTK(i) =  PSTK(i) + nucl(i)*SSSTK(i)
       end do
