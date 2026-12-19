@@ -5,10 +5,13 @@ cmake_minimum_required(VERSION 3.10)
 # FC or -DCMAKE_Fortran_COMPILER still decide; an existing build folder keeps its compiler.
 # As MBW (d7850a80).
 if(DEFINED ENV{CONDA_PREFIX} AND NOT DEFINED CMAKE_Fortran_COMPILER AND NOT DEFINED ENV{FC})
-  find_program(_conda_gfortran NAMES gfortran HINTS "$ENV{CONDA_PREFIX}/bin" NO_CACHE)
-  if(_conda_gfortran)
-    set(CMAKE_Fortran_COMPILER "${_conda_gfortran}")
-  endif()
+  # Only conda's own compiler (a system gfortran cannot read conda's netcdf.mod)
+  foreach(_conda_gfortran IN ITEMS "$ENV{CONDA_PREFIX}/bin/gfortran" "$ENV{CONDA_PREFIX}/Library/bin/gfortran.exe")
+    if(EXISTS "${_conda_gfortran}")
+      set(CMAKE_Fortran_COMPILER "${_conda_gfortran}")
+      break()
+    endif()
+  endforeach()
 endif()
 
 if(NOT PROJECT_NAME STREQUAL gotm)
@@ -102,7 +105,7 @@ option(GOTM_USE_SEAGRASS "Enable seagrass module" ON)
 if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/extern/gsw/CMakeLists.txt")
   message(
     FATAL_ERROR
-      "TEOS-10 GSW-Fortran toolbox at extern/gsw. Please retrieve this submodule first by running \"git submodule update --init\" within your GOTM source directory."
+      "TEOS-10 GSW-Fortran toolbox not found at extern/gsw. Please retrieve this submodule first by running \"git submodule update --init\" within your GOTM source directory."
   )
 else()
   set(GSW_BUILD_STATIC_LIBS ON)
@@ -249,6 +252,9 @@ if(GOTM_BUILD_PYTHON)
     message(FATAL_ERROR "GOTM_BUILD_PYTHON requires the full model; switch off GOTM_BUILD_LIBRARIES_ONLY.")
   endif()
   add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/python" python)
+endif()
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+  enable_testing()
 endif()
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/tests" tests)
 if(NOT GOTM_BUILD_PYTHON AND NOT GOTM_BUILD_LIBRARIES_ONLY AND CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)

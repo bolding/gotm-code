@@ -81,8 +81,9 @@ How to build: {doc}`fortran_building` and {doc}`python_building`; what to do fro
 ## Do not mix the two
 
 Fortran module files (`netcdf.mod`) can only be read by the compiler version that
-wrote them. A system gfortran with conda's NetCDF (or the other way round) fails
-with:
+wrote them. With a conda environment active, CMake takes conda's gfortran by itself
+(unless `FC` or `-DCMAKE_Fortran_COMPILER` say otherwise). A system gfortran with conda's
+NetCDF (or the other way round) fails with:
 
 ```text
 Fatal Error: Cannot read module file 'netcdf.mod' ... because it was created

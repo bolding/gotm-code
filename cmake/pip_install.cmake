@@ -20,8 +20,18 @@ set(_pip_args
     --no-build-isolation
     "-Cbuild-dir=${GOTM_BUILD_ROOT}/py/{wheel_tag}"
     "-Ccmake.define.CMAKE_Fortran_COMPILER=${CMAKE_Fortran_COMPILER}")
+# The Python extension needs C as well. This build is Fortran only, so take the gcc next to
+# its gfortran (conda's with conda's), unless C is enabled here or CC is set.
 if(CMAKE_C_COMPILER)
   list(APPEND _pip_args "-Ccmake.define.CMAKE_C_COMPILER=${CMAKE_C_COMPILER}")
+elseif(NOT DEFINED ENV{CC})
+  get_filename_component(_fc_dir "${CMAKE_Fortran_COMPILER}" DIRECTORY)
+  foreach(_cc IN ITEMS gcc gcc.exe)
+    if(EXISTS "${_fc_dir}/${_cc}")
+      list(APPEND _pip_args "-Ccmake.define.CMAKE_C_COMPILER=${_fc_dir}/${_cc}")
+      break()
+    endif()
+  endforeach()
 endif()
 get_cmake_property(_cache CACHE_VARIABLES)
 foreach(_v IN LISTS _cache)

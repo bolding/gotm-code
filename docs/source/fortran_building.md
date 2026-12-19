@@ -21,13 +21,16 @@ set the environment variable `NetCDF_ROOT` to its directory (CMake looks for
 
 ```sh
 conda activate gotm
-cmake -S . -B build -G Ninja -DCMAKE_Fortran_COMPILER=$CONDA_PREFIX/bin/gfortran
+cmake -S . -B build -G Ninja
 cmake --build build
 ```
 
-Pass conda's compiler explicitly: if CMake picks the system's gfortran instead, it
-cannot read conda's NetCDF module (see {ref}`mixing`). On Windows, use
-`-DCMAKE_Fortran_COMPILER=gfortran` from the activated environment.
+With a conda environment active, CMake takes conda's gfortran by itself (a system
+gfortran cannot read conda's NetCDF module, see {ref}`mixing`). `FC` or
+`-DCMAKE_Fortran_COMPILER=...` still decide, and an existing build folder keeps the
+compiler it was configured with: if `FC` is set to another compiler, or the folder
+was configured without conda, pass `-DCMAKE_Fortran_COMPILER=$CONDA_PREFIX/bin/gfortran`
+(on Windows `gfortran` from the activated environment) in a new build folder.
 
 The executable is `build/gotm`; how to run it: {doc}`running_fortran`.
 

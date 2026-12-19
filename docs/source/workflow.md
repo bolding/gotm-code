@@ -180,7 +180,7 @@ gotm-py info
 ```
 
 shows the version of the Fortran code it was built from (as `git describe`, e.g.
-`v6.0.0-386-g5136fe01`) and the add-ons compiled in. If that is not the commit of
+`v7.0.0-12-g1ae99f39`) and the add-ons compiled in. If that is not the commit of
 `git log -1`, run the `pip install` again.
 
 ````{admonition} For developers
@@ -217,7 +217,7 @@ After a `git pull` or a change of your own, three checks, from quick to thorough
 
 ```sh
 cmake --build build --target gotm_tests
-./build/tests/test_turbulence_columns
+ctest --test-dir build
 ```
 
 **The Python tests** (a few minutes; they run the test cases with both roads and compare
@@ -375,7 +375,7 @@ request is merged as one commit. Afterwards: update your `main` (above) and
 | rebuild the Python package | `pip install --no-build-isolation -e .` |
 | see what the package was built from | `gotm-py info` |
 | run a setup | `gotm` or `gotm-py run` in its directory |
-| Fortran unit tests | `cmake --build build --target gotm_tests && ./build/tests/test_turbulence_columns` |
+| Fortran unit tests | `cmake --build build --target gotm_tests && ctest --test-dir build` |
 | Python tests | `pytest` |
 | compare all cases with an earlier build | `python tools/regression.py run ...` twice, then `compare` |
 | documentation | `make -C docs html` |

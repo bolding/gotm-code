@@ -140,13 +140,7 @@ build() {
 }
 unit() {
   cmake --build build --target gotm_tests || return 1
-  rc=0
-  for t in build/tests/test_*; do
-    [ -x "$t" ] || continue
-    echo "=== $(basename $t)"
-    "$t" || { echo "=== $(basename $t) FAILED"; rc=1; }
-  done
-  return $rc
+  ctest --test-dir build --output-on-failure
 }
 cases() { python tools/regression.py run --cases "$CASES" --exe build/gotm --report "$RUN/cases.json" "$RUN/out-fortran"; }
 previous() { python tools/regression.py compare "$WORK/out-last" "$RUN/out-fortran" --report "$RUN/previous.json"; }
@@ -171,7 +165,8 @@ pyfortran() {  # resolute needs STIM, which the default build does not include
 
 if step "Build" build.log build; then
   step "Unit tests" unit.log unit
-  step "Test cases" cases.log cases
+  cases_ok=true
+  step "Test cases" cases.log cases || cases_ok=false
   if [ -f "$WORK/out-last/commit" ]; then
     step "Same results as the previous run" previous.log previous
     cp "$WORK/out-last/commit" "$RUN/previous_commit"
@@ -184,9 +179,14 @@ if step "Build" build.log build; then
     skip "Python and Fortran bit-identical" "the Python package did not install or its tests failed"
   fi
   step "Python tests with STIM" python-stim.log pystim
-  # this run's output becomes the reference of the next run
-  rm -rf "$WORK/out-last"; mv "$RUN/out-fortran" "$WORK/out-last"
-  git -C "$CODE" rev-parse --short HEAD > "$WORK/out-last/commit"
+  # this run's output becomes the reference of the next run, if all cases ran through
+  # (output of failed cases would hide a regression from the next run)
+  if $cases_ok; then
+    rm -rf "$WORK/out-last"; mv "$RUN/out-fortran" "$WORK/out-last"
+    git -C "$CODE" rev-parse --short HEAD > "$WORK/out-last/commit"
+  else
+    echo "  the reference of the next run stays: test cases failed"
+  fi
 else
   for s in "Unit tests" "Test cases" "Same results as the previous run" "Python tests" "Python and Fortran bit-identical" "Python tests with STIM"; do
     skip "$s" "the build failed"

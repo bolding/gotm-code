@@ -34,3 +34,16 @@ add_custom_target(gotm_tests)
 add_dependencies(gotm_tests test_airsea test_albedo test_time test_turbulence_columns)
 
 set_property(TARGET gotm_tests test_airsea test_albedo test_bulk test_time test_turbulence_columns PROPERTY FOLDER tests)
+
+# ctest (or ctest --preset <name>) runs them; build them first: cmake --build <build> --target gotm_tests.
+# test_turbulence_columns checks its results; the others pass when they run through.
+foreach(_t test_airsea test_albedo test_time test_turbulence_columns)
+  add_test(NAME ${_t} COMMAND ${_t})
+endforeach()
+
+# GSW's own checks (extern/gsw/test, registered there) are built with gotm_tests too
+foreach(_t gsw_poly_check.x gsw_check_functions.x gsw_poly_check gsw_check_functions)
+  if(TARGET ${_t})
+    add_dependencies(gotm_tests ${_t})
+  endif()
+endforeach()
