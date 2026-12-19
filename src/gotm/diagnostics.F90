@@ -91,17 +91,15 @@
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
 
-   use airsea_driver,only: sst,tx,ty
-   use density,      only: rho0,cp
-   use meanflow,     only: gravity,drag
-   use meanflow,     only: h,u,v,s,t,NN,SS,buoy,rad
+   use airsea_driver,only: tx,ty
+   use density,      only: rho0
+   use meanflow,     only: drag
+   use meanflow,     only: h,u,v,NN,SS,buoy
    use stokes_drift, only: dusdz, dvsdz
    use turbulence,   only: turb_method
-   use turbulence,   only: kappa
-   use turbulence,   only: num,nuh, nucl
-   use turbulence,   only: tke,P,B
-   use turbulence,   only: Rig   
-   use observations, only: tprof_input,b_obs_sbf
+   use turbulence,   only: num, nucl
+   use turbulence,   only: tke
+   use turbulence,   only: Rig
 
    IMPLICIT NONE
 
@@ -165,7 +163,7 @@
    do i=1,nlev
       z=z-0.5_rk*h(i)
       ekin=ekin+0.5_rk*h(i)*(u(i)**2+v(i)**2)
-      eturb=eturb+h(i)*(tke(i)+tke(i-1))
+      eturb=eturb+0.5_rk*h(i)*(tke(i)+tke(i-1))
       epot=epot+h(i)*buoy(i)*z
       z=z-0.5_rk*h(i)
    end do
@@ -233,6 +231,8 @@
       !! State to copy
    type (type_diagnostics_state), intent(inout) :: dst
       !! New state (its arrays are allocated here)
+   ! a state cloned before gets new arrays: release the old ones
+   call free_diagnostics_state(dst)
    if (associated(src%taux)) then
       allocate(dst%taux(lbound(src%taux,1):ubound(src%taux,1)))
       dst%taux = src%taux

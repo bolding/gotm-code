@@ -181,8 +181,8 @@
    call fm%register('dHib', 'm', 'ice growth (bottom)', standard_name='', data0d=dHib, category='ice', output_level=output_level_debug)
    call fm%register('melt_rate', 'm/s', 'ice melt rate', standard_name='', data0d=melt_rate, category='ice', output_level=output_level_debug)
    call fm%register('Tmelt', 'C', 'melt layer temperature', standard_name='', data0d=T_melt, category='ice', output_level=output_level_debug)
-   call fm%register('Smelt', 'PSU', 'melt layer salinity', standard_name='', data0d=S_melt, category='ice', output_level=output_level_debug)
-   call fm%register('ocean_ice_flux', 'kg/m2', 'ocean-ice water flux', standard_name='', data0d=ocean_ice_flux, category='ice')
+   call fm%register('Smelt', 'g/kg', 'melt layer salinity', standard_name='', data0d=S_melt, category='ice', output_level=output_level_debug)
+   call fm%register('ocean_ice_flux', 'W/m2', 'ocean-ice heat flux', standard_name='', data0d=ocean_ice_flux, category='ice')
    call fm%register('ocean_ice_salt_flux', '(g/kg)*(m/s)', 'ocean-ice salt flux', standard_name='', data0d=ocean_ice_salt_flux, category='ice')
 !   call fm%register('ocean_ice_salt_flux', '(g/kg)*(m/s)', 'ocean-ice salt flux', standard_name='', data0d=ocean_ice_salt_flux, category='ice', output_level=output_level_debug)
    call fm%register('ocean_ice_heat_flux', 'W/m2', 'ocean-ice heat flux', standard_name='', data0d=ocean_ice_heat_flux, category='ice')
@@ -352,10 +352,10 @@
    call fm%register('uo', 'm/s', 'x-velocity - old time step', standard_name='??', dimensions=(/id_dim_z/), data1d=uo(1:nlev), category='velocities', part_of_state=.true., output_level=output_level_debug)
    call fm%register('v', 'm/s', 'y-velocity', standard_name='??', dimensions=(/id_dim_z/), data1d=v(1:nlev), category='velocities', part_of_state=.true.)
    call fm%register('vo', 'm/s', 'y-velocity - old time step', standard_name='??', dimensions=(/id_dim_z/), data1d=vo(1:nlev), category='velocities', part_of_state=.true., output_level=output_level_debug)
-   call fm%register('w', 'm/s', 'z-velocity', standard_name='??', dimensions=(/id_dim_z/), data1d=w(1:nlev), category='velocities,')
+   call fm%register('w', 'm/s', 'z-velocity', standard_name='??', dimensions=(/id_dim_z/), data1d=w(1:nlev), category='velocities')
 
-   call fm%register('idpdx', '-', 'internal pressure gradient (x)', standard_name='??', dimensions=(/id_dim_z/), data1d=idpdx(1:nlev), category='mimic_3d')
-   call fm%register('idpdy', '-', 'internal pressure gradient (y)', standard_name='??', dimensions=(/id_dim_z/), data1d=idpdy(1:nlev), category='mimic_3d')
+   call fm%register('idpdx', 'm/s2', 'internal pressure gradient (x)', standard_name='??', dimensions=(/id_dim_z/), data1d=idpdx(1:nlev), category='mimic_3d')
+   call fm%register('idpdy', 'm/s2', 'internal pressure gradient (y)', standard_name='??', dimensions=(/id_dim_z/), data1d=idpdy(1:nlev), category='mimic_3d')
 
    call fm%register('fric', '', 'extra friction coefficient in water column', standard_name='??', dimensions=(/id_dim_z/), data1d=fric(1:nlev),category='turbulence/shear')
    call fm%register('drag', '', 'drag coefficient in water column', standard_name='??', dimensions=(/id_dim_z/), data1d=drag(1:nlev),category='turbulence/shear')
@@ -388,7 +388,7 @@
    call field%attributes%set('positive', 'up')
    call field%attributes%set('axis', 'Z')
    call fm%register('h', 'm', 'layer thickness', standard_name='cell_thickness', dimensions=(/id_dim_z/), data1d=h(1:nlev),category='column_structure',part_of_state=.true.)
-   call fm%register('ho', 'm', 'layer thickness - old time step', standard_name='cell_thickness', dimensions=(/id_dim_z/), data1d=h(1:nlev),category='column_structure', part_of_state=.true., output_level=output_level_debug)
+   call fm%register('ho', 'm', 'layer thickness - old time step', standard_name='cell_thickness', dimensions=(/id_dim_z/), data1d=ho(1:nlev),category='column_structure', part_of_state=.true., output_level=output_level_debug)
    return
    end subroutine register_meanflow_variables
 
@@ -512,10 +512,10 @@
 #endif
    call fm%register('taux',  'm2/s2', 'turbulent flux of momentum (x)', dimensions=(/id_dim_zi/), data1d=taux(0:nlev), category='turbulence')
    call fm%register('tauy',  'm2/s2', 'turbulent flux of momentum (y)', dimensions=(/id_dim_zi/), data1d=tauy(0:nlev), category='turbulence')
-   call fm%register('Ekin',  'J', 'kinetic energy', data0d=ekin,category='column_integrals')
-   call fm%register('Epot',  'J', 'potential energy', data0d=epot,category='column_integrals')
+   call fm%register('Ekin',  'J/m2', 'kinetic energy', data0d=ekin,category='column_integrals')
+   call fm%register('Epot',  'J/m2', 'potential energy', data0d=epot,category='column_integrals')
    if (turb_method/=100) then
-      call fm%register('Eturb', 'J', 'turbulent kinetic energy', data0d=eturb,category='column_integrals')
+      call fm%register('Eturb', 'J/m2', 'turbulent kinetic energy', data0d=eturb,category='column_integrals')
    endif
    
    return

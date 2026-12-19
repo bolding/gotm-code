@@ -236,11 +236,11 @@
    twig => branch%get_typed_child('two_layer')
    call twig%get(z_s1, 'z_s', 'depth where upper layer ends', 'm', &
                    minimum=0._rk,default=0._rk)
-   call twig%get(s_1, 's_s', 'upper layer salinity', 'g/kg', &
+   call twig%get(s_1, 's_s', 'upper layer salinity', 'psu', &
                    minimum=0._rk,maximum=40._rk,default=0._rk)
    call twig%get(z_s2, 'z_b', 'depth where lower layer begins', 'm', &
                    minimum=0._rk,default=0._rk)
-   call twig%get(s_2, 's_b', 'lower layer salinity', 'g/kg', &
+   call twig%get(s_2, 's_b', 'lower layer salinity', 'psu', &
                    minimum=0._rk,maximum=40._rk,default=0._rk)
    call branch%get(s_obs_NN, 'NN', 'square of buoyancy frequency', 's^-2', &
                    minimum=0._rk,default=0._rk)
