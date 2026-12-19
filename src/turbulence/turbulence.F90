@@ -758,6 +758,7 @@
    integer,          intent(in) :: nlev
       !! Number of vertical layers
    integer                            :: rc
+   real(rk)                           :: cpsi1_read
    real(rk)                           :: L_min
    LEVEL1 'post_init_turbulence'
 
@@ -982,7 +983,10 @@
 
 !  generate or analyse the model constants
    if ((len_scale_method.eq.generic_eq).and.compute_param) then
+      cpsi1_read = cpsi1
       call generate_model
+      ! cpsix (extra production xP) follows cpsi1 unless it was set to another value
+      if (cpsix == cpsi1_read) cpsix = cpsi1
    else
       call analyse_model
    endif
