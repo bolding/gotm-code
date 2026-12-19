@@ -606,6 +606,8 @@
       !! State to copy
    type (type_meanflow_state), intent(inout) :: dst
       !! New state (its arrays are allocated here)
+   ! a state cloned before gets new arrays: release the old ones
+   call free_meanflow_state(dst)
    if (associated(src%ga)) then
       allocate(dst%ga(lbound(src%ga,1):ubound(src%ga,1)))
       dst%ga = src%ga

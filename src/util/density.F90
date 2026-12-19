@@ -325,6 +325,8 @@
       !! State to copy
    type (type_density_state), intent(inout) :: dst
       !! New state (its arrays are allocated here)
+   ! a state cloned before gets new arrays: release the old ones
+   call free_density_state(dst)
    if (associated(src%alpha)) then
       allocate(dst%alpha(lbound(src%alpha,1):ubound(src%alpha,1)))
       dst%alpha = src%alpha

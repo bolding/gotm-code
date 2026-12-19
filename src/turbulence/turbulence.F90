@@ -3990,6 +3990,8 @@
       !! State to copy
    type (type_turbulence_state), intent(inout) :: dst
       !! New state (its arrays are allocated here)
+   ! a state cloned before gets new arrays: release the old ones
+   call free_turbulence_state(dst)
    if (associated(src%tke)) then
       allocate(dst%tke(lbound(src%tke,1):ubound(src%tke,1)))
       dst%tke = src%tke
