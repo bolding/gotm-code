@@ -1,51 +1,38 @@
 #include"cppdefs.h"
 !
    subroutine cmue_d_h15(nlev)
-   !! The Langmuir turbulence quasi-equilibrium stability functions  after Harcourt (2015)
+   !! Quasi-equilibrium stability functions with Langmuir turbulence after Harcourt (2015,
+   !! J. Phys. Oceanogr. 45, 84-103)
    !!
-   !! Old Description from GOTM: This subroutine updates the explicit solution of
-   !! the algebraic equations for the Reynolds stress anisotropies and the buoyancy
-   !! fluxes under the same assumptions as those discussed in [[cmue_c]]. Now, however, an additional
-   !! equilibrium assumption is invoked. With the help of \(\eqref{PeVertical}\),
-   !! one can write the equilibrium condition for the TKE as
-   !! \begin{equation}
-   !! \dfrac{P+G}{\epsilon} =
-   !! \hat{c}_\mu(\alpha_M,\alpha_N) \alpha_M
-   !! - \hat{c}'_\mu(\alpha_M,\alpha_N) \alpha_N = 1
-   !! \comma
-   !! \end{equation}
-   !! where \(\eqref{alphaIdentities}\) has been used. This is an implicit relation
-   !! to determine \(\alpha_M\) as a function of \(\alpha_N\).
-   !! With the definitions given in [[cmue_c]], it turns out that
-   !! \(\alpha_M(\alpha_N)\) is a quadratic polynomial that is easily solved.
-   !! The resulting value for \(\alpha_M\) is substituted into the stability
-   !! functions described in [[cmue_c]]. For negative \(\alpha_N\)
-   !! (convection) the shear number \(\alpha_M\) computed in this way may
-   !! become negative. The value of \(\alpha_N\) is limited such that this
-   !! does not happen, see [Umlauf and Burchard (2005)](../page/bibliography.html#UmlaufBurchard2005a).
-   !! This Langmuir turbulence version includes the CL Vortex force in
-   !! the algebraic models as well as in the vortex production of TKE and L or epsilon
+   !! The algebraic second-moment closure (ARSM) of Mellor and Yamada with the
+   !! Craik-Leibovich vortex force: from the non-dimensional shear (\(\alpha_M\)),
+   !! buoyancy (\(\alpha_N\)) and Stokes drift forcings (\(\alpha_v\), \(\alpha_w\),
+   !! module variables `av` and `aw`) it computes the stability functions `cmue1`
+   !! (momentum), `cmue2` (heat) and `cmue3` (Stokes drift), and the factors `sq_var`
+   !! and `sl_var` of the turbulence equations. The forcings are converted to the
+   !! \(G_m, G_h, G_v, G_s\) of the \(q^2\)-\(q^2l\) formulation (constants
+   !! \(A_1, A_2, B_1, B_2, C_1, C_2, C_3\) of Mellor and Yamada, as in Harcourt, 2015).
+   !!
+   !! Limiters (Harcourt's later version, not the separate limits on \(G_h, G_v, G_s\)
+   !! of the 2015 paper):
+   !!
+   !! - stable side: when `turbulence: turb_param: length_lim` is false, \(G_h, G_v, G_s\)
+   !!   are scaled down together so that \(G_h \ge -0.28\);
+   !! - unstable side: \(G_h\) and \(G_v\) are scaled down together to stay at a small
+   !!   offset from the critical curve of the stability function for heat (the smallest
+   !!   positive root of a quadratic), before the surface proximity function `SPF` is
+   !!   applied.
+   !!
+   !! Harcourt recommended `my: e3: 5` with `length_lim: false`; `e3: 1.2` with
+   !! `length_lim: true` gives similar results.
    !!
    !! ### Authors
-   !! - Original author(s): Lars Umlauf
-   !! - Converted by Ramsey Harcourt, last updated 31 July 2018.  This version uses the Harcourt(2015)
-   !! - stability functions from the quasi-equilibrium Second Moment closure (SMC) with Craik-Leibovich
-   !! - terms, but it has been further modified by replacing the crude limiters applied
-   !! - individually to Gh, Gv and Gs in Harcourt(2015) under unstable/positive production conditions
-   !! - with a combinations of limitations on (L/q)^2 applied consistently across Gm, Gs, Gh, Gv,
-   !! - as a function of Gh and Gv input to the ARSM. This ARSM also applies the Galperin limit to
-   !! - L going into the ARSM (algebraic) diagnosis of Sm, Sh, Ss, regardless of whether it/s
-   !! - being enforced within the dyanamic model.
-   !! - Recomend running with e3=5 & length.lim=false, but e3=1.2 & length.lim=true is similar
-   !! - When length.lim=false, length scale or at least L/q is still limited within the ARSM for
-   !! - Stability fcns cmue1,cmue2,cmue3. length.lim=false allows the elevated length scale within
-   !! - the mixed layer to impact the transition zone, while restraining the Stability functions
-   !! - to the stability-limited length scale regime.
+   !! - Lars Umlauf (cmue_d, the original); Ramsey Harcourt (this version, last updated
+   !!   31 July 2018)
    use gotm_kinds, only: rk
 
-   use turbulence, only: an,as,at
+   use turbulence, only: an,as
    use turbulence, only: av, aw, SPF
-   use turbulence, only: tke, L
    use turbulence, only: cmue1,cmue2
    use turbulence, only: cmue3
    use turbulence, only: sq, sl, sq_var, sl_var
@@ -167,7 +154,7 @@
 ! We need the smallest positive root R
         if ((tmp3.ge.0._rk).and.(tmp2.lt.0._rk)) then
                tmp3=(-tmp1+sqrt(tmp3))/(2.D0*tmp2)
-        elseif ((tmp3.ge.0._rk).and.(tmp3.gt.0._rk)) then
+        elseif ((tmp3.ge.0._rk).and.(tmp2.gt.0._rk)) then
                tmp3=(-tmp1-sqrt(tmp3))/(2.D0*tmp2)
         else
 ! there is no root i.e. direction of [Gh, Gv] is in stable sector. Set tmp3>1 for no rescaling
@@ -207,7 +194,7 @@
 
         if ((tmp3.ge.0._rk).and.(tmp2.lt.0._rk)) then
                tmp3=(-tmp1+sqrt(tmp3))/(2.D0*tmp2)
-        elseif ((tmp3.ge.0._rk).and.(tmp3.gt.0._rk)) then
+        elseif ((tmp3.ge.0._rk).and.(tmp2.gt.0._rk)) then
                tmp3=(-tmp1-sqrt(tmp3))/(2.D0*tmp2)
         else
 ! there is no root i.e. direction of [Gh, Gv] is in stable sector say tmp3>1 for no rescaling
