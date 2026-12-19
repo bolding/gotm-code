@@ -62,7 +62,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       || { echo "pre-push: building the base failed, see $cache/base-build.log"; exit 1; }
     "$py" "$top/tools/config_check.py" describe --exe "$cache/base-build/gotm" > "$cache/$base.json" || exit 1
   fi
-  if [ ! -d "$build" ]; then   # a build for this worktree, with the options of the base's
+  if [ ! -f "$build/CMakeCache.txt" ] && [ -f "$build/standard/CMakeCache.txt" ]; then
+    build=$build/standard    # build/ holds the preset builds
+  fi
+  if [ ! -f "$build/CMakeCache.txt" ]; then   # a build for this worktree, with the options of the base's
     build=$cache/head-build-$(basename "$top")
     if [ ! -f "$build/build.ninja" ] && [ ! -f "$build/Makefile" ]; then
       cmake -S "$top" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release ${FC:+-DCMAKE_Fortran_COMPILER=$FC} > "$cache/head-cmake.log" 2>&1 \

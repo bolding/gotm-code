@@ -18,7 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = Path(os.environ.get("GOTM_CASES", ROOT.parent / "gotm-cases"))
-EXE = Path(os.environ.get("GOTM_EXE", ROOT / "build" / "gotm"))
+EXE = Path(os.environ["GOTM_EXE"])  # set by conftest.py
 
 pytestmark = pytest.mark.skipif(not (CASES / "couette").is_dir(), reason=f"gotm-cases not found at {CASES}")
 

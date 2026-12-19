@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from gotm_cases import default_cases  # noqa: E402
+from gotm_cases import default_cases, default_exe  # noqa: E402
 
 
 def pytest_addoption(parser):
@@ -33,7 +33,9 @@ def pytest_configure(config):
     exe = config.getoption("--exe")
     if exe:
         os.environ["GOTM_EXE"] = str(Path(exe).expanduser().resolve())
+    elif not os.environ.get("GOTM_EXE"):
+        os.environ["GOTM_EXE"] = str(default_exe(ROOT))
 
 
 def pytest_report_header(config):
-    return f"gotm-cases: {os.environ['GOTM_CASES']}  executable: {os.environ.get('GOTM_EXE', ROOT / 'build' / 'gotm')}"
+    return f"gotm-cases: {os.environ['GOTM_CASES']}  executable: {os.environ['GOTM_EXE']}"
