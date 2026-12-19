@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-    subroutine  convert_fluxes(nlev,gravity,swf,shf,ssf,rad,Tsrf,Ssrf,tFlux,sFlux,btFlux,bsFlux,tRad,bRad)
+    subroutine  convert_fluxes(nlev,gravity,shf,ssf,rad,Tsrf,Ssrf,tFlux,sFlux,btFlux,bsFlux,tRad,bRad)
 
     
     !! Convert between buoyancy fluxes and others
@@ -8,17 +8,21 @@
     !! to
     !!
     !! 1. the surface heat flux,
-    !! 2. the surface salinity flux caused by the value of
-    !!    P-E (precipitation-evaporation),
+    !! 2. the surface salinity flux,
     !! 3. and the short wave radiative flux.
     !!
     !! Additionally, it outputs the temperature flux (`tFlux`)
     !! corresponding to the surface heat flux, the salinity flux
-    !! (`sFlux`)  corresponding to the value P-E, and the profile
+    !! (`sFlux`), and the profile
     !! of the temperature flux (`tRad`) corresponding to the profile
     !! of the radiative heat flux.
     !!
-    !! This function is only called when the KPP turbulence model is used.
+    !! The surface fluxes are positive upward (out of the ocean). The expansion coefficients
+    !! at the surface come from [[get_alpha]] and [[get_beta]] at zero pressure; the profile
+    !! `bRad` uses the interface values `alpha` of module `density`, so [[do_density]] must
+    !! have been called for the current state first.
+    !!
+    !! GOTM calls this function for CVMix (KPP).
     !! When you call the KPP routines from another model outside GOTM, you
     !! are on your own in computing the  fluxes required by the KPP model, because
     !! they have to be consistent with the equation of state used in your model.
@@ -29,7 +33,7 @@
 
    use density,        only: rho0,cp
    use density,        only: get_alpha,get_beta
-   use density,        only: alpha,beta          
+   use density,        only: alpha
 
    IMPLICIT NONE
 
@@ -38,24 +42,23 @@
      !! Number of vertical layers
   real(rk), intent(in) :: gravity
      !! Gravitational acceleration (m/s^2)
-  real(rk), intent(in) :: swf,shf,ssf
-     !! Surface water flux (`swf`), heat flux (`shf`) and salinity flux (`ssf`)
+  real(rk), intent(in) :: shf,ssf
+     !! Surface heat flux (`shf`, W/m^2) and salinity flux (`ssf`, g/kg m/s), positive upward
   real(rk), intent(in) :: Tsrf
-     !! Surface temperature
+     !! Surface conservative temperature (degC)
   real(rk), intent(in) :: Ssrf
-     !! Surface salinity
+     !! Surface absolute salinity (g/kg)
   real(rk), intent(in) :: rad(0:nlev)
      !! Penetrating short-wave radiation profile (W/m^2)
   real(rk), intent(out) :: tFlux,sFlux
-     !! Surface temperature flux (`tFlux`) and salinity flux (`sFlux`)
+     !! Surface temperature flux (`tFlux`, K m/s) and salinity flux (`sFlux`, g/kg m/s), positive downward
   real(rk), intent(out) :: btFlux,bsFlux
-     !! Surface buoyancy fluxes due to temperature (`btFlux`) and salinity (`bsFlux`)
+     !! Surface buoyancy fluxes due to temperature (`btFlux`) and salinity (`bsFlux`) (m^2/s^3)
   real(rk), intent(out) :: tRad(0:nlev)
-     !! Profile of the radiative temperature flux
+     !! Profile of the radiative temperature flux (K m/s)
   real(rk), intent(out) :: bRad(0:nlev)
-     !! Profile of the radiative buoyancy flux
+     !! Profile of the radiative buoyancy flux (m^2/s^3)
 !
-   integer                   :: i
    real(rk)                  :: alpha0,beta0
 
    ! alpha, beta at surface
