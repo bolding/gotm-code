@@ -639,8 +639,9 @@
    cvmix_gorho0 = g/rho0
 
    ! initialize boundary layer
+   ! at the surface and at the bottom (zbbl is a z-position, like zsbl)
    zsbl = 0._rk
-   zbbl = 0._rk
+   zbbl = -h0
 
    ! initialize CVMix variables
    call cvmix_put(CVmix_vars, 'nlev', nlev)
@@ -783,7 +784,7 @@
       enddo
       CVmix_vars_tmp%zw_iface = z_w_tmp(0:nlev)
       CVmix_vars_tmp%zt_cntr = z_r_tmp(1:nlev)
-      call bottom_layer(nlev,h,rho,u,v,NN,u_taub,tRad,bRad,f)
+      call bottom_layer(nlev,h,rho,u,v,NN,u_taub,bRad,f)
    endif
 
 ! compute interior convective mixing
@@ -1188,7 +1189,7 @@
 
 !-----------------------------------------------------------------------
 
-   subroutine bottom_layer(nlev,h,rho,u,v,NN,u_taub,tRad,bRad,f)
+   subroutine bottom_layer(nlev,h,rho,u,v,NN,u_taub,bRad,f)
    !! Compute turbulence in the bottom layer with CVMix
    !!
    !! In this routine all computations related to turbulence in the bottom layer
@@ -1213,7 +1214,7 @@
       !! square of buoyancy frequency (1/s^2)
    real(rk), intent(in) :: u_taub
       !! bottom friction velocities (m/s)
-   real(rk), intent(in) :: tRad(0:nlev),bRad(0:nlev)
+   real(rk), intent(in) :: bRad(0:nlev)
       !! radiative flux [ I(z)/(rho Cp) ] (K m/s) and associated buoyancy flux (m^2/s^3)
    real(rk), intent(in) :: f
       !! Coriolis parameter (rad/s)
@@ -1222,9 +1223,8 @@
    integer                      :: kk,kref
 
    real(rk)                     :: Bfbot
-   real(rk)                     :: tRadBot
    real(rk)                     :: bRadBot,bRadBbl
-   real(rk)                     :: wm, ws
+   real(rk)                     :: ws
    real(rk)                     :: depth
    real(rk)                     :: rho_k, Rref
    real(rk)                     :: Uk, Uref, Vk, Vref
@@ -1240,7 +1240,6 @@
 
 !  Compute total buoyancy flux (m2/s3) at W-points.
 
-    tRadBot   =   tRad(0)
     bRadBot   =   bRad(0)
 
 !  include effect of short-wave radiation
@@ -1268,7 +1267,7 @@
       depth = z_r(k)-z_w(0)
       call cvmix_kpp_compute_turbulent_scales(1._rk,       &
           depth,Bflux(k),u_taub,                           &
-          w_s=ws,w_m=wm,                                   &
+          w_s=ws,                                          &
           CVmix_kpp_params_user=CVmix_kpp_params_tmp)
 
       ! update potential density and velocity components surface
@@ -1371,10 +1370,6 @@
       cvmix_nus(k) = CVmix_vars_tmp%Sdiff_iface(k+1)
    enddo
 
-   return
-
-
-   return
 
  end subroutine bottom_layer
 
