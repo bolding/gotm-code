@@ -51,7 +51,8 @@
          i   =0
 222      i=i+1
          z(i+1)=z(i)+0.5_rk*(h(i)+h(i+1))
-         if ((z(i+1).lt.h_press_input%value).and.(i.lt.nlev)) goto 222
+         ! up to the top two layers (z(nlev)): above it the profile is extrapolated
+         if ((z(i+1).lt.h_press_input%value).and.(i.lt.nlev-1)) goto 222
          rat=(h_press_input%value-z(i))/(z(i+1)-z(i))
          uint=rat*u(i+1)+(1-rat)*u(i)
          vint=rat*v(i+1)+(1-rat)*v(i)
