@@ -846,7 +846,8 @@
       if (derivative(i).lt.0._rk) then
 !        State variable could become zero or less; include it in the
 !        J set of the EMP scheme.
-         if (cc(i).eq.0._rk) write (*,*) "Error: state variable ",i," is zero and has negative derivative!"
+         ! cc(i) = 0: relderivative = -Inf, so piright = 0 (no step), which is the right answer
+         if (cc(i).eq.0._rk) write (*,*) "Warning: state variable ",i," is zero and has negative derivative"
          potnegcount = potnegcount+1
          relderivative(potnegcount) = dt*derivative(i)/cc(i)
 
@@ -924,6 +925,7 @@
       !! Solution vector
    integer  :: i,j,k
    do i=1,n
+      if (a(i,i) .eq. 0._rk) stop 'ode_solvers matrix: zero pivot (Gauss elimination without pivoting)'
       r(i)=r(i)/a(i,i)
       do j=n,i,-1
          a(i,j)=a(i,j)/a(i,i)
