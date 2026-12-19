@@ -271,6 +271,8 @@ contains
          if (present(maximum)) target%maximum = maximum
       end if
       path = setting%get_path(include_file=.false.)
+      if (len(path)-1 > len(target%name)) &
+         stop 'type_input_create: the yaml path of an input is longer than maxpathlen'
       target%name = path(2:len(path))
       if (present(pchild)) pchild => setting
 

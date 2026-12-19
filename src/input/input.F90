@@ -42,7 +42,7 @@
    integer,parameter,public :: maxpathlen=256
 
    type type_input
-      character(len=128)            :: name
+      character(len=maxpathlen)     :: name = ''
       integer                       :: method = 0     ! 0: constant, 2: from file
       real(rk)                      :: scale_factor = 1._rk
       character(len=maxpathlen)     :: path = ''
