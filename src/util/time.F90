@@ -36,7 +36,7 @@
    integer,           public           :: timefmt
    integer,parameter, public           :: timestepkind = selected_int_kind(12)
    integer(kind=timestepkind), public  :: MinN,MaxN
-   integer, public                     :: jul1,secs1
+   integer                             :: jul1,secs1   ! start (as jul0, secs0; set in init_time)
    integer, public                     :: jul2,secs2
 !
 !  private data members
@@ -346,9 +346,11 @@
    real(rk), intent(out) :: sunrise,sunset
       !! Time of sunrise (`sunrise`) and sunset (`sunset`) (hours)
    real(rk)                  :: omega,hour
+   real(rk), parameter       :: pi = acos(-1._rk)
 
-   omega = acos(-tan(latitude*3.141516_rk/180._rk)*tan(declination*3.141516_rk/180._rk))
-   hour  = omega*180/3.141516_rk/15._rk
+   ! polar day (argument below -1: 24 hours of daylight) and polar night (above 1: none)
+   omega = acos(max(-1._rk,min(1._rk,-tan(latitude*pi/180._rk)*tan(declination*pi/180._rk))))
+   hour  = omega*180/pi/15._rk
    sunrise = 12._rk - hour
    sunset  = 12._rk + hour
    return

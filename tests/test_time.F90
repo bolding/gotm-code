@@ -15,6 +15,7 @@
 ! !LOCAL VARIABLES
    integer                   :: ndays,nsecs
    integer                   :: yyyy,mm,dd
+   integer                   :: jul1,secs1
 !EOP
 !-----------------------------------------------------------------------
 !BOC
