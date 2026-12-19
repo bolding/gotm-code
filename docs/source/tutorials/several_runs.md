@@ -179,5 +179,5 @@ stratification forms.
 - **Several columns** for columns that belong together: a section or a grid of
   positions, or forcing perturbations, with components that see all columns at every
   time step (`cols.gather`, `cols.scatter`), as a coupled or 3D model would. They run
-  one after the other in one process; FABM, CVMix, STIM, seagrass, SPM and restart
+  one after the other in one process; FABM, CVMix, STIM, seagrass and restart
   files are not supported with several columns yet (see {doc}`/python`).

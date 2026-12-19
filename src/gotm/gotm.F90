@@ -74,10 +74,6 @@
 #ifdef _SEAGRASS_
    use seagrass
 #endif
-#ifdef SPM
-   use spm_var, only: spm_calc
-   use spm, only: init_spm, set_env_spm, do_spm, end_spm
-#endif
 #ifdef _FABM_
    use gotm_fabm,only:configure_gotm_fabm,gotm_fabm_create_model,init_gotm_fabm,init_gotm_fabm_state,start_gotm_fabm,set_env_gotm_fabm,do_gotm_fabm,clean_gotm_fabm,fabm_calc
    use gotm_fabm,only:model_fabm=>model,standard_variables_fabm=>standard_variables
@@ -97,9 +93,6 @@
 
    integer, parameter                  :: namlst=10
 #ifdef _SEAGRASS_
-#endif
-#ifdef SPM
-   integer, parameter                  :: unit_spm=64
 #endif
 #ifndef _ICE_
    integer, parameter :: ice_model=0
@@ -154,7 +147,7 @@
       !! The configuration that is not in a module state (methods, parameters, the
       !! time) is shared: it must be the same for all columns.
       !! Not supported in a run with several columns (yet): FABM, CVMix, seagrass,
-      !! SPM, restart files and Fortran output (the Python road writes the output).
+      !! restart files and Fortran output (the Python road writes the output).
       type (type_meanflow_state)     :: meanflow
       type (type_turbulence_state)   :: turbulence
       type (type_density_state)      :: density
@@ -491,10 +484,6 @@
    call post_init_meanflow(nlev,latitude)
    call init_tridiagonal(nlev)
    call updategrid(nlev,dt,zeta)
-
-#ifdef SPM
-      call init_spm(namlst,'spm.nml',unit_spm,nlev)
-#endif
 
 !KB   call post_init_observations(julianday,secondsofday,depth,nlev,z,h,gravity,rho0)
    call post_init_observations(depth,nlev,z,zi,h,gravity)
@@ -937,12 +926,6 @@
    integer(kind=timestepkind), intent(in) :: n
       !! Time step number
 
-#ifdef SPM
-   if (spm_calc) then
-      call set_env_spm(nlev,rho0,depth,u_taub,h,u,v,nuh,tx,ty,Hs,Tz,Phiw)
-      call do_spm(nlev,dt)
-   end if
-#endif
 #ifdef _FABM_
    call do_gotm_fabm(nlev,real(n,rk))
 #endif
@@ -1180,9 +1163,6 @@
 #endif
 #ifdef _SEAGRASS_
    if (message == '' .and. seagrass_calc) message = 'seagrass is not supported with several columns (yet)'
-#endif
-#ifdef SPM
-   if (message == '' .and. spm_calc) message = 'SPM is not supported with several columns (yet)'
 #endif
    end function column_count_check
 

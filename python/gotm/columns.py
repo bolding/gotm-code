@@ -38,7 +38,7 @@ Requirements and limitations:
   settings, the number of layers, the methods and parameters of the model must
   be the same in all columns (checked); a column may differ in its location,
   its input settings (files, constants) and its initial profiles;
-- not supported yet: FABM, CVMix, seagrass, SPM, restart files.
+- not supported yet: FABM, CVMix, seagrass, restart files.
 """
 
 import logging

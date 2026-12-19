@@ -15,7 +15,7 @@ stage                     what it does
 ``prepare``               model time, output preparation, forcing, observations, Stokes drift
 ``surface``               air-sea (or ice) fluxes of momentum, heat, water and salt
 ``meanflow``              grid, velocities, temperature, salinity, density, shear, stratification
-``biogeochemistry``       FABM (and SPM)
+``biogeochemistry``       FABM
 ``turbulence``            turbulence closure (GOTM or CVMix/KPP)
 ``diagnostics``           variances and diagnostic quantities
 ``output``                writing output
@@ -66,7 +66,7 @@ class Component:
         """Called after the ``meanflow`` stage: velocities, temperature, salinity, density."""
 
     def after_biogeochemistry(self, sim: "Simulation") -> None:
-        """Called after the ``biogeochemistry`` stage (FABM, SPM)."""
+        """Called after the ``biogeochemistry`` stage (FABM)."""
 
     def after_turbulence(self, sim: "Simulation") -> None:
         """Called after the ``turbulence`` stage: diffusivities and viscosities."""
