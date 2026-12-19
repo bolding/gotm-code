@@ -14,12 +14,7 @@
    use gotm_kinds, only: rk
    use turbulence, only:           as,an,cmue1,cmue2
    use turbulence, only:           cm0
-   use turbulence, only:           turb_method,stab_method
-   use turbulence, only:           cm0_fix,Prandtl0_fix
-   use turbulence, only:           Constant
-   use turbulence, only:           Munk_Anderson
-   use turbulence, only:           Schumann_Gerz
-   use turbulence, only:           ICON
+   use turbulence, only:           stability_functions_level1, stab_method
    IMPLICIT NONE
 
    real(rk), intent(in) :: c1,c2,c3
@@ -42,39 +37,11 @@
       do i=0,imax
          an(1)=ann
          as(1)=an(1)/Rii
-         if (turb_method.eq.2) then
-            select case(stab_method)
-               case(Constant)
-                  cmue1=cm0_fix
-                  cmue2=cm0_fix/Prandtl0_fix
-               case(Munk_Anderson)
-                  call cmue_ma(2)
-               case(Schumann_Gerz)
-                  call cmue_sg(2)
-               case(ICON)
-                  call cmue_icon(2)                  
-            end select
-         else
-            call cmue_d(2)
-         end if
+         call stability_functions_level1
          fc=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          an(1)=ann+e
          as(1)=an(1)/Rii
-         if (turb_method.eq.2) then
-            select case(stab_method)
-               case(Constant)
-                  cmue1=cm0_fix
-                  cmue2=cm0_fix/Prandtl0_fix
-               case(Munk_Anderson)
-                  call cmue_ma(2)
-               case(Schumann_Gerz)
-                  call cmue_sg(2)
-               case(ICON)
-                  call cmue_icon(2)                                   
-            end select
-         else
-            call cmue_d(2)
-         end if
+         call stability_functions_level1
          fp=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          step=-fc/((fp-fc)/e)
          ann=ann+0.5_rk*step
@@ -99,21 +66,7 @@
       end do
 111   an(1)=ann
       as(1)=an(1)/Rii
-      if (turb_method.eq.2) then
-         select case(stab_method)
-            case(Constant)
-               cmue1=cm0_fix
-               cmue2=cm0_fix/Prandtl0_fix
-            case(Munk_Anderson)
-               call cmue_ma(2)
-            case(Schumann_Gerz)
-               call cmue_sg(2)
-             case(ICON)
-               call cmue_icon(2)                                 
-         end select
-      else
-         call cmue_d(2)
-      end if
+      call stability_functions_level1
       cc3=c2+(c1-c2)/Rii*cmue1(1)/cmue2(1)
       ffc=cc3-c3
 
@@ -122,39 +75,11 @@
       do i=0,imax
          an(1)=ann
          as(1)=an(1)/Rii
-         if (turb_method.eq.2) then
-            select case(stab_method)
-               case(Constant)
-                  cmue1=cm0_fix
-                  cmue2=cm0_fix/Prandtl0_fix
-               case(Munk_Anderson)
-                  call cmue_ma(2)
-               case(Schumann_Gerz)
-                  call cmue_sg(2)
-               case(ICON)
-                  call cmue_icon(2)                                   
-            end select
-         else
-            call cmue_d(2)
-         end if
+         call stability_functions_level1
          fc=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          an(1)=ann+e
          as(1)=an(1)/Rii
-         if (turb_method.eq.2) then
-            select case(stab_method)
-               case(Constant)
-                  cmue1=cm0_fix
-                  cmue2=cm0_fix/Prandtl0_fix
-               case(Munk_Anderson)
-                  call cmue_ma(2)
-               case(Schumann_Gerz)
-                  call cmue_sg(2)
-              case(ICON)
-                  call cmue_icon(2)                                    
-            end select
-         else
-            call cmue_d(2)
-         end if
+         call stability_functions_level1
          fp=cmue1(1)*an(1)/Rii-cmue2(1)*an(1)-cm0**(-3)
          step=-fc/((fp-fc)/e)
          ann=ann+0.5_rk*step
@@ -176,21 +101,7 @@
       end do
 222   an(1)=ann
       as(1)=an(1)/Rii
-      if (turb_method.eq.2) then
-         select case(stab_method)
-            case(Constant)
-               cmue1=cm0_fix
-               cmue2=cm0_fix/Prandtl0_fix
-            case(Munk_Anderson)
-               call cmue_ma(2)
-            case(Schumann_Gerz)
-               call cmue_sg(2)
-            case(ICON)
-                call cmue_icon(2)                                 
-          end select
-      else
-         call cmue_d(2)
-      end if
+      call stability_functions_level1
       cc3=c2+(c1-c2)/Rii*cmue1(1)/cmue2(1)
       ffp=cc3-c3
 
