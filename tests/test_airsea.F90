@@ -29,7 +29,6 @@
    real(rk) :: ta_k
 !KB   real(rk) :: ta=15.,ta_k
 !  longwave-radiation
-   integer  :: longwave_radiation_method=1 ! 2,3,4,5,6...
    real(rk) :: dlat=45.
    real(rk) :: cloud=0.5
    real(rk) :: ql
@@ -50,6 +49,7 @@
    real(rk) :: ql1,ql2,ql3,ql4,ql5,ql6
 
    integer  :: i
+   integer  :: failures=0
 !EOP
 !-----------------------------------------------------------------------
 !BOC
@@ -78,20 +78,24 @@
 
    STDERR
    STDERR 'net longwave radiation:'
-   call longwave_radiation(1,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(CLARK,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('CLARK',ql)
    STDERR 'Clark=      ',ql
-   call longwave_radiation(2,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(HASTENRATH_LAMB,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('HASTENRATH_LAMB',ql)
    STDERR 'Hastenrath= ',ql
-   call longwave_radiation(3,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(BIGNAMI,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('BIGNAMI',ql)
    STDERR 'Bignami=    ',ql
-   call longwave_radiation(4,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(BERLIAND_BERLIAND,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('BERLIAND_BERLIAND',ql)
    STDERR 'Berliand=   ',ql
-   call longwave_radiation(5,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(JOSEY1,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('JOSEY1',ql)
    STDERR 'Josey 1 =   ',ql
-   call longwave_radiation(6,dlat,tw_k,ta_k,cloud,ql)
+   call longwave_radiation(JOSEY2,dlat,tw_k,ta_k,cloud,ql)
+   call check_ql('JOSEY2',ql)
    STDERR 'Josey 2 =   ',ql
-!   call longwave_radiation(7,dlat,tw_k,ta_k,cloud,ql)
-!   STDERR 'not available - yet :-)'
    STDERR
 
    STDERR
@@ -173,14 +177,35 @@
    write(300,'(a)') 'ta-tw clark hastenrath bignami berliand josey_1 josey_2'
    do i=-20,20
       ta= i*0.5+tw
-      call longwave_radiation(1,dlat,tw,ta,cloud,ql1)
-      call longwave_radiation(2,dlat,tw,ta,cloud,ql2)
-      call longwave_radiation(3,dlat,tw,ta,cloud,ql3)
-      call longwave_radiation(4,dlat,tw,ta,cloud,ql4)
-      call longwave_radiation(5,dlat,tw,ta,cloud,ql5)
-      call longwave_radiation(6,dlat,tw,ta,cloud,ql6)
+      call longwave_radiation(CLARK,dlat,tw,ta,cloud,ql1)
+      call longwave_radiation(HASTENRATH_LAMB,dlat,tw,ta,cloud,ql2)
+      call longwave_radiation(BIGNAMI,dlat,tw,ta,cloud,ql3)
+      call longwave_radiation(BERLIAND_BERLIAND,dlat,tw,ta,cloud,ql4)
+      call longwave_radiation(JOSEY1,dlat,tw,ta,cloud,ql5)
+      call longwave_radiation(JOSEY2,dlat,tw,ta,cloud,ql6)
       write(300,'(7F8.1)') ta-tw,ql1,ql2,ql3,ql4,ql5,ql6
+      call check_ql('loop',ql1); call check_ql('loop',ql2); call check_ql('loop',ql3)
+      call check_ql('loop',ql4); call check_ql('loop',ql5); call check_ql('loop',ql6)
    end do
+
+   if (failures > 0) then
+      STDERR failures,' failure(s)'
+      error stop 'test_airsea: failed'
+   end if
+   STDERR 'test_airsea: all checks passed'
+
+contains
+
+   subroutine check_ql(name,q)
+      !! net longwave (W/m2, positive into the water): finite, a loss of
+      !! at most 250 W/m2, a gain of at most 50 W/m2
+      character(len=*), intent(in) :: name
+      real(rk), intent(in) :: q
+      if (.not. (q > -250._rk .and. q < 50._rk)) then
+         STDERR 'FAIL ',name,': net longwave out of range: ',q
+         failures = failures+1
+      end if
+   end subroutine check_ql
 
    end program test_airsea
 !EOC
