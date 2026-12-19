@@ -98,9 +98,6 @@ for f in files:
                     names = [re.split(r'[=\s]', x.strip())[0].lower() for x in decl.split(',') if x.strip()]
                     hit = [x for x in names if x in args]
                     if hit:
-                        nxt = k2 + 1
-                        while nxt < n and lines[nxt].rstrip().endswith('&') is False and cc.rstrip().endswith('&'):
-                            break
                         trailing = '!!' in c
                         nextdoc = k2 + 1 < n and lines[k2+1].lstrip().startswith('!!') and lines[k2+1].lstrip()[2:].strip() != ''
                         for x in hit:
@@ -132,7 +129,7 @@ for f in files:
                 text.append(t); k += 1
             todos.append((str(f.relative_to(ROOT)), i + 1, owner, ' '.join(text)))
 
-missing = [x for x in results if not x['doc'] or x.get('undoc_args')]
+missing = [x for x in results if not x['doc'] or x.get('undoc_args') or x.get('nodecl')]
 titles = [x for x in results if x['kind'] != 'module' and x['doc'] and x['ndoc'] == 1]
 
 out = ["title: Documentation to do", "", "# Documentation to do", "",
@@ -157,7 +154,13 @@ for f in sorted(byfile, key=lambda f: (-sum(byfile[f].values()), f)):
 out += ["", "## Not documented", ""]
 if missing:
     for x in missing:
-        what = 'no documentation' if not x['doc'] else 'arguments ' + ', '.join(f"`{a}`" for a in x['undoc_args'])
+        if not x['doc']:
+            what = 'no documentation'
+        else:
+            what = '; '.join(w for w in (
+                'arguments ' + ', '.join(f"`{a}`" for a in x['undoc_args']) if x['undoc_args'] else '',
+                'arguments without declaration ' + ', '.join(f"`{a}`" for a in x['nodecl']) if x['nodecl'] else '')
+                if w)
         out.append(f"- `{x['file']}` line {x['line']}, {x['kind']} `{x['name']}`: {what}")
 else:
     out.append("Every module, procedure and dummy argument has a doc comment.")
