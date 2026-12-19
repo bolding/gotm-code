@@ -118,9 +118,9 @@
 !  and advective component.
    DiffTup = -hflux/(rho0*cp)
 #ifndef _ICE_
-   ! simple sea ice model: surface heat flux switched off for sst < freezing temp
+   ! simple sea ice model: no heat loss at the freezing temperature (warming stays)
    if (T(nlev) .le. -0.0575_rk*S(nlev)) then
-       DiffTup    = min(0._rk,DiffTup)
+       DiffTup    = max(0._rk,DiffTup)
    end if
 #endif
    DiffTdw        = 0._rk
