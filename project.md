@@ -7,7 +7,6 @@ author: the GOTM team
 src_dir: ./src
          ./python
 output_dir: ./docs/_build/html/fortran
-exclude_dir: ./src/extras/sediment
 page_dir: ./ford/pages
 include: ./include
 extensions: F90

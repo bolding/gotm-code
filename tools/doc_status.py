@@ -10,14 +10,14 @@ Writes a FORD page (Markdown) to standard output with
 docs/Makefile runs it before FORD (ford/pages/doc_status.md, not in git). With --check the
 exit code is 1 if anything is undocumented (for CI).
 
-Covers what FORD documents: src/ without extras/sediment, and python/*.F90.
+Covers what FORD documents: src/ and python/*.F90.
 """
 import re, sys
 from pathlib import Path
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 ROOT = Path(args[0] if args else Path(__file__).resolve().parent.parent)
-files = [p for p in sorted((ROOT/'src').rglob('*.F90')) if 'extras/sediment' not in str(p)]
+files = sorted((ROOT/'src').rglob('*.F90'))
 files += sorted((ROOT/'python').glob('*.F90'))
 
 PROC = re.compile(r'^\s*(?:(?:pure|elemental|recursive|impure|module|integer|logical|character(?:\([^)]*\))?|real(?:\([^)]*\))?|double\s+precision|type\s*\([^)]*\)|complex(?:\([^)]*\))?)\s+)*(subroutine|function)\s+(\w+)\s*(\(([^)]*)\))?(.*)$', re.I)
