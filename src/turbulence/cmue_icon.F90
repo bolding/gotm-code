@@ -10,7 +10,7 @@
    !! a constant to be specified in `gotm.yaml`. The turbulent Prandtl number
    !! is specified as
    !! \begin{equation}
-   !! Pr_t = \min  \left(1,  \max \left( 10, 6.6*Ri \right)  \right)
+   !! Pr_t = \max  \left(1,  \min \left( 10, 6.6\,Ri \right)  \right)
    !! \comma
    !! \end{equation}
    !! where \(Ri\) is the gradient Richardson number. This model is part of the
@@ -31,20 +31,26 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
 
-   real(rk)                  :: Ri(0:nlev), Pr(0:nlev)
+   integer                   :: i
+   real(rk)                  :: Ri, Pr
    real(rk),parameter        :: RiFac =  6.6_rk
    real(rk),parameter        :: PrMin =  1.0_rk, PrMax = 10.0_rk
    real(rk),parameter        :: Small =  1.e-8_rk
 
-   Ri = an / (as + Small)
-   Pr = min(PrMax,RiFac*Ri)
-   Pr = max(PrMin,Pr)
+   ! Only levels 0..nlev: compute_cpsi3 and compute_rist call this with nlev=2 on the
+   ! model's arrays (as the other stability functions do)
+   do i=1,nlev-1
+      Ri = an(i) / (as(i) + Small)
+      Pr = max(PrMin,min(PrMax,RiFac*Ri))
+      cmue1(i) = cm0_fix
+      cmue2(i) = cm0_fix/Pr
+   end do
 
-   Pr(0)    = 1._rk
-   Pr(nlev) = 1._rk
-
-   cmue1 = cm0_fix
-   cmue2 = cm0_fix/Pr
+   ! Prandtl number 1 at the boundaries
+   cmue1(0)    = cm0_fix
+   cmue1(nlev) = cm0_fix
+   cmue2(0)    = cm0_fix
+   cmue2(nlev) = cm0_fix
 
 
    return
