@@ -119,6 +119,7 @@
 
    integer :: repair_interior_count, repair_surface_count, repair_bottom_count
    logical, save :: compute_light = .false.
+   logical, save :: ppdd_checked = .false.   ! check_ppdd done (the first step)
 
    interface
       subroutine calendar_date_interface(julian,yyyy,mm,dd)
@@ -953,6 +954,10 @@
    call do_repair_state(nlev,'gotm_fabm::do_gotm_fabm, after advection/diffusion')
 
    ! Source terms
+   if (.not. ppdd_checked) then
+      ppdd_checked = .true.
+      if (ode_method >= 4 .and. ode_method <= 9) call check_ppdd(nlev)
+   end if
    do split=1,split_factor
       if (has_date) then
          call model%prepare_inputs(itime, yyyy, mm, dd, real(secondsofday, gotmrk))
@@ -964,6 +969,7 @@
       if (compute_light) call light(nlev)
 
       call ode_solver(ode_method,size(cc,2),nlev,dt_eff,cc,right_hand_side_rhs,right_hand_side_ppdd)
+      call relax_boundary_states(nlev,dt_eff,cc)
 
       ! FABM back to the state (the ODE scheme pointed it to intermediate states)
       call link_state(nlev, cc)
@@ -1048,28 +1054,72 @@
 
    end subroutine do_repair_state
 
-   subroutine relax_boundary_states(nlev, cc, rate)
-   !! Relaxation of bottom and surface state variables to observed values (1/s per unit), added to `rate`
+   subroutine check_ppdd(nlev)
+   !! The schemes with production and destruction terms (`ode_method` 4 to 9) need models that
+   !! provide them (`do_ppdd`). A model that gives only rates (`do`) has no interior processes in
+   !! these schemes, silently. So once, at the first step: the net of production and destruction
+   !! must equal the rates for every interior variable; otherwise stop.
+   integer, intent(in) :: nlev
+      !! Number of vertical layers
+   real(gotmrk), allocatable :: rhs(:,:), pp(:,:,:), dd(:,:,:)
+   real(gotmrk) :: scale
+   integer :: i, n, nbad
+   character(len=1024) :: names
+
+   n = size(model%interior_state_variables)
+   if (n == 0) return
+   allocate(rhs(1:nlev,n), pp(1:nlev,n,n), dd(1:nlev,n,n))
+   call link_state(nlev, cc)
+   rhs = 0._gotmrk
+   pp = 0._gotmrk
+   dd = 0._gotmrk
+   call model%get_interior_sources(1,nlev,rhs)
+   call model%get_interior_sources(1,nlev,pp,dd)
+   nbad = 0
+   names = ''
+   do i=1,n
+      scale = maxval(abs(rhs(:,i)))
+      if (scale == 0._gotmrk) cycle
+      if (maxval(abs(rhs(:,i) - (sum(pp(:,i,:),2) - sum(dd(:,i,:),2)))) > 1.e-6_gotmrk*scale) then
+         nbad = nbad + 1
+         if (len_trim(names) < 900) names = trim(names)//' '//trim(model%interior_state_variables(i)%name)
+      end if
+   end do
+   if (nbad > 0) then
+      LEVEL0 'FATAL ERROR: fabm: numerics: ode_method ',ode_method,' (a Patankar scheme) needs production and'
+      LEVEL0 'destruction terms, but the model gives only rates for:',trim(names)
+      LEVEL0 'Use FE, RK2, RK4, EMP1 or EMP2 for this model.'
+      stop 1
+   end if
+   end subroutine check_ppdd
+
+   subroutine relax_boundary_states(nlev, dt, cc)
+   !! Relaxation of bottom and surface state variables to observed values, after the source terms
    !!
-   !! Variables given as inputs (`fabm/input`) are relaxed with their time scale (`relax_tau`).
+   !! Variables given as inputs (`fabm/input`) are relaxed with their time scale (`relax_tau`):
+   !! \(c \leftarrow c_{obs} + (c - c_{obs})\, e^{-\Delta t/\tau}\), the exact solution of
+   !! \(\mathrm{d}c/\mathrm{d}t = (c_{obs} - c)/\tau\). Stable for any \(\tau\); inside the
+   !! explicit ODE schemes the relaxation was stable only for \(\tau\) well above \(\Delta t\)
+   !! (the interior variables are relaxed implicitly with the diffusion).
    integer,  intent(in)    :: nlev
       !! Number of vertical layers
-   real(gotmrk), intent(in)    :: cc(0:,:)
+   real(gotmrk), intent(in)    :: dt
+      !! Time step (s)
+   real(gotmrk), intent(inout) :: cc(0:,:)
       !! State
-   real(gotmrk), intent(inout) :: rate(0:,:)
-      !! Temporal derivatives
    integer :: i, n, nb
    n = size(model%interior_state_variables)
    nb = size(model%bottom_state_variables)
    do i=1,nb
       if (associated(cc_ben_info(i)%obs)) then
-         if (cc_ben_info(i)%relax_tau < 1.e15_gotmrk) rate(1,n+i) = rate(1,n+i) + (cc_ben_info(i)%obs - cc(1,n+i))/cc_ben_info(i)%relax_tau
+         if (cc_ben_info(i)%relax_tau < 1.e15_gotmrk) cc(1,n+i) = cc_ben_info(i)%obs &
+            + (cc(1,n+i) - cc_ben_info(i)%obs)*exp(-dt/cc_ben_info(i)%relax_tau)
       end if
    end do
    do i=1,size(model%surface_state_variables)
       if (associated(cc_sf_info(i)%obs)) then
-         if (cc_sf_info(i)%relax_tau < 1.e15_gotmrk) &
-            rate(nlev,n+nb+i) = rate(nlev,n+nb+i) + (cc_sf_info(i)%obs - cc(nlev,n+nb+i))/cc_sf_info(i)%relax_tau
+         if (cc_sf_info(i)%relax_tau < 1.e15_gotmrk) cc(nlev,n+nb+i) = cc_sf_info(i)%obs &
+            + (cc(nlev,n+nb+i) - cc_sf_info(i)%obs)*exp(-dt/cc_sf_info(i)%relax_tau)
       end if
    end do
    end subroutine relax_boundary_states
@@ -1116,8 +1166,6 @@
       rhs(nlev,1:n) = rhs(nlev,1:n)/curh(nlev)
    end if
 
-   call relax_boundary_states(nlev, cc, rhs)
-
    ! Interior processes
    call model%get_interior_sources(1,nlev,rhs(1:nlev,1:n))
 
@@ -1158,15 +1206,14 @@
    pp(1,1:n,:) = pp(1,1:n,:)/curh(1)
    dd(1,1:n,:) = dd(1,1:n,:)/curh(1)
 
-   ! Surface processes and relaxation of bottom and surface state variables are rates, not exchanges
-   ! between variables: positive parts go on the diagonal of pp, negative parts on the diagonal of dd
-   ! (as rate/concentration times concentration).
+   ! Surface processes are rates, not exchanges between variables: positive parts go on the
+   ! diagonal of pp, negative parts on the diagonal of dd (as rate/concentration times concentration).
+   ! The relaxation of bottom and surface states follows the ODE step (relax_boundary_states).
    rate = 0._gotmrk
    if (.not.no_surface) then
       call model%get_surface_sources(rate(nlev,1:n),rate(nlev,n+nb+1:))
       rate(nlev,1:n) = rate(nlev,1:n)/curh(nlev)
    end if
-   call relax_boundary_states(nlev, cc, rate)
    do i=1,numc
       pp(:,i,i) = pp(:,i,i) + max(rate(:,i), 0._gotmrk)
       dd(:,i,i) = dd(:,i,i) + max(-rate(:,i), 0._gotmrk)
@@ -1225,6 +1272,8 @@
       if (associated(albedo_job))           deallocate(albedo_job)
       if (associated(drag_job))             deallocate(drag_job)
    end if
+
+   ppdd_checked = .false.
 
    if (allocated(cc))          deallocate(cc)
    if (allocated(cc_info))     deallocate(cc_info)
