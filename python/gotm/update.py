@@ -239,16 +239,19 @@ def update(data: Mapping, notes: Optional[List[str]] = None) -> Tuple[dict, int]
             if k != "use":  # surface_layer/use switches it on
                 _set(root, f"cvmix/surface_layer/{k}", v)
         _delete(root, "cvmix/surface_layer/kpp")
-    # - the Stokes drift settings were reorganised (May 2024): an old section that
-    #   switches nothing on is dropped, anything else is left for the user to check
-    sd = _get(root, "waves/stokes_drift")
-    if isinstance(sd, dict) and ("exponential" in sd or "empirical" in sd):  # the old layout
-        methods = [v for p, v in _flat(sd) if p.endswith("/method") or p == "method"]
-        if all(m in (0, "off", None) for m in methods):
-            _delete(root, "waves/stokes_drift")
+    # - the Stokes drift settings were reorganised (May 2024): the surface values us0 and
+    #   vs0 moved from waves/stokes_drift/exponential up to waves/stokes_drift (the
+    #   exponential and empirical sections themselves stay)
+    for name in ("us0", "vs0"):
+        old_value = _get(root, f"waves/stokes_drift/exponential/{name}")
+        if old_value is None:
+            continue
+        if _get(root, f"waves/stokes_drift/{name}") is None:
+            _set(root, f"waves/stokes_drift/{name}", old_value)
         else:
-            notes.append("waves/stokes_drift: the Stokes drift settings were reorganised in 2024 "
-                         "(exponential/empirical sections, us0/vs0); convert them by hand")
+            notes.append(f"waves/stokes_drift: both {name} and exponential/{name} were given; "
+                         f"{name} is kept, exponential/{name} dropped")
+        _delete(root, f"waves/stokes_drift/exponential/{name}")
     # - the ISPRAMIX turbulence model was removed (January 2024), with its stability
     #   functions
     if _get(root, "turbulence/stab_method") == "eifler_schrimpf":
@@ -265,15 +268,6 @@ def update(data: Mapping, notes: Optional[List[str]] = None) -> Tuple[dict, int]
                 var["source"] = "/*"
     root.pop("version", None)
     return {"version": version, **root}, old
-
-
-def _flat(node, prefix=""):
-    for k, v in node.items():
-        p = f"{prefix}/{k}" if prefix else str(k)
-        if isinstance(v, dict) and v:
-            yield from _flat(v, p)
-        else:
-            yield p, v
 
 
 def _leaves(node, prefix=""):
