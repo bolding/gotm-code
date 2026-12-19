@@ -547,8 +547,6 @@
          T(1:nlev) = tprof_input%data(1:nlev)
    end select
    LEVEL1 ""
-   Sobs = S
-   Tobs = T
 
    select case (density_method)
       case (1,2,3)
@@ -570,6 +568,10 @@
                Ti(1:nlev) = gsw_t_from_ct(S(1:nlev),T(1:nlev),-z(1:nlev))
          end select
    end select
+   ! relaxation targets of the first step: the initial profiles after the conversion to
+   ! absolute salinity and conservative temperature (as in every later step)
+   Sobs = S
+   Tobs = T
 !GSW_KB
    u(1:nlev) = uprof_input%data(1:nlev)
    v(1:nlev) = vprof_input%data(1:nlev)
