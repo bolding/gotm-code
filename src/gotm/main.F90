@@ -5,8 +5,8 @@
    !! This is the main program of GOTM. However, because GOTM has been programmed
    !! in a modular way, this routine is very short and merely calls internal
    !! routines of other modules. Its main purpose is to update the time and to
-   !! call the internal routines `init_gotm()`, `time_loop()`, and
-   !! `clean_up()`, which are defined in the module [[gotm]].
+   !! call `initialize_gotm()`, `integrate_gotm()` and `finalize_gotm()`, which are
+   !! defined in the module [[gotm]].
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard

@@ -2,11 +2,13 @@
    module gotm
    !! gotm --- the general framework
    !!
-   !! This is 'where it all happens'. This module provides the internal
-   !! routines `init_gotm()` to initialise the whole model and
-   !! `time_loop()` to manage the time-stepping of all fields. These
-   !! two routines in turn call more specialised routines e.g. of the
-   !! `meanflow` and `turbulence` modules to delegate the job.
+   !! This is 'where it all happens'. This module provides
+   !! `initialize_gotm()` to initialise the whole model, `integrate_gotm()` to
+   !! manage the time-stepping of all fields and `finalize_gotm()` to clean up.
+   !! A time step is split into public stages (`step_prepare` ... `step_output`),
+   !! which `integrate_gotm()` and the Python front end both call. These in turn
+   !! call more specialised routines e.g. of the `meanflow` and `turbulence`
+   !! modules to delegate the job.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
@@ -95,7 +97,6 @@
 
    integer, parameter                  :: namlst=10
 #ifdef _SEAGRASS_
-   integer, parameter                  :: unit_seagrass=62
 #endif
 #ifdef SPM
    integer, parameter                  :: unit_spm=64
@@ -179,11 +180,6 @@
    !! `init_meanflow()` or `init_turbulence()` defined inside
    !! their modules, respectively.
    !!
-   !! Note that the KPP-turbulence model requires not only a call to
-   !! `init_kpp()` but before also a call to `init_turbulence()`,
-   !! since there some fields (fluxes, diffusivities, etc) are declared and
-   !! the turbulence configuration is done.
-   !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding & Hans Burchard
 
@@ -194,10 +190,8 @@
    logical          ::    restart_allow_perpetual = .true.
    logical          ::    restart_offline = .false.
    logical          ::    restart_online=.false.
-   integer          ::    rc
    logical          ::    file_exists
    logical          ::    config_only=.false.
-   integer          ::    n
    integer          ::    configuration_version=_CFG_VERSION_
    integer          ::    cfg_version
    type (type_header) :: yaml_header
@@ -399,7 +393,7 @@
 #ifdef _FABM_
    ! Allow FABM to create its model tree. After this we know all biogeochemical variables
    ! This must be done before gotm_fabm_input configuration.
-   call gotm_fabm_create_model(namlst)
+   call gotm_fabm_create_model()
 
    call configure_gotm_fabm_input()
 #endif
@@ -1170,25 +1164,25 @@
 
    function column_count_check() result(message)
    !! Empty if the current configuration can be one of several columns; otherwise
-   !! the reason why not.
+   !! the first reason why not.
 
    IMPLICIT NONE
 
    character(len=256) :: message
    message = ''
-   if (.not. external_output) message = 'several columns need the Python road (output written by Python)'
-   if (restart) message = 'restart files are not supported with several columns'
+   if (message == '' .and. .not. external_output) message = 'several columns need the Python road (output written by Python)'
+   if (message == '' .and. restart) message = 'restart files are not supported with several columns'
 #ifdef _FABM_
-   if (fabm_calc) message = 'FABM is not supported with several columns (yet)'
+   if (message == '' .and. fabm_calc) message = 'FABM is not supported with several columns (yet)'
 #endif
 #ifdef _CVMIX_
-   if (turb_method == 100) message = 'CVMix is not supported with several columns (yet)'
+   if (message == '' .and. turb_method == 100) message = 'CVMix is not supported with several columns (yet)'
 #endif
 #ifdef _SEAGRASS_
-   if (seagrass_calc) message = 'seagrass is not supported with several columns (yet)'
+   if (message == '' .and. seagrass_calc) message = 'seagrass is not supported with several columns (yet)'
 #endif
 #ifdef SPM
-   if (spm_calc) message = 'SPM is not supported with several columns (yet)'
+   if (message == '' .and. spm_calc) message = 'SPM is not supported with several columns (yet)'
 #endif
    end function column_count_check
 

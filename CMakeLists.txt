@@ -94,9 +94,6 @@ endif(MSVC)
 
 option(GOTM_USE_SEAGRASS "Enable seagrass module" ON)
 
-option(GOTM_EXTRA_OUTPUT "Include additional turbulence diagnostics in output"
-       OFF)
-mark_as_advanced(GOTM_EXTRA_OUTPUT)
 
 # ----------------------------
 # Dependencies

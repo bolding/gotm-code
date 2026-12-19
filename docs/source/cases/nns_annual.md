@@ -39,5 +39,5 @@ Annual cycle of simulated temperature and NPZD development at the PROVESS-NNS si
 ```
 
 The nns_annual scenario is also used as a basis for driving the
-NPZD model. This is achieved by choosing fabm_calc = .true. (in gotm_fabm.nml),
-and models = 'gotm_npzd' in fabm.nml.
+NPZD model. This is achieved with `fabm: use: true` in `gotm.yaml` and the
+NPZD model as an instance in `fabm.yaml`.

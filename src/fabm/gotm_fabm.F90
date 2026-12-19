@@ -107,7 +107,8 @@
    real(gotmrk), pointer :: precip, evap, bio_drag_scale, bio_albedo
    real(gotmrk), pointer :: I_0, A, g1, g2
    integer,  pointer :: yearday, secondsofday
-   real(gotmrk), target  :: decimal_yearday, decimal_year
+   real(gotmrk), target  :: decimal_yearday
+   real(gotmrk), target  :: calendar_year = 0._gotmrk
    logical  :: fabm_ready
    real(gotmrk), pointer :: fabm_airp
    integer,  pointer :: fabm_julianday
@@ -204,13 +205,9 @@
 
    end subroutine configure_gotm_fabm
 
-   subroutine gotm_fabm_create_model(namlst)
+   subroutine gotm_fabm_create_model()
    !! Create the FABM model from its configuration file, and the jobs GOTM needs for its light
    !! field and the feedbacks
-
-   ! Arguments
-   integer, intent(in) :: namlst
-      !! Namelist file unit number (not used)
 
    ! Provide FABM with an object for communication with host
    allocate(type_gotm_driver::driver)
@@ -488,6 +485,7 @@
 
    ! Day of the year
    decimal_yearday = 0._gotmrk
+   calendar_year = 0._gotmrk
    call model%link_scalar(standard_variables%number_of_days_since_start_of_the_year,decimal_yearday)
 
    ! Work arrays for transport
@@ -638,7 +636,7 @@
 
    if ( model%variable_needs_values( standard_variables%calendar_year ) ) then
       if ( associated(fabm_calendar_date) .and. associated(fabm_julianday) ) then
-         call model%link_scalar( standard_variables%calendar_year, decimal_year )
+         call model%link_scalar( standard_variables%calendar_year, calendar_year )
       end if
    end if
 
@@ -835,6 +833,7 @@
    integer, intent(in) :: nlev
       !! Number of vertical layers
    integer :: i
+   integer :: yyyy, mm, dd
    real(gotmrk),parameter :: gravity = 9.81_gotmrk
    real(gotmrk) :: p0
 
@@ -872,6 +871,12 @@
 
    ! Day of the year (1 Jan 00:00 = 0)
    decimal_yearday = yearday - 1 + real(secondsofday, gotmrk) / 86400
+
+   ! Calendar year, before prepare_inputs (FABM reads it there)
+   if (associated(fabm_calendar_date) .and. associated(fabm_julianday)) then
+      call fabm_calendar_date(fabm_julianday, yyyy, mm, dd)
+      calendar_year = real(yyyy, gotmrk)
+   end if
 
    end subroutine calculate_derived_input
 
@@ -951,7 +956,6 @@
    do split=1,split_factor
       if (has_date) then
          call model%prepare_inputs(itime, yyyy, mm, dd, real(secondsofday, gotmrk))
-         decimal_year = real( yyyy, gotmrk )
       else
          call model%prepare_inputs(itime)
       end if

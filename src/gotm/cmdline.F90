@@ -24,7 +24,7 @@ contains
          !! Executable name
 
    character(len=1024) :: arg
-   integer :: n, i, ios
+   integer :: n, i
    logical :: file_exists
    n = command_argument_count()
    i = 1

@@ -24,7 +24,7 @@ Two different observed dissipation rate data sets are
 included: eps_fly.dat: data from a FLY profiler, processed by School of Ocean
 Sciences, University of Bangor, Wales eps_mst.dat: data from an MST profiler,
 processed by the Joint Research Centre, Ispra, Italy. These files are read in
-into GOTM through the eobs namelist in obs.nml. The dissipation rate has only
+into GOTM through `turbulence: epsprof` in `gotm.yaml`. The dissipation rate has only
 been observed at short intervals, periods without observations are set to
 minimum values in the files. These dissipation rate observations are read in
 into GOTM in order to allow for proper interpolation to the temporal and
