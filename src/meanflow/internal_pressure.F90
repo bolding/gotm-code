@@ -26,7 +26,7 @@
    !! \comma
    !! \end{equation}
    !! where \(\zeta\) is the surface elevation, and \(B\) the
-   !! mean buoyancy as defined in [[stratification]].
+   !! mean buoyancy, \(B=-g(\rho_p-\rho_0)/\rho_0\) with \(\rho_p\) from [[do_density]].
    !!
    !! The first term on the right hand side
    !! in \(\eqref{InternalPressurex}\) and \(\eqref{InternalPressurey}\) is the external pressure-gradient

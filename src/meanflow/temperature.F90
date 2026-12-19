@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-   subroutine temperature(nlev,dt,cnpar,I_0,wflux,hflux,nuh,gamh,rad)
+   subroutine temperature(nlev,dt,cnpar,I_0,hflux,nuh,gamh,rad)
    !! The temperature equation
    !!
    !! This subroutine computes the balance of heat in the form
@@ -67,7 +67,6 @@
    use meanflow,     only: Tobs
    use meanflow,     only: bioshade
 #ifndef _ICE_
-   use meanflow,     only: Hice
 #endif
    use meanflow,     only: bioshade
    use observations, only: dtdx_input,dtdy_input,t_adv
@@ -88,10 +87,8 @@
       !! numerical "implicitness" parameter
    real(rk), intent(in) :: I_0
       !! surface short waves radiation  (W/m^2)
-   real(rk), intent(in) :: wflux
-      !! surface water flux (m/s) - e.g. precip-evap or melt rate under ice
    real(rk), intent(in) :: hflux
-      !! surface heat flux (W/m^2) (negative for heat loss)
+      !! surface heat flux (W/m^2), positive upward (heat loss)
    real(rk), intent(in) :: nuh(0:nlev)
       !! diffusivity of heat (m^2/s)
    real(rk), intent(in) :: gamh(0:nlev)

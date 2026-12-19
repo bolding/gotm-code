@@ -101,7 +101,6 @@
    real(rk), public, dimension(:), pointer, contiguous  :: fric => null(), drag => null() !! extra friction terms due to e.g. seagrass
    real(rk), public, dimension(:), pointer, contiguous  :: bioshade => null() !! shading in the water column
 #ifndef _ICE_
-   real(rk), public  :: Hice !! fake ice thickness - switch between 0 and 1 - see temperature.F90
 #endif
    real(rk), public                    :: h0b !! the 'meanflow' configuration
    logical,  public                    :: calc_bottom_stress
@@ -522,7 +521,7 @@
       h0b,z0s_min,charnock,charnock_val,ddu,ddl,    &
       grid_method,c1ad,c2ad,c3ad,c4ad,Tgrid,NNnorm, &
       SSnorm,dsurf,dtgrid,grid_file,gravity,        &
-      rotation_period,rho_0,avmolu,avmolT, avmolS,  &
+      rotation_period,avmolu,avmolT, avmolS,        &
       MaxItz0b,no_shear,calc_bottom_stress
 
    LEVEL2 'z0b,z0s,za',z0b,z0s,za

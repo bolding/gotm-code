@@ -14,7 +14,7 @@
    !! \end{equation}
    !! where \(\dot{V}\) denotes the material derivative of \(V\), \(\zeta\)
    !! the free surface elevation and \(B\) the mean buoyancy defined
-   !! in [[stratification]]. \({\cal D}_V\) is the sum of the turbulent
+   !! in [[do_density]] (\(B=-g(\rho_p-\rho_0)/\rho_0\)). \({\cal D}_V\) is the sum of the turbulent
    !! and viscous transport terms modelled according to
    !! \begin{equation}
    !! \label{Dv}
@@ -41,7 +41,7 @@
 
    use meanflow,     only: gravity,avmolu
    use meanflow,     only: h,v,vo,u,w,avh
-   use meanflow,     only: drag,SS,runtimev
+   use meanflow,     only: drag,runtimev
    use stokes_drift, only: dvsdz
    use observations, only: w_adv_input,w_adv_discr
    use observations, only: vprof_input,vel_relax_tau,vel_relax_ramp

@@ -1,5 +1,5 @@
 #include"cppdefs.h"
-   subroutine salinity(nlev,dt,cnpar,wflux,sflux,nus,gams)
+   subroutine salinity(nlev,dt,cnpar,sflux,nus,gams)
    !! The salinity equation
    !!
    !! This subroutine computes the balance of salinity in the form
@@ -76,8 +76,6 @@
       !! time step (s)
    real(rk), intent(in) :: cnpar
       !! numerical "implicitness" parameter
-   real(rk), intent(in) :: wflux
-      !! precip-evap - or - melt rate under glacial ice (m/s)
    real(rk), intent(in) :: sflux
       !! upward surface salinity flux under glacial ice (psu m/s)
    real(rk), intent(in) :: nus(0:nlev)
