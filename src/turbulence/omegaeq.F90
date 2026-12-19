@@ -55,7 +55,7 @@
    use gotm_kinds, only: rk
 
    use turbulence, only: P,B,Px,PSTK,num
-   use turbulence, only: tke,tkeo,k_min,eps,eps_min,L
+   use turbulence, only: tke,tkeo,eps,eps_min,L
    use turbulence, only: cw1,cw2,cw3plus,cw3minus,cwx,cw4
    use turbulence, only: cm0,cde,galp,length_lim
    use turbulence, only: omega_bc, psi_ubc, psi_lbc, ubc_type, lbc_type
@@ -80,7 +80,6 @@
 !
    real(rk)                  :: DiffOmgUp,DiffOmgDw,pos_bc
    real(rk)                  :: prod,buoyan,diss
-   real(rk)                  :: prod_pos,prod_neg,buoyan_pos,buoyan_neg
    real(rk)                  :: ki,epslim,OmgOverTke,NN_pos
    real(rk)                  :: cnpar=1._rk
    real(rk)                  :: omega(0:nlev)   
