@@ -163,7 +163,7 @@ def fluxes_for_sst(double sst):
 
 
 def fields():
-    """Return a list of (name, units, long_name, array) for all registered variables.
+    """Return a list of (name, units, long_name, ndim, array) for all registered variables.
 
     Each array is a view of GOTM's own memory: it changes as the model runs,
     and writing to it changes the model state. Scalars are arrays of length 1.

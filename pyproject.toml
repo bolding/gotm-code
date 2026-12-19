@@ -30,8 +30,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest", "netCDF4"]
-docs = ["sphinx", "furo", "myst-parser", "ford"]
+test = ["pytest", "netCDF4", "xarray"]
+docs = ["sphinx", "furo", "myst-parser", "sphinxcontrib-bibtex", "ford"]
 
 [project.urls]
 Homepage = "https://gotm.net"

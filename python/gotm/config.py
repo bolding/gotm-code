@@ -15,39 +15,14 @@ directory, so the written file goes into that directory.
 
 import copy
 import os
-import re
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional, Tuple, Union
 
 import yaml
 
-
-class _Loader(yaml.SafeLoader):
-    """SafeLoader with GOTM's view of scalars: dates stay strings, and only true/false
-    are booleans (YAML 1.1 would also turn on/off/yes/no into booleans, but GOTM uses
-    e.g. ``method: off`` as an option name)."""
-
-
-class _Dumper(yaml.SafeDumper):
-    """SafeDumper with the same resolvers, so such strings are written unquoted."""
-
-
-_BOOL = re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$")
-
-
-def _bool(loader, node):
-    return loader.construct_scalar(node).lower() == "true"
-
-
-for _cls in (_Loader, _Dumper):
-    _cls.yaml_implicit_resolvers = {
-        k: [(tag, rx) for tag, rx in v if tag not in ("tag:yaml.org,2002:timestamp", "tag:yaml.org,2002:bool")]
-        for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()
-    }
-    _cls.add_implicit_resolver("tag:yaml.org,2002:bool", _BOOL, list("tTfF"))
-_Loader.add_constructor("tag:yaml.org,2002:bool", _bool)
-# An empty setting (e.g. "input:") is written back empty, not as "null", which GOTM rejects.
-_Dumper.add_representer(type(None), lambda dumper, _: dumper.represent_scalar("tag:yaml.org,2002:null", ""))
+# The YAML of fortran-yaml, as gotm-py update reads and writes it (gotm.update needs
+# only PyYAML; the tools load it without the package)
+from .update import _Dumper, _Loader
 
 
 class Config:

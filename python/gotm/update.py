@@ -39,6 +39,7 @@ LATEST_VERSION = 7
 # ---------------------------------------------------------------------------
 # YAML as GOTM reads and writes it (fortran-yaml): dates stay strings, only true/false
 # are booleans, an unquoted * is a plain string (not an alias), empty stays empty.
+# gotm.config uses the same _Loader and _Dumper.
 class _Loader(yaml.SafeLoader):
     pass
 
@@ -139,6 +140,9 @@ def update(data: Mapping, notes: Optional[List[str]] = None) -> Tuple[dict, int]
     version = old = int(root.get("version", 5))
     if version > LATEST_VERSION:
         raise ValueError(f"configuration version {version} is newer than this GOTM ({LATEST_VERSION})")
+    if version < 5:
+        raise ValueError(f"configuration version {version}: only versions 5 (GOTM 5 and 6) and later "
+                         "can be updated")
     if version == 5:
         _set(root, "temperature/constant_value", _get(root, "temperature/analytical/t_1", default=0.0))
         _set(root, "salinity/constant_value", _get(root, "salinity/analytical/s_1", default=0.0))
@@ -304,7 +308,11 @@ def update_file(
     infile = Path(infile)
     outfile = Path(outfile) if outfile is not None else infile
     notes: List[str] = []
-    settings, old = update(load(infile), notes)
+    try:
+        settings, old = update(load(infile), notes)
+    except ValueError as e:
+        log(f"{infile}: {e}")
+        return False
     log(f"{infile}: configuration version {old} -> {settings['version']}")
     for n in notes:
         log(f"{infile}: CHECK {n}")
@@ -328,8 +336,14 @@ def update_file(
             # ones that differ from the defaults or are always shown, so compare in full
             if detail != "full":
                 full = Path(tmp) / "full.yaml"
-                subprocess.run([exe, str(path), "--write_yaml", str(full), "--detail", "full"], cwd=tmp,
-                               check=True, capture_output=True, text=True)
+                try:
+                    subprocess.run([exe, str(path), "--write_yaml", str(full), "--detail", "full"], cwd=tmp,
+                                   check=True, capture_output=True, text=True)
+                except (OSError, subprocess.CalledProcessError) as e:
+                    out = (getattr(e, "stdout", "") or "") + (getattr(e, "stderr", "") or "")
+                    log(f"{infile}: {exe} --write_yaml --detail full failed:\n"
+                        + ("\n".join(out.strip().splitlines()[-3:]) or str(e)))
+                    return False
                 lost = lost_settings(settings, load(full))
             else:
                 lost = lost_settings(settings, load(path))
