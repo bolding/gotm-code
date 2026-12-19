@@ -248,6 +248,11 @@
             call stokes_drift_theory(nlev,z,zi,uwnd%value,vwnd%value,gravity)
          endif
       case DEFAULT
+         ! surface Stokes drift from the profile, unless us0 and vs0 are given
+         if (us0%method .eq. NOTHING .and. vs0%method .eq. NOTHING) then
+            us0%value = usprof%data(nlev)
+            vs0%value = vsprof%data(nlev)
+         end if
          ! Stokes transport
          ustran = 0._rk
          do k=1,nlev
@@ -338,8 +343,8 @@
 
 !  calculate the surface layer averaged Stokes drift
    if (ksl < nlev) then
-      ussl =   usprof%data(ksl)*(hsl+zi(ksl))
-      vssl =   vsprof%data(ksl)*(hsl+zi(ksl))
+      ussl =   usprof%data(ksl)*(hsl-(zi(nlev)-zi(ksl)))
+      vssl =   vsprof%data(ksl)*(hsl-(zi(nlev)-zi(ksl)))
       do k = nlev,ksl+1,-1
          dz = zi(k)-zi(k-1)
          ussl = ussl + usprof%data(k)*dz
