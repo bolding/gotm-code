@@ -28,7 +28,7 @@
    integer                   :: method
    character(len=PATH_MAX)   :: grassfile='seagrass.dat'
    real(rk)                  :: alpha
-   integer                   :: grassind
+   integer                   :: grassind = 0
    integer                   :: grassn
 
    contains
@@ -49,9 +49,9 @@
      !! GOTM settings variable
 
    branch => settings_store%get_typed_child('seagrass','calculate seagrass effect on turbulence')
-   call branch%get(method, 'method', '', options=(/option(0, 'off'), option(1, 'from file')/), default=0)
+   call branch%get(method, 'method', 'seagrass friction', options=(/option(0, 'off'), option(1, 'from file')/), default=0)
    call branch%get(grassfile, 'file', 'path to file with grass specifications', default='seagrass.dat')
-   call branch%get(alpha, 'alpha', 'efficiency of leafes turbulence production', '',default=0._rk)
+   call branch%get(alpha, 'alpha', 'efficiency of turbulence production by the leaves', '',default=0._rk)
 
    if (method .ne. 0) seagrass_calc = .true.
 
@@ -114,7 +114,10 @@
          read(iu,*) grassz(i),exc(i),vfric(i)
       end do
 
+      ! the grass reaches up to cell grassind (0: below the centre of the first cell)
+      grassind=0
       z=0.5_rk*h(1)
+      if (grassz(grassn).gt.z) grassind=1
       do i=2,nlev
          z=z+0.5_rk*(h(i-1)+h(i))
          if (grassz(grassn).gt.z) grassind=i
@@ -179,8 +182,8 @@
    !! \end{equation}
    !! which is added to the usual shear--production term as illustrated in
    !! \(\eqref{computeP}\). The efficiency coefficient of turbulence production
-   !! by sea--grass friction, \(\alpha_{sg}\), is denoted as `xP_rat`
-   !! in the code. It is read from the configuration.
+   !! by sea--grass friction, \(\alpha_{sg}\), is `alpha` in the code and the
+   !! setting `seagrass: alpha`.
    !! For details and example calculations, see [Burchard and Bolding (2000)](../page/bibliography.html#BurchardBolding2000).
    !!
    !! ### Authors
