@@ -94,6 +94,8 @@
       real(rk) :: dlat = 0._rk
       integer :: mjul = 0
       integer :: msecs = 0
+      real(rk) :: ql_down = 0._rk   ! downward longwave of this step (longwave from file, type downward)
+      logical :: ql_net = .false.   ! ql_input%value already holds the net longwave of this step
    end type type_airsea_state
 
    type (type_airsea_state), public, target, save :: default_airsea_state
@@ -147,6 +149,8 @@
    integer                   :: ssuv_method
    real(rk), pointer :: dlon => default_airsea_state%dlon, dlat => default_airsea_state%dlat
    integer, pointer :: mjul => default_airsea_state%mjul, msecs => default_airsea_state%msecs
+   real(rk), pointer :: ql_down => default_airsea_state%ql_down
+   logical, pointer :: ql_net => default_airsea_state%ql_net
 
    contains
 
@@ -451,6 +455,10 @@
    else
 
       LEVEL2 'Air-sea exchanges will be read from file(s)'
+      if (I_0%method .eq. 3) then
+         FATAL 'Not possible to calculate swr if heat and momentum fluxes are prescribed'
+         stop 'post_init_airsea'
+      end if
       call register_input(I_0)
 !     The heat fluxes
       call register_input(heat_input)
@@ -536,6 +544,7 @@
    logical         :: have_zenith_angle
 
    have_zenith_angle = .false.
+   ql_net = .false.   ! the inputs hold this step's values
    if (fluxes_method /= 0) then
 !     Calculate bulk fluxes from meteorological conditions and surface state (sst,ssu,ssv).
       call flux_from_meteo(jul,secs)
@@ -550,7 +559,7 @@
       heat_input%value = heat_input%scale_factor*heat_input%value
    end if
 
-   if (I_0%method .eq. 3 .or. shortwave_type .eq. 2) then
+   if (I_0%method .eq. 3 .or. (I_0%method .eq. 2 .and. shortwave_type .eq. 2)) then
       if (.not. have_zenith_angle) then
          hh = secs*(1._rk/3600)
          zenith_angle = solar_zenith_angle(yearday,hh,dlon,dlat)
@@ -706,6 +715,8 @@
    dlat => state%dlat
    mjul => state%mjul
    msecs => state%msecs
+   ql_down => state%ql_down
+   ql_net => state%ql_net
    end subroutine set_airsea_state
 
 !-----------------------------------------------------------------------
@@ -903,7 +914,13 @@
          case(1)
             ! already read in
          case(2)
-            ql_input%value=ql_input%value-bolz*emiss*(tw_k**4)
+            ! downward to net; keep the downward value, as this routine may be called
+            ! several times in a step (surface_fluxes as the ice model's callback)
+            if (.not. ql_net) then
+               ql_down = ql_input%value
+               ql_net = .true.
+            end if
+            ql_input%value=ql_down-bolz*emiss*(tw_k**4)
       end select
    else  ! (ql_input%method .gt. 2) then
       call longwave_radiation(ql_input%method, &
