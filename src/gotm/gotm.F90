@@ -636,7 +636,7 @@
       if (restart_offline) then
          LEVEL1 'read_restart'
          call read_restart(restart_allow_perpetual, restart_allow_missing_variable)
-         call friction(nlev,kappa,avmolu,tx,ty,plume_type)
+         call friction(nlev,kappa,avmolu,tx,ty,merge(plume_type,0,int_press_type==2))
       end if
       if (restart_online) then
       end if
@@ -882,7 +882,7 @@
    call vequation(nlev,dt,cnpar,ty,num, nucl, gamv,ext_press_mode)
    call external_pressure(ext_press_mode,nlev)
    call internal_pressure(nlev)
-   call friction(nlev,kappa,avmolu,tx,ty,plume_type)
+   call friction(nlev,kappa,avmolu,tx,ty,merge(plume_type,0,int_press_type==2))
 
 #ifdef _SEAGRASS_
    if(seagrass_calc) call do_seagrass(nlev,dt)
@@ -890,10 +890,10 @@
 
 !  update temperature and salinity
    if (sprof_input%method .ne. 0) then
-      call salinity(nlev,dt,cnpar,swf,ssf,nus,gams)
+      call salinity(nlev,dt,cnpar,ssf,nus,gams)
    endif
    if (tprof_input%method .ne. 0) then
-      call temperature(nlev,dt,cnpar,I_0%value,swf,shf,nuh,gamh,rad)
+      call temperature(nlev,dt,cnpar,I_0%value,shf,nuh,gamh,rad)
    endif
 !GSW
    select case (density_method)
@@ -1268,7 +1268,7 @@
    !! ### Authors
    !! - Original author(s): Jorn Bruggeman
 
-   use airsea,    only: print_state_airsea
+   use airsea_driver, only: print_state_airsea
    use turbulence,only: print_state_turbulence
 
    IMPLICIT NONE
@@ -1278,7 +1278,6 @@
    LEVEL2 'nlev',nlev
    LEVEL2 'dt',dt
    LEVEL2 'cnpar',cnpar
-   LEVEL2 'buoy_method',buoy_method
    LEVEL2 'name',name
    LEVEL2 'latitude',latitude
    LEVEL2 'longitude',longitude

@@ -1,15 +1,7 @@
 #include "cppdefs.h"
 
-! The preprocessor macro INTERPOLATE_METEO defined below activates temporal interpolation
-! of meteo forcing variables (wind speed, air temperature, etc.) The alternative to this
-! is interpolation of heat/momentum fluxes: if INTERPOLATE_METEO is not defined,
-! GOTM will compute the heat/momentum fluxes for each time in the meteo file, and
-! interpolate those fluxes in time instead. However, the fluxes will in that case be
-! based on a sea state that lags one meteo time step behind the meteo data - GOTM
-! must read one meteo time step ahead to enable interpolation, and will compute fluxes
-! at the time of the read. This lagged sea state can cause problems, particularly if
-! the meteo time step is large. Hence, we recommend interpolation of the meteo data.
-#define INTERPOLATE_METEO 1
+! The meteorological inputs are interpolated in time, and the fluxes are computed from
+! them in every time step (with the current sea state).
 
    module airsea_driver
    !! airsea --- atmospheric fluxes
@@ -111,7 +103,6 @@
    integer,  public :: shortwave_type !! Meteorological forcing variables
    integer,  public :: longwave_type
    integer,  public :: hum_method
-   character(len=PATH_MAX) :: meteo_file
    type (type_scalar_input), public, pointer :: u10_input => null(), v10_input => null()
    type (type_scalar_input), public, pointer :: airp_input => null()
    type (type_scalar_input), public, pointer :: airt_input => null()
@@ -135,14 +126,8 @@
    real(rk), public, pointer :: int_swr => default_airsea_state%int_swr, int_heat => default_airsea_state%int_heat !! integrated short-wave radiation, surface heat flux (J/m^2)
    real(rk), public, pointer :: int_total => default_airsea_state%int_total !! sum of short wave radiation and surface heat flux (J/m^2)
    real(rk), public, pointer :: bio_drag_scale => default_airsea_state%bio_drag_scale, bio_albedo => default_airsea_state%bio_albedo !! feedbacks to drag and albedo by biogeochemistry
-#ifndef INTERPOLATE_METEO
-   integer,  parameter                 :: meteo_unit=20
-#endif
    integer,  parameter                 :: CONSTVAL=1
    integer,  parameter                 :: FROMFILE=2
-#ifndef INTERPOLATE_METEO
-   logical                   :: init_saved_vars
-#endif
    integer, public           :: albedo_method
    real(rk), public          :: const_albedo
    integer, public           :: fluxes_method
@@ -157,78 +142,28 @@
    subroutine init_airsea_yaml()
    !! Initialise the air--sea interaction module
    !!
-   !! This routine initialises the air-sea module by reading various variables
-   !! from `gotm.yaml` and opens relevant files.
-   !! These parameters are:
+   !! This routine reads the settings of the air-sea module from the section `surface`
+   !! of `gotm.yaml`. Each input (`u10`, `v10`, `airp`, `airt`, `hum`, `cloud`, `precip`,
+   !! `swr`, `longwave_radiation`, `fluxes/heat`, `fluxes/tx`, `fluxes/ty`, `sst`, `sss`)
+   !! has a `method` (constant, file, ...) with `constant_value` or `file`, `column`,
+   !! `offset` and `scale_factor`. The other settings:
    !!
-   !! | Parameter | Description |
-   !! |-----------|-------------|
-   !! | `calc_fluxes` | `.true.`: Sensible, latent and longwave-radiation are calculated by |
-   !! |  | means of bulk formulae. In this case, `meteo_file` must be |
-   !! |  | given and `hum_method` must be specified. |
-   !! |  | `.false.`: Surface fluxes and solar radiation are prescribed. |
-   !! | `fluxes_method` | Select which parameterisation to use for latent and sensible fluxes: |
-   !! |  | 1: Kondo (1975) |
-   !! |  | 2: Fairall et al. (1996) |
-   !! | `longwave_radiation_method` | Select which parameterisation to use: |
-   !! |  | 3: Clark et al. (1974) |
-   !! |  | 4: Hastenrath and Lamb (1978) |
-   !! |  | 5: Bignami et al. (1995) |
-   !! |  | 6: Berliandand Berliand (1952) |
-   !! |  | 7: Josey et al. (2003) - 1 |
-   !! |  | 8: Josey et al. (2003) - 2 |
-   !! | `meteo_file` | file with meteo data (for `calc_fluxes=.true.`) with |
-   !! |  | date: `yyyy-mm-dd hh:mm:ss` |
-   !! |  | \(x\)-component of wind (10 m) in \(\mathrm{m\,s^{-1}}\) |
-   !! |  | \(y\)-component of wind (10 m) in \(\mathrm{m\,s^{-1}}\) |
-   !! |  | air pressure (2 m) in hectopascal |
-   !! |  | dry air temperature (2 m) in Celsius |
-   !! |  | rel. hum. in % or wet bulb temp. in C or dew point temp. in C |
-   !! |  | cloud cover in 1/10 |
-   !! |  | Example: |
-   !! |  | `1998-01-01 00:00:00    6.87  10.95 1013.0   6.80   73.2   0.91` |
-   !! | `hum_method` | 1: relative humidity in % given as 7. column in `meteo_file` |
-   !! |  | 2: wet bulb temperature in Celsius given as 7. column in `meteo_file` |
-   !! |  | 3: dew point temperature in Celsius given as 7. column in `meteo_file` |
-   !! |  | 4: specific humidity in \(\mathrm{kg\,kg^{-1}}\) given as 7. column in `meteo_file` |
-   !! | `heat_method` | 0: heat flux not prescribed |
-   !! |  | 1: constant value for short wave radiation (`const_swr`) |
-   !! |  | and surface heat flux (`const_qh`) |
-   !! |  | 2: `swr`, `heat` are read from `heatflux_file` |
-   !! | `rain_impact` | `.true.`: include sensible- and momentum-flux from precipitation |
-   !! | `calc_evaporation` | `.true.`: calculate evaporation/condensation (m/s) |
-   !! | `swr_method` | 1: constant value for short wave radiation (`const_swr`) |
-   !! |  | 2: read short wave radiation from file |
-   !! |  | 3: Solar radiation is calculated from time, longitude, latitude, |
-   !! |  | and cloud cover. |
-   !! | `albedo_method` | 0=const, 1=Payne, 2=Cogley |
-   !! | `const_albedo` | used if `albedo_method`=0 - must be <= 1.0 |
-   !! | `const_swr` | constant value for short wave radiation in \(\mathrm{W\,m^{-2}}\) |
-   !! |  | (always positive) |
-   !! | `swr_file` | file with short wave radiation in \(\mathrm{W\,m^{-2}}\) |
-   !! | `swr_factor` | scales data read from file to  \(\mathrm{W\,m^{-2}}\) - defaults to 1 |
-   !! | `shf_factor` | scales surface heat fluxes - defaults to 1 |
-   !! | `const_heat ` | constant value for surface heat flux in  \(\mathrm{W\,m^{-2}}\) |
-   !! |  | (negative for heat loss) |
-   !! | `heatflux_file` | file with date and `heat` in \(\mathrm{W\,m^{-2}}\) |
-   !! | `momentum_method` | 0: momentum flux not prescribed |
-   !! |  | 1: constant momentum fluxes `const_tx`, `const_tx` given |
-   !! |  | 2: surface momentum fluxes given from file `momentumflux_file` |
-   !! | `const_tx` | \(x\)-component of constant surface momentum flux in \(\mathrm{N\,m^{-2}}\) |
-   !! | `const_ty` | \(y\)-component of constant surface momentum flux in \(\mathrm{N\,m^{-2}}\) |
-   !! | `momentumflux_file` | File with date, `tx` and `ty` given |
-   !! | `precip_method` | 0: precipitation not included == precip=0. |
-   !! |  | 1: constant value for precipitation in  \(\mathrm{m\,s^{-1}}\) |
-   !! |  | 2: values for precipitation read from file `precip_file` |
-   !! | `const_precip` | value for precip in \(\mathrm{m\,s^{-1}}\) |
-   !! | `precip_file` | file with date and `precip` in \(\mathrm{m\,s^{-1}}\) |
-   !! | `precip_factor` | scales data read from file to  \(\mathrm{m\,s^{-1}}\) - defaults to 1 |
-   !! | `sst_method` | 0: no independent SST observation is read from file |
-   !! |  | 2: independent SST observation is read from file, only for output |
-   !! | `sst_file` | file with date and SST (sea surface temperature) in Celsius |
-   !! | `sss_method` | 0: no independent SSS observation is read from file |
-   !! |  | 2: independent SSS observation is read from file, only for output |
-   !! | `sss_file` | file with date and SSS (sea surface salinity) in psu |
+   !! | Setting | Description |
+   !! |---------|-------------|
+   !! | `fluxes/method` | off: heat and momentum fluxes prescribed (`fluxes/heat`, `tx`, `ty`); |
+   !! |  | kondo: Kondo (1975); fairall: Fairall et al. (1996), from the meteorological inputs |
+   !! | `hum/type` | relative humidity (%), wet-bulb or dew-point temperature (degC), or specific humidity (kg/kg) |
+   !! | `swr/method` | constant, file, or calculate (from time, position and cloud cover; needs calculated fluxes) |
+   !! | `swr/type` | for swr from file: net or downward (albedo applied) |
+   !! | `longwave_radiation/method` | file, or a formula: Clark et al. (1974), Hastenrath and Lamb (1978), |
+   !! |  | Bignami et al. (1995), Berliand and Berliand (1952), Josey et al. (2003) 1 and 2 |
+   !! | `longwave_radiation/type` | for longwave from file: net or downward (emission subtracted) |
+   !! | `albedo/method`, `albedo/constant_value` | constant, Payne (1972) or Cogley (1979) |
+   !! | `precip/flux_impact` | include the sensible heat and momentum fluxes of precipitation |
+   !! | `calc_evaporation` | calculate evaporation from the latent heat flux |
+   !! | `ssuv_method` | use the surface current in the fluxes (absolute or relative wind) |
+   !!
+   !! `gotm --write_yaml FILE --detail full` lists every setting with its options and default.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -337,11 +272,6 @@
       !! latitude and longitude (degrees)
    LEVEL1 'post_init_airsea'
 
-#ifndef INTERPOLATE_METEO
-!  Ensure that variables with the "save" attribute will be initialized later on.
-
-   init_saved_vars = .true.
-#endif
 
 !  wind speed (m/s)
    w = 0._rk
@@ -386,16 +316,12 @@
    LEVEL1 'Air-sea fluxes:'
    if (fluxes_method /= 0) then
 
-#ifndef INTERPOLATE_METEO
-      open(meteo_unit,file=meteo_file,action='read',status='old',err=93)
-#else
       call register_input(u10_input)
       call register_input(v10_input)
       call register_input(airp_input)
       call register_input(airt_input)
       call register_input(hum_input)
       call register_input(cloud_input)
-#endif
 
       LEVEL2 'albedo method: ',albedo_method
 
@@ -480,10 +406,6 @@
 !  The observed sea surface salinity
    call register_input(sss_input)
    LEVEL2 'done'
-   return
-
-93 FATAL 'I could not open ',trim(meteo_file)
-   stop 'init_airsea'
 
    end subroutine post_init_airsea
 
@@ -518,13 +440,11 @@
    subroutine do_airsea(jul,secs)
    !! Obtain the air--sea fluxes
    !!
-   !! Depending on the value of the boolean variable `calc_fluxes`,
-   !! the subroutines for the calculation of the fluxes
-   !! and the short wave radiation are
-   !! called or the fluxes are directly read in from
-   !! `gotm.yaml` as constants or read in from files.
-   !! Furthermore, the surface freshwater flux is set to a constant
-   !! value or is read in from a file.
+   !! With calculated fluxes (`surface: fluxes: method` not off), the fluxes of heat and
+   !! momentum and the net longwave radiation are computed from the meteorological inputs
+   !! ([[flux_from_meteo]]); the shortwave radiation is calculated if `swr: method` is
+   !! calculate. Otherwise the prescribed fluxes are used (scaled). The albedo is applied
+   !! to calculated shortwave and to downward shortwave from file.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -578,9 +498,6 @@
 !  to be used in output.
    if (sst_obs_input%method==FROMFILE) sst = sst_obs_input%value
 
-#ifndef INTERPOLATE_METEO
-   if (init_saved_vars) init_saved_vars = .false.
-#endif
 
    end subroutine do_airsea
 
@@ -589,18 +506,13 @@
    subroutine clean_airsea
    !! Finish the air--sea interactions
    !!
-   !! All files related to air-sea interaction which have been opened
-   !! are now closed by this routine.
+   !! Free the state's inputs and go back to the initial state.
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
 
    IMPLICIT NONE
 
-#ifndef INTERPOLATE_METEO
-
-   if (fluxes_method /= 0) close(meteo_unit)
-#endif
    call free_airsea_state(default_airsea_state)
    ! Back to the initial state, so that a next simulation in the same process
    ! starts as the first did
@@ -750,19 +662,14 @@
    subroutine flux_from_meteo(jul,secs)
    !! Read meteo data, interpolate in time
    !!
-   !! For `calc_fluxes=.true.`, this routine reads meteo data
-   !! from `meteo_file` and calculates for each time step
-   !! in  `meteo_file` the
+   !! From the meteorological inputs (interpolated in time by the input manager), this
+   !! routine calculates the
    !! fluxes of heat and momentum, and the net
    !! longwave radiation by calling the routines `humidity`,
    !! `longwave_radiation` and `airsea_fluxes`, see
    !! [[humidity]], [[longwave_radiation]], and [[airsea_fluxes]],
    !! a wrapper routine for using the bulk fomulae from either [Kondo (1975)](../page/bibliography.html#Kondo75)
-   !! or [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a). Afterwards, the airsea fluxes
-   !! are interpolated to the actual time step of GOTM. Finally, the
-   !! incoming short-wave radiation is calculated by using the interpolated
-   !! cloud cover and the actual UTC time of GOTM, see the routine
-   !! [[shortwave_radiation]].
+   !! or [Fairall et al. (1996)](../page/bibliography.html#Fairalletal96a).
    !!
    !! ### Authors
    !! - Original author(s): Karsten Bolding
@@ -775,121 +682,7 @@
    integer, intent(in) :: secs
       !! Seconds of day
 !
-#ifndef INTERPOLATE_METEO
-   integer                   :: yy,mm,dd,hh,min,ss
-   real(rk)                  :: t
-   real(rk), SAVE            :: dt
-   integer, save             :: meteo_jul1,meteo_secs1
-   integer, save             :: meteo_jul2,meteo_secs2
-   real(rk), save            :: obs(7)
-   real(rk), save            :: alpha(5)
-   real(rk), save            :: h1,tx1,ty1,cloud1
-   real(rk), save            :: h2,tx2,ty2,cloud2
-   integer, save             :: line
-   integer                   :: rc
-#endif
    real(rk)                  :: ta_k,tw,tw_k
-#ifndef INTERPOLATE_METEO
-
-   if (init_saved_vars) then
-      meteo_jul2  = 0
-      meteo_secs2 = 0
-      h2     = 0._rk
-      tx2    = 0._rk
-      ty2    = 0._rk
-      cloud2 = 0._rk
-      line = 0
-   end if
-!  This part initialises and reads in new values if necessary.
-   if(time_diff(meteo_jul2,meteo_secs2,jul,secs) .lt. 0) then
-      do
-         meteo_jul1 = meteo_jul2
-         meteo_secs1 = meteo_secs2
-         call read_obs(meteo_unit,yy,mm,dd,hh,min,ss,6,obs,rc,line=line)
-         if (rc>0) then
-            FATAL 'Error reading time series from '//trim(meteo_file)//' at line ',line
-            stop 'flux_from_meteo'
-         elseif (rc<0) then
-            FATAL 'End of file reached while attempting to read new data from '//trim(meteo_file)//'. Does this file span the entire simulated period?'
-            stop 'flux_from_meteo'
-         end if
-         call julian_day(yy,mm,dd,meteo_jul2)
-         meteo_secs2 = hh*3600 + min*60 + ss
-         if(time_diff(meteo_jul2,meteo_secs2,jul,secs) .gt. 0) EXIT
-      end do
-      u10_input%value   = obs(1)*u10_input%scale_factor
-      v10_input%value   = obs(2)*v10_input%scale_factor
-      airp_input%value  = obs(3)*100._rk !kbk mbar/hPa --> Pa
-      airt_input%value  = obs(4)
-      hum_input%value   = obs(5)
-      cloud%value = obs(6)
-
-      if (sst .lt. 100._rk) then
-         tw  = sst
-         tw_k= sst+KELVIN
-      else
-         tw  = sst-KELVIN
-         tw_k= sst
-      end if
-
-      if (airt_input%value .lt. 100._rk) then
-         ta_k  = airt_input%value + KELVIN
-         ta = airt_input%value
-      else
-         ta  = airt_input%value - KELVIN
-         ta_k = airt_input%value
-      end if
-
-      h1     = h2
-      tx1    = tx2
-      ty1    = ty2
-      cloud1 = cloud2
-
-      call humidity(hum_method,hum_input,airp_input,tw,ta)
-      if (ql_input%method .eq. 0) then
-         ! constant
-       elseif (ql_input%method .eq. 2) then
-         select case(longwave_type)
-            case(1)
-               ! already read in
-            case(2)
-               ql_input%value=ql_input%value-bolz*emiss*(tw**4)
-         end select
-      else  ! (ql_input%method .gt. 2) then
-         call longwave_radiation(ql_input%method, &
-                                 dlat,tw_k,ta_k,cloud_input%value,ql_input%value)
-      end if
-#if 0
-      call airsea_fluxes(fluxes_method,rain_impact,calc_evaporation, &
-                         tw,ta,u10_input%value-ssu,v10_input%value-ssv,precip_input%value,evap,tx2,ty2,qe,qh)
-#else
-      call airsea_fluxes(fluxes_method, &
-                         tw,ta,u10_input%value-ssu,v10_input%value-ssv,precip_input%value,evap,tx2,ty2,qe,qh)
-#endif
-      h2     = ql_input%value+qe+qh
-      cloud2 = cloud%value
-
-      if (init_saved_vars) then
-         h1     = h2
-         tx1    = tx2
-         ty1    = ty2
-         cloud1 = cloud2
-      end if
-
-      dt = time_diff(meteo_jul2,meteo_secs2,meteo_jul1,meteo_secs1)
-      alpha(2) = (h2-h1)/dt
-      alpha(3) = (tx2-tx1)/dt
-      alpha(4) = (ty2-ty1)/dt
-      alpha(5) = (cloud2-cloud1)/dt
-   end if
-
-!  Do the time interpolation
-   t  = time_diff(jul,secs,meteo_jul1,meteo_secs1)
-   heat_input%value  = h1  + t*alpha(2)
-   tx_input%value    = tx1 + t*alpha(3)
-   ty_input%value    = ty1 + t*alpha(4)
-   cloud%value = cloud1 + t*alpha(5)
-#else
    if (sst .lt. 100._rk) then
       tw  = sst
       tw_k= sst+KELVIN
@@ -930,7 +723,6 @@
    call airsea_fluxes(fluxes_method, &
                       tw,ta,u10_input%value-ssu,v10_input%value-ssv,precip_input%value,evap,tx_input%value,ty_input%value,qe,qh)
    heat_input%value = (ql_input%value+qe+qh)
-#endif
 
    w = sqrt((u10_input%value-ssu)*(u10_input%value-ssu)+(v10_input%value-ssv)*(v10_input%value-ssv))
 
@@ -1023,52 +815,32 @@
    IMPLICIT NONE
 
    LEVEL1 'State of airsea module:'
-   LEVEL2 'calc_fluxes',calc_fluxes
-   LEVEL2 'w',w
-   LEVEL2 'I_0',I_0
-   LEVEL2 'heat',heat
-   LEVEL2 'tx,ty',tx,ty
-   LEVEL2 'precip,evap',precip,evap
-   LEVEL2 'sst,sst_obs,sss',sst,sst_obs,sss
-   LEVEL2 'ssu,ssv',ssu,ssv
-   LEVEL2 'int_swr,int_heat,int_total',int_swr,int_heat,int_total
-   LEVEL2 'cloud',cloud
-
-   LEVEL2 'swr_method',swr_method
+   LEVEL2 'u10 (method',u10_input%method,')',u10_input%value
+   LEVEL2 'v10 (method',v10_input%method,')',v10_input%value
+   LEVEL2 'airp (method',airp_input%method,')',airp_input%value
+   LEVEL2 'airt (method',airt_input%method,')',airt_input%value
+   LEVEL2 'hum (method',hum_input%method,')',hum_input%value
+   LEVEL2 'cloud (method',cloud_input%method,')',cloud_input%value
+   LEVEL2 'I_0 (method',I_0%method,')',I_0%value
+   LEVEL2 'ql (method',ql_input%method,')',ql_input%value
+   LEVEL2 'heat (method',heat_input%method,')',heat_input%value
+   LEVEL2 'tx (method',tx_input%method,')',tx_input%value
+   LEVEL2 'ty (method',ty_input%method,')',ty_input%value
+   LEVEL2 'precip (method',precip_input%method,')',precip_input%value
+   LEVEL2 'sst_obs (method',sst_obs_input%method,')',sst_obs_input%value
+   LEVEL2 'sss (method',sss_input%method,')',sss_input%value
    LEVEL2 'fluxes_method',fluxes_method
-   LEVEL2 'longwave_radiation_method',longwave_radiation_method
-   LEVEL2 'heat_method',heat_method
-   LEVEL2 'momentum_method',momentum_method
-   LEVEL2 'precip_method',precip_method
-   LEVEL2 'sst_method',sst_method
-   LEVEL2 'sss_method',sss_method
-   LEVEL2 'ssuv_method',ssuv_method
    LEVEL2 'hum_method',hum_method
-   LEVEL2 'rain_impact',rain_impact
-   LEVEL2 'calc_evaporation',calc_evaporation
-
-   LEVEL2 'meteo_file',meteo_file
-   LEVEL2 'swr_file',swr_file
-   LEVEL2 'heatflux_file',heatflux_file
-   LEVEL2 'momentumflux_file',momentumflux_file
-   LEVEL2 'precip_file',precip_file
-   LEVEL2 'sss_file',sss_file
-   LEVEL2 'sst_file',sst_file
-
-   LEVEL2 'u10,v10',u10,v10
-   LEVEL2 'airp',airp
-   LEVEL2 'airt',airt
-   LEVEL2 'hum',hum
-
-   LEVEL2 'const_swr',const_swr
-   LEVEL2 'swr_factor',swr_factor
-   LEVEL2 'shf_factor',shf_factor
-   LEVEL2 'const_heat',const_heat
-   LEVEL2 'const_tx,const_ty',const_tx,const_ty
-   LEVEL2 'const_precip',const_precip
-   LEVEL2 'precip_factor',precip_factor
+   LEVEL2 'shortwave_type, longwave_type',shortwave_type,longwave_type
+   LEVEL2 'w',w
+   LEVEL2 'albedo',albedo
+   LEVEL2 'qe,qh',qe,qh
+   LEVEL2 'tx,ty',tx,ty
+   LEVEL2 'evap',evap
+   LEVEL2 'sst,ssu,ssv',sst,ssu,ssv
+   LEVEL2 'int_precip,int_evap,int_fwf',int_precip,int_evap,int_fwf
+   LEVEL2 'int_swr,int_heat,int_total',int_swr,int_heat,int_total
    LEVEL2 'dlon,dlat',dlon,dlat
-
    LEVEL2 'es,ea,qs,qa,L,rhoa',es,ea,qs,qa,L,rhoa
 
    end subroutine print_state_airsea

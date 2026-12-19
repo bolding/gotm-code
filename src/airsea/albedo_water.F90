@@ -130,8 +130,8 @@
    real(rk), parameter       :: dt= 365.25_rk/12._rk
    integer                   :: jab,tab,jab1,tab1
    real(rk)                  :: dzen,dti,r1,r2,x
-   jab=min(max(((90._rk-zen)/dz+1d0),1d0),10d0)
-   tab=min(max(floor(yd/dt)+1d0,1d0),12d0)
+   jab=min(max(((90._rk-zen)/dz+1._rk),1._rk),10._rk)
+   tab=min(max(floor(yd/dt)+1._rk,1._rk),12._rk)
 
    dzen=(za(jab)-zen)/dz
    dti=(yd-tim(tab))/dt
@@ -145,7 +145,7 @@
 
 !  interpolate the time
    x=r1+dti*(r2-r1)
-   albedo_cogley=(dmax1(dmin1(x,1d0),0d0))
+   albedo_cogley=(max(min(x,1._rk),0._rk))
 
    end function albedo_cogley
 

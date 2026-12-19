@@ -738,70 +738,56 @@
 
    LEVEL1 'State of observations module:'
 
-   if (allocated(sprof  )) LEVEL2 'sprof',sprof
-   if (allocated(tprof  )) LEVEL2 'tprof',tprof
-   if (allocated(o2_prof)) LEVEL2 'o2_prof',o2_prof
-   if (allocated(dsdx   )) LEVEL2 'dsdx',dsdx
-   if (allocated(dsdy   )) LEVEL2 'dsdy',dsdy
-   if (allocated(dtdx   )) LEVEL2 'dtdx',dtdx
-   if (allocated(dtdy   )) LEVEL2 'dtdy',dtdy
-   if (allocated(idpdx  )) LEVEL2 'idpdx',idpdx
-   if (allocated(idpdy  )) LEVEL2 'idpdy',idpdy
-   if (allocated(uprof  )) LEVEL2 'uprof',uprof
-   if (allocated(vprof  )) LEVEL2 'vprof',vprof
-   if (allocated(epsprof)) LEVEL2 'epsprof',epsprof
-   if (allocated(SRelaxTau)) LEVEL2 'SRelaxTau',SRelaxTau
-   if (allocated(TRelaxTau)) LEVEL2 'TRelaxTau',TRelaxTau
-   LEVEL2 'zeta,dpdx,dpdy,h_press',zeta,dpdx,dpdy,h_press
-   LEVEL2 'w_adv,w_height',w_adv,w_height
-   LEVEL2 'A,g1,g2',A,g1,g2
+   if (associated(sprof_input)) then
+      if (allocated(sprof_input%data)) LEVEL2 'sprof (method',sprof_input%method,')',sprof_input%data
+   end if
+   if (associated(tprof_input)) then
+      if (allocated(tprof_input%data)) LEVEL2 'tprof (method',tprof_input%method,')',tprof_input%data
+   end if
+   if (associated(o2_prof_input)) then
+      if (allocated(o2_prof_input%data)) LEVEL2 'o2_prof (method',o2_prof_input%method,')',o2_prof_input%data
+   end if
+   if (associated(dsdx_input)) then
+      if (allocated(dsdx_input%data)) LEVEL2 'dsdx (method',dsdx_input%method,')',dsdx_input%data
+   end if
+   if (associated(dsdy_input)) then
+      if (allocated(dsdy_input%data)) LEVEL2 'dsdy (method',dsdy_input%method,')',dsdy_input%data
+   end if
+   if (associated(dtdx_input)) then
+      if (allocated(dtdx_input%data)) LEVEL2 'dtdx (method',dtdx_input%method,')',dtdx_input%data
+   end if
+   if (associated(dtdy_input)) then
+      if (allocated(dtdy_input%data)) LEVEL2 'dtdy (method',dtdy_input%method,')',dtdy_input%data
+   end if
+   if (associated(uprof_input)) then
+      if (allocated(uprof_input%data)) LEVEL2 'uprof (method',uprof_input%method,')',uprof_input%data
+   end if
+   if (associated(vprof_input)) then
+      if (allocated(vprof_input%data)) LEVEL2 'vprof (method',vprof_input%method,')',vprof_input%data
+   end if
+   if (associated(epsprof_input)) then
+      if (allocated(epsprof_input%data)) LEVEL2 'epsprof (method',epsprof_input%method,')',epsprof_input%data
+   end if
+   if (associated(idpdx)) LEVEL2 'idpdx',idpdx
+   if (associated(idpdy)) LEVEL2 'idpdy',idpdy
+   if (associated(SRelaxTau)) LEVEL2 'SRelaxTau',SRelaxTau
+   if (associated(TRelaxTau)) LEVEL2 'TRelaxTau',TRelaxTau
+   if (associated(zeta_input)) LEVEL2 'zeta (method',zeta_input%method,')',zeta_input%value
+   if (associated(dpdx_input)) LEVEL2 'dpdx (method',dpdx_input%method,')',dpdx_input%value
+   if (associated(dpdy_input)) LEVEL2 'dpdy (method',dpdy_input%method,')',dpdy_input%value
+   if (associated(h_press_input)) LEVEL2 'h_press (method',h_press_input%method,')',h_press_input%value
+   if (associated(w_adv_input)) LEVEL2 'w_adv (method',w_adv_input%method,')',w_adv_input%value
+   if (associated(w_height_input)) LEVEL2 'w_height (method',w_height_input%method,')',w_height_input%value
+   if (associated(A_input)) LEVEL2 'A (method',A_input%method,')',A_input%value
+   if (associated(g1_input)) LEVEL2 'g1 (method',g1_input%method,')',g1_input%value
+   if (associated(g2_input)) LEVEL2 'g2 (method',g2_input%method,')',g2_input%value
+   if (associated(Hs_input)) LEVEL2 'Hs (method',Hs_input%method,')',Hs_input%value
+   if (associated(Tz_input)) LEVEL2 'Tz (method',Tz_input%method,')',Tz_input%value
+   if (associated(phiw_input)) LEVEL2 'phiw (method',phiw_input%method,')',phiw_input%value
 
-   LEVEL2 'salinity configuration',                             &
-            s_prof_method,s_analyt_method,                      &
-            s_prof_file,z_s1,s_1,z_s2,s_2,s_obs_NN,             &
-            SRelaxTauM,SRelaxTauS,SRelaxTauB,                   &
-            SRelaxSurf,SRelaxBott
-
-   LEVEL2 'temperature configuration',                          &
-            t_prof_method,t_analyt_method,                      &
-            t_prof_file,z_t1,t_1,z_t2,t_2,t_obs_NN,             &
-            TRelaxTauM,TRelaxTauS,TRelaxTauB,                   &
-            TRelaxSurf,TRelaxBott
-
-   LEVEL2 'oxygen configuration',                               &
-            o2_prof_method,o2_units,o2_prof_file
-
-   LEVEL2 'external pressure configuration',                    &
-            ext_press_method,ext_press_mode,ext_press_file,     &
-            PressConstU,PressConstV,PressHeight,                &
-            PeriodM,AmpMu,AmpMv,PhaseMu,PhaseMv,                &
-            PeriodS,AmpSu,AmpSv,PhaseSu,PhaseSv
-
-   LEVEL2 'internal_pressure configuration',                    &
-            int_press_method,int_press_type,int_press_file,     &
-            const_dsdx,const_dsdy,const_dtdx,const_dtdy,        &
-            s_adv,t_adv,plume_slope_x,plume_slope_y
-
-   LEVEL2 'extinct configuration',extinct_method,extinct_file
-
-   LEVEL2 'w_advspec configuration',                            &
-            w_adv_method,w_adv0,w_adv_height0,w_adv_file,w_adv_discr
-
-   LEVEL2 'zetaspec configuration',                             &
-            zeta_method,zeta_file,zeta_0,                       &
-            period_1,amp_1,phase_1,period_2,amp_2,phase_2
-
-   LEVEL2 'wave_nml configuration',                             &
-            wave_method,wave_file,Hs,Tz,phiw
-
-   LEVEL2 'observed velocity profiles configuration',           &
-            vel_prof_method,vel_prof_file,                      &
-            vel_relax_tau,vel_relax_ramp
-
-   LEVEL2 'observed dissipation profiles configuration',        &
-            e_prof_method,e_obs_const,e_prof_file
-
-   LEVEL2 'bprofile configuration',b_obs_surf,b_obs_NN,b_obs_sbf
+   LEVEL2 'salinity analytical profile',z_s1,s_1,z_s2,s_2
+   LEVEL2 'temperature analytical profile',z_t1,t_1,z_t2,t_2
+   LEVEL2 'internal pressure: type, plume type',int_press_type,plume_type
 
    end subroutine print_state_observations
 #endif
