@@ -102,3 +102,18 @@ def _last_updated():
 
 
 html_context = {"gotm_last_updated": _last_updated()}
+
+
+# The scientific documentation is a site of its own (its own navigation): links to it
+# (science/..., ../science/...) open in a new window, as on the Science page
+def _science_in_new_window(app, doctree, docname):
+    import re
+    from docutils import nodes
+    for ref in doctree.findall(nodes.reference):
+        uri = ref.get("refuri", "")
+        if re.match(r"^(\.\./)*science/", uri):
+            ref["target"] = "_blank"
+
+
+def setup(app):
+    app.connect("doctree-resolved", _science_in_new_window)
