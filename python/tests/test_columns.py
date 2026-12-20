@@ -15,14 +15,16 @@ from test_simulation import CASES, run_python
 
 papa = pytest.mark.skipif(not (CASES / "ows_papa").is_dir(), reason="needs gotm-cases")
 
-# latitude, longitude, depth, wind scale factor (an input setting: may differ per column)
-VARIANTS = [(50.0, -145.0, 150.0, 1.0), (55.0, -140.0, 120.0, 1.0), (45.0, -150.0, 80.0, 1.2)]
+# latitude, longitude, depth, wind scale factor, air temperature offset (input settings:
+# may differ per column). The offset gives the third column another air density and
+# humidity from the start: the initial record shows whether these are per column.
+VARIANTS = [(50.0, -145.0, 150.0, 1.0, 0.0), (55.0, -140.0, 120.0, 1.0, 0.0), (45.0, -150.0, 80.0, 1.2, 2.0)]
 
 CONFIGS = """
 import gotm
 def configs():
     out = []
-    for lat, lon, depth, wind in %r:
+    for lat, lon, depth, wind, dt_air in %r:
         c = gotm.Config.load("gotm.yaml")
         c["time/stop"] = "2011-03-31 00:00:00"
         c["location/latitude"] = lat
@@ -30,6 +32,7 @@ def configs():
         c["location/depth"] = depth
         c["surface/u10/scale_factor"] = wind
         c["surface/v10/scale_factor"] = wind
+        c["surface/airt/offset"] = dt_air
         out.append(c)
     return out
 """ % (VARIANTS,)

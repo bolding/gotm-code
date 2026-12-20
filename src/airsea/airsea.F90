@@ -88,6 +88,7 @@
       integer :: msecs = 0
       real(rk) :: ql_down = 0._rk   ! downward longwave of this step (longwave from file, type downward)
       logical :: ql_net = .false.   ! ql_input%value already holds the net longwave of this step
+      type (type_airsea_variables) :: variables   ! es, ea, qs, qa, L, rhoa, ta (airsea_variables)
    end type type_airsea_state
 
    type (type_airsea_state), public, target, save :: default_airsea_state
@@ -632,6 +633,7 @@
    msecs => state%msecs
    ql_down => state%ql_down
    ql_net => state%ql_net
+   call set_airsea_variables(state%variables)
    end subroutine set_airsea_state
 
 !-----------------------------------------------------------------------
