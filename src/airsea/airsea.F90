@@ -562,6 +562,9 @@
    es_saved = es; ea_saved = ea; qs_saved = qs; qa_saved = qa
    L_saved = L; rhoa_saved = rhoa; ta_saved = ta
 
+   ! The inputs hold this step's values (after step_prepare): a downward longwave is to be
+   ! turned into net longwave anew, not the previous step's (restored below)
+   ql_net = .false.
    call set_sst(sst_in)
    call set_ssuv(ssu_in, ssv_in)
    call flux_from_meteo(jul, secs)

@@ -91,3 +91,40 @@ assert np.array_equal(rows, ref[:, 1:])
 print("> ok")
 """, papa)
     assert out == ["ok"]
+
+
+def test_fluxes_for_sst_downward_longwave(papa):
+    """Downward longwave from a file (here from memory, changing every step): right after
+    the prepare stage the fluxes for the model's SST are those of the surface stage. The
+    longwave of the previous step was used (ql_net not reset; gotm-ensemble 2026-12-20)."""
+    out = run_python(SETUP + """
+class Downward(InputSource):
+    def values(self, jul, secs, names, z):
+        return {n: 300.0 + 40.0 * np.sin(2 * np.pi * secs / 86400.0) for n in names}
+
+class Fluxes(gotm.Component):
+    def __init__(self, ssts):
+        self.ssts, self.rows = ssts, []
+    def after_prepare(self, sim):
+        k = sim.n - sim.first_step
+        self.rows.append(sim.fluxes_for_sst(self.ssts[k])["longwave"])
+
+def run(fluxes):
+    c = cfg()
+    c["surface/longwave_radiation/method"] = "file"
+    c["surface/longwave_radiation/file"] = "lwd"
+    c["surface/longwave_radiation/type"] = 2
+    rec = Record()
+    comps = [rec] + ([fluxes] if fluxes else [])
+    sim = gotm.Simulation(c, python_io=True, components=comps, input_sources={"lwd": Downward()},
+                          config_file_name="c.yaml")
+    sim.run(progress=False)
+    return np.array(rec.rows)
+
+ref = run(None)
+f = Fluxes(ref[:, 0])
+assert np.array_equal(run(f), ref)
+assert np.array_equal(np.array(f.rows), ref[:, 3]), np.abs(np.array(f.rows) - ref[:, 3]).max()
+print("> ok")
+""", papa)
+    assert out == ["ok"]
