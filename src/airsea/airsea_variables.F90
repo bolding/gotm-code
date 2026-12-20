@@ -60,6 +60,7 @@
    subroutine set_airsea_variables(v)
    !! Make `v` current: es, ea, qs, qa, L, rhoa and ta point to its variables
    type (type_airsea_variables), target, intent(inout) :: v
+      !! The variables of the column to work on
    es => v%es
    ea => v%ea
    qs => v%qs
