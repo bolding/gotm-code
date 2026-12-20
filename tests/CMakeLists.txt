@@ -47,3 +47,14 @@ foreach(_t gsw_poly_check.x gsw_check_functions.x gsw_poly_check gsw_check_funct
     add_dependencies(gotm_tests ${_t})
   endif()
 endforeach()
+
+# ... but not run in Debug builds: with floating-point traps (CI's debug job) they stop in
+# GSW's own code (gsw_poly_check, gsw_check_functions), which GOTM does not change.
+# CTestCustom.cmake in the build folder is read by ctest (KB 2026-12-20).
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  file(WRITE "${CMAKE_BINARY_DIR}/CTestCustom.cmake"
+       "# written by tests/CMakeLists.txt: GSW's checks are not run in Debug builds\n"
+       "set(CTEST_CUSTOM_TESTS_IGNORE \${CTEST_CUSTOM_TESTS_IGNORE} gsw_poly_check gsw_check_functions)\n")
+else()
+  file(REMOVE "${CMAKE_BINARY_DIR}/CTestCustom.cmake")
+endif()
