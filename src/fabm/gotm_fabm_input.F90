@@ -108,6 +108,23 @@
       character(len=attribute_length)     :: fabm_name
       integer :: i
 
+      if (.not. associated(model)) then
+         ! FABM is off (fabm: use: false): the input's settings are read, so that they are
+         ! known, and not used
+         block
+         type (type_scalar_input), pointer :: unused
+         real(rk) :: tau
+         allocate(unused)
+         call type_input_create(pair, unused, pair%name, '', default=0._rk, pchild=branch)
+         call branch%get(tau, 'relax_tau', 'relaxation time scale', 's', minimum=0._rk, default=1.e15_rk)
+         call branch%get(tau, 'relax_tau_bot', 'relaxation time scale for bottom layer', 's', minimum=0._rk, default=1.e15_rk)
+         call branch%get(tau, 'relax_tau_surf', 'relaxation time scale for surface layer', 's', minimum=0._rk, default=1.e15_rk)
+         call branch%get(tau, 'thickness_bot', 'thickness of bottom relaxation layer', 'm', minimum=0._rk, default=0._rk)
+         call branch%get(tau, 'thickness_surf', 'thickness of surface relaxation layer', 'm', minimum=0._rk, default=0._rk)
+         end block
+         return
+      end if
+
       allocate(input_variable)
 
       input_variable%interior_id = model%get_interior_variable_id(pair%name)
