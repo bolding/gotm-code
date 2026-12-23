@@ -376,7 +376,7 @@ Lakes, many columns, moving grids, air-sea – and a second review
 
 ## Lakes are back: a geometry and four add-ons
 
-- **Column geometry** in GOTM's core: a lateral measure \(L(z)\), area or width, weights the vertical transports of T, S, u, v and FABM; without it bit-identical and as fast
+- **Column geometry** in GOTM's core: a lateral measure *L*(*z*), area or width, weights the vertical transports of T, S, u, v and FABM; without it bit-identical and as fast
 - **Water balance**: the level follows inflows, outflows, rain and evaporation, and carries FABM's tracers
 - **hypsometry**: the shape of a lake or a channel, from a table or a DEM
 - **streams**: rivers in and out – at the level of neutral buoyancy or plunging with entrainment
