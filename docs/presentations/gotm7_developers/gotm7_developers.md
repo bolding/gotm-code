@@ -1,9 +1,13 @@
 ---
 title: GOTM 7
-subtitle: What changed, how we work from now on, and what is left before the 7.0.0 tag
+subtitle: Part 1, GOTM 7 – what changed and what is left before the 7.0.0 tag · Part 2, GOTM 8 – how we work, add-ons and the model
 author: Karsten Bolding
 date: Early 2027 · GOTM developer meeting
 ---
+
+# GOTM 7 · What changed
+
+Part 1: the release – the same model, results as in GOTM 6
 
 ## GOTM 7 in one slide
 
@@ -38,7 +42,7 @@ GOTM 7 is not a new model. It is the same Fortran model, now with a Python packa
 New code must follow the kinds convention. The Kondo fix: the stability parameter used Kelvin where it expected Celsius when temperatures were given in Kelvin, and the coefficients were single precision. Cases using Kondo fluxes change slightly, at most 0.014 K in SST in our test cases.
 :::
 
-# Documentation and tests
+# GOTM 7 · Documentation and tests
 
 ## The manual is back – built from the code
 
@@ -79,7 +83,7 @@ The core promise of GOTM 7: results don't change by accident. If your change alt
 December 2026. The reviewers and verifiers were AI models (Claude), one per area: turbulence, utilities, meanflow and air-sea, the driver with the adapters and inputs, Python with build, tests and docs. Each read the diff since v6.0.0 without comment-only lines; a second model checked every finding against the code. 102 findings: 93 confirmed, 7 plausible, 2 refuted. Every fix was one commit, compared bit for bit with all test cases; where a fix changes results, the commit says how much. Points that needed a decision went to KB: π exact everywhere (changes from about 1e-10, larger in sensitive cases), kappa instead of 0.41 in the H15 stability functions, the old sediment module removed. Fatal errors used stop 'name', which gives exit code 0 with gfortran: a failed run looked like a success to scripts and CI. The refactors that change structure went to GOTM 8.
 :::
 
-# The Python package
+# GOTM 7 · The Python package
 
 Simulations, components, ensembles and columns
 
@@ -142,7 +146,7 @@ Fortran side: `-DGOTM_BUILD_LIBRARIES_ONLY=ON` builds the turbulence closure, ai
 Three ways to run more than one column: Ensemble for independent runs in parallel processes; Columns for many columns in one process that step together, with results identical to single runs; and the turbulence classes give 3D host models GOTM's closure directly on their arrays.
 :::
 
-# Build, code and setups
+# GOTM 7 · Build, code and setups
 
 ## CMake for the model, scikit-build-core for Python
 
@@ -207,7 +211,7 @@ Lines marked `CHECK` need a hand; GOTM stops on any setting it does not know.
 Every setup carries a version number. The update tool moves renamed settings and converts options; it also runs without the package, from scripts/python/update_setup.py, needing only PyYAML.
 :::
 
-# Before the 7.0.0 tag
+# GOTM 7 · Before the 7.0.0 tag
 
 ## Where we are
 
@@ -233,7 +237,9 @@ Fill in dates once agreed. The Windows test checks gfortran and flang builds wit
 - Who reviews which parts of the code?
 - When do we tag 7.0.0?
 
-# Proposed way to work from v8
+# GOTM 8 · How we work
+
+Part 2: after the 7.0.0 tag – the proposed way to work, add-ons and the model
 
 ## From fork to merge
 
@@ -262,7 +268,7 @@ Everything goes through pull requests into main. The regression tool runs all te
 These are in the Developers page of the documentation. Mixed-case names cause trouble on macOS and Windows file systems; established symbols like NN keep their case.
 :::
 
-# Externals and add-ons
+# GOTM 8 · Externals and add-ons
 
 How new code comes into GOTM from GOTM 8 – and the words we use for it
 
@@ -364,7 +370,7 @@ The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into
 Heat stored in the sediment under each water column: one slab or a few layers with heat diffusion, an exchange with the lowest water that is exact for the pair (stable for any time step), and at the base no flux, a clamped temperature or a geothermal flux. It was written in MBW as a component; at KB's request it became an add-on, gotm-model/sediment-heat: Fortran kernels for many columns at once, bind(c), with a Python package that MBW now calls, and GOTM's adapter (bottom: sediment_heat in gotm.yaml). The figure is the add-on's GOTM example, the 1D version of MBW's 3D lake, with the same results: left the bottom water without sediment (grey) and with it (blue), and the sediment's top layer (dashed); middle the difference; right the heat flux from the sediment. Its page in the user guide also has time-depth diagrams of the layered sediment. The example checks that the heat budget closes; GOTM's results are bit-identical with the add-on off and after a restart. With a hypsometry the bed is cut into bands fixed in elevation (December 2026, after the review: the sediment had been tied to the layer index, so its heat was not conserved when the water level moved); each layer exchanges heat with the bands it covers.
 :::
 
-# GOTM 8: the model
+# GOTM 8 · The model
 
 Lakes, many columns, moving grids, air-sea – and a second review
 
