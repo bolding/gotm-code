@@ -283,15 +283,15 @@ Built in is GOTM's own code, reviewed in the GOTM repository. Seagrass, built in
 ## Externals in GOTM 8
 
 - One `externals_add` call per external, in `cmake/externals/<name>.cmake`: a git submodule or fetched by CMake, pinned to a commit
-- Required: flexout, GSW, chrono, airsea – optional: FABM, seagrass, CVMix, STIM, AeroBulk, cf-input, massflux, sediment-heat and the lake add-ons
-- **Adapters** in `src/addons/<name>/`, called through one collector, `gotm_addons.F90`: no `#ifdef` in `gotm.F90`
-- Shared sources (`drag`, `xP`, `tke_extra`) are sums: add-ons only **add**
-- Each add-on has an `addon.yaml`; other projects' are kept in gotm-model/externals
-- **Licences**: GOTM is GPL; externals their own (FABM, our new add-ons: EUPL-1.2)
+- Required: flexout, GSW, chrono, airsea – optional: FABM and seagrass (on by default), CVMix, STIM, AeroBulk, cf-input, massflux
+- An add-on's **adapter is one file** in GOTM, the full adapter or stubs (`#ifdef` inside): GOTM's own files change by a few lines
+- Shared sources (`drag`, `xP`, `tke_extra`) are sums: GOTM resets them each step, add-ons only **add**
+- Each add-on has an `addon.yaml`; those of other projects (FABM, STIM, CVMix, AeroBulk) are kept in gotm-model/externals
+- **Licences**: GOTM is GPL; externals have their own (FABM: EUPL-1.2 by 2027)
 - **KPP** leaves GOTM's code: an add-on of its own
 
 ::: notes
-In GOTM 7 the externals are git submodules in extern/; from GOTM 8 each is one externals_add call. Required externals are always built: the dependencies flexout (output), GSW (equation of state) and chrono (dates and times), and the add-on airsea (air-sea fluxes). The optional ones have a switch: GOTM_USE_FABM (on by default), GOTM_USE_CVMIX, GOTM_USE_STIM, GOTM_USE_AEROBULK, GOTM_NETCDF_INPUT, GOTM_USE_MASSFLUX, GOTM_USE_SEDIMENT_HEAT and those of the lake add-ons (GOTM_USE_HYPSOMETRY, _STREAMS, _SEEPAGE, _SEICHE). Each adapter has its folder under src/addons; the collector gotm_addons.F90 calls the adapters that are built at each stage of the time step, so gotm.F90 has no #ifdef and a switched-off add-on leaves nothing behind (no stubs). The preset all-addons builds them all. The repositories of other projects are not changed: their addon.yaml lives in gotm-model/externals, shared with other models such as MBW. An external's licence must allow the combination with GOTM: FABM's EUPL-1.2 does, as the GPL v2 is one of its compatible licences. AeroBulk and STIM are GPL-3.0-only, which GOTM's GPL-2.0-only does not combine with: to be settled with the licence of GOTM.
+In GOTM 7 the externals are git submodules in extern/; from GOTM 8 each is one externals_add call. Required externals are always built: the dependencies flexout (output), GSW (equation of state) and chrono (dates and times), and the add-on airsea (air-sea fluxes). The optional ones have a switch: GOTM_USE_FABM (on by default), GOTM_USE_CVMIX, GOTM_USE_STIM, GOTM_USE_AEROBULK, GOTM_NETCDF_INPUT, GOTM_USE_MASSFLUX. With the adapter in one file that is always compiled, a switched-off add-on leaves only stubs, and there is no #ifdef in gotm.F90. The repositories of other projects are not changed: their addon.yaml lives in gotm-model/externals, shared with other models such as MBW. An external's licence must allow the combination with GOTM: FABM's EUPL-1.2 does, as the GPL v2 is one of its compatible licences. AeroBulk and STIM are GPL-3.0-only, which GOTM's GPL-2.0-only does not combine with: to be settled with the licence of GOTM.
 :::
 
 ## An add-on described: `addon.yaml` of AeroBulk
@@ -337,104 +337,28 @@ The template is a complete small add-on: a relaxation equation, its YAML configu
 
 | External name | What | Kind of external | State |
 |---|---|---|---|
-| airsea | air-sea fluxes, a column and a grid | extension | required; one set of constants |
+| airsea | air-sea fluxes, a column and a grid | extension | required; on `v8/airsea`; CI with AeroBulk |
 | AeroBulk | COARE, ECMWF, NCAR (Brodeau) | extension | through airsea; GPL v3: licence to settle |
 | airsea-kara | Kara et al. transfer coefficients | extension | beta |
 | massflux | plumes for convection (EDMF) | extension | beta; scientific review |
 | seagrass | canopies that exert friction on the flow | plug-in | moved out of GOTM: `v8/seagrass` |
-| sediment-heat | heat stored in the sediment | plug-in | beta; GOTM and MBW; bands of a sloping bed |
-| lake add-ons | geometry, rivers, groundwater, seiches | extension, plug-in | beta |
+| sediment-heat | heat stored in the sediment | plug-in | beta; GOTM and MBW: `v8/sediment-heat` |
 | cf-input | forcing from NetCDF (CF) | extension | development |
 | chrono | dates, calendars, the model clock | dependency | on `v8/chrono` |
 | ket | k-ε with buoyancy variance (Legay et al. 2025) | extension | development; to agree with the authors |
+| KPP | from GOTM's CVMix wrapper | extension | planned |
 
 ::: notes
-The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into a library of their own, for a column and for a grid (MBW uses it too), maintained by the GOTM developers. AeroBulk is Laurent Brodeau's; we have contacted him. airsea-kara adds the coefficients of Kara et al. (2000, 2005). massflux is maintained by Florian Lemarié; its results match pull request #82 on the free-convection case. cf-input reads CF-NetCDF forcing; GOTM's input manager uses it on v8/netcdf-input. chrono (EUPL-1.2) gives the CF calendars and inputs at irregular times. ket is the closure of Legay, Deremble and Burchard (2025): name and maintainer still to be agreed with the authors. KPP moves out of GOTM's code into an add-on of its own, made from the CVMix wrapper (planned). The lake add-ons are hypsometry, streams, seepage (extensions) and seiche (a plug-in): the part after this one. sediment-heat (EUPL-1.2) began in MBW and moved to an add-on, so that GOTM and MBW share it: next slide. The four lake add-ons (EUPL-1.2, by the GOTM developers) are on the slides of the next part.
+The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into a library of their own, for a column and for a grid (MBW uses it too), maintained by the GOTM developers. AeroBulk is Laurent Brodeau's; we have contacted him. airsea-kara adds the coefficients of Kara et al. (2000, 2005). massflux is maintained by Florian Lemarié; its results match pull request #82 on the free-convection case. cf-input reads CF-NetCDF forcing; GOTM's input manager uses it on v8/netcdf-input. chrono (EUPL-1.2) gives the CF calendars and inputs at irregular times. ket is the closure of Legay, Deremble and Burchard (2025): name and maintainer still to be agreed with the authors. KPP moves out of GOTM's code into an add-on of its own, made from the CVMix wrapper. sediment-heat (EUPL-1.2) began in MBW and moved to an add-on, so that GOTM and MBW share it: next slide.
 :::
 
 ## One add-on, two models: sediment heat
 
 - An 8 m lake, two years, a slab of 2.5 m: the sediment damps the bottom water and heats it in winter
 - MBW (3D) and GOTM (1D) call the same Fortran kernels, with the same results
-- Under a sloping lake bed: fixed bands of the bed, each with its own sediment, so heat is kept when the level moves
 
 ![](sediment_heat_shallow_lake.png)
 
 ::: notes
-Heat stored in the sediment under each water column: one slab or a few layers with heat diffusion, an exchange with the lowest water that is exact for the pair (stable for any time step), and at the base no flux, a clamped temperature or a geothermal flux. It was written in MBW as a component; at KB's request it became an add-on, gotm-model/sediment-heat: Fortran kernels for many columns at once, bind(c), with a Python package that MBW now calls, and GOTM's adapter (bottom: sediment_heat in gotm.yaml). The figure is the add-on's GOTM example, the 1D version of MBW's 3D lake, with the same results: left the bottom water without sediment (grey) and with it (blue), and the sediment's top layer (dashed); middle the difference; right the heat flux from the sediment. Its page in the user guide also has time-depth diagrams of the layered sediment. The example checks that the heat budget closes; GOTM's results are bit-identical with the add-on off and after a restart. With a hypsometry the bed is cut into bands fixed in elevation (December 2026, after the review: the sediment had been tied to the layer index, so its heat was not conserved when the water level moved); each layer exchanges heat with the bands it covers.
+Heat stored in the sediment under each water column: one slab or a few layers with heat diffusion, an exchange with the lowest water that is exact for the pair (stable for any time step), and at the base no flux, a clamped temperature or a geothermal flux. It was written in MBW as a component; at KB's request it became an add-on, gotm-model/sediment-heat: Fortran kernels for many columns at once, bind(c), with a Python package that MBW now calls, and GOTM's adapter (bottom: sediment_heat in gotm.yaml). The figure is the add-on's GOTM example, the 1D version of MBW's 3D lake, with the same results: left the bottom water without sediment (grey) and with it (blue), and the sediment's top layer (dashed); middle the difference; right the heat flux from the sediment. Its page in the user guide also has time-depth diagrams of the layered sediment. The example checks that the heat budget closes; GOTM's results are bit-identical with the add-on off and after a restart.
 :::
-
-# GOTM 8: the model
-
-Lakes, many columns, moving grids, air-sea – and a second review
-
-## Lakes are back: a geometry and four add-ons
-
-- **Column geometry** in GOTM's core: a lateral measure \(L(z)\), area or width, weights the vertical transports of T, S, u, v and FABM; without it bit-identical and as fast
-- **Water balance**: the level follows inflows, outflows, rain and evaporation, and carries FABM's tracers
-- **hypsometry**: the shape of a lake or a channel, from a table or a DEM
-- **streams**: rivers in and out – at the level of neutral buoyancy or plunging with entrainment
-- **seepage**: exchange with the groundwater through the bed (a flow, a rate or Darcy's law)
-- **seiche**: turbulence from internal seiches (Goudsmit et al. 2002, as Simstrat)
-- `bottom: everywhere`: friction and FABM's benthos on the bed of every layer
-
-::: notes
-The lake functionality of the old lake branch (last merged 2019) comes back, split into a small hook in GOTM's core and add-ons. The core hook is the column geometry: with it the diffusion and advection operators weight by the area at each interface; without it the code takes the old path, bit-identical and as fast. The four add-ons are EUPL-1.2, by the GOTM developers, and shared with MBW's river network (mbw-network uses hypsometry). Each has an example with a figure and a reference: lake_shapes (column, paraboloid, cone: the next slide), river_lake (a river into a lake, neutral or plunging), regulated_lake (seepage), fabm_benthos (an NPZD with a benthic predator on every bed). Budgets close to round-off: heat, water, FABM's totals. Not yet combined: adaptive coordinates or several columns with a water balance, and the mass flux with a geometry (refused with a message).
-:::
-
-## The shape of the lake matters
-
-![](lake_shapes.png)
-
-The same lake, 30 m deep, as a column, a paraboloid and a cone: the bed warms and cools with the shape.
-
-::: notes
-The hypsometry example lake_shapes: three lakes with the same depth and surface area, the same weather. Left the area against depth; middle the temperature at the surface (solid) and at the bed (dashed); right two profiles. The cone has least water at depth, so its deep water follows the surface more in winter. The example also checks the decay of a tracer against the exact solution.
-:::
-
-## Lake Kinneret: a real lake, work in progress
-
-![](kinneret.png)
-
-::: notes
-Shajar's setup of Lake Kinneret, as a case on the v8 branch of gotm-cases: 33 years in 30 seconds, with the hypsometry, streams (the Jordan and the outlets) and the water balance, which closes. The level follows the observations once the inputs are consistent. The deep water is right with GOTM's default k_min (the old setup had 1e-8 and a warm hypolimnion, orange); a k_min of 5e-7 to 1e-6 also fixes the metalimnion. The summer surface is still about 2 °C too warm with every consistent forcing: the lake takes up about 10 W/m² too much heat from February to April. Internal seiches (the seiche add-on) make the metalimnion worse here. Open questions to Shajar: the origin of the shortwave correction (0.7803 swr + 37.61), the time zone of the files, the stations. A report with two recommended setups is in the notes of 22 December.
-:::
-
-## Many columns, moving grids
-
-- **`gotm_columns`**: several columns from Fortran, each with its own YAML, inputs and clock; one output file with a `column` dimension
-- **Adaptive vertical coordinates** from MBW (as GETM): the grid follows stratification and shear, remapped with PPM – `grid: method: adaptive`
-- Shared **kernels** over `(ncol, nz)`: GOTM and MBW call the same code, no copies
-- **Operators** (diffusion, advection, tridiagonal solver) in a library of their own, needing only `gotm_kinds`
-- **Several `Turbulence3D`** in one process: a river network inside a 3D model
-- **Ice** is a method like the fluxes: `surface: ice: model`; STIM's models only with STIM
-
-::: notes
-gotm_columns runs several columns in one process from Fortran, the counterpart of gotm.Columns in Python: settings that must be shared are checked, everything else may differ, including NetCDF inputs per column. Each column gives bit for bit the result of a single run. Writing it found bugs in GOTM 7 too: the air-sea work variables were shared by all columns (fixed on pre-v7). The adaptive coordinates are MBW's, ported into GOTM's core as kernels both use; the review of MBW's version found a bug in the bottom and surface layers, fixed in the shared kernel. The tutorial shows on nns_annual what the stratification term (cNN) does at every resolution. The operators library is the first step to a repository of its own for add-ons and MBW.
-:::
-
-## Air-sea: one set of constants
-
-- **One set** of constants, in the airsea add-on, for every method: gas constants from the molar masses, the latent heat of Gill (1982)
-- **Evaporation** is a volume flux of fresh water (÷ 1000, was ÷ 1025 kg/m³): 2.5 % more; the rain's heat with fresh water's heat capacity
-- **Fairall** as Fairall et al. (1996): κ = 0.40, β = 1.25, the model's gravity
-- **AeroBulk** gets the potential air temperature at the measurement height
-- **Output**: `sst` and `sss` are the model's (in-situ temperature and practical salinity at the surface); `sst_obs`, `sss_obs` the observations, when read from file
-- Results change on purpose: the Kondo cases < 0.5 W/m², ows_papa (Fairall) 3 % less stress
-
-::: notes
-GOTM had its own copies of the air-sea constants, some different from the package's; now there is one place, mod_airsea_constants. The latent heat of vaporisation was (2.5 - 0.00234 T) for Kondo and the others and Gill's for Fairall: now Gill's for all. Fairall's code came from ROMS, with κ = 0.41 and β = 1.2; the paper has 0.40 and 1.25 and a first gust of 0.5 m/s. The stable stability functions stay those of Beljaars and Holtslag (COARE 3.0): the paper's linear form stopped the exchange in stable weak winds. sst used to be the observed value when one was read, and 0 with the fluxes off; sss was the observed value or the constant. Now both are the model's, in the units of the observations, so model and observation sit side by side in the output. Changes: Kondo cases (blacksea, gotland, medsea, nns) latent heat up to 0.26 W/m², total heat 0.47 W/m², temperature mostly below 0.06 K; ows_papa: stress -3 %, sensible -0.4 and latent +0.35 W/m² on average.
-:::
-
-## Reviewing GOTM 8 the same way
-
-- `pre-v7..pre-v8`: 237 commits, 19 000 lines added – read by seven reviewers by area, each finding verified
-- **116 findings**, 113 confirmed: 6 high, 26 medium
-- High, e.g.: the columns of `gotm_columns` shared one clock (wrong input records); the water balance was shared between columns; adaptive coordinates with a hypsometry were not refused
-- Each fix on the topic branch that owns the code, then `pre-v8` rebuilt: bit-identical unless the fix is meant to change results
-- CI now builds every add-on (`all-addons`); the GOTM 8 workflows are still off, so checked locally
-
-::: notes
-22 December 2026, the same procedure as for GOTM 7: areas operators and adaptive coordinates; geometry, water balance and add-on adapters; air-sea; turbulence and FABM; the driver, columns and inputs; Python and the C API; build, tests and docs. Most findings were in combinations of the new features: several columns with state that was still module-wide, adaptive coordinates or the mass flux with a geometry. Combinations that are not supported yet now stop with a message instead of running wrongly. The fixes are on topic branches v8/review-*, merged into pre-v8 by the rebuild script. The work items that were waiting in the plans went in at the same time: the air-sea constants, the sst and sss output, the namelist defaults of the turbulence (31 settings differed from the YAML defaults), the sediment bands.
-:::
-
