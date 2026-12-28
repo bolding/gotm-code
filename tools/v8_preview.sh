@@ -76,8 +76,10 @@ python3 - "$dest" "$commit" <<'EOF'
 import re, sys
 from pathlib import Path
 dest, commit = Path(sys.argv[1]), sys.argv[2]
-text = (f'Preview of GOTM 8 (branch pre-v8, <code>{commit}</code>): in development, not released. '
-        'The current version is <a href="/gotm/">GOTM 7</a>.')
+text = (f'<strong>Work in progress &ndash; do not use.</strong> Preview of GOTM 8 (branch pre-v8, '
+        f'<code>{commit}</code>): in development, not released, changes without notice. Please do not use '
+        'it for your work and do not open issues against it. Use the released GOTM '
+        '(<a href="https://github.com/gotm-model/gotm/releases">releases</a>, currently 6.0.8).')
 banner = ('<div style="background:#f0a000;color:#000;text-align:center;padding:0.4rem;'
           f'font-size:0.9rem">{text}</div>')
 for f in dest.rglob("*.html"):
