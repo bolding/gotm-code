@@ -432,6 +432,38 @@ gotm_columns runs several columns in one process from Fortran, the counterpart o
 GOTM had its own copies of the air-sea constants, some different from the package's; now there is one place, mod_airsea_constants. The latent heat of vaporisation was (2.5 - 0.00234 T) for Kondo and the others and Gill's for Fairall: now Gill's for all. Fairall's code came from ROMS, with κ = 0.41 and β = 1.2; the paper has 0.40 and 1.25 and a first gust of 0.5 m/s. The stable stability functions stay those of Beljaars and Holtslag (COARE 3.0): the paper's linear form stopped the exchange in stable weak winds. sst used to be the observed value when one was read, and 0 with the fluxes off; sss was the observed value or the constant. Now both are the model's, in the units of the observations, so model and observation sit side by side in the output. Changes: Kondo cases (blacksea, gotland, medsea, nns) latent heat up to 0.26 W/m², total heat 0.47 W/m², temperature mostly below 0.06 K; ows_papa: stress -3 %, sensible -0.4 and latent +0.35 W/m² on average.
 :::
 
+## Faster than GOTM 6
+
+| 17 cases, CPU time | v6.0.8 | GOTM 8 | GOTM 8 / v6 |
+|---|---|---|---|
+| with output | 16.3 s | 14.9 s | 0.92 |
+| output off | 13.0 s | 10.8 s | **0.83** |
+
+- **Input** 2.4 × faster: a new text parser, bit-identical
+- **Turbulence** and math library 1.6 × faster; **TEOS-10 conversions** done once
+- **Slower** where the equation of state dominates (medsea, blacksea: 1.25–1.5 ×): full TEOS-10 instead of Jackett (2005), on purpose
+- Every change bit-identical: 21/21 test cases
+
+::: notes
+Measured on 28 December 2026 with perf (CPU time, five runs per case) on the same machine and compiler, both versions with -O3. Each version runs its own case files, aligned where they differed: FABM off, the same output interval and length. ows_papa uses other data and levels in the two versions: per time step GOTM 8 needs 0.57 of v6. The parts come from perf's samples per routine. Input went from 0.84 to 0.35 s over all cases, turbulence with the math library from 2.7 to 1.7 s, the memory and string routines of libc from 1.4 to 0.6 s. The equation of state is 38 % of medsea_west (400 levels) in GOTM 8 against 24 % in v6: TEOS-10's 75-term polynomial every step, where v6's cases used Jackett et al. (2005). nns_annual writes every variable every hour: two thirds of its time is netCDF output in both versions.
+:::
+
+## Many columns on many threads
+
+| Turbulence3D, 20 000 columns | 1 | 2 | 4 | 8 | 16 threads |
+|---|---|---|---|---|---|
+| ms per step | 62.6 | 31.9 | 17.0 | 8.3 | 6.5 |
+| speed-up | 1.0 | 2.0 | 3.7 | 7.5 | 9.7 |
+
+- **Turbulence** takes the column's state as an argument: `do_turbulence_column(state, …)`
+- **OpenMP** over the columns in `gotm.turbulence` (`threads=`): the same results for any number of threads
+- **Mean flow** is a component: sub-stages, own inputs, `gotm::meanflow` as a library; GOTM is the shell that calls them
+- Next: a column-fastest layout for GPUs (stage 3)
+
+::: notes
+Turbulence3D with 20 000 columns of 50 layers, k-epsilon, on a 10-core i9-9900X (hyper-threading gives 20). One thread costs the same as before. Each thread has its own scratch work set; the persistent arrays (tke, eps, L, num, nuh, kb, epsb) are the column's. A test compares 1 thread with 3, 4 and the default bit for bit, for seven closures, in the column and the 3D interface. With the mass flux's hook set, one thread. OpenMP is a build option (GOTM_USE_OPENMP, off by default). The mean flow no longer uses the observations, GOTM's settings or the Stokes drift module: its inputs come as a record of pointers, its configuration as settings branches. find_package(gotm) now works from a library-only install too. Each step bit-identical.
+:::
+
 ## Reviewing GOTM 8 the same way
 
 - `pre-v7..pre-v8`: 237 commits, 19 000 lines added – read by seven reviewers by area, each finding verified
