@@ -82,7 +82,10 @@ html_title = f"GOTM {release}"
 html_static_path = ["_static"]
 html_css_files = ["gotm.css"]
 html_theme_options = {
-    "announcement": "Development version of GOTM 7: the code and this documentation are work in progress. "
+    "announcement": "<strong>Work in progress &ndash; do not use.</strong> This development version of GOTM 7 "
+                    "(branch pre-v7) is not released and changes without notice: please do not use it for your work "
+                    "and do not open issues against it. Use the released GOTM "
+                    "(<a href=\"https://github.com/gotm-model/gotm/releases\">releases</a>, currently 6.0.8). "
                     "<a href=\"/gotm/v8/\" rel=\"nofollow\">Preview of GOTM 8 (in development)</a>",
 }
 

@@ -1,5 +1,11 @@
 [![CI](https://github.com/gotm-model/gotm/actions/workflows/ci.yml/badge.svg)](https://github.com/gotm-model/gotm/actions/workflows/ci.yml) [![Documentation](https://img.shields.io/badge/docs-gotm.net%2Fgotm-blue)](https://gotm.net/gotm/)
 
+> [!WARNING]
+> **Work in progress – do not use.** The branch `pre-v7` is the development version of
+> GOTM 7. It is not released and changes without notice: please do not use it for your
+> work and do not open issues against it. Use a released version of GOTM
+> ([releases](https://github.com/gotm-model/gotm/releases), currently 6.0.8).
+
 ## What is GOTM?
 
 GOTM - the **G**eneral **O**cean **T**urbulence **M**odel is an ambitious name for a one-dimensional water column model for marine and limnological applications. It is coupled to a choice of traditional as well as state-of-the-art parameterisations for vertical turbulent mixing. The package consists of the FORTRAN source code, a number of idealised and realistic test cases, and a scientific documentation, all published under the GNU public license.
