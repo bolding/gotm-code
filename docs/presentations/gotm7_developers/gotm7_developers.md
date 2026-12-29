@@ -465,15 +465,31 @@ Measured on 28 December 2026 with perf (CPU time, five runs per case) on the sam
 Turbulence3D with 20 000 columns of 50 layers, k-epsilon, on a 10-core i9-9900X (hyper-threading gives 20). One thread costs the same as before. Each thread has its own scratch work set; the persistent arrays (tke, eps, L, num, nuh, kb, epsb) are the column's. A test compares 1 thread with 3, 4 and the default bit for bit, for seven closures, in the column and the 3D interface. With the mass flux's hook set, one thread. OpenMP is a build option (GOTM_USE_OPENMP, off by default). The mean flow no longer uses the observations, GOTM's settings or the Stokes drift module: its inputs come as a record of pointers, its configuration as settings branches. find_package(gotm) now works from a library-only install too. Each step bit-identical.
 :::
 
+## Whole columns on threads
+
+| 16 ows_papa columns, 3 months (s) | 1 | 2 | 4 | 8 | 16 threads |
+|---|---|---|---|---|---|
+| Fortran I/O, no output | 4.15 | 2.39 | 1.47 | 1.03 | 1.01 |
+| Fortran I/O, with output | 5.43 | 4.92 | 2.68 | 2.28 | 3.10 |
+
+- `gotm_columns --threads N`, `gotm.Columns(threads=N)`: each column bit-identical with its single run, restarts exact
+- Per step: inputs read one column after the other, all columns step in parallel, output one after the other
+- Refused on threads for now: FABM, STIM, adaptive coordinates
+- NetCDF inputs: `records: N` reads N records at once (−1: all), shared between columns – ERA5 forcing 9.2 s → 3.3 s
+
+::: notes
+29 December 2026, i9-9900X with 10 cores. Every name that selects a column (the state records, the clock, the field manager, the profiler's current record) is OpenMP threadprivate, so each thread steps its own column; the TEOS-10 memos, the surface fluxes, the observed profiles and the profiler counts became per column first. Reading inputs and writing output stay serial, because NetCDF is not thread-safe, and they cap the gain: without output 4x on 8 threads. On the Python road the inputs come through a Python callback, so threads help little there (13.8 s to 9.8 s). The bug found on the way: the measures of the observed temperature and salinity were shared between columns, so every column used the last column's; single runs were never affected. FABM (one FABM model per column, TODO 164), STIM's driver and the adaptive grid come next. The read size: one integer per NetCDF input, 1 by default as before; blocks of 100 or more make ows_papa's NetCDF profiles 28 % faster than one record per read, and the ERA5 forcing of nns_annual nearly three times; 16 members with -1 hold the profiles once, 489 MB instead of 1090 MB.
+:::
+
 ## Towards a column view
 
 - **A column = its state + its configuration:** records per component (turbulence, mean flow, density, air-sea, lakes, add-ons); 3D setups share one configuration, ensembles have one per column
 - **Kernels take the column:** `do_turbulence_column(state, config, …)`, the mean flow's sub-stages `(state, config, …)`; add-ons get the column handed to them
 - **From outside:** old calls still work (module names point at the current column); new hosts keep one state per column, no copying in and out; columns may differ in parameters, inputs, restart files
-- **Now:** TEOS-10 memos and timers per column; whole columns on threads in progress, FABM and the adaptive grid refused there for now
+- **Now:** TEOS-10 memos and timers per column, and whole columns on threads; FABM, STIM and the adaptive grid next
 
 ::: notes
-Until GOTM 7 everything lived in module variables: one column per process, and a host such as GETM copied tke, eps, L, num and nuh of each water column into GOTM's arrays and back again every step. In GOTM 8 each component has a state record (what carries from one step to the next) and a configuration record (methods, parameters and the constants derived from them). A column holds pointers to its records; in a 3D model all columns share one configuration, in a parameter ensemble (parsac) each column has its own. The routines take the records as arguments; the old module names remain as pointers to the current column, so existing code and the add-ons keep working unchanged and every step is bit-identical. For hosts this means: keep a state per column and call the column kernel, no copies; gotm.turbulence.Turbulence3D does this for MBW, on threads. gotm.Columns runs whole GOTM columns, with their own parameters, input files and restart files, with Fortran or Python I/O. The add-on hooks get a column view (29 December); the TEOS-10 memos and the profiler timers are per column, and whole columns stepping on threads is in progress, with FABM and the adaptive grid refused there until they are per column too.
+Until GOTM 7 everything lived in module variables: one column per process, and a host such as GETM copied tke, eps, L, num and nuh of each water column into GOTM's arrays and back again every step. In GOTM 8 each component has a state record (what carries from one step to the next) and a configuration record (methods, parameters and the constants derived from them). A column holds pointers to its records; in a 3D model all columns share one configuration, in a parameter ensemble (parsac) each column has its own. The routines take the records as arguments; the old module names remain as pointers to the current column, so existing code and the add-ons keep working unchanged and every step is bit-identical. For hosts this means: keep a state per column and call the column kernel, no copies; gotm.turbulence.Turbulence3D does this for MBW, on threads. gotm.Columns runs whole GOTM columns, with their own parameters, input files and restart files, with Fortran or Python I/O. The add-on hooks get a column view (29 December); the TEOS-10 memos and the profiler timers are per column, and whole columns step on threads (gotm_columns --threads, gotm.Columns(threads=)); FABM, STIM and the adaptive grid are refused there until they are per column too.
 :::
 
 ## Legacy GETM on GOTM 8: a short list
