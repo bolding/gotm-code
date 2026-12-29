@@ -464,6 +464,29 @@ Measured on 28 December 2026 with perf (CPU time, five runs per case) on the sam
 Turbulence3D with 20 000 columns of 50 layers, k-epsilon, on a 10-core i9-9900X (hyper-threading gives 20). One thread costs the same as before. Each thread has its own scratch work set; the persistent arrays (tke, eps, L, num, nuh, kb, epsb) are the column's. A test compares 1 thread with 3, 4 and the default bit for bit, for seven closures, in the column and the 3D interface. With the mass flux's hook set, one thread. OpenMP is a build option (GOTM_USE_OPENMP, off by default). The mean flow no longer uses the observations, GOTM's settings or the Stokes drift module: its inputs come as a record of pointers, its configuration as settings branches. find_package(gotm) now works from a library-only install too. Each step bit-identical.
 :::
 
+## Towards a column view
+
+- **A column = its state + its configuration:** records per component (turbulence, mean flow, density, air-sea, lakes, add-ons); 3D setups share one configuration, ensembles have one per column
+- **Kernels take the column:** `do_turbulence_column(state, config, …)`, the mean flow's sub-stages `(state, config, …)`; add-ons get the column handed to them
+- **From outside:** old calls still work (module names point at the current column); new hosts keep one state per column, no copying in and out; columns may differ in parameters, inputs, restart files
+- **Then:** whole columns on threads; still shared: adaptive grid, TEOS-10 memos, timers
+
+::: notes
+Until GOTM 7 everything lived in module variables: one column per process, and a host such as GETM copied tke, eps, L, num and nuh of each water column into GOTM's arrays and back again every step. In GOTM 8 each component has a state record (what carries from one step to the next) and a configuration record (methods, parameters and the constants derived from them). A column holds pointers to its records; in a 3D model all columns share one configuration, in a parameter ensemble (parsac) each column has its own. The routines take the records as arguments; the old module names remain as pointers to the current column, so existing code and the add-ons keep working unchanged and every step is bit-identical. For hosts this means: keep a state per column and call the column kernel, no copies; gotm.turbulence.Turbulence3D does this for MBW, on threads. gotm.Columns runs whole GOTM columns, with their own parameters, input files and restart files, with Fortran or Python I/O. The add-on hooks are being moved to the column view now; what is still shared (the adaptive grid, the TEOS-10 memos, the profiler timers) comes next, and then whole columns can step on threads.
+:::
+
+## Legacy GETM on GOTM 8: a short list
+
+1. **Build:** GOTM as a subproject with `GOTM_BUILD_LIBRARIES_ONLY` (or `find_package(gotm)` from an install); link `gotm::turbulence` as now
+2. **Turbulence:** unchanged: `init_turbulence(unit, 'gotmturb.nml', kmax)` reads the namelist; `do_turbulence(...)` and `tke`, `eps`, `L`, `num`, `nuh` as before
+3. **Check `gotmturb.nml`** against GOTM 8's turbulence settings (renamed or removed keys), with a one-column test
+4. **FABM (if used):** GOTM 8's `gotm_fabm` has no namelist road: configure from `fabm.yaml`, adapt the calls (`init_gotm_fabm`, `set_env_gotm_fabm`)
+5. **Later:** a state per column (`do_turbulence_column`) instead of copying in and out: faster, and threads
+
+::: notes
+Legacy GETM (getm-model/code) uses GOTM only for the turbulence closure and, optionally, through gotm_fabm. Its src/3d/gotm.F90 copies the column's tke, eps, L, num and nuh into GOTM's module arrays, calls do_turbulence and copies the results back; src/getm/initialise.F90 calls init_turbulence with the namelist file gotmturb.nml and init_tridiagonal. All of that still exists in GOTM 8: init_turbulence is a generic with a namelist and a YAML version, the namelist version calls post_init_turbulence when it gets the number of layers, and do_turbulence works on the current column through the module names. So the turbulence part should build and run with little or no change; what needs checking is the namelist itself against GOTM 8's settings, and the build (GOTM 8 fetches its externals, e.g. vertical-grids, at configure time). FABM is the real work: GETM calls configure_gotm_fabm_from_nml and the old signatures of gotm_fabm_create_model and init_gotm_fabm, which are gone; GOTM 8 configures FABM from YAML. Once it runs, GETM can keep one turbulence state per water column and call do_turbulence_column, as MBW does: no copying, and the columns can step on threads. No YAML is needed in GETM for any of this.
+:::
+
 ## Reviewing GOTM 8 the same way
 
 - `pre-v7..pre-v8`: 237 commits, 19 000 lines added – read by seven reviewers by area, each finding verified
