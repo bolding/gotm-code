@@ -360,11 +360,11 @@ The state as of December 2026. airsea: the air-sea fluxes moved out of GOTM into
 
 ## One add-on, two models: sediment heat
 
+![](sediment_heat_shallow_lake.png)
+
 - An 8 m lake, two years, a slab of 2.5 m: the sediment damps the bottom water and heats it in winter
 - MBW (3D) and GOTM (1D) call the same Fortran kernels, with the same results
 - Under a sloping lake bed: fixed bands of the bed, each with its own sediment, so heat is kept when the level moves
-
-![](sediment_heat_shallow_lake.png)
 
 ::: notes
 Heat stored in the sediment under each water column: one slab or a few layers with heat diffusion, an exchange with the lowest water that is exact for the pair (stable for any time step), and at the base no flux, a clamped temperature or a geothermal flux. It was written in MBW as a component; at KB's request it became an add-on, gotm-model/sediment-heat: Fortran kernels for many columns at once, bind(c), with a Python package that MBW now calls, and GOTM's adapter (bottom: sediment_heat in gotm.yaml). The figure is the add-on's GOTM example, the 1D version of MBW's 3D lake, with the same results: left the bottom water without sediment (grey) and with it (blue), and the sediment's top layer (dashed); middle the difference; right the heat flux from the sediment. Its page in the user guide also has time-depth diagrams of the layered sediment. The example checks that the heat budget closes; GOTM's results are bit-identical with the add-on off and after a restart. With a hypsometry the bed is cut into bands fixed in elevation (December 2026, after the review: the sediment had been tied to the layer index, so its heat was not conserved when the water level moved); each layer exchanges heat with the bands it covers.
@@ -409,6 +409,7 @@ Shajar's setup of Lake Kinneret, as a case on the v8 branch of gotm-cases: 33 ye
 ## Many columns, moving grids
 
 - **`gotm_columns`**: several columns from Fortran, each with its own YAML, inputs and clock; one output file with a `column` dimension
+- **All add-ons but FABM in many columns** (lakes, CVMix, seagrass, massflux, sediment heat, seiches, STIM): parameters per column, methods shared
 - **Adaptive vertical coordinates** from MBW (as GETM): the grid follows stratification and shear, remapped with PPM – `grid: method: adaptive`
 - Shared **kernels** over `(ncol, nz)`: GOTM and MBW call the same code, no copies
 - **Operators** (diffusion, advection, tridiagonal solver) in a library of their own, needing only `gotm_kinds`
@@ -416,7 +417,7 @@ Shajar's setup of Lake Kinneret, as a case on the v8 branch of gotm-cases: 33 ye
 - **Ice** is a method like the fluxes: `surface: ice: model`; STIM's models only with STIM
 
 ::: notes
-gotm_columns runs several columns in one process from Fortran, the counterpart of gotm.Columns in Python: settings that must be shared are checked, everything else may differ, including NetCDF inputs per column. Each column gives bit for bit the result of a single run. Writing it found bugs in GOTM 7 too: the air-sea work variables were shared by all columns (fixed on pre-v7). The adaptive coordinates are MBW's, ported into GOTM's core as kernels both use; the review of MBW's version found a bug in the bottom and surface layers, fixed in the shared kernel. The tutorial shows on nns_annual what the stratification term (cNN) does at every resolution. The operators library is the first step to a repository of its own for add-ons and MBW.
+gotm_columns runs several columns in one process from Fortran, the counterpart of gotm.Columns in Python: settings that must be shared are checked, everything else may differ, including NetCDF inputs per column. Each column gives bit for bit the result of a single run. Since 29 December every add-on but FABM runs in many columns: the lakes (hypsometry, streams, seepage, seiches), CVMix, seagrass, massflux, sediment heat and STIM, each with its own state and with its numerical parameters per column; methods stay shared and differing ones are refused. FABM follows (one FABM model per column). Writing it found bugs in GOTM 7 too: the air-sea work variables were shared by all columns (fixed on pre-v7). The adaptive coordinates are MBW's, ported into GOTM's core as kernels both use; the review of MBW's version found a bug in the bottom and surface layers, fixed in the shared kernel. The tutorial shows on nns_annual what the stratification term (cNN) does at every resolution. The operators library is the first step to a repository of its own for add-ons and MBW.
 :::
 
 ## Air-sea: one set of constants
@@ -469,10 +470,10 @@ Turbulence3D with 20 000 columns of 50 layers, k-epsilon, on a 10-core i9-9900X 
 - **A column = its state + its configuration:** records per component (turbulence, mean flow, density, air-sea, lakes, add-ons); 3D setups share one configuration, ensembles have one per column
 - **Kernels take the column:** `do_turbulence_column(state, config, …)`, the mean flow's sub-stages `(state, config, …)`; add-ons get the column handed to them
 - **From outside:** old calls still work (module names point at the current column); new hosts keep one state per column, no copying in and out; columns may differ in parameters, inputs, restart files
-- **Then:** whole columns on threads; still shared: adaptive grid, TEOS-10 memos, timers
+- **Now:** TEOS-10 memos and timers per column; whole columns on threads in progress, FABM and the adaptive grid refused there for now
 
 ::: notes
-Until GOTM 7 everything lived in module variables: one column per process, and a host such as GETM copied tke, eps, L, num and nuh of each water column into GOTM's arrays and back again every step. In GOTM 8 each component has a state record (what carries from one step to the next) and a configuration record (methods, parameters and the constants derived from them). A column holds pointers to its records; in a 3D model all columns share one configuration, in a parameter ensemble (parsac) each column has its own. The routines take the records as arguments; the old module names remain as pointers to the current column, so existing code and the add-ons keep working unchanged and every step is bit-identical. For hosts this means: keep a state per column and call the column kernel, no copies; gotm.turbulence.Turbulence3D does this for MBW, on threads. gotm.Columns runs whole GOTM columns, with their own parameters, input files and restart files, with Fortran or Python I/O. The add-on hooks are being moved to the column view now; what is still shared (the adaptive grid, the TEOS-10 memos, the profiler timers) comes next, and then whole columns can step on threads.
+Until GOTM 7 everything lived in module variables: one column per process, and a host such as GETM copied tke, eps, L, num and nuh of each water column into GOTM's arrays and back again every step. In GOTM 8 each component has a state record (what carries from one step to the next) and a configuration record (methods, parameters and the constants derived from them). A column holds pointers to its records; in a 3D model all columns share one configuration, in a parameter ensemble (parsac) each column has its own. The routines take the records as arguments; the old module names remain as pointers to the current column, so existing code and the add-ons keep working unchanged and every step is bit-identical. For hosts this means: keep a state per column and call the column kernel, no copies; gotm.turbulence.Turbulence3D does this for MBW, on threads. gotm.Columns runs whole GOTM columns, with their own parameters, input files and restart files, with Fortran or Python I/O. The add-on hooks get a column view (29 December); the TEOS-10 memos and the profiler timers are per column, and whole columns stepping on threads is in progress, with FABM and the adaptive grid refused there until they are per column too.
 :::
 
 ## Legacy GETM on GOTM 8: a short list
